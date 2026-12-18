@@ -1,0 +1,99 @@
+{
+  "id": "u15",
+  "titre": "HTTPS et TLS",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "🔒",
+  "fiches": [
+    {
+      "id": "probleme-tls",
+      "titre": "Probleme tls",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "certificat",
+      "titre": "Certificat",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "poignee-tls",
+      "titre": "Poignee tls",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "chaine-confiance",
+      "titre": "Chaine confiance",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "validation-domaine",
+      "titre": "Validation domaine",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "lets-encrypt-certbot",
+      "titre": "Lets encrypt certbot",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "fin-tls",
+      "titre": "Fin tls",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u15-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u15-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u15-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u15-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u15-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : HTTPS et TLS",
+    "questions": []
+  },
+  "boss": []
+}

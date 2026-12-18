@@ -1,0 +1,93 @@
+{
+  "id": "u05",
+  "titre": "Le cloud et ton serveur",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "☁",
+  "fiches": [
+    {
+      "id": "client-serveur",
+      "titre": "Client serveur",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "modeles-service",
+      "titre": "Modeles service",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "modeles-deploiement-cloud",
+      "titre": "Modeles deploiement cloud",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "owasp",
+      "titre": "Owasp",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "serveur-virtuel",
+      "titre": "Serveur virtuel",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "decouvrir-serveur",
+      "titre": "Decouvrir serveur",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u05-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u05-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u05-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u05-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u05-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Le cloud et ton serveur",
+    "questions": []
+  },
+  "boss": []
+}

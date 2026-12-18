@@ -1,0 +1,1057 @@
+"use strict";
+/* =====================================================================
+   Module « interactif » : schémas animés, terminal Linux simulé (avec git et ssh), widgets.
+   Chargé après questions.js. Tout est piloté par le contenu (JSON) :
+   - carte ou fiche : "schema": {…}  → schéma animé, pas à pas (◀ ▶, lecture automatique)
+   - carte : "terminal": {…}        → bac à sable de terminal (suggestions cliquables, objectifs facultatifs)
+   - carte : "widget": "permissions" | "binaire" (+ "mode" / "valeur")
+   - exercices : "terminal", "schema-pointer", "schema-completer", "permissions", "binaire"
+   Voir docs/format-contenu.md § « Module interactif ».
+   ===================================================================== */
+
+/* ---------------- icônes des schémas (24×24, trait = currentColor) ---------------- */
+const ICO = {
+  pc:`<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22M9 16l-1 4M15 16l1 4"/>`,
+  serveur:`<rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><circle cx="8" cy="6.5" r=".9" fill="currentColor"/><circle cx="8" cy="17.5" r=".9" fill="currentColor"/><path d="M12 6.5h5M12 17.5h5"/>`,
+  nuage:`<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1 .5 9.5z"/>`,
+  globe:`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>`,
+  annuaire:`<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 19a2 2 0 0 1 2-2h12"/><path d="M9 7h6M9 10h4"/>`,
+  navigateur:`<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20"/><circle cx="5.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="6.5" r=".8" fill="currentColor"/>`,
+  bdd:`<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>`,
+  conteneur:`<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>`,
+  cadenas:`<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>`,
+  cle:`<circle cx="7.5" cy="14.5" r="4.5"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>`,
+  fichier:`<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h7M9 17h7"/>`,
+  dossier:`<path d="M3 6a1 1 0 0 1 1-1h5l2 2.5h9a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>`,
+  utilisateur:`<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>`,
+  engrenage:`<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>`,
+  terminal:`<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3M12 15h5"/>`,
+  branche:`<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-11 6.5"/>`,
+  depot:`<path d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4M9 6h6"/>`,
+  bouclier:`<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>`,
+  routeur:`<rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 16.5h.01M10 16.5h.01M8 13V9M16 13V9M5 6a10 10 0 0 1 14 0M8 8.5a5.5 5.5 0 0 1 8 0"/>`,
+  proxy:`<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h8l-2.5-2.5M17 15H9l2.5 2.5"/>`,
+  app:`<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10"/>`,
+  horloge:`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
+  baleine:`<path d="M2 13h17c2 0 3-1.5 3-3-1 .5-2 .5-3 0 0 6-5 10-11 10-3.5 0-6-3-6-7z"/><rect x="5" y="9" width="3" height="3"/><rect x="8.5" y="9" width="3" height="3"/><rect x="12" y="9" width="3" height="3"/><rect x="8.5" y="5.5" width="3" height="3"/>`,
+  image:`<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>`,
+  courrier:`<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/>`,
+  puce:`<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>`,
+  memoire:`<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v10M10 7v10M14 7v10M18 7v10"/>`,
+  disque:`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M17 6l-3.5 4"/>`,
+  tuyau:`<path d="M2 9h8v6H2zM14 9h8v6h-8zM10 12h4"/>`,
+  eclair:`<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>`,
+  sablier:`<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>`
+};
+const icoSVG = (nom, taille = 24) => ICO[nom] ? `<svg viewBox="0 0 24 24" width="${taille}" height="${taille}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[nom]}</svg>` : "";
+const SCH_COUL = { prim:"var(--prim)", ok:"var(--ok)", ko:"var(--ko)", gold:"var(--gold-deep)", teal:"var(--teal)", muted:"var(--muted)" };
+const coul = c => SCH_COUL[c] || SCH_COUL.prim;
+
+/* ---------------- schéma : dessin ---------------- */
+/* def : { largeur, hauteur, noeuds:[{id,x,y,icone,label,sous,couleur,cache,trou}], liens:[{de,a,label,style:"pointille",couleur,courbe}], zones:[{x,y,l,h,label,couleur}] }
+   opts : { cliquable, etiquettes:{id→texte} (schéma à compléter), visibles:Set } */
+function schemaSVG(def, opts = {}){
+  const W = def.largeur || 480, H = def.hauteur || 240;
+  const N = Object.fromEntries((def.noeuds || []).map(n => [n.id, n]));
+  const vis = n => !n.cache || opts.visibles?.has(n.id);
+  const r = def.rayon || 30;
+  const zones = (def.zones || []).map((z, k) => `<g class="sch-zone ${z.cache && !opts.visibles?.has("zone:" + k) ? "sch-off" : ""}" data-zone="${k}"><rect x="${z.x}" y="${z.y}" width="${z.l}" height="${z.h}" rx="14" fill="${coul(z.couleur || "muted")}" fill-opacity=".07" stroke="${coul(z.couleur || "muted")}" stroke-width="2" stroke-dasharray="6 5"/>${z.label ? `<text x="${z.x + 12}" y="${z.y + 20}" class="sch-zl" fill="${coul(z.couleur || "muted")}">${esc(z.label)}</text>` : ""}</g>`).join("");
+  const liens = (def.liens || []).map((l, k) => {
+    const a = N[l.de], b = N[l.a]; if (!a || !b) return "";
+    const off = !(vis(a) && vis(b)) ? "sch-off" : "";
+    const d = cheminLien(a, b, l.courbe || 0);
+    const mx = (a.x + b.x) / 2 + (l.courbe ? -(b.y - a.y) * l.courbe * .5 : 0), my = (a.y + b.y) / 2 + (l.courbe ? (b.x - a.x) * l.courbe * .5 : 0);
+    return `<g class="sch-lien ${off}" data-lien="${k}"><path d="${d}" fill="none" stroke="${coul(l.couleur || "muted")}" stroke-width="2.5" ${l.style === "pointille" ? `stroke-dasharray="6 6"` : ""} ${l.fleche ? `marker-end="url(#sch-fl)"` : ""} opacity=".55"/>${l.label ? `<text x="${mx}" y="${my - 6}" class="sch-ll">${esc(l.label)}</text>` : ""}</g>`;
+  }).join("");
+  const noeuds = (def.noeuds || []).map(n => {
+    const c = coul(n.couleur || "prim");
+    const lab = opts.etiquettes ? opts.etiquettes[n.id] : null;
+    const trou = n.trou && opts.etiquettes !== undefined;
+    const texte = trou ? (lab ?? "?") : n.label;
+    const forme = n.forme === "rect" ? `<rect x="${n.x - r * 1.3}" y="${n.y - r * .9}" width="${r * 2.6}" height="${r * 1.8}" rx="12" class="sch-fond" stroke="${c}"/>` : `<circle cx="${n.x}" cy="${n.y}" r="${r}" class="sch-fond" stroke="${c}"/>`;
+    return `<g class="sch-noeud ${vis(n) ? "" : "sch-off"} ${trou ? "sch-trou" : ""} ${opts.cliquable || trou ? "sch-clic" : ""}" data-n="${esc(n.id)}" ${opts.cliquable || trou ? `tabindex="0" role="button" aria-label="${esc(trou ? "Case à compléter" + (lab ? " : " + lab : "") : n.label || n.id)}"` : ""} style="--c:${c}">
+      ${forme}
+      ${trou ? `<text x="${n.x}" y="${n.y + 7}" class="sch-q" fill="${c}">${lab ? "✓" : "?"}</text>` : n.icone && ICO[n.icone] ? `<g transform="translate(${n.x - 14} ${n.y - 14})" style="color:${c}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[n.icone]}</svg></g>` : `<text x="${n.x}" y="${n.y + 7}" class="sch-em">${esc(n.icone || "")}</text>`}
+      ${texte ? `<text x="${n.x}" y="${n.y + r + 18}" class="sch-nl ${trou ? "sch-nl-trou" : ""}">${esc(texte)}</text>` : ""}
+      ${n.sous && !trou ? `<text x="${n.x}" y="${n.y + r + 33}" class="sch-ns" data-sous="${esc(n.id)}">${esc(n.sous)}</text>` : ""}
+    </g>`;
+  }).join("");
+  return `<svg class="sch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(def.titre || "Schéma")}"><defs><marker id="sch-fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="var(--muted)"/></marker></defs>${zones}${liens}${noeuds}<g class="sch-paquets"></g></svg>`;
+}
+function cheminLien(a, b, courbe){
+  if (!courbe) return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+  const cx = (a.x + b.x) / 2 - (b.y - a.y) * courbe, cy = (a.y + b.y) / 2 + (b.x - a.x) * courbe;
+  return `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
+}
+
+/* ---------------- schéma animé, pas à pas ---------------- */
+/* étapes : [{ texte, de, a, paquet:"texte", couleur, actifs:[ids], montre:[ids | "zone:k"], sous:{id:"nouveau sous-titre"}, retour:true }] */
+function schemaAnime(def){
+  const etapes = def.etapes || [];
+  const visibles = new Set();
+  const el = h(`<div class="schema" data-n-etapes="${etapes.length}">${def.titre ? `<div class="sch-titre">${icoSVG("eclair", 18)}${esc(def.titre)}</div>` : ""}<div class="sch-cadre"></div>${etapes.length ? `<div class="sch-recit" aria-live="polite"></div><div class="sch-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><div class="sch-points">${etapes.map((_, k) => `<button type="button" class="sch-pt" data-k="${k}" aria-label="Étape ${k + 1}"></button>`).join("")}</div><button type="button" class="btn small" data-s aria-label="Étape suivante">▶</button><button type="button" class="btn small ghost" data-auto aria-label="Lecture automatique">⏵ Auto</button></div>` : ""}</div>`);
+  const cadre = el.querySelector(".sch-cadre");
+  let k = -1, auto = null, anim = null;
+  const dessiner = () => { cadre.innerHTML = schemaSVG(def, { visibles }); };
+  const N = Object.fromEntries((def.noeuds || []).map(n => [n.id, n]));
+  const aller = (cible, animer = true) => {
+    if (!etapes.length) return;
+    cible = Math.max(0, Math.min(etapes.length - 1, cible));
+    visibles.clear();
+    const sous = {};
+    for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); Object.assign(sous, etapes[i].sous || {}); }
+    k = cible; dessiner();
+    const e = etapes[k];
+    for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); } }
+    (e.actifs || [e.de, e.a].filter(Boolean)).forEach(id => cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.classList.add("sch-actif"));
+    el.querySelector(".sch-recit").innerHTML = `<span class="sch-num">${k + 1}/${etapes.length}</span><div class="rich">${rich(e.texte || "")}</div>`;
+    el.querySelectorAll(".sch-pt").forEach((b, i) => { b.classList.toggle("on", i === k); b.classList.toggle("vu", i < k); });
+    el.querySelector("[data-p]").disabled = k === 0;
+    el.querySelector("[data-s]").disabled = k === etapes.length - 1;
+    if (e.de && e.a && N[e.de] && N[e.a]) lancerPaquet(e, animer);
+  };
+  const lancerPaquet = (e, animer) => {
+    cancelAnimationFrame(anim);
+    const g = cadre.querySelector(".sch-paquets"), a = N[e.de], b = N[e.a];
+    const c = coul(e.couleur || "prim");
+    const txt = e.paquet || "";
+    const w = Math.max(26, txt.length * 7.4 + 18);
+    g.innerHTML = `<g class="sch-paquet"><rect x="${-w / 2}" y="-13" width="${w}" height="26" rx="13" fill="${c}"/>${txt ? `<text y="5" class="sch-pq">${esc(txt)}</text>` : ""}</g>`;
+    const p = g.firstElementChild;
+    const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches || !animer;
+    const courbe = e.courbe || 0;
+    const pos = t => { if (!courbe) return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; const cx = (a.x + b.x) / 2 - (b.y - a.y) * courbe, cy = (a.y + b.y) / 2 + (b.x - a.x) * courbe; return [(1 - t) ** 2 * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) ** 2 * a.y + 2 * (1 - t) * t * cy + t * t * b.y]; };
+    if (reduit) { const [x, y] = pos(1); p.setAttribute("transform", `translate(${x} ${y - 30})`); return; }
+    const t0 = performance.now(), D = e.duree || 1100;
+    const pas = now => { const t = Math.min(1, (now - t0) / D), ease = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; const [x, y] = pos(ease); p.setAttribute("transform", `translate(${x} ${y - (t === 1 ? 30 : 0) * 1})`); if (t < 1) anim = requestAnimationFrame(pas); else cadre.querySelector(`[data-n="${CSS.escape(e.a)}"]`)?.classList.add("sch-recoit"); };
+    anim = requestAnimationFrame(pas);
+  };
+  const stopAuto = () => { clearInterval(auto); auto = null; const b = el.querySelector("[data-auto]"); if (b) b.textContent = "⏵ Auto"; };
+  el.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.p !== undefined) { stopAuto(); aller(k - 1); }
+    else if (b.dataset.s !== undefined) { stopAuto(); aller(k + 1); }
+    else if (b.dataset.k !== undefined) { stopAuto(); aller(+b.dataset.k); }
+    else if (b.dataset.auto !== undefined) {
+      if (auto) return stopAuto();
+      if (k >= etapes.length - 1) aller(0);
+      b.textContent = "⏸ Pause";
+      auto = setInterval(() => { if (!el.isConnected || k >= etapes.length - 1) return stopAuto(); aller(k + 1); }, 2600);
+    }
+  });
+  dessiner();
+  if (etapes.length) aller(0, false);
+  return el;
+}
+
+/* ---------------- exercices sur schéma ---------------- */
+/* « schema-pointer » : touche le (ou les) composant(s) : "schema": {…}, "bonnes": ["nginx"], "multi": true */
+Q["schema-pointer"] = (q, onChange) => {
+  const el = h(`<div class="schema"><div class="sch-cadre">${schemaSVG(q.schema, { cliquable:true })}</div><p class="note">${q.multi ? "Touche tous les bons composants." : "Touche le bon composant."}</p></div>`);
+  const sel = new Set(); let verrou = false;
+  const basculer = g => {
+    if (verrou || !g) return; const id = g.dataset.n;
+    if (q.multi) { sel.has(id) ? sel.delete(id) : sel.add(id); } else { sel.clear(); sel.add(id); }
+    el.querySelectorAll(".sch-noeud").forEach(x => x.classList.toggle("sch-choisi", sel.has(x.dataset.n)));
+    onChange();
+  };
+  el.addEventListener("click", e => basculer(e.target.closest(".sch-clic")));
+  el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest?.(".sch-clic")) { e.preventDefault(); e.stopPropagation(); basculer(e.target.closest(".sch-clic")); } });
+  const noms = id => q.schema.noeuds.find(n => n.id === id)?.label || id;
+  return { el, ready:() => sel.size > 0,
+    resoudre(){ sel.clear(); q.bonnes.forEach(b => sel.add(b)); el.querySelectorAll(".sch-noeud").forEach(x => x.classList.toggle("sch-choisi", sel.has(x.dataset.n))); onChange(); },
+    check(){ verrou = true; const ok = sameSet([...sel], q.bonnes);
+      el.querySelectorAll(".sch-noeud").forEach(x => { const id = x.dataset.n; if (q.bonnes.includes(id)) x.classList.add("sch-ok"); else if (sel.has(id)) x.classList.add("sch-ko"); });
+      return { ok, answer: q.bonnes.map(noms).join(", ") }; } };
+};
+/* « schema-completer » : des nœuds "trou": true, à étiqueter avec les étiquettes proposées ("label" du nœud = la bonne) ; "intrus": ["…"] */
+Q["schema-completer"] = (q, onChange) => {
+  const trous = q.schema.noeuds.filter(n => n.trou);
+  const etiq = shuffle([...trous.map(n => n.label), ...(q.intrus || [])]);
+  const pose = {}; let sel = null, verrou = false;
+  const el = h(`<div class="schema"><div class="sch-cadre"></div><div class="pool sch-pool"></div><p class="note">Touche une étiquette, puis la case « ? » du schéma où elle va.</p></div>`);
+  const draw = () => {
+    el.querySelector(".sch-cadre").innerHTML = schemaSVG(q.schema, { etiquettes: pose });
+    const prises = Object.values(pose);
+    el.querySelector(".sch-pool").innerHTML = etiq.map((t, k) => `<button type="button" class="chip ${sel === k ? "picked" : ""} ${prises.includes(t) ? "used" : ""}" data-e="${k}">${esc(t)}</button>`).join("");
+  };
+  const poser = id => { if (verrou) return; if (sel === null) { if (pose[id] !== undefined) { delete pose[id]; draw(); onChange(); } return; } for (const [k, v] of Object.entries(pose)) if (v === etiq[sel]) delete pose[k]; pose[id] = etiq[sel]; sel = null; draw(); onChange(); };
+  el.addEventListener("click", e => {
+    if (verrou) return;
+    const c = e.target.closest(".chip"); if (c) { const k = +c.dataset.e; sel = sel === k ? null : k; draw(); return; }
+    const g = e.target.closest(".sch-trou"); if (g) poser(g.dataset.n);
+  });
+  el.addEventListener("keydown", e => { const g = e.target.closest?.(".sch-trou"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); poser(g.dataset.n); } });
+  draw();
+  return { el, ready:() => trous.every(n => pose[n.id] !== undefined),
+    resoudre(){ trous.forEach(n => pose[n.id] = n.label); draw(); onChange(); },
+    check(){ verrou = true; let ok = true;
+      trous.forEach(n => { const bon = pose[n.id] === n.label; if (!bon) ok = false; const g = el.querySelector(`[data-n="${CSS.escape(n.id)}"]`); g.classList.add(bon ? "sch-ok" : "sch-ko"); const t = g.querySelector(".sch-nl"); if (t) t.textContent = bon ? n.label : `${pose[n.id]} ✗`; });
+      return { ok, answer: trous.map(n => n.label).join(" · ") }; } };
+};
+
+/* ---------------- permissions Unix ---------------- */
+const QUI = [["u", "propriétaire"], ["g", "groupe"], ["o", "autres"]], DROITS = [["r", "lire", 4], ["w", "écrire", 2], ["x", "exécuter", 1]];
+const octalDe = bits => bits.map(t => t.reduce((s, b, i) => s + (b ? DROITS[i][2] : 0), 0)).join("");
+const symboliqueDe = bits => bits.map(t => t.map((b, i) => b ? DROITS[i][0] : "-").join("")).join("");
+const bitsDe = oct => String(oct).padStart(3, "0").slice(-3).split("").map(c => [4, 2, 1].map(v => (+c & v) > 0));
+function grillePermissions(opts){
+  let bits = bitsDe(opts.mode || "000");
+  const fichier = opts.fichier || "fichier.txt", type = opts.dossier ? "d" : "-";
+  const el = h(`<div class="perm"><div class="perm-grille" role="group" aria-label="Permissions"><div></div>${DROITS.map(([d, n]) => `<div class="perm-h"><b>${d}</b><span>${n}</span></div>`).join("")}${QUI.map(([q, n], i) => `<div class="perm-qui"><b>${q}</b><span>${n}</span></div>${DROITS.map(([d], j) => `<button type="button" class="perm-b" data-i="${i}" data-j="${j}" aria-pressed="false" aria-label="${n} : ${DROITS[j][1]}">${d}</button>`).join("")}`).join("")}</div><div class="perm-lecture"></div></div>`);
+  const maj = () => {
+    el.querySelectorAll(".perm-b").forEach(b => { const on = bits[+b.dataset.i][+b.dataset.j]; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); b.textContent = on ? DROITS[+b.dataset.j][0] : "-"; });
+    const sym = symboliqueDe(bits), oct = octalDe(bits);
+    el.querySelector(".perm-lecture").innerHTML = `${opts.cache !== "symbolique" ? `<div class="perm-l"><span>ls -l</span><code><b class="pt">${type}</b>${sym.match(/.../g).map((t, i) => `<b class="p${i}">${t}</b>`).join("")} ${esc(opts.proprio || "eleve")} ${esc(opts.groupe || "eleve")} ${esc(fichier)}</code></div>` : ""}${opts.cache !== "octal" ? `<div class="perm-l"><span>octal</span><code>${oct.split("").map((c, i) => `<b class="p${i}">${c}</b>`).join("")}</code></div><div class="perm-l"><span>commande</span><code>chmod ${oct} ${esc(fichier)}</code></div>` : ""}`;
+    opts.onChange?.();
+  };
+  el.addEventListener("click", e => { const b = e.target.closest(".perm-b"); if (!b || el.classList.contains("verrou")) return; bits[+b.dataset.i][+b.dataset.j] = !bits[+b.dataset.i][+b.dataset.j]; maj(); });
+  maj();
+  return { el, octal:() => octalDe(bits), regler(oct){ bits = bitsDe(oct); maj(); }, verrouiller(){ el.classList.add("verrou"); el.querySelectorAll(".perm-b").forEach(b => b.disabled = true); } };
+}
+/* exercice « permissions » : "attendu": "750", "depart": "644" (facultatif), "cache": "octal" | "symbolique", "fichier" */
+Q.permissions = (q, onChange) => {
+  let touche = false;
+  const g = grillePermissions({ mode:q.depart || "000", fichier:q.fichier, dossier:q.dossier, cache:q.cache, proprio:q.proprio, groupe:q.groupe, onChange:() => { touche = true; onChange(); } });
+  touche = false;
+  return { el:g.el, ready:() => touche || !!q.depart,
+    resoudre(){ g.regler(q.attendu); onChange(); },
+    check(){ g.verrouiller(); const ok = g.octal() === String(q.attendu); return { ok, answer:`${q.attendu} (${symboliqueDe(bitsDe(q.attendu))})` }; } };
+};
+
+/* ---------------- binaire : 8 bits ---------------- */
+function octetInteractif(opts){
+  let v = opts.valeur || 0;
+  const el = h(`<div class="octet"><div class="oct-bits">${[7,6,5,4,3,2,1,0].map(i => `<button type="button" class="oct-b" data-i="${i}" aria-label="bit de poids ${2 ** i}"><b>0</b><span>${2 ** i}</span></button>`).join("")}</div><div class="oct-lect"></div></div>`);
+  const maj = () => {
+    el.querySelectorAll(".oct-b").forEach(b => { const on = (v >> +b.dataset.i) & 1; b.classList.toggle("on", !!on); b.querySelector("b").textContent = on; b.setAttribute("aria-pressed", !!on); });
+    const lect = [];
+    if (opts.cache !== "decimal") lect.push(["décimal", String(v)]);
+    if (opts.hex) lect.push(["hexadécimal", "0x" + v.toString(16).toUpperCase().padStart(2, "0")]);
+    if (opts.ascii) lect.push(["caractère ASCII", v >= 32 && v < 127 ? `'${String.fromCharCode(v)}'` : "(non imprimable)"]);
+    el.querySelector(".oct-lect").innerHTML = lect.map(([n, t]) => `<div class="perm-l"><span>${n}</span><code>${esc(t)}</code></div>`).join("") + `<div class="oct-calc">${[7,6,5,4,3,2,1,0].filter(i => (v >> i) & 1).map(i => 2 ** i).join(" + ") || "0"}${opts.cache !== "decimal" ? ` = ${v}` : ""}</div>`;
+    opts.onChange?.();
+  };
+  el.addEventListener("click", e => { const b = e.target.closest(".oct-b"); if (!b || el.classList.contains("verrou")) return; v ^= 1 << +b.dataset.i; maj(); });
+  maj();
+  return { el, valeur:() => v, regler(x){ v = x; maj(); }, verrouiller(){ el.classList.add("verrou"); el.querySelectorAll(".oct-b").forEach(b => b.disabled = true); } };
+}
+/* exercice « binaire » : "attendu": 42 (le nombre à coder en allumant les bits) ; "ascii": true, "hex": true */
+Q.binaire = (q, onChange) => {
+  let touche = false;
+  const o = octetInteractif({ valeur:q.depart || 0, cache:"decimal", hex:false, ascii:false, onChange:() => { touche = true; onChange(); } });
+  touche = false;
+  return { el:o.el, ready:() => touche,
+    resoudre(){ o.regler(q.attendu); onChange(); },
+    check(){ o.verrouiller(); const ok = o.valeur() === q.attendu; return { ok, answer:`${q.attendu} = ${q.attendu.toString(2).padStart(8, "0")}` }; } };
+};
+
+function widgetHTML(c){
+  if (c.widget === "permissions") return grillePermissions({ mode:c.mode || "644", fichier:c.fichier, dossier:c.dossier }).el;
+  if (c.widget === "binaire") return octetInteractif({ valeur:c.valeur || 0, hex:c.hex !== false, ascii:c.ascii !== false }).el;
+  return null;
+}
+
+/* =====================================================================
+   Terminal simulé : un petit Linux en mémoire (fichiers, droits, variables, tubes, git, ssh, services)
+   ===================================================================== */
+const MODE_DOSSIER = 0o755, MODE_FICHIER = 0o644;
+function creerNoeud(type, opts = {}){ return { type, contenu: opts.contenu ?? "", mode: opts.mode ?? (type === "d" ? MODE_DOSSIER : MODE_FICHIER), proprio: opts.proprio || "eleve", groupe: opts.groupe || opts.proprio || "eleve", enfants: type === "d" ? {} : null, cible: opts.cible, date: opts.date || "déc. 18 10:42" }; }
+/* "fichiers": { "chemin/fichier.txt": "contenu" | ["ligne", …] | { "contenu", "mode":"755", "proprio" }, "chemin/dossier/": {} } */
+function construireFS(spec, utilisateur, home){
+  const racine = creerNoeud("d", { proprio:"root" });
+  const fs = { racine };
+  const base = ["/bin", "/etc", "/home", "/tmp", "/var", "/var/log", "/usr", "/usr/bin", "/root"];
+  base.forEach(p => mkdirP(fs, p, "root"));
+  noeudDe(fs, "/tmp").mode = 0o777; noeudDe(fs, "/root").mode = 0o700;
+  mkdirP(fs, home, utilisateur);
+  ecrireFichier(fs, "/etc/hostname", "machine\n", "root");
+  for (const [chemin, val] of Object.entries(spec || {})) {
+    const abs = chemin.startsWith("/") ? chemin : home + "/" + chemin;
+    const o = (val && typeof val === "object" && !Array.isArray(val)) ? val : { contenu: val };
+    if (abs.endsWith("/")) { const d = mkdirP(fs, abs.replace(/\/+$/, ""), o.proprio || (abs.startsWith(home) ? utilisateur : "root")); if (o.mode) d.mode = parseInt(o.mode, 8); if (o.groupe) d.groupe = o.groupe; continue; }
+    const parent = abs.replace(/\/[^/]+$/, "") || "/";
+    mkdirP(fs, parent, abs.startsWith(home) ? utilisateur : "root");
+    const contenu = Array.isArray(o.contenu) ? o.contenu.join("\n") + "\n" : String(o.contenu ?? "");
+    const f = ecrireFichier(fs, abs, contenu, o.proprio || (abs.startsWith(home) ? utilisateur : "root"));
+    if (o.mode) f.mode = parseInt(o.mode, 8);
+    if (o.groupe) f.groupe = o.groupe;
+  }
+  return fs;
+}
+function decouper(p){ return p.split("/").filter(Boolean); }
+function normChemin(p){ const out = []; for (const s of decouper(p)) { if (s === ".") continue; if (s === "..") out.pop(); else out.push(s); } return "/" + out.join("/"); }
+function noeudDe(fs, abs){ let n = fs.racine; for (const s of decouper(abs)) { if (!n || n.type !== "d") return null; n = n.enfants[s]; } return n || null; }
+function parentEtNom(fs, abs){ const segs = decouper(abs); const nom = segs.pop(); return [noeudDe(fs, "/" + segs.join("/")), nom]; }
+function mkdirP(fs, abs, proprio){ let n = fs.racine; for (const s of decouper(abs)) { if (!n.enfants[s]) n.enfants[s] = creerNoeud("d", { proprio }); n = n.enfants[s]; } return n; }
+function ecrireFichier(fs, abs, contenu, proprio){ const [p, nom] = parentEtNom(fs, abs); if (!p) return null; if (p.enfants[nom] && p.enfants[nom].type === "f") { p.enfants[nom].contenu = contenu; return p.enfants[nom]; } return p.enfants[nom] = creerNoeud("f", { contenu, proprio }); }
+function cloner(o){ return structuredClone(o); }
+
+/* ----- git en mémoire ----- */
+let GIT_COMPTEUR = 0;
+const hashCommit = (msg, n) => { let x = 2166136261 ^ n; for (const c of msg + n) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return (x >>> 0).toString(16).padStart(8, "0").slice(0, 7); };
+function gitFichiersTravail(fs, dir){
+  const out = {};
+  const parcourir = (n, rel) => { for (const [nom, e] of Object.entries(n.enfants)) { if (nom === ".git") continue; const r = rel ? rel + "/" + nom : nom; if (e.type === "d") parcourir(e, r); else out[r] = e.contenu; } };
+  parcourir(dir, ""); return out;
+}
+
+class Terminal {
+  constructor(spec = {}){
+    this.spec = spec;
+    this.reset();
+  }
+  reset(){
+    const s = this.spec;
+    this.machines = {};
+    const util = s.utilisateur || "eleve";
+    const hote = s.hote || "laptop";
+    this.machines[hote] = this.nouvelleMachine(hote, util, s);
+    for (const [nom, m] of Object.entries(s.machines || {})) this.machines[nom] = this.nouvelleMachine(nom, m.utilisateur || util, m);
+    this.pile = [];
+    this.m = this.machines[hote]; this.depart = hote;
+    this.historique = []; this.sorties = []; this.commandes = [];
+    this.remotes = cloner(s.depotsDistants || {});   // url → { commits:{}, branches:{} }
+    this.gitDistant = {};
+  }
+  nouvelleMachine(nom, util, s){
+    const home = util === "root" ? "/root" : "/home/" + util;
+    const fs = construireFS(s.fichiers, util, home);
+    for (const u of s.autresUtilisateurs || []) mkdirP(fs, "/home/" + u, u);
+    const m = { nom, util, home, fs, cwd: s.cwd ? (s.cwd.startsWith("/") ? s.cwd : home + "/" + s.cwd) : home,
+      env: { HOME: home, USER: util, SHELL: "/bin/bash", PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "fr_CH.UTF-8", ...(s.env || {}) },
+      groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
+      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, motDePasse: s.motDePasse, ip: s.ip };
+    if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
+    if (s.git) this.initGitDepuisSpec(m, s.git);
+    return m;
+  }
+  /* "git": { "dossier": "projet", "commits": [{ "message", "fichiers": {…}, "branche" }], "branche": "main" } : un dépôt déjà commencé */
+  initGitDepuisSpec(m, g){
+    const dir = g.dossier ? (g.dossier.startsWith("/") ? g.dossier : m.home + "/" + g.dossier) : m.cwd;
+    const n = mkdirP(m.fs, dir, m.util);
+    const repo = { dir, commits:{}, branches:{}, head: g.branche || "main", index:{}, ordre:[], remotes:{} };
+    n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
+    m.gitRepos = m.gitRepos || {}; m.gitRepos[dir] = repo;
+    for (const c of g.commits || []) {
+      if (c.branche && c.branche !== repo.head) { if (!repo.branches[c.branche]) repo.branches[c.branche] = repo.branches[repo.head]; repo.head = c.branche; }
+      for (const [f, v] of Object.entries(c.fichiers || {})) { const abs = dir + "/" + f; mkdirP(m.fs, abs.replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, abs, Array.isArray(v) ? v.join("\n") + "\n" : String(v), m.util); }
+      const arbre = gitFichiersTravail(m.fs, n);
+      this.creerCommit(repo, c.message, arbre);
+    }
+    if (g.branche) repo.head = g.branche;
+    for (const [b, cible] of Object.entries(g.branches || {})) repo.branches[b] = repo.branches[cible] || cible;
+    repo.index = repo.branches[repo.head] ? { ...repo.commits[repo.branches[repo.head]].arbre } : {};
+    for (const [nom, url] of Object.entries(g.remotes || {})) repo.remotes[nom] = url;
+  }
+  creerCommit(repo, message, arbre, parents){
+    const pere = parents || (repo.branches[repo.head] ? [repo.branches[repo.head]] : []);
+    const id = hashCommit(message, ++GIT_COMPTEUR + Object.keys(repo.commits).length * 7919);
+    repo.commits[id] = { id, message, arbre: { ...arbre }, parents: pere, n: Object.keys(repo.commits).length, branche: repo.head };
+    repo.branches[repo.head] = id; repo.ordre.push(id);
+    return id;
+  }
+  /* ---- chemins ---- */
+  abs(p){ const m = this.m; if (!p) return m.cwd; if (p === "~" || p.startsWith("~/")) p = m.home + p.slice(1); return normChemin(p.startsWith("/") ? p : m.cwd + "/" + p); }
+  n(p){ return noeudDe(this.m.fs, this.abs(p)); }
+  courant(){ return this.m.util; }
+  peut(n, droit, util = this.courant()){
+    if (util === "root") return droit !== "x" || n.type === "d" || (n.mode & 0o111);
+    const bit = { r:4, w:2, x:1 }[droit];
+    if (n.proprio === util) return !!((n.mode >> 6) & bit);
+    if (this.m.groupes.includes(n.groupe)) return !!((n.mode >> 3) & bit);
+    return !!(n.mode & bit);
+  }
+  invite(){ const m = this.m; const cwd = m.cwd === m.home ? "~" : m.cwd.startsWith(m.home + "/") ? "~" + m.cwd.slice(m.home.length) : m.cwd; return { util:m.util, hote:m.nom, cwd, signe: m.util === "root" ? "#" : "$" }; }
+  repo(){ let d = this.m.cwd; const rs = this.m.gitRepos || {}; while (true) { if (rs[d]) return rs[d]; if (d === "/") return null; d = d.replace(/\/[^/]*$/, "") || "/"; } }
+
+  /* ---- exécution d'une ligne ---- */
+  executer(ligne){
+    ligne = ligne.trim();
+    if (!ligne) return [];
+    this.historique.push(ligne); this.commandes.push(ligne);
+    const out = [];
+    for (const seq of this.decouperSequence(ligne)) {
+      const r = this.pipeline(seq.cmd);
+      out.push(...r.sortie);
+      this.statut = r.code;
+      if (seq.op === "&&" && r.code !== 0) break;
+      if (seq.op === "||" && r.code === 0) break;
+    }
+    this.sorties.push(...out.map(l => l.t));
+    return out;
+  }
+  decouperSequence(ligne){
+    const res = []; let cur = "", q = null;
+    for (let i = 0; i < ligne.length; i++) {
+      const c = ligne[i];
+      if (q) { cur += c; if (c === q) q = null; continue; }
+      if (c === "'" || c === '"') { q = c; cur += c; continue; }
+      if (c === "#" && (i === 0 || /\s/.test(ligne[i - 1]))) break;
+      if (ligne.startsWith("&&", i) || ligne.startsWith("||", i)) { res.push({ cmd:cur, op:ligne.substr(i, 2) }); cur = ""; i++; continue; }
+      if (c === ";") { res.push({ cmd:cur, op:";" }); cur = ""; continue; }
+      cur += c;
+    }
+    if (cur.trim()) res.push({ cmd:cur, op:null });
+    return res.filter(r => r.cmd.trim());
+  }
+  /* découpe en mots : guillemets, $VAR, ~, redirections, tubes */
+  mots(s){
+    const env = this.m.env, mots = []; let cur = null, q = null;
+    const pousser = () => { if (cur !== null) mots.push(cur); cur = null; };
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
+      if (q === '"') { if (c === '"') { q = null; continue; } if (c === "$") { const m = s.slice(i + 1).match(/^(\{(\w+)\}|\w+|\?)/); if (m) { cur += m[0] === "?" ? String(this.statut ?? 0) : (env[m[2] || m[1]] ?? ""); i += m[0].length; continue; } } if (c === "\\" && i + 1 < s.length) { cur += s[++i]; continue; } cur += c; continue; }
+      if (c === "'" || c === '"') { q = c; cur = cur ?? ""; continue; }
+      if (/\s/.test(c)) { pousser(); continue; }
+      if (c === "|") { pousser(); mots.push({ op:"|" }); continue; }
+      if (c === ">" || c === "<" || (c === "2" && s[i + 1] === ">" && cur === null)) {
+        pousser();
+        if (c === "2") { if (s[i + 2] === ">") { mots.push({ op:"2>>" }); i += 2; } else if (s.slice(i + 2, i + 4) === "&1") { mots.push({ op:"2>&1" }); i += 3; } else { mots.push({ op:"2>" }); i += 1; } continue; }
+        if (c === ">" && s[i + 1] === ">") { mots.push({ op:">>" }); i++; } else mots.push({ op:c });
+        continue;
+      }
+      if (c === "&" && cur === null && !s[i + 1]) { mots.push({ op:"&" }); continue; }
+      if (c === "$" && cur !== "\\") { const m = s.slice(i + 1).match(/^(\{(\w+)\}|\w+|\?)/); if (m) { cur = (cur ?? "") + (m[0] === "?" ? String(this.statut ?? 0) : (env[m[2] || m[1]] ?? "")); i += m[0].length; continue; } }
+      if (c === "~" && cur === null && (s[i + 1] === undefined || s[i + 1] === "/" || /\s/.test(s[i + 1]))) { cur = this.m.home; continue; }
+      if (c === "\\" && i + 1 < s.length) { cur = (cur ?? "") + s[++i]; continue; }
+      cur = (cur ?? "") + c;
+    }
+    pousser();
+    return mots;
+  }
+  glob(mot){
+    if (typeof mot !== "string" || !/[*?]/.test(mot)) return [mot];
+    const dir = mot.includes("/") ? mot.replace(/\/[^/]*$/, "") || "/" : "";
+    const motif = mot.slice(dir ? dir.length + 1 : 0);
+    const n = noeudDe(this.m.fs, this.abs(dir || "."));
+    if (!n || n.type !== "d") return [mot];
+    const re = new RegExp("^" + motif.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+    const res = Object.keys(n.enfants).filter(x => !x.startsWith(".") && re.test(x)).sort().map(x => dir ? (dir === "/" ? "/" : dir + "/") + x : x);
+    return res.length ? res : [mot];
+  }
+  pipeline(s){
+    const mots = this.mots(s);
+    const etapes = [[]];
+    for (const m of mots) { if (m && m.op === "|") etapes.push([]); else etapes[etapes.length - 1].push(m); }
+    let entree = null, sortie = [], code = 0;
+    for (let k = 0; k < etapes.length; k++) {
+      const brut = etapes[k];
+      const args = [], redir = [];
+      let fond = false;
+      for (let i = 0; i < brut.length; i++) {
+        const m = brut[i];
+        if (m && m.op) { if (m.op === "&") { fond = true; continue; } if (m.op === "2>&1") { redir.push({ op:m.op }); continue; } redir.push({ op:m.op, cible:brut[++i] }); continue; }
+        args.push(...this.glob(m));
+      }
+      for (const r of redir) if (r.op === "<") { const f = this.n(r.cible); if (!f) return { sortie:[{ t:`bash: ${r.cible}: Aucun fichier ou dossier de ce type`, err:1 }], code:1 }; entree = f.contenu; }
+      if (!args.length) { sortie = []; continue; }
+      // VAR=valeur (affectation seule)
+      if (/^\w+=/.test(args[0]) && args.length === 1) { const [n, ...v] = args[0].split("="); this.m.env[n] = v.join("="); sortie = []; continue; }
+      const r = this.commande(args, entree, fond);
+      code = r.code ?? 0;
+      let lignes = r.sortie || [];
+      const versFichier = redir.find(x => x.op === ">" || x.op === ">>"), errFichier = redir.find(x => x.op === "2>" || x.op === "2>>"), fusion = redir.some(x => x.op === "2>&1");
+      if (fusion) lignes = lignes.map(l => ({ ...l, err:0 }));
+      if (errFichier) { const txt = lignes.filter(l => l.err).map(l => l.t + "\n").join(""); const e = this.ecrireRedir(errFichier.cible, txt, errFichier.op === "2>>"); lignes = lignes.filter(l => !l.err); if (e) lignes.push(e); }
+      if (versFichier) { const txt = lignes.filter(l => !l.err).map(l => l.t + "\n").join(""); const e = this.ecrireRedir(versFichier.cible, txt, versFichier.op === ">>"); lignes = lignes.filter(l => l.err); if (e) lignes.push(e); }
+      if (k < etapes.length - 1) { entree = lignes.filter(l => !l.err).map(l => l.t + "\n").join(""); sortie = lignes.filter(l => l.err); }
+      else sortie = [...(k ? sortie : []), ...lignes];
+    }
+    return { sortie, code };
+  }
+  ecrireRedir(cible, txt, ajout){
+    if (cible === "/dev/null") return null;
+    const abs = this.abs(cible); const [p, nom] = parentEtNom(this.m.fs, abs);
+    if (!p || p.type !== "d") return { t:`bash: ${cible}: Aucun fichier ou dossier de ce type`, err:1 };
+    const f = p.enfants[nom];
+    if (f && f.type === "d") return { t:`bash: ${cible}: est un dossier`, err:1 };
+    if (f && !this.peut(f, "w")) return { t:`bash: ${cible}: Permission non accordée`, err:1 };
+    if (!f && !this.peut(p, "w")) return { t:`bash: ${cible}: Permission non accordée`, err:1 };
+    const n = f || (p.enfants[nom] = creerNoeud("f", { proprio:this.courant() }));
+    n.contenu = ajout ? n.contenu + txt : txt;
+    return null;
+  }
+  lire(p){ const n = this.n(p); if (!n) return { err:`${p}: Aucun fichier ou dossier de ce type` }; if (n.type === "d") return { err:`${p}: est un dossier` }; if (!this.peut(n, "r")) return { err:`${p}: Permission non accordée` }; return { txt:n.contenu }; }
+  /* ---- les commandes ---- */
+  commande(args, entree, fond){
+    const [cmd, ...a] = args;
+    const ok = (...l) => ({ sortie:l.flat().map(t => ({ t })), code:0 });
+    const ko = (t, code = 1) => ({ sortie:[{ t, err:1 }], code });
+    const opts = a.filter(x => /^-[a-zA-Z]/.test(x)).join("").replace(/-/g, ""), pos = a.filter(x => !/^-[a-zA-Z]/.test(x) && !/^--/.test(x));
+    const lignesDe = t => t.replace(/\n$/, "").split("\n");
+    // sorties prévues par le contenu (dig, curl, docker…) : { "commande": "regex", "sortie": [...] }
+    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" "))) { if (s.effet) this.effet(s.effet); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
+    const m = this.m;
+    switch (cmd) {
+      case "pwd": return ok(m.cwd);
+      case "whoami": return ok(m.util);
+      case "hostname": return ok(opts.includes("I") ? (m.ip || "10.0.0.5") : m.nom);
+      case "id": return ok(`uid=${m.util === "root" ? 0 : 1000}(${m.util}) gid=${m.util === "root" ? 0 : 1000}(${m.util}) groupes=${m.groupes.join(",")}`);
+      case "groups": return ok(m.groupes.join(" "));
+      case "date": return ok("ven. 18 déc. 2026 10:42:00 CET");
+      case "uptime": return ok(" 10:42:00 up 12 days,  3:14,  1 user,  load average: 0.08, 0.03, 0.01");
+      case "clear": return { sortie:[{ t:"", clear:1 }], code:0 };
+      case "true": return ok();
+      case "false": return { sortie:[], code:1 };
+      case "history": return ok(this.historique.map((h, i) => `${String(i + 1).padStart(5)}  ${h}`));
+      case "echo": { const n = a[0] === "-n"; const t = (n ? a.slice(1) : a).join(" "); return ok(t); }
+      case "cd": {
+        let cible = a[0] ?? m.home;
+        if (cible === "-") cible = m.ancien || m.cwd;
+        const abs = this.abs(cible), n = noeudDe(m.fs, abs);
+        if (!n) return ko(`bash: cd: ${a[0]}: Aucun fichier ou dossier de ce type`);
+        if (n.type !== "d") return ko(`bash: cd: ${a[0]}: N'est pas un dossier`);
+        if (!this.peut(n, "x")) return ko(`bash: cd: ${a[0]}: Permission non accordée`);
+        m.ancien = m.cwd; m.cwd = abs; m.env.PWD = abs; return ok();
+      }
+      case "ls": {
+        const cibles = pos.length ? pos : ["."];
+        const res = [];
+        for (const c of cibles) {
+          const n = this.n(c);
+          if (!n) { res.push({ t:`ls: impossible d'accéder à '${c}': Aucun fichier ou dossier de ce type`, err:1 }); continue; }
+          if (n.type === "d" && !this.peut(n, "r")) { res.push({ t:`ls: impossible d'ouvrir le répertoire '${c}': Permission non accordée`, err:1 }); continue; }
+          let noms = n.type === "d" ? Object.keys(n.enfants).sort() : [c];
+          if (n.type === "d" && !opts.includes("a")) noms = noms.filter(x => !x.startsWith("."));
+          if (n.type === "d" && opts.includes("a")) noms = [".", "..", ...noms];
+          if (cibles.length > 1 && n.type === "d") res.push({ t:`${c}:` });
+          const ent = x => x === "." ? n : x === ".." ? noeudDe(m.fs, this.abs(c + "/..")) : n.type === "d" ? n.enfants[x] : n;
+          if (opts.includes("l")) { if (n.type === "d") res.push({ t:`total ${noms.length * 4}` }); noms.forEach(x => { const e = ent(x); res.push({ t: ligneLs(e, x, opts.includes("h")), cls: e.type === "d" ? "dir" : (e.mode & 0o111) ? "exe" : "" }); }); }
+          else if (noms.length) res.push({ t: noms.join("  "), noms: noms.map(x => [x, ent(x)?.type === "d" ? "dir" : (ent(x)?.mode & 0o111) && ent(x)?.type === "f" ? "exe" : ""]) });
+        }
+        return { sortie:res, code: res.some(r => r.err) ? 2 : 0 };
+      }
+      case "tree": { const n = this.n(pos[0] || "."); if (!n || n.type !== "d") return ko(`${pos[0]} [erreur à l'ouverture du dossier]`); const out = [pos[0] || "."]; let nd = 0, nf = 0; const rec = (d, pre) => { const ks = Object.keys(d.enfants).filter(x => !x.startsWith(".")).sort(); ks.forEach((k, i) => { const e = d.enfants[k], der = i === ks.length - 1; out.push(pre + (der ? "└── " : "├── ") + k); if (e.type === "d") { nd++; rec(e, pre + (der ? "    " : "│   ")); } else nf++; }); }; rec(n, ""); out.push("", `${nd} directories, ${nf} files`); return ok(out); }
+      case "mkdir": {
+        if (!pos.length) return ko("mkdir: opérande manquant");
+        for (const p of pos) {
+          const abs = this.abs(p); if (noeudDe(m.fs, abs)) { if (opts.includes("p")) continue; return ko(`mkdir: impossible de créer le répertoire « ${p} »: Le fichier existe`); }
+          const [par] = parentEtNom(m.fs, abs);
+          if (!par) { if (!opts.includes("p")) return ko(`mkdir: impossible de créer le répertoire « ${p} »: Aucun fichier ou dossier de ce type`); }
+          else if (!this.peut(par, "w")) return ko(`mkdir: impossible de créer le répertoire « ${p} »: Permission non accordée`);
+          mkdirP(m.fs, abs, this.courant());
+        }
+        return ok();
+      }
+      case "touch": {
+        if (!pos.length) return ko("touch: opérande de fichier manquant");
+        for (const p of pos) { const abs = this.abs(p); if (noeudDe(m.fs, abs)) continue; const [par, nom] = parentEtNom(m.fs, abs); if (!par || par.type !== "d") return ko(`touch: impossible de faire un touch '${p}': Aucun fichier ou dossier de ce type`); if (!this.peut(par, "w")) return ko(`touch: impossible de faire un touch '${p}': Permission non accordée`); par.enfants[nom] = creerNoeud("f", { proprio:this.courant() }); }
+        return ok();
+      }
+      case "cat": {
+        if (!pos.length) return entree !== null ? ok(lignesDe(entree || "\n")) : ok();
+        const res = []; let code = 0;
+        for (const p of pos) { const r = this.lire(p); if (r.err) { res.push({ t:"cat: " + r.err, err:1 }); code = 1; } else if (r.txt) res.push(...lignesDe(r.txt).map(t => ({ t }))); }
+        return { sortie:res, code };
+      }
+      case "head": case "tail": {
+        let n = 10; const i = a.indexOf("-n"); if (i >= 0) n = +a[i + 1]; else { const o = a.find(x => /^-\d+$/.test(x)); if (o) n = +o.slice(1); }
+        const fichiers = a.filter((x, k) => !x.startsWith("-") && a[k - 1] !== "-n");
+        let txt = entree; if (fichiers.length) { const r = this.lire(fichiers[0]); if (r.err) return ko(`${cmd}: ${r.err}`); txt = r.txt; }
+        const l = lignesDe(txt || ""); return ok(cmd === "head" ? l.slice(0, n) : l.slice(-n));
+      }
+      case "wc": {
+        let txt = entree, nom = ""; if (pos.length) { const r = this.lire(pos[0]); if (r.err) return ko("wc: " + r.err); txt = r.txt; nom = " " + pos[0]; }
+        txt = txt || ""; const nl = (txt.match(/\n/g) || []).length, nw = txt.split(/\s+/).filter(Boolean).length, nc = new TextEncoder().encode(txt).length;
+        if (opts === "l") return ok(nl + nom); if (opts === "w") return ok(nw + nom); if (opts === "c") return ok(nc + nom);
+        return ok(`${String(nl).padStart(2)} ${String(nw).padStart(2)} ${String(nc).padStart(3)}${nom}`);
+      }
+      case "grep": {
+        const motif = pos[0]; if (motif === undefined) return ko("Utilisation : grep [OPTION]... MOTIFS [FICHIER]...", 2);
+        const fichiers = pos.slice(1); let src = [];
+        if (fichiers.length) { for (const f of fichiers) { const r = this.lire(f); if (r.err) return ko("grep: " + r.err, 2); src.push(...lignesDe(r.txt).map(t => [f, t])); } } else src = lignesDe(entree || "").map(t => ["", t]);
+        let re; try { re = new RegExp(motif, opts.includes("i") ? "i" : ""); } catch(e) { re = new RegExp(motif.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); }
+        const res = src.map((x, k) => [...x, k + 1]).filter(([, t]) => re.test(t) !== opts.includes("v"));
+        if (opts.includes("c")) return ok(String(res.length));
+        return { sortie: res.map(([f, t, k]) => ({ t: (fichiers.length > 1 ? f + ":" : "") + (opts.includes("n") ? k + ":" : "") + t })), code: res.length ? 0 : 1 };
+      }
+      case "sort": { let txt = entree; if (pos.length) { const r = this.lire(pos[0]); if (r.err) return ko("sort: " + r.err); txt = r.txt; } let l = lignesDe(txt || ""); l = opts.includes("n") ? l.sort((x, y) => parseFloat(x) - parseFloat(y)) : l.sort((x, y) => x.localeCompare(y)); if (opts.includes("r")) l.reverse(); return ok(l); }
+      case "uniq": { let txt = entree; if (pos.length) { const r = this.lire(pos[0]); if (r.err) return ko("uniq: " + r.err); txt = r.txt; } const l = lignesDe(txt || ""), res = []; for (const x of l) { if (res.length && res[res.length - 1][0] === x) res[res.length - 1][1]++; else res.push([x, 1]); } return ok(res.map(([x, n]) => opts.includes("c") ? `${String(n).padStart(7)} ${x}` : x)); }
+      case "rm": {
+        if (!pos.length) return ko("rm: opérande manquant");
+        for (const p of pos) {
+          const abs = this.abs(p), n = noeudDe(m.fs, abs);
+          if (!n) { if (opts.includes("f")) continue; return ko(`rm: impossible de supprimer '${p}': Aucun fichier ou dossier de ce type`); }
+          if (n.type === "d" && !opts.includes("r") && !opts.includes("R")) return ko(`rm: impossible de supprimer '${p}': est un dossier`);
+          const [par, nom] = parentEtNom(m.fs, abs);
+          if (!this.peut(par, "w")) return ko(`rm: impossible de supprimer '${p}': Permission non accordée`);
+          delete par.enfants[nom];
+        }
+        return ok();
+      }
+      case "rmdir": { for (const p of pos) { const n = this.n(p); if (!n) return ko(`rmdir: impossible de supprimer '${p}': Aucun fichier ou dossier de ce type`); if (n.type !== "d") return ko(`rmdir: impossible de supprimer '${p}': N'est pas un dossier`); if (Object.keys(n.enfants).length) return ko(`rmdir: impossible de supprimer '${p}': Le dossier n'est pas vide`); const [par, nom] = parentEtNom(m.fs, this.abs(p)); delete par.enfants[nom]; } return ok(); }
+      case "mv": case "cp": {
+        if (pos.length < 2) return ko(`${cmd}: opérande de fichier cible manquant après '${pos[0] || ""}'`);
+        const dest = pos[pos.length - 1], srcs = pos.slice(0, -1);
+        for (const s of srcs) {
+          const sa = this.abs(s), sn = noeudDe(m.fs, sa);
+          if (!sn) return ko(`${cmd}: impossible d'évaluer '${s}': Aucun fichier ou dossier de ce type`);
+          if (cmd === "cp" && sn.type === "d" && !opts.includes("r") && !opts.includes("R")) return ko(`cp: -r non spécifié ; omission du répertoire '${s}'`);
+          let da = this.abs(dest); const dn = noeudDe(m.fs, da);
+          if (dn && dn.type === "d") da = da + "/" + decouper(sa).pop();
+          const [dp, dnom] = parentEtNom(m.fs, da);
+          if (!dp) return ko(`${cmd}: impossible de créer '${dest}': Aucun fichier ou dossier de ce type`);
+          if (!this.peut(dp, "w")) return ko(`${cmd}: impossible de créer '${dest}': Permission non accordée`);
+          if (cmd === "cp" && sn.type === "f" && !this.peut(sn, "r")) return ko(`cp: impossible d'ouvrir '${s}' en lecture: Permission non accordée`);
+          dp.enfants[dnom] = cmd === "cp" ? { ...cloner(sn), proprio:this.courant() } : sn;
+          if (cmd === "mv") { const [sp, snom] = parentEtNom(m.fs, sa); if (sp !== dp || snom !== dnom) delete sp.enfants[snom]; }
+        }
+        return ok();
+      }
+      case "chmod": {
+        const [modeTxt, ...fs] = a.filter(x => x !== "-R");
+        if (!fs.length) return ko("chmod: opérande manquant");
+        for (const p of fs) {
+          const n = this.n(p); if (!n) return ko(`chmod: impossible d'accéder à '${p}': Aucun fichier ou dossier de ce type`);
+          if (n.proprio !== m.util && m.util !== "root") return ko(`chmod: modification des droits de '${p}': Opération non permise`);
+          const nm = appliquerChmod(n.mode, modeTxt); if (nm === null) return ko(`chmod: mode incorrect : « ${modeTxt} »`);
+          n.mode = nm;
+        }
+        return ok();
+      }
+      case "chown": {
+        if (m.util !== "root") return ko(`chown: modification du propriétaire de '${pos[1] || ""}': Opération non permise`);
+        const [qui, ...fs] = pos; const [u, g] = qui.split(":");
+        for (const p of fs) { const n = this.n(p); if (!n) return ko(`chown: impossible d'accéder à '${p}': Aucun fichier ou dossier de ce type`); const app = x => { if (u) x.proprio = u; if (g) x.groupe = g; if (opts.includes("R") && x.type === "d") Object.values(x.enfants).forEach(app); }; app(n); }
+        return ok();
+      }
+      case "sudo": {
+        if (!a.length) return ko("usage: sudo commande");
+        if (!m.sudo || !m.groupes.includes("sudo")) return ko(`${m.util} n'est pas dans le fichier sudoers. Cet incident sera signalé.`);
+        const avant = m.util, gr = m.groupes; m.util = "root"; m.groupes = ["root"];
+        let r; try { r = a[0] === "su" || (a[0] === "-i") ? (() => { this.pile.push({ m, util:avant, groupes:gr, sudoShell:true }); return { sortie:[], code:0, garder:true }; })() : this.commande(a, entree, fond); } finally { if (!r?.garder) { m.util = avant; m.groupes = gr; } }
+        return r;
+      }
+      case "export": { for (const x of a) { const [n, ...v] = x.split("="); if (v.length) m.env[n] = v.join("="); else m.env[n] = m.env[n] ?? ""; } return ok(); }
+      case "unset": { a.forEach(n => delete m.env[n]); return ok(); }
+      case "env": case "printenv": { if (cmd === "printenv" && pos.length) return m.env[pos[0]] !== undefined ? ok(m.env[pos[0]]) : { sortie:[], code:1 }; return ok(Object.entries(m.env).map(([k, v]) => `${k}=${v}`)); }
+      case "which": case "type": return pos[0] && (CMDS.has(pos[0])) ? ok(`/usr/bin/${pos[0]}`) : { sortie:[], code:1 };
+      case "man": case "help": return ok(pos[0] ? `${pos[0]} — ${MANS[pos[0]] || "pas de page de manuel dans ce terminal simulé"}` : "Quelle page de manuel voulez-vous ?");
+      case "nano": case "vim": case "vi": case "code": return ko(`${cmd} : pas d'éditeur dans ce terminal simulé. Pour écrire dans un fichier : echo "texte" > ${pos[0] || "fichier"}`);
+      case "exit": case "logout": {
+        const p = this.pile.pop(); if (!p) return ok("(tu es déjà sur ta machine : rien à quitter)");
+        if (p.sudoShell) { p.m.util = p.util; p.m.groupes = p.groupes; return ok("exit"); }
+        this.m = p.m; return ok("logout", `Connection to ${p.vers} closed.`);
+      }
+      case "ssh": return this.ssh(a);
+      case "ssh-keygen": {
+        const ssh = mkdirP(m.fs, m.home + "/.ssh", m.util); ssh.mode = 0o700;
+        const type = a[a.indexOf("-t") + 1] && a.includes("-t") ? a[a.indexOf("-t") + 1] : "ed25519";
+        const nom = `id_${type}`;
+        if (ssh.enfants[nom]) return ok(`${m.home}/.ssh/${nom} existe déjà.`);
+        const pub = `ssh-${type} AAAAC3NzaC1lZDI1NTE5AAAAI${Math.random().toString(36).slice(2, 12)} ${m.util}@${m.nom}`;
+        ssh.enfants[nom] = creerNoeud("f", { contenu:"-----BEGIN OPENSSH PRIVATE KEY-----\n(secret : ne jamais la partager)\n-----END OPENSSH PRIVATE KEY-----\n", mode:0o600, proprio:m.util });
+        ssh.enfants[nom + ".pub"] = creerNoeud("f", { contenu:pub + "\n", mode:0o644, proprio:m.util });
+        return ok(`Generating public/private ${type} key pair.`, `Your identification has been saved in ${m.home}/.ssh/${nom}`, `Your public key has been saved in ${m.home}/.ssh/${nom}.pub`, "The key fingerprint is:", `SHA256:${btoa(pub).slice(10, 53)} ${m.util}@${m.nom}`);
+      }
+      case "ssh-copy-id": {
+        const cible = pos[0]; if (!cible) return ko("Usage: ssh-copy-id [-i identity_file] [user@]machine");
+        const [u, hte] = cible.includes("@") ? cible.split("@") : [m.util, cible];
+        const dist = this.machines[hte]; if (!dist) return ko(`ssh: Could not resolve hostname ${hte}: Name or service not known`, 255);
+        const pubN = Object.entries(noeudDe(m.fs, m.home + "/.ssh")?.enfants || {}).find(([k]) => k.endsWith(".pub"));
+        if (!pubN) return ko("/usr/bin/ssh-copy-id: ERROR: No identities found");
+        const home = u === "root" ? "/root" : "/home/" + u;
+        const d = mkdirP(dist.fs, home + "/.ssh", u); d.mode = 0o700;
+        const ak = d.enfants.authorized_keys || (d.enfants.authorized_keys = creerNoeud("f", { contenu:"", mode:0o600, proprio:u }));
+        if (!ak.contenu.includes(pubN[1].contenu.trim())) ak.contenu += pubN[1].contenu;
+        return ok(`${u}@${hte}'s password: `, "", "Number of key(s) added: 1", "", `Now try logging into the machine, with:   "ssh '${u}@${hte}'"`);
+      }
+      case "ps": {
+        const ps = m.processus;
+        if (opts.includes("a") || opts.includes("e")) return ok("USER         PID %CPU %MEM COMMAND", ...ps.map(p => `${(p.user || "root").padEnd(10)} ${String(p.pid).padStart(5)}  ${(p.cpu ?? 0.0).toFixed(1)}  ${(p.mem ?? 0.1).toFixed(1)} ${p.cmd}`));
+        return ok("    PID TTY          TIME CMD", "   1234 pts/0    00:00:00 bash", ...ps.filter(p => (p.user || "root") === m.util).map(p => `${String(p.pid).padStart(7)} pts/0    00:00:00 ${p.cmd.split(" ")[0]}`), "   1300 pts/0    00:00:00 ps");
+      }
+      case "kill": case "pkill": {
+        const cible = pos[0]; if (!cible) return ko(`${cmd}: usage: ${cmd} [-s sigspec | -n signum | -sigspec] pid`);
+        const i = m.processus.findIndex(p => cmd === "kill" ? String(p.pid) === cible : p.cmd.includes(cible));
+        if (i < 0) return ko(cmd === "kill" ? `bash: kill: (${cible}) - Aucun processus de ce type` : "", 1);
+        if ((m.processus[i].user || "root") !== m.util && m.util !== "root") return ko(`bash: kill: (${cible}) - Opération non permise`);
+        m.processus.splice(i, 1); return ok();
+      }
+      case "sleep": { if (fond) { const pid = 2000 + m.processus.length; m.processus.push({ pid, user:m.util, cmd:"sleep " + (pos[0] || "1") }); return ok(`[1] ${pid}`); } return ok(); }
+      case "systemctl": return this.systemctl(pos);
+      case "git": return this.git(a);
+      case "curl": case "wget": case "dig": case "nslookup": case "host": case "ping": case "docker": case "nginx": case "certbot": case "npm": case "node": case "apt": case "apt-get": case "ip": case "ss": case "netstat": case "journalctl": case "sftp": case "scp": case "top": case "htop": case "free": case "df": case "du":
+        return ko(`${cmd} : cette commande n'est pas simulée dans cet exercice.`, 127);
+      default:
+        if (cmd.startsWith("./") || cmd.startsWith("/")) { const n = this.n(cmd); if (!n) return ko(`bash: ${cmd}: Aucun fichier ou dossier de ce type`, 127); if (n.type === "d") return ko(`bash: ${cmd}: est un dossier`, 126); if (!this.peut(n, "x")) return ko(`bash: ${cmd}: Permission non accordée`, 126); const echo = n.contenu.split("\n").filter(l => /^\s*echo /.test(l)).map(l => l.replace(/^\s*echo\s+/, "").replace(/^["']|["']$/g, "")); return ok(echo.length ? echo : []); }
+        return ko(`${cmd} : commande introuvable`, 127);
+    }
+  }
+  effet(e){
+    const m = e.machine ? this.machines[e.machine] : this.m; if (!m) return;
+    const abs = p => p.startsWith("/") ? normChemin(p) : normChemin((p.startsWith("~") ? m.home + p.slice(1) : m === this.m ? m.cwd + "/" + p : m.home + "/" + p));
+    if (e.ecrire) for (const [p, c] of Object.entries(e.ecrire)) { const a = abs(p); mkdirP(m.fs, a.replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, a, lignes(c) + "\n", m.util); }
+    if (e.supprimer) for (const p of e.supprimer) { const [par, nom] = parentEtNom(m.fs, abs(p)); if (par) delete par.enfants[nom]; }
+    if (e.service) for (const [n, v] of Object.entries(e.service)) m.services[n] = { ...(m.services[n] || {}), ...v };
+    if (e.processus) m.processus.push(...cloner(e.processus));
+    if (e.env) Object.assign(m.env, e.env);
+  }
+  ssh(a){
+    const cible = a.filter(x => !x.startsWith("-") && !/^\d+$/.test(x))[0]; if (!cible) return { sortie:[{ t:"usage: ssh [-p port] [user@]hostname", err:1 }], code:255 };
+    const [u, hte] = cible.includes("@") ? cible.split("@") : [this.m.util, cible];
+    const dist = this.machines[hte] || Object.values(this.machines).find(x => x.ip === hte);
+    if (!dist) return { sortie:[{ t:`ssh: Could not resolve hostname ${hte}: Name or service not known`, err:1 }], code:255 };
+    if (u !== dist.util) return { sortie:[{ t:`${u}@${hte}: Permission denied (publickey).`, err:1 }], code:255 };
+    const pubs = Object.entries(noeudDe(this.m.fs, this.m.home + "/.ssh")?.enfants || {}).filter(([k]) => k.endsWith(".pub")).map(([, v]) => v.contenu.trim());
+    const ak = noeudDe(dist.fs, dist.home + "/.ssh/authorized_keys")?.contenu || "";
+    const parCle = pubs.some(p => ak.includes(p));
+    const lignesOut = [];
+    if (!this.connus) this.connus = new Set();
+    if (!this.connus.has(hte)) { this.connus.add(hte); lignesOut.push(`The authenticity of host '${hte}' can't be established.`, "ED25519 key fingerprint is SHA256:Fz3k9…(empreinte du serveur).", "Are you sure you want to continue connecting (yes/no)? yes", `Warning: Permanently added '${hte}' to the list of known hosts.`); }
+    if (!parCle) { if (dist.motDePasse === false) return { sortie:[...lignesOut.map(t => ({ t })), { t:`${u}@${hte}: Permission denied (publickey).`, err:1 }], code:255 }; lignesOut.push(`${u}@${hte}'s password: (mot de passe tapé, invisible)`); }
+    this.pile.push({ m:this.m, vers:hte });
+    this.m = dist;
+    if (a.length > a.indexOf(cible) + 1) { const reste = a.slice(a.indexOf(cible) + 1).join(" "); const out = this.executer(reste); const p = this.pile.pop(); this.m = p.m; return { sortie:[...lignesOut.map(t => ({ t })), ...out], code:0 }; }
+    lignesOut.push(`Welcome to Ubuntu 24.04 LTS (${hte})`, "");
+    return { sortie: lignesOut.map(t => ({ t })), code:0 };
+  }
+  systemctl(pos){
+    const [action, nom] = pos; const m = this.m;
+    const s = nom && (m.services[nom] || m.services[nom.replace(/\.service$/, "")]);
+    if (action === "list-units") return { sortie: Object.entries(m.services).map(([n, v]) => ({ t:`${(n + ".service").padEnd(24)} loaded ${v.actif ? "active   running" : "inactive dead   "}` })), code:0 };
+    if (!s) return { sortie:[{ t:`Unit ${nom}.service could not be found.`, err:1 }], code:4 };
+    if (action === "status") return { sortie:[`● ${nom}.service - ${s.description || nom}`, `     Loaded: loaded (/etc/systemd/system/${nom}.service; ${s.enable ? "enabled" : "disabled"})`, `     Active: ${s.actif ? "active (running)" : "inactive (dead)"}`].map(t => ({ t, cls: /Active: active/.test(t) ? "ok" : "" })), code: s.actif ? 0 : 3 };
+    if (["start", "stop", "restart", "enable", "disable", "reload"].includes(action) && m.util !== "root") return { sortie:[{ t:"Failed to " + action + " " + nom + ".service: Access denied (essaie avec sudo)", err:1 }], code:1 };
+    if (action === "start" || action === "restart" || action === "reload") s.actif = true;
+    if (action === "stop") s.actif = false;
+    if (action === "enable") s.enable = true;
+    if (action === "disable") s.enable = false;
+    if (action === "is-active") return { sortie:[{ t: s.actif ? "active" : "inactive" }], code: s.actif ? 0 : 3 };
+    return { sortie: action === "enable" ? [{ t:`Created symlink /etc/systemd/system/multi-user.target.wants/${nom}.service → /etc/systemd/system/${nom}.service.` }] : [], code:0 };
+  }
+  /* ---- git ---- */
+  git(a){
+    const m = this.m, [sous, ...r] = a;
+    const ok = (...l) => ({ sortie:l.flat().map(t => typeof t === "string" ? { t } : t), code:0 });
+    const ko = (t, code = 1) => ({ sortie:lignes(t).split("\n").map(x => ({ t:x, err:1 })), code });
+    if (!sous) return ok("usage: git <commande> [<args>]");
+    if (sous === "--version" || sous === "version") return ok("git version 2.43.0");
+    if (sous === "config") { m.gitConfig = m.gitConfig || {}; const k = r.filter(x => !x.startsWith("--")); if (k.length >= 2) { m.gitConfig[k[0]] = k.slice(1).join(" "); return ok(); } return k[0] && m.gitConfig[k[0]] ? ok(m.gitConfig[k[0]]) : { sortie:[], code:1 }; }
+    if (sous === "init") {
+      const dir = r[0] && !r[0].startsWith("-") ? this.abs(r[0]) : m.cwd;
+      const n = mkdirP(m.fs, dir, m.util); m.gitRepos = m.gitRepos || {};
+      if (m.gitRepos[dir]) return ok(`Dépôt Git existant réinitialisé dans ${dir}/.git/`);
+      n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
+      m.gitRepos[dir] = { dir, commits:{}, branches:{}, head:"main", index:{}, ordre:[], remotes:{} };
+      return ok(`Dépôt Git vide initialisé dans ${dir}/.git/`);
+    }
+    if (sous === "clone") {
+      const url = r.find(x => !x.startsWith("-")); const src = this.remotes[url];
+      if (!src) return ko(`fatal: le dépôt '${url}' n'existe pas`, 128);
+      const nom = r.filter(x => !x.startsWith("-"))[1] || url.replace(/\.git$/, "").split(/[/:]/).pop();
+      const dir = this.abs(nom); if (noeudDe(m.fs, dir)) return ko(`fatal: le chemin de destination '${nom}' existe déjà et n'est pas un répertoire vide.`, 128);
+      const n = mkdirP(m.fs, dir, m.util); n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
+      const repo = { dir, commits:cloner(src.commits), branches:{ ...src.branches }, head:src.head || "main", index:{}, ordre:Object.keys(src.commits), remotes:{ origin:url }, distant:{} };
+      for (const [b, c] of Object.entries(src.branches)) repo.distant["origin/" + b] = c;
+      m.gitRepos = m.gitRepos || {}; m.gitRepos[dir] = repo;
+      this.extraire(repo, repo.branches[repo.head]);
+      return ok(`Clonage dans '${nom}'...`, "remote: Enumerating objects: done.", "Réception d'objets: 100%, fait.");
+    }
+    const repo = this.repo();
+    if (!repo) return ko("fatal: ni ceci ni aucun de ses répertoires parents n'est un dépôt git : .git", 128);
+    const dirN = noeudDe(m.fs, repo.dir);
+    const travail = () => gitFichiersTravail(m.fs, dirN);
+    const headC = () => repo.branches[repo.head] ? repo.commits[repo.branches[repo.head]] : null;
+    const arbreHead = () => headC()?.arbre || {};
+    const rel = p => { const abs = this.abs(p); return abs === repo.dir ? "" : abs.slice(repo.dir.length + 1); };
+    switch (sous) {
+      case "status": {
+        const t = travail(), idx = repo.index, hd = arbreHead();
+        const prets = Object.keys({ ...idx, ...hd }).filter(f => idx[f] !== hd[f]).sort();
+        const modifies = Object.keys(idx).filter(f => f in t && t[f] !== idx[f] || !(f in t)).sort();
+        const nonSuivis = Object.keys(t).filter(f => !(f in idx)).sort();
+        const out = [`Sur la branche ${repo.head}`];
+        if (!headC()) out.push("", "Aucun commit");
+        const dist = repo.distant?.["origin/" + repo.head];
+        if (dist && headC()) { const av = this.compter(repo, repo.branches[repo.head], dist), ar = this.compter(repo, dist, repo.branches[repo.head]); out.push(av && !ar ? `Votre branche est en avance sur 'origin/${repo.head}' de ${av} commit${av > 1 ? "s" : ""}.` : ar && !av ? `Votre branche est en retard sur 'origin/${repo.head}' de ${ar} commit${ar > 1 ? "s" : ""}.` : !av && !ar ? `Votre branche est à jour avec 'origin/${repo.head}'.` : `Votre branche et 'origin/${repo.head}' ont divergé.`); }
+        if (prets.length) out.push("", "Modifications qui seront validées :", ...prets.map(f => ({ t:`        ${!(f in hd) ? "nouveau fichier :" : !(f in idx) ? "supprimé :      " : "modifié :       "} ${f}`, cls:"ok" })));
+        if (modifies.length) out.push("", "Modifications qui ne seront pas validées :", "  (utilisez \"git add <fichier>...\" pour mettre à jour ce qui sera validé)", ...modifies.map(f => ({ t:`        ${f in t ? "modifié :" : "supprimé :"}        ${f}`, cls:"ko" })));
+        if (nonSuivis.length) out.push("", "Fichiers non suivis:", "  (utilisez \"git add <fichier>...\" pour inclure dans ce qui sera validé)", ...nonSuivis.map(f => ({ t:`        ${f}`, cls:"ko" })));
+        if (!prets.length && !modifies.length && !nonSuivis.length) out.push(headC() ? "rien à valider, la copie de travail est propre" : "rien à valider (créez/copiez des fichiers et utilisez \"git add\" pour les suivre)");
+        return ok(out);
+      }
+      case "add": {
+        const t = travail(); const cibles = r.filter(x => !x.startsWith("-"));
+        if (!cibles.length) return ko("Rien de spécifié, rien n'a été ajouté.");
+        for (const c of cibles) {
+          const p = c === "." || c === "-A" ? "" : rel(c);
+          const touches = Object.keys({ ...t, ...repo.index }).filter(f => !p || f === p || f.startsWith(p + "/"));
+          if (!touches.length) return ko(`fatal: le chemin '${c}' ne correspond à aucun fichier`, 128);
+          touches.forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; });
+        }
+        return ok();
+      }
+      case "rm": { const f = rel(r.find(x => !x.startsWith("-"))); delete repo.index[f]; if (!r.includes("--cached")) { const [p, nom] = parentEtNom(m.fs, repo.dir + "/" + f); if (p) delete p.enfants[nom]; } return ok(`rm '${f}'`); }
+      case "commit": {
+        let msg = null; const i = r.findIndex(x => x === "-m" || x === "-am" || x === "-a"); if (r.includes("-m")) msg = r[r.indexOf("-m") + 1]; if (r.includes("-am")) msg = r[r.indexOf("-am") + 1];
+        if (r.includes("-a") || r.includes("-am")) { const t = travail(); Object.keys(repo.index).forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; }); }
+        if (msg === null || msg === undefined) return ko("Ce terminal n'ouvre pas d'éditeur : donne le message avec git commit -m \"message\"");
+        if (repo.fusion) { const id = this.creerCommit(repo, msg, repo.index, [repo.branches[repo.head], repo.fusion]); repo.fusion = null; return ok(`[${repo.head} ${id}] ${msg}`); }
+        if (JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(arbreHead()).sort())) return ko(`Sur la branche ${repo.head}\nrien à valider, la copie de travail est propre`);
+        const avant = arbreHead(); const id = this.creerCommit(repo, msg, repo.index);
+        const nb = Object.keys({ ...avant, ...repo.index }).filter(f => avant[f] !== repo.index[f]).length;
+        return ok(`[${repo.head}${Object.keys(repo.commits).length === 1 ? " (commit racine)" : ""} ${id}] ${msg}`, ` ${nb} fichier${nb > 1 ? "s" : ""} modifié${nb > 1 ? "s" : ""}`);
+      }
+      case "log": {
+        const debut = repo.branches[repo.head]; if (!debut) return ko(`fatal: votre branche actuelle '${repo.head}' ne contient encore aucun commit`, 128);
+        const vus = [], pile = [debut]; while (pile.length) { const c = pile.shift(); if (!c || vus.includes(c)) continue; vus.push(c); pile.push(...repo.commits[c].parents); }
+        vus.sort((x, y) => repo.commits[y].n - repo.commits[x].n);
+        const deco = id => { const b = Object.entries(repo.branches).filter(([, c]) => c === id).map(([n]) => n === repo.head ? `HEAD -> ${n}` : n); const d = Object.entries(repo.distant || {}).filter(([, c]) => c === id).map(([n]) => n); const all = [...b, ...d]; return all.length ? ` (${all.join(", ")})` : ""; };
+        if (r.some(x => x.startsWith("--oneline"))) return ok(vus.map(id => ({ t:`${id}${deco(id)} ${repo.commits[id].message}`, cls:"git" })));
+        return ok(vus.flatMap(id => [{ t:`commit ${id}${deco(id)}`, cls:"git" }, `Author: ${m.gitConfig?.["user.name"] || m.util} <${m.gitConfig?.["user.email"] || m.util + "@example.com"}>`, "", `    ${repo.commits[id].message}`, ""]));
+      }
+      case "branch": {
+        const noms = r.filter(x => !x.startsWith("-"));
+        if (r.includes("-d") || r.includes("-D")) { const b = noms[0]; if (!repo.branches[b]) return ko(`error: branche '${b}' non trouvée.`); if (b === repo.head) return ko(`error: impossible de supprimer la branche '${b}' extraite`); delete repo.branches[b]; return ok(`Branche ${b} supprimée.`); }
+        if (!noms.length) return ok(Object.keys(repo.branches).sort().map(b => ({ t:(b === repo.head ? "* " : "  ") + b, cls: b === repo.head ? "ok" : "" })), ...(r.includes("-a") ? Object.keys(repo.distant || {}).map(d => `  remotes/${d}`) : []));
+        if (!repo.branches[repo.head]) return ko(`fatal: nom d'objet invalide : '${repo.head}'.`, 128);
+        if (repo.branches[noms[0]]) return ko(`fatal: une branche nommée '${noms[0]}' existe déjà.`, 128);
+        repo.branches[noms[0]] = repo.branches[repo.head]; return ok();
+      }
+      case "checkout": case "switch": {
+        const creer = r.includes("-b") || r.includes("-c"); const nom = r.filter(x => !x.startsWith("-"))[0];
+        if (!nom) return ko("fatal: nom de branche manquant");
+        if (creer) { if (repo.branches[nom]) return ko(`fatal: une branche nommée '${nom}' existe déjà`, 128); if (repo.branches[repo.head]) repo.branches[nom] = repo.branches[repo.head]; repo.head = nom; return ok(`Basculement sur la nouvelle branche '${nom}'`); }
+        if (!repo.branches[nom]) { if (repo.distant?.["origin/" + nom]) { repo.branches[nom] = repo.distant["origin/" + nom]; } else return ko(`error: le chemin spécifié '${nom}' ne correspond à aucun fichier connu de git`); }
+        const t = travail(); if (Object.keys(repo.index).some(f => t[f] !== repo.index[f]) || JSON.stringify(repo.index) !== JSON.stringify(arbreHead()) && Object.keys(repo.index).some(f => repo.index[f] !== arbreHead()[f])) return ko("error: Vos modifications locales seraient écrasées par l'extraction.\nVeuillez valider ou remiser vos modifications avant de basculer de branche.");
+        repo.head = nom; this.extraire(repo, repo.branches[nom]);
+        return ok(`Basculement sur la branche '${nom}'`);
+      }
+      case "merge": {
+        const b = r.filter(x => !x.startsWith("-"))[0]; const cible = repo.branches[b] || repo.distant?.[b];
+        if (!cible) return ko(`merge: ${b} - pas une chose que l'on peut fusionner`);
+        const ici = repo.branches[repo.head];
+        if (ici === cible || this.ancetre(repo, cible, ici)) return ok("Déjà à jour.");
+        if (this.ancetre(repo, ici, cible) && !r.includes("--no-ff")) { repo.branches[repo.head] = cible; this.extraire(repo, cible); return ok(`Mise à jour ${ici}..${cible}`, "Avance rapide"); }
+        const base = this.baseCommune(repo, ici, cible); const A = repo.commits[ici].arbre, B = repo.commits[cible].arbre, O = base ? repo.commits[base].arbre : {};
+        const res = {}, conflits = [];
+        for (const f of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(O)])) {
+          if (A[f] === B[f]) { if (A[f] !== undefined) res[f] = A[f]; }
+          else if (A[f] === O[f]) { if (B[f] !== undefined) res[f] = B[f]; }
+          else if (B[f] === O[f]) { if (A[f] !== undefined) res[f] = A[f]; }
+          else { conflits.push(f); res[f] = `<<<<<<< HEAD\n${A[f] || ""}=======\n${B[f] || ""}>>>>>>> ${b}\n`; }
+        }
+        for (const [f, c] of Object.entries(res)) { mkdirP(m.fs, (repo.dir + "/" + f).replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, repo.dir + "/" + f, c, m.util); }
+        if (conflits.length) { repo.fusion = cible; Object.assign(repo.index, Object.fromEntries(Object.entries(res).filter(([f]) => !conflits.includes(f)))); return { sortie:[...conflits.map(f => ({ t:`CONFLIT (contenu) : Conflit de fusion dans ${f}`, err:1 })), { t:"La fusion automatique a échoué ; réglez les conflits et validez le résultat.", err:1 }], code:1 }; }
+        repo.index = { ...res }; const id = this.creerCommit(repo, `Merge branch '${b}'`, res, [ici, cible]);
+        return ok(`Merge made by the 'ort' strategy. (${id})`);
+      }
+      case "remote": {
+        if (r[0] === "add") { repo.remotes[r[1]] = r[2]; if (!this.remotes[r[2]]) this.remotes[r[2]] = { commits:{}, branches:{}, head:"main" }; return ok(); }
+        if (r[0] === "-v") return ok(Object.entries(repo.remotes).flatMap(([n, u]) => [`${n}\t${u} (fetch)`, `${n}\t${u} (push)`]));
+        return ok(Object.keys(repo.remotes));
+      }
+      case "push": {
+        const noms = r.filter(x => !x.startsWith("-")); const nomR = noms[0] || "origin", br = noms[1] || repo.head;
+        const url = repo.remotes[nomR]; if (!url) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git`, 128);
+        const d = this.remotes[url] || (this.remotes[url] = { commits:{}, branches:{}, head:"main" });
+        const local = repo.branches[br]; if (!local) return ko(`error: la spécification de référence '${br}' ne correspond à aucune`);
+        const distant = d.branches[br];
+        if (distant && distant !== local && !this.ancetre(repo, distant, local)) return ko(`! [rejected]        ${br} -> ${br} (fetch first)\nerror: impossible de pousser des références vers '${url}'\nastuce: Les mises à jour ont été rejetées car la branche distante contient du travail\nastuce: que vous n'avez pas en local. Faites d'abord git pull.`);
+        Object.assign(d.commits, cloner(repo.commits)); d.branches[br] = local;
+        repo.distant = repo.distant || {}; repo.distant[nomR + "/" + br] = local;
+        if (d.hook) this.effet(d.hook);
+        return ok(`To ${url}`, `   ${(distant || "0000000")}..${local}  ${br} -> ${br}`);
+      }
+      case "fetch": case "pull": {
+        const nomR = r.filter(x => !x.startsWith("-"))[0] || "origin", url = repo.remotes[nomR]; const d = url && this.remotes[url];
+        if (!d) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git`, 128);
+        for (const [id, c] of Object.entries(d.commits)) if (!repo.commits[id]) { repo.commits[id] = cloner(c); repo.ordre.push(id); }
+        repo.distant = repo.distant || {}; for (const [b, c] of Object.entries(d.branches)) repo.distant[nomR + "/" + b] = c;
+        if (sous === "fetch") return ok(`Depuis ${url}`);
+        return this.git(["merge", nomR + "/" + repo.head]);
+      }
+      case "diff": { const t = travail(); const f = Object.keys(t).filter(x => x in repo.index && t[x] !== repo.index[x]); return ok(f.flatMap(x => [{ t:`diff --git a/${x} b/${x}`, cls:"git" }, ...diffLignes(repo.index[x], t[x])])); }
+      case "show": case "reset": case "stash": case "rebase": case "restore": return ko(`git ${sous} : non simulé dans ce terminal.`);
+      default: return ko(`git : '${sous}' n'est pas une commande git. Voir 'git --help'.`);
+    }
+  }
+  extraire(repo, id){
+    const dirN = noeudDe(this.m.fs, repo.dir);
+    for (const k of Object.keys(dirN.enfants)) if (k !== ".git") delete dirN.enfants[k];
+    const arbre = id ? repo.commits[id].arbre : {};
+    for (const [f, c] of Object.entries(arbre)) { mkdirP(this.m.fs, (repo.dir + "/" + f).replace(/\/[^/]+$/, ""), this.m.util); ecrireFichier(this.m.fs, repo.dir + "/" + f, c, this.m.util); }
+    repo.index = { ...arbre };
+  }
+  ancetres(repo, id){ const vus = new Set(), pile = [id]; while (pile.length) { const c = pile.pop(); if (!c || vus.has(c)) continue; vus.add(c); pile.push(...(repo.commits[c]?.parents || [])); } return vus; }
+  ancetre(repo, a, b){ return this.ancetres(repo, b).has(a); }
+  baseCommune(repo, a, b){ const A = this.ancetres(repo, a); return [...this.ancetres(repo, b)].filter(x => A.has(x)).sort((x, y) => repo.commits[y].n - repo.commits[x].n)[0]; }
+  compter(repo, a, b){ const B = this.ancetres(repo, b); return [...this.ancetres(repo, a)].filter(x => !B.has(x)).length; }
+}
+function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
+const CMDS = new Set("pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
+const MANS = { ls:"lister le contenu d'un dossier (-l : détails, -a : fichiers cachés)", cd:"changer de dossier courant", pwd:"afficher le dossier courant", mkdir:"créer un dossier (-p : avec les parents)", touch:"créer un fichier vide", cat:"afficher le contenu d'un fichier", rm:"supprimer (-r : un dossier et son contenu)", mv:"déplacer ou renommer", cp:"copier (-r : un dossier)", chmod:"changer les permissions", chown:"changer le propriétaire", grep:"chercher un motif dans du texte", echo:"afficher du texte", sudo:"exécuter une commande en tant que root", ssh:"se connecter à une machine distante", git:"gestion de versions", ps:"lister les processus", kill:"envoyer un signal (arrêter) un processus", systemctl:"piloter les services systemd", wc:"compter lignes (-l), mots (-w), octets (-c)", head:"début d'un fichier (-n N)", tail:"fin d'un fichier (-n N)", sort:"trier les lignes", uniq:"fusionner les lignes identiques consécutives", export:"définir une variable d'environnement" };
+function appliquerChmod(mode, txt){
+  if (/^[0-7]{3,4}$/.test(txt)) return parseInt(txt.slice(-3), 8);
+  let m = mode;
+  for (const part of txt.split(",")) {
+    const r = part.match(/^([ugoa]*)([+\-=])([rwx]*)$/); if (!r) return null;
+    const qui = (r[1] || "a").replace("a", "ugo"); let bits = 0;
+    for (const d of r[3]) bits |= { r:4, w:2, x:1 }[d];
+    for (const q of qui) { const sh = { u:6, g:3, o:0 }[q]; if (r[2] === "+") m |= bits << sh; else if (r[2] === "-") m &= ~(bits << sh); else m = (m & ~(7 << sh)) | (bits << sh); }
+  }
+  return m;
+}
+function ligneLs(n, nom, humain){
+  const t = n.type === "d" ? "d" : "-";
+  const p = symboliqueDe(bitsDe(n.mode.toString(8)));
+  const taille = n.type === "d" ? 4096 : new TextEncoder().encode(n.contenu || "").length;
+  return `${t}${p} ${n.type === "d" ? 2 : 1} ${n.proprio.padEnd(6)} ${n.groupe.padEnd(6)} ${String(humain && taille >= 1024 ? (taille / 1024).toFixed(1) + "K" : taille).padStart(5)} ${n.date} ${nom}`;
+}
+
+/* ---- vérification d'un objectif ---- */
+/* { "cwd": "/home/eleve/x" } { "existe": "chemin", "type": "d"|"f" } { "absent": "chemin" } { "contenu": "chemin", "contient": "…" | "egal": "…" }
+   { "mode": "chemin", "valeur": "750" } { "proprio": "chemin", "valeur": "www-data", "groupe": "…" } { "commande": "regex" } { "sortie": "regex" }
+   { "env": "NOM", "valeur": "…" } { "hote": "serveur" } { "utilisateur": "root" } { "processusAbsent": "texte" } { "service": "nom", "actif": true, "enable": true }
+   { "git": "commits", "min": 2 } { "git": "branche", "nom": "feature" } { "git": "head", "nom": "main" } { "git": "propre" } { "git": "suivi", "fichier": "x" }
+   { "git": "pousse", "branche": "main" } { "git": "fusion" } (un commit de fusion existe) ; "machine": "serveur" : vérifie sur une autre machine */
+function objectifAtteint(t, o){
+  const m = o.machine ? t.machines[o.machine] : o.cwd !== undefined ? t.m : t.machines[t.depart];   // par défaut : la machine de départ
+  if (!m) return false;
+  const abs = p => p.startsWith("/") ? normChemin(p) : p.startsWith("~") ? normChemin(m.home + p.slice(1)) : normChemin(m.home + "/" + p);
+  const n = p => noeudDe(m.fs, abs(p));
+  if (o.cwd !== undefined) return t.m === m && m.cwd === abs(o.cwd);
+  if (o.existe !== undefined) { const x = n(o.existe); return !!x && (!o.type || x.type === o.type); }
+  if (o.absent !== undefined) return !n(o.absent);
+  if (o.contenu !== undefined) { const x = n(o.contenu); if (!x || x.type !== "f") return false; if (o.egal !== undefined) return x.contenu.replace(/\n$/, "") === lignes(o.egal); return new RegExp(o.contient).test(x.contenu); }
+  if (o.mode !== undefined) { const x = n(o.mode); return !!x && x.mode.toString(8).padStart(3, "0") === String(o.valeur); }
+  if (o.proprio !== undefined) { const x = n(o.proprio); return !!x && (!o.valeur || x.proprio === o.valeur) && (!o.groupe || x.groupe === o.groupe); }
+  if (o.commande !== undefined) return t.commandes.some(c => new RegExp(o.commande).test(c));
+  if (o.sortie !== undefined) return t.sorties.some(s => new RegExp(o.sortie).test(s));
+  if (o.env !== undefined) return m.env[o.env] !== undefined && (o.valeur === undefined || m.env[o.env] === o.valeur);
+  if (o.hote !== undefined) return t.m.nom === o.hote;
+  if (o.utilisateur !== undefined) return t.m.util === o.utilisateur;
+  if (o.processusAbsent !== undefined) return !m.processus.some(p => p.cmd.includes(o.processusAbsent));
+  if (o.service !== undefined) { const s = m.services[o.service]; return !!s && (o.actif === undefined || !!s.actif === o.actif) && (o.enable === undefined || !!s.enable === o.enable); }
+  if (o.git !== undefined) {
+    const repos = Object.values(m.gitRepos || {}); const repo = o.dossier ? m.gitRepos?.[abs(o.dossier)] : (t.m === m ? t.repo() : null) || repos[0];
+    if (o.git === "depot") return !!repo;
+    if (!repo) return false;
+    if (o.git === "commits") return Object.keys(repo.commits).length >= (o.min || 1);
+    if (o.git === "branche") return !!repo.branches[o.nom];
+    if (o.git === "head") return repo.head === o.nom;
+    if (o.git === "fusion") return Object.values(repo.commits).some(c => c.parents.length > 1);
+    if (o.git === "suivi") return o.fichier in repo.index && (!repo.branches[repo.head] || o.fichier in repo.commits[repo.branches[repo.head]].arbre);
+    if (o.git === "indexe") return o.fichier in repo.index;
+    if (o.git === "propre") { const dirN = noeudDe(m.fs, repo.dir); const tr = gitFichiersTravail(m.fs, dirN); const hd = repo.branches[repo.head] ? repo.commits[repo.branches[repo.head]].arbre : {}; return JSON.stringify(Object.entries(tr).sort()) === JSON.stringify(Object.entries(hd).sort()) && JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(hd).sort()); }
+    if (o.git === "pousse") { const url = repo.remotes.origin; const d = url && t.remotes[url]; const b = o.branche || repo.head; return !!d && d.branches[b] === repo.branches[b]; }
+    if (o.git === "message") return Object.values(repo.commits).some(c => new RegExp(o.motif, "i").test(c.message));
+  }
+  return false;
+}
+
+/* ---- graphe git (SVG) ---- */
+function grapheGit(repo){
+  if (!repo) return `<div class="git-vide">Pas encore de dépôt git ici (<code>git init</code>).</div>`;
+  const ids = [...repo.ordre].filter(id => repo.commits[id]).sort((a, b) => repo.commits[a].n - repo.commits[b].n);
+  if (!ids.length) return `<div class="git-vide">Dépôt vide : aucun commit sur <b>${esc(repo.head)}</b>.</div>`;
+  // une colonne par branche (ordre d'apparition)
+  const col = {}, lignesB = [];
+  const brancheDe = id => repo.commits[id].branche || "main";
+  ids.forEach(id => { const b = brancheDe(id); if (!(b in col)) { col[b] = lignesB.length; lignesB.push(b); } });
+  const X = id => 40 + ids.indexOf(id) * 58, Y = id => 30 + col[brancheDe(id)] * 64;
+  const W = 90 + ids.length * 58, H = 30 + lignesB.length * 64;
+  const traits = ids.flatMap(id => repo.commits[id].parents.filter(p => repo.commits[p]).map(p => { const x1 = X(p), y1 = Y(p), x2 = X(id), y2 = Y(id); return `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" stroke="var(--muted)" stroke-width="2.5" fill="none"/>`; })).join("");
+  const etiquettes = {};
+  for (const [b, id] of Object.entries(repo.branches)) (etiquettes[id] = etiquettes[id] || []).push([b, b === repo.head ? "head" : "br"]);
+  for (const [b, id] of Object.entries(repo.distant || {})) (etiquettes[id] = etiquettes[id] || []).push([b, "dist"]);
+  const pts = ids.map(id => `<g class="git-c"><circle cx="${X(id)}" cy="${Y(id)}" r="11" fill="var(--paper)" stroke="var(--prim)" stroke-width="3"/>${repo.commits[id].parents.length > 1 ? `<circle cx="${X(id)}" cy="${Y(id)}" r="5" fill="var(--prim)"/>` : ""}<text x="${X(id)}" y="${Y(id) + 25}" class="git-id">${id.slice(0, 4)}</text><title>${esc(id + " " + repo.commits[id].message)}</title>${(etiquettes[id] || []).map(([b, k], i) => `<g transform="translate(${X(id)} ${Y(id) - 22 - i * 19})"><rect x="${-(b.length * 3.6 + 10) - (k === "head" ? 9 : 0)}" y="-9" width="${b.length * 7.2 + 20 + (k === "head" ? 18 : 0)}" height="17" rx="8.5" class="git-et git-${k}"/><text y="4" class="git-tl">${k === "head" ? "HEAD→" : ""}${esc(b)}</text></g>`).join("")}</g>`).join("");
+  const maxEt = Math.max(0, ...Object.values(etiquettes).map(x => x.length));
+  return `<svg viewBox="0 ${-maxEt * 19 - 4} ${W} ${H + maxEt * 19 + 4}" width="${W}" height="${H + maxEt * 19 + 4}" class="git-svg">${traits}${pts}</svg>`;
+}
+
+/* ---- interface du terminal ---- */
+/* opts : { objectifs, suggestions, git (afficher le graphe), onChange, hauteur } */
+function terminalUI(spec, opts = {}){
+  const t = new Terminal(spec);
+  const objectifs = opts.objectifs || [];
+  const el = h(`<div class="term-zone">
+    ${objectifs.length ? `<ul class="term-obj">${objectifs.map((o, k) => `<li data-o="${k}"><span class="tk" aria-hidden="true"></span><span class="rich">${richInline(o.texte)}</span></li>`).join("")}</ul>` : ""}
+    <div class="term" role="group" aria-label="Terminal simulé"><div class="term-barre"><i></i><i></i><i></i><span class="term-titre"></span>${opts.reset !== false ? `<button type="button" class="term-reset" aria-label="Recommencer le terminal">⟲</button>` : ""}</div>
+    <div class="term-ecran" tabindex="-1"><div class="term-hist"></div><label class="term-ligne"><span class="term-invite term-invite-saisie"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Commande"></label></div></div>
+    <div class="term-sym">${["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"].map(s => `<button type="button" data-sym="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+    ${opts.suggestions?.length ? `<div class="term-sugg"><span>Essaie :</span>${opts.suggestions.map(s => `<button type="button" class="chip c" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
+    ${spec.git || opts.git ? `<div class="git-panneau"><div class="git-tete">${icoSVG("branche", 16)} Graphe du dépôt</div><div class="git-graphe"></div></div>` : ""}
+  </div>`);
+  const hist = el.querySelector(".term-hist"), input = el.querySelector("input"), ecran = el.querySelector(".term-ecran");
+  let posH = null, verrou = false;
+  const inviteHTML = () => { const p = t.invite(); return `<span class="ti-u">${esc(p.util)}@${esc(p.hote)}</span>:<span class="ti-d">${esc(p.cwd)}</span>${p.signe} `; };
+  const majInvite = () => { el.querySelector(".term-invite-saisie").innerHTML = inviteHTML(); el.querySelector(".term-titre").textContent = `${t.m.util}@${t.m.nom}`; };
+  const majObjectifs = () => { let n = 0; objectifs.forEach((o, k) => { const fait = objectifAtteint(t, o); if (fait) n++; const li = el.querySelector(`[data-o="${k}"]`); if (li && fait && !li.classList.contains("fait")) li.classList.add("pop"); li?.classList.toggle("fait", fait); }); return n; };
+  const majGit = () => { const g = el.querySelector(".git-graphe"); if (g) g.innerHTML = grapheGit(t.repo() || Object.values(t.m.gitRepos || {})[0]); };
+  const afficher = (ligne, out) => {
+    hist.insertAdjacentHTML("beforeend", `<div class="tl"><span class="term-invite">${ligne.invite}</span>${esc(ligne.cmd)}</div>`);
+    for (const l of out) {
+      if (l.clear) { hist.innerHTML = ""; continue; }
+      if (l.noms) hist.insertAdjacentHTML("beforeend", `<div class="tl">${l.noms.map(([n, c]) => `<span class="${c}">${esc(n)}</span>`).join("  ")}</div>`);
+      else hist.insertAdjacentHTML("beforeend", `<div class="tl ${l.err ? "err" : ""} ${l.cls || ""}">${esc(l.t) || "&nbsp;"}</div>`);
+    }
+  };
+  const lancer = cmd => {
+    const inv = inviteHTML();
+    const out = t.executer(cmd);
+    afficher({ invite:inv, cmd }, out);
+    majInvite(); majGit(); majObjectifs();
+    ecran.scrollTop = ecran.scrollHeight;
+    opts.onChange?.();
+  };
+  const completer = () => {
+    const v = input.value, m = v.match(/(\S*)$/), mot = m[1];
+    const dir = mot.includes("/") ? mot.replace(/\/[^/]*$/, "/") : "", pre = mot.slice(dir.length);
+    const n = noeudDe(t.m.fs, t.abs(dir || "."));
+    if (!n || n.type !== "d") return;
+    const c = Object.keys(n.enfants).filter(x => x.startsWith(pre) && (pre.startsWith(".") || !x.startsWith(".")));
+    if (c.length === 1) { const e = n.enfants[c[0]]; input.value = v.slice(0, v.length - mot.length) + dir + c[0] + (e.type === "d" ? "/" : " "); }
+    else if (c.length > 1) { let p = c[0]; for (const x of c) while (!x.startsWith(p)) p = p.slice(0, -1); input.value = v.slice(0, v.length - mot.length) + dir + p; hist.insertAdjacentHTML("beforeend", `<div class="tl muted">${c.map(esc).join("  ")}</div>`); ecran.scrollTop = ecran.scrollHeight; }
+  };
+  input.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key === "Enter") { e.preventDefault(); if (verrou) return; const v = input.value; input.value = ""; posH = null; lancer(v); }
+    else if (e.key === "Tab") { e.preventDefault(); completer(); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const H = t.historique; if (!H.length) return; posH = posH === null ? H.length : posH; posH = Math.max(0, Math.min(H.length, posH + (e.key === "ArrowUp" ? -1 : 1))); input.value = H[posH] ?? ""; }
+    else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); hist.innerHTML = ""; }
+  });
+  el.addEventListener("click", e => {
+    const s = e.target.closest("[data-sym]");
+    if (s) { const v = s.dataset.sym; if (v === "Tab") completer(); else if (v === "↑") { const H = t.historique; posH = posH === null ? H.length - 1 : Math.max(0, posH - 1); input.value = H[posH] ?? ""; } else input.value += v; input.focus(); return; }
+    const g = e.target.closest("[data-sug]"); if (g && !verrou) { lancer(g.dataset.sug); return; }
+    if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
+    if (e.target.closest(".term-ecran") && !window.getSelection()?.toString()) input.focus({ preventScroll:true });
+  });
+  if (spec.accueil) hist.insertAdjacentHTML("beforeend", lignes(spec.accueil).split("\n").map(l => `<div class="tl muted">${esc(l)}</div>`).join(""));
+  majInvite(); majGit(); majObjectifs();
+  return { el, t, lancer, majObjectifs, objectifsAtteints:() => objectifs.filter(o => objectifAtteint(t, o)).length, verrouiller(v = true){ verrou = v; input.disabled = v; }, focus(){ input.focus({ preventScroll:true }); },
+    rejouer(cmds){ t.reset(); hist.innerHTML = ""; majInvite(); cmds.forEach(c => lancer(c)); } };
+}
+
+/* exercice « terminal » : "etat": { fichiers, cwd, utilisateur, machines, git, … }, "objectifs": [{ "texte", …vérif }], "solution": ["cmd", …], "indices" */
+Q.terminal = (q, onChange) => {
+  const ui = terminalUI(q.etat || {}, { objectifs:q.objectifs, onChange, git:q.graphe });
+  const el = h(`<div class="ex-term">${q.enonce ? `<div class="rich" style="margin-bottom:8px">${rich(q.enonce)}</div>` : ""}</div>`);
+  el.appendChild(ui.el);
+  const ind = indicesHTML(q); if (ind) el.appendChild(ind.el);
+  let essais = 0;
+  setTimeout(() => ui.focus(), 60);
+  return { el, code:"terminal",
+    ready:() => ui.t.commandes.length > 0,
+    essais:() => essais, indicesVus:() => ind ? ind.vus() : 0,
+    reouvrir(){ ui.verrouiller(false); ui.focus(); },
+    resoudre(){ ui.rejouer(lignes(q.solution).split("\n").filter(Boolean)); onChange(); },
+    check(){
+      essais++; ui.verrouiller();
+      const manquants = q.objectifs.filter(o => !objectifAtteint(ui.t, o));
+      const ok = !manquants.length;
+      return { ok, retry:!ok, essais, detailHTML: ok ? `<p><b>Tous les objectifs sont remplis.</b>${essais === 1 ? " Du premier coup !" : ""}</p>` : `<p>Il reste ${manquants.length === 1 ? "un objectif" : manquants.length + " objectifs"} :</p><ul>${manquants.map(o => `<li>${richInline(o.texte)}</li>`).join("")}</ul><p class="note">Ton terminal garde son état : continue là où tu en es (ou ⟲ pour recommencer).</p>` };
+    } };
+};
+
+/* ---------------- branchement dans les cartes et les fiches ---------------- */
+function enrichirCarte(art, c){
+  if (c.schema) art.appendChild(schemaAnime(c.schema));
+  if (c.widget) { const w = widgetHTML(c); if (w) art.appendChild(w); }
+  if (c.terminal) { const ui = terminalUI(c.terminal, { objectifs:c.terminal.objectifs, suggestions:c.terminal.suggestions }); art.appendChild(ui.el); }
+}
+Object.assign(KIND_NAME, { terminal:"Dans le terminal", "schema-pointer":"Touche le schéma", "schema-completer":"Complète le schéma", permissions:"Règle les permissions", binaire:"Allume les bits" });

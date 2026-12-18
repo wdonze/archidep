@@ -1,0 +1,87 @@
+{
+  "id": "u16",
+  "titre": "Déploiement automatisé : les hooks Git",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "⚓",
+  "fiches": [
+    {
+      "id": "git-hook",
+      "titre": "Git hook",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "hook-ou-quand",
+      "titre": "Hook ou quand",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "depot-nu",
+      "titre": "Depot nu",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "post-receive",
+      "titre": "Post receive",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "webhook",
+      "titre": "Webhook",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u16-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u16-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u16-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u16-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u16-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Déploiement automatisé : les hooks Git",
+    "questions": []
+  },
+  "boss": []
+}

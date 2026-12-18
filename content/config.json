@@ -1,0 +1,154 @@
+{
+  "app": {
+    "nom": "ArchiDep Quest",
+    "nomLong": "ArchiDep Quest — l'architecture et le déploiement en jouant",
+    "description": "Tout le cours ArchiDep (HEIG-VD) en jeu : ligne de commande, SSH, Git, Unix, réseau, systemd, DNS, nginx, TLS, Docker, PaaS. Terminal simulé, schémas animés, défis et révisions espacées.",
+    "cle": "archidep-quest",
+    "langue": "fr",
+    "cours": "Architecture & Déploiement d'applications web (ArchiDep), HEIG-VD, 2026 — https://archidep.ch",
+    "accroche": "Salut, moi c'est Root ! On part du terminal et on va jusqu'à déployer de vraies applis sur un serveur. Prêt·e au décollage ?",
+    "mascotte": {
+      "nom": "Root",
+      "forme": "renard",
+      "accessoire": "casque",
+      "cadre": [
+        "$",
+        "_"
+      ],
+      "corps": "#FFE7D1",
+      "bord": "#E07A3A",
+      "accent": "#E07A3A"
+    },
+    "couleurs": {
+      "clair": {
+        "--prim": "#2F5BD8",
+        "--prim-btn": "#2F5BD8",
+        "--prim-deep": "#1D3C99",
+        "--prim-ink": "#2449B8",
+        "--prim-soft": "#E5ECFD"
+      },
+      "sombre": {
+        "--prim": "#7C9BFF",
+        "--prim-btn": "#3D66E0",
+        "--prim-deep": "#1D3C99",
+        "--prim-ink": "#A9BDFF",
+        "--prim-soft": "#1C2547"
+      }
+    },
+    "textes": {
+      "jeuReussi": "tu parles couramment le serveur !"
+    },
+    "langage": "bash",
+    "modules": []
+  },
+  "seuilValidation": 0.8,
+  "unites": [
+    "content/unites/u01-le-terminal.json",
+    "content/unites/u02-ssh.json",
+    "content/unites/u03-git-les-bases.json",
+    "content/unites/u04-git-collaborer-avec.json",
+    "content/unites/u05-le-cloud-et.json",
+    "content/unites/u06-unix-fichiers-utilisateurs.json",
+    "content/unites/u07-reseau-unix-et.json",
+    "content/unites/u08-processus-et-tuyauterie.json",
+    "content/unites/u09-comment-marche-un.json",
+    "content/unites/u10-premiers-deploiements-sftp.json",
+    "content/unites/u11-configuration-par-l.json",
+    "content/unites/u12-gerer-les-processus.json",
+    "content/unites/u13-dns.json",
+    "content/unites/u14-nginx-et-reverse.json",
+    "content/unites/u15-https-et-tls.json",
+    "content/unites/u16-deploiement-automatise-les.json",
+    "content/unites/u17-docker.json",
+    "content/unites/u18-isolation-des-conteneurs.json",
+    "content/unites/u19-docker-compose.json",
+    "content/unites/u20-paas-deployer-sans.json"
+  ],
+  "aVenir": [],
+  "rangs": [
+    {
+      "xp": 0,
+      "nom": "Stagiaire"
+    },
+    {
+      "xp": 100,
+      "nom": "Utilisateur·rice"
+    },
+    {
+      "xp": 300,
+      "nom": "Scripteur·euse"
+    },
+    {
+      "xp": 700,
+      "nom": "Sysadmin junior"
+    },
+    {
+      "xp": 1500,
+      "nom": "DevOps"
+    },
+    {
+      "xp": 3000,
+      "nom": "Architecte cloud"
+    },
+    {
+      "xp": 6000,
+      "nom": "Root"
+    }
+  ],
+  "badges": [
+    {
+      "id": "premier-pas",
+      "nom": "Hello, world",
+      "desc": "Terminer ta première leçon",
+      "icone": "etoile"
+    },
+    {
+      "id": "theoricien",
+      "nom": "RTFM",
+      "desc": "Ouvrir 10 fiches de théorie",
+      "icone": "livre"
+    },
+    {
+      "id": "sans-faute",
+      "nom": "Exit code 0",
+      "desc": "100 % à un quiz de validation",
+      "icone": "etoile"
+    },
+    {
+      "id": "defi",
+      "nom": "Cron du jour",
+      "desc": "Terminer un défi du jour",
+      "icone": "etoile"
+    },
+    {
+      "id": "sans-indice",
+      "nom": "Sans man",
+      "desc": "Vaincre un boss sans aucun indice",
+      "icone": "boss"
+    },
+    {
+      "id": "serie-3",
+      "nom": "Uptime 3 jours",
+      "desc": "Une série de 3 jours",
+      "icone": "flamme"
+    },
+    {
+      "id": "serie-7",
+      "nom": "Uptime 1 semaine",
+      "desc": "Une série de 7 jours",
+      "icone": "flamme"
+    },
+    {
+      "id": "serie-30",
+      "nom": "Uptime 1 mois",
+      "desc": "Une série de 30 jours",
+      "icone": "flamme"
+    },
+    {
+      "id": "chasseur-bugs",
+      "nom": "Chasseur de bugs",
+      "desc": "Trouver 10 bugs (ligne et explication)",
+      "icone": "bug"
+    }
+  ]
+}

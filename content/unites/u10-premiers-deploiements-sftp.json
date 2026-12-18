@@ -1,0 +1,81 @@
+{
+  "id": "u10",
+  "titre": "Premiers déploiements : SFTP puis Git",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "⇪",
+  "fiches": [
+    {
+      "id": "deploiement-sftp",
+      "titre": "Deploiement sftp",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "defauts-deploiement-basique",
+      "titre": "Defauts deploiement basique",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "deploiement-git-clone",
+      "titre": "Deploiement git clone",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "mode-dev-vs-prod",
+      "titre": "Mode dev vs prod",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u10-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u10-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u10-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u10-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u10-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Premiers déploiements : SFTP puis Git",
+    "questions": []
+  },
+  "boss": []
+}

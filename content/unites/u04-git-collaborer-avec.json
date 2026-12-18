@@ -1,0 +1,99 @@
+{
+  "id": "u04",
+  "titre": "Git : collaborer avec GitHub",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "⇄",
+  "fiches": [
+    {
+      "id": "git-remote",
+      "titre": "Git remote",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-push",
+      "titre": "Git push",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-fetch-pull",
+      "titre": "Git fetch pull",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "branches-suivi",
+      "titre": "Branches suivi",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "conflit-fusion",
+      "titre": "Conflit fusion",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "github-collaboration",
+      "titre": "Github collaboration",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "projet-local",
+      "titre": "Projet local",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u04-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u04-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u04-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u04-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u04-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Git : collaborer avec GitHub",
+    "questions": []
+  },
+  "boss": []
+}

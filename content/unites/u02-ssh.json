@@ -1,0 +1,99 @@
+{
+  "id": "u02",
+  "titre": "SSH",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "ssh",
+  "fiches": [
+    {
+      "id": "ssh",
+      "titre": "Ssh",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "known-hosts",
+      "titre": "Known hosts",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "auth-mot-de-passe",
+      "titre": "Auth mot de passe",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "cle-publique",
+      "titre": "Cle publique",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "gestion-cles",
+      "titre": "Gestion cles",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "cryptographie",
+      "titre": "Cryptographie",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "ssh-autres-services",
+      "titre": "Ssh autres services",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u02-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u02-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u02-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u02-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u02-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : SSH",
+    "questions": []
+  },
+  "boss": []
+}

@@ -1,0 +1,156 @@
+# Mémo du format (à lire pour écrire une unité)
+
+Version courte de `docs/format-contenu.md` : assez pour écrire 95 % d'une unité. La référence complète sert pour les cas rares (tests DOM, `melange`, `verifie`, diagnostics, illustrations). Squelette d'une nouvelle unité : `python3 tools/nouvelle-unite.py uNN "Titre"`.
+
+## Règles qui cassent si on les oublie
+
+- Tout élément a un `id` **unique et stable** (jamais renommé ensuite) : unité `u05`, leçon `u05-l2`, exercice `u05-l2-e3`, jeu `u05-jeu`, quiz `u05-quiz-q4`, boss `u05-b1` (et ses questions `u05-b1-q2`). Fiche : `minuscules-tirets`, unique dans **tout** le contenu.
+- `notions` = des ids de fiches (existantes, de cette unité ou d'avant). Chaque question en a au moins une et a une `explication`.
+- Texte enrichi : `**gras**`, `` `code` ``, `[[id-fiche]]` ou `[[id-fiche|texte]]`, `\n\n` paragraphe, `- ` liste. Code : tableau de lignes.
+- Le code est celui de `config.app.langage` (js, php, java…). Les exercices qui **exécutent** (`trous`, `corriger`, `ecrire`, boss de code, `predire` sans réponse écrite) demandent le module du langage (`code-js`, `code-php`) ; sans module, seulement les types « sans code » et « code non exécuté ». En PHP : champs `requete`, `fichiers`, `fichier` et cas `contient`, `redirection`, `cookies`, `session`… (`docs/format-contenu.md`, « Exercices en PHP »).
+- Jamais la solution affichée : `solution` ne sert qu'aux tests ; à la place, 1 à 3 `indices` (3 pour un boss : léger → précis → squelette à trous).
+
+## L'unité
+
+```json
+{ "id": "u05", "titre": "…", "sousTitre": "TP 2 : …", "objectif": "Ce que l'élève saura faire.", "icone": "[ ]",
+  "fiches": [], "lecons": [], "jeux": [], "quiz": { "titre": "…", "questions": [] }, "boss": [] }
+```
+Taille : 3 à 5 fiches, 3 à 5 leçons (4 à 6 cartes, 5 à 8 exercices variés), 1 jeu (10 à 20 questions rapides), quiz de 15 à 18 questions dont 2 ou 3 sur les unités précédentes, boss = les exercices du cours.
+
+## Fiche, leçon, carte, jeu
+
+```json
+{ "id": "map", "titre": "map : transformer chaque élément", "icone": "map", "resume": "Une phrase.",
+  "analogie": "L'image récurrente du cours…", "texte": "…", "exemples": [{ "code": ["…"], "note": "…" }], "pieges": ["…"] }
+
+{ "id": "u05-l2", "titre": "…", "duree": 5, "notions": ["map"], "cartes": [ … ], "exercices": [ … ] }
+
+{ "titre": "…", "texte": "…", "code": ["…"], "apres": "…", "analogie": "…", "astuce": "…", "piege": "…", "fiche": "map" }
+   // code : bouton « Exécuter » avec code-js ; "executable": false sinon ; "erreurVoulue": true s'il plante exprès
+
+{ "id": "u05-jeu", "titre": "…", "description": "…", "tours": 10, "questions": [ … ] }   // "badge" + "seuilBadge" facultatifs
+```
+
+## Types sans code (tout cours)
+
+```json
+{ "id": "…", "type": "qcm", "question": "…", "choix": ["a", "b", "c"], "bonne": 1, "notions": ["…"], "explication": "…" }
+{ "type": "vf", "question": "…", "bonne": true }
+{ "type": "ordre", "question": "Remets dans l'ordre", "items": ["1er", "2e", "3e"] }               // donné dans le bon ordre
+{ "type": "tri", "question": "…", "categories": ["A", "B"], "items": [["texte", 0], ["texte", 1]] }
+{ "type": "assoc", "question": "…", "paires": [["terme", "définition"], ["…", "…"]] }           // "erreurs" : même format
+{ "type": "methode", "question": "…", "choix": ["map", "filter", "reduce"], "bonne": 0 }
+```
+Avec du code affiché mais non exécuté (tout langage) :
+```json
+{ "type": "predire", "question": "Qu'affiche ce code ?", "code": ["…"], "choix": ["…", "…"], "bonne": 0 }   // ou "reponse": "…" (+ "accepte": [])
+{ "type": "pointer-code", "question": "Touche le paramètre", "code": ["function f(⟦x⟧) {", "}"] }        // "multi": true : plusieurs ⟦ ⟧
+{ "type": "bug", "question": "…", "code": ["…", "…"], "ligne": 2, "choix": ["explication 1", "…"], "bonne": 0 }
+{ "type": "parsons", "question": "…", "lignes": ["function f() {", "  return 1;", "}"], "distracteurs": ["  return;"] }
+```
+`mono: true` met les choix en police de code ; `ordreFixe: true` empêche de mélanger un QCM.
+
+## Exercices de code (exécutés : module du langage ; exemple en JavaScript)
+
+```json
+{ "id": "…", "type": "ecrire", "question": "…", "depart": ["function f(nums) {", "  ", "}"],
+  "donnees": { "nums": [3, 14] }, "prelude": ["const MAX = 10;"],
+  "tests": { "fonction": "f",
+             "cas": [ { "titre": "Données du cours", "args": [[3, 14]], "attendu": [6, 28] },
+                      { "titre": "Tableau vide", "args": [[]], "attendu": [] } ],
+             "interdit": ["for"], "obligatoire": ["map"] },
+  "indices": ["léger", "précis", { "texte": "presque", "code": "return nums.map((___) => ___);" }],
+  "solution": ["function f(nums) {", "  return nums.map((n) => n * 2);", "}"],
+  "erreursTypiques": [ { "code": "…", "attendu": "echec", "diagnostic": "sans-return" } ],
+  "explication": "…" }
+```
+- `trous` : `code` avec `___`, `solution` = valeurs des trous ; `corriger` : `depart` buggé, `solution` corrigée.
+- Mode script (sans `fonction`) : cas avec `"sortie": ["ligne attendue"]` ou `"variables": { "total": 7 }`.
+- `attendu` d'une erreur typique : `echec`, `erreur` ou `conseil` ; `diagnostic` : un id de la liste de `docs/format-contenu.md` § 6.
+- Toujours un cas avec **d'autres données** que le cours, et un cas limite (vide, négatif…).
+
+## Boss
+
+```json
+{ "id": "u05-b1", "titre": "…", "source": "TP 2, exercice 3", "notions": ["…"], "enonce": "L'énoncé du prof, tel quel.",
+  "regles": ["contrainte du cours"], … champs d'un exercice « ecrire » (3 indices) … }
+
+{ "id": "u05-b2", "titre": "…", "source": "…", "notions": ["…"], "enonce": "Le scénario.",
+  "questions": [ 4 à 8 questions de tout type ], "seuil": 0.8 }      // étude de cas : cours sans code
+```
+Un boss reprend un exercice **qui s'exerce** (pas l'organisation d'un projet : le projet se met dans `config.json` → `projet`).
+
+## Tester
+
+```bash
+python3 tools/valider-contenu.py                      # après chaque fichier
+python3 tools/tester-exercices.py --unite u05         # chaque solution passe, chaque erreur typique échoue comme prévu
+```
+
+## Module interactif (js/interactif.js) — À UTILISER PARTOUT : le cours doit être un jeu, pas du texte
+
+Référence vivante : `tools/exemples/interactif/unite.json` (chaque mécanique, testée). Tests : `python3 tools/tester-exercices.py --exemple interactif`.
+
+### Schéma animé, pas à pas (carte ou fiche : clé `schema`)
+
+```json
+"schema": { "titre": "Une requête HTTPS", "largeur": 480, "hauteur": 240,
+  "zones":  [ { "x": 250, "y": 20, "l": 220, "h": 200, "label": "Ton serveur", "couleur": "ok" } ],
+  "noeuds": [ { "id": "c", "x": 60, "y": 120, "icone": "navigateur", "label": "Navigateur", "sous": "client" },
+              { "id": "ng", "x": 310, "y": 120, "icone": "proxy", "label": "nginx", "couleur": "ok", "sous": ":443" },
+              { "id": "app", "x": 420, "y": 120, "icone": "app", "label": "App", "couleur": "gold", "cache": true } ],
+  "liens":  [ { "de": "c", "a": "ng", "label": "HTTPS" }, { "de": "ng", "a": "app", "style": "pointille" } ],
+  "etapes": [ { "texte": "Le navigateur envoie **GET /**.", "de": "c", "a": "ng", "paquet": "GET /" },
+              { "texte": "nginx transmet à l'app.", "de": "ng", "a": "app", "paquet": "GET /", "montre": ["app"] },
+              { "texte": "Réponse.", "de": "app", "a": "c", "paquet": "200 OK", "couleur": "ok", "courbe": 0.25, "sous": { "app": "a répondu" } } ] }
+```
+- **Mobile d'abord** : `largeur` 480 (max 520), `hauteur` 180 à 300 ; nœuds (rayon 30) à ≥ 90 px d'écart horizontal, labels **courts** (1–2 mots), `sous` (petit texte en police de code : port, IP, chemin) très court. Marge ≥ 40 px aux bords.
+- Une étape = une phrase courte (texte enrichi) + un **paquet** animé de `de` vers `a` (texte du paquet ≤ 16 caractères). `actifs` (sinon de + a) s'illuminent. `montre` : nœuds `cache: true` (ou `"zone:k"`) qui apparaissent à partir de cette étape. `sous` : change le petit texte d'un nœud. `courbe` (0.2–0.4) : trajet courbé (pour un retour). `couleur` : prim, ok, ko, gold, teal, muted.
+- Icônes : pc, serveur, nuage, globe, annuaire (DNS), navigateur, bdd, conteneur, cadenas, cle, fichier, dossier, utilisateur, engrenage (processus), terminal, branche (git), depot, bouclier, routeur, proxy, app, horloge, baleine (Docker), image, courrier, puce (CPU), memoire, disque, tuyau, eclair, sablier. Ou un caractère/emoji court.
+- 4 à 10 étapes. Un schéma animé par notion visuelle (trajet réseau, handshake, git push, couches Docker, pipeline Unix, boot, DNS récursif…).
+
+### Exercices sur schéma
+```json
+{ "id": "…", "type": "schema-pointer", "question": "Touche le composant qui termine le TLS", "schema": { "largeur": 480, "hauteur": 200, "noeuds": […], "liens": […] }, "bonnes": ["ng"], "multi": false, "notions": […], "explication": "…" }
+{ "id": "…", "type": "schema-completer", "question": "Complète le schéma", "schema": { …, "noeuds": [ { "id": "p", "x": 240, "y": 90, "icone": "proxy", "label": "nginx", "trou": true }, … ] }, "intrus": ["DNS"], "notions": […], "explication": "…" }
+```
+`schema-completer` : chaque nœud `"trou": true` attend son `label` (labels des trous tous différents) ; `intrus` = étiquettes pièges.
+
+### Terminal simulé (exercice `terminal`, et carte `terminal` = bac à sable)
+
+Un petit Linux en mémoire : fichiers, droits, variables, tubes et redirections, git, ssh multi-machines, services, processus. L'élève tape de **vraies commandes** ; une liste d'**objectifs** se coche en direct.
+
+```json
+{ "id": "u03-l2-e4", "type": "terminal", "question": "Crée le dossier `site` et entre dedans", "enonce": "facultatif, texte enrichi",
+  "etat": {
+    "utilisateur": "eleve", "hote": "laptop", "cwd": "projets",              // cwd relatif au home (/home/eleve)
+    "fichiers": { "notes.txt": ["ligne 1", "ligne 2"], "projets/": {}, "deploy.sh": { "contenu": ["#!/bin/bash", "echo \"OK\""], "mode": "644" },
+                  "/etc/nginx/sites-available/default": { "contenu": "…", "proprio": "root" } },
+    "env": { "PORT": "3000" }, "sudo": true, "groupes": ["eleve", "sudo"],
+    "processus": [ { "pid": 4242, "user": "eleve", "cmd": "node app.js" } ],
+    "services": { "todo": { "actif": false, "enable": false, "description": "Todo app" } },
+    "machines": { "archidep": { "utilisateur": "john", "ip": "10.0.0.2", "motDePasse": false, "fichiers": { … }, "services": { … } } },
+    "git": { "dossier": "projet", "commits": [ { "message": "Init", "fichiers": { "index.html": "<h1>Hi</h1>" } } ], "remotes": { "origin": "git@github.com:moi/projet.git" } },
+    "depotsDistants": { "git@github.com:moi/projet.git": { "commits": {}, "branches": {} } },
+    "sorties": [ { "commande": "^dig \\+short archidep\\.ch", "sortie": ["185.98.1.1"] }, { "commande": "^curl .*localhost:3000", "sortie": ["<h1>Hello</h1>"] } ],
+    "accueil": ["Message affiché en gris au démarrage du terminal"]
+  },
+  "objectifs": [ { "texte": "Le dossier `~/site` existe", "existe": "site", "type": "d" }, { "texte": "Tu es dans `~/site`", "cwd": "site" } ],
+  "solution": ["mkdir site", "cd site"],
+  "indices": ["léger", "précis", "squelette : mkdir ___ && cd ___"], "notions": […], "explication": "…" }
+```
+- **Commandes simulées** : pwd cd ls(-l -a -h) tree mkdir(-p) touch cat echo(> >> |) head tail wc grep(-i -v -n -c) sort(-n -r) uniq(-c) rm(-r -f) rmdir mv cp(-r) chmod(octal et u+x, go-w, a=r) chown(root) sudo (sudo -i / exit) whoami id groups hostname export unset env printenv VAR=x $VAR "$VAR" ~ * && || ; 2> 2>&1 >/dev/null `./script.sh` (affiche ses lignes `echo`) ssh user@hote [commande] ssh-keygen ssh-copy-id exit ps(aux) kill pkill sleep N & systemctl(status/start/stop/restart/enable/disable/is-active) history man clear ; **git** : init config clone status add rm commit(-m -am) log(--oneline) branch(-d) checkout(-b) switch(-c) merge(ff, fusion, conflits) remote(add -v) push pull fetch diff.
+- **Tout le reste** (dig, curl, docker, nginx -t, certbot, npm, node, apt, ip, ss, journalctl…) : à scénariser avec `sorties` (regex sur la ligne tapée → lignes affichées ; `"erreur": true` ; `"effet": { "machine": "archidep" (facultatif), "ecrire": { "chemin": ["…"] }, "supprimer": ["chemin"], "service": { "nom": { "actif": true } }, "processus": [{ "pid": 5, "user": "john", "cmd": "node app.js" }], "env": {…} }`). Un dépôt distant peut avoir `"hook": { …effet… }` exécuté à chaque `git push` (déploiement automatique).
+- **Objectifs** (vérifiés sur la machine de départ, sauf `"machine": "archidep"` ; `cwd` sur la machine courante) : `cwd`, `existe` (+`type` d/f), `absent`, `contenu` (+`contient` regex | `egal`), `mode` (+`valeur` "750"), `proprio` (+`valeur`, `groupe`), `commande` (regex sur une commande tapée), `sortie` (regex sur une ligne affichée), `env` (+`valeur`), `hote`, `utilisateur`, `processusAbsent`, `service` (+`actif`, `enable`), `git` : `depot` | `commits` (+`min`) | `branche` (+`nom`) | `head` (+`nom`) | `propre` | `suivi`/`indexe` (+`fichier`) | `pousse` (+`branche`) | `fusion` | `message` (+`motif`).
+- Préfère les objectifs d'**état** (fichier, dossier, droits, branche) aux objectifs `commande` : plusieurs chemins mènent au but. `"graphe": true` affiche le graphe git (automatique si `etat.git`).
+- Échec = « Reprendre le terminal » (l'état est gardé), indices, « Passer » après 3 essais. Jamais la solution affichée.
+- Carte bac à sable : `"terminal": { …état…, "suggestions": ["ls -l", "cat notes.txt | wc -l"], "objectifs": [facultatif] }` : les suggestions se tapent d'un toucher. Mets-en dans presque chaque leçon pratique.
+
+### Widgets et exercices de manipulation
+```json
+carte : { "titre": "…", "texte": "…", "widget": "permissions", "mode": "644", "fichier": "index.html" }    // grille rwx qui affiche ls -l, l'octal, la commande chmod
+carte : { "titre": "…", "texte": "…", "widget": "binaire", "valeur": 65 }                                  // 8 bits cliquables : décimal, hexa, ASCII
+{ "id": "…", "type": "permissions", "question": "Règle `rwxr-x---`", "attendu": "750", "depart": "644", "cache": "octal" | "symbolique", "fichier": "app.sh", "dossier": false, "notions": […], "explication": "…" }
+{ "id": "…", "type": "binaire", "question": "Code **42**", "attendu": 42, "notions": […], "explication": "…" }
+```

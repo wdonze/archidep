@@ -1,0 +1,105 @@
+{
+  "id": "u03",
+  "titre": "Git : les bases",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "git",
+  "fiches": [
+    {
+      "id": "versionnement",
+      "titre": "Versionnement",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-zones",
+      "titre": "Git zones",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-commit",
+      "titre": "Git commit",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-inspecter",
+      "titre": "Git inspecter",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-branches",
+      "titre": "Git branches",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-merge",
+      "titre": "Git merge",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-annuler",
+      "titre": "Git annuler",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "git-bonnes-pratiques",
+      "titre": "Git bonnes pratiques",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u03-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u03-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u03-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u03-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u03-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Git : les bases",
+    "questions": []
+  },
+  "boss": []
+}
