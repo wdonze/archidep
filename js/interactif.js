@@ -612,7 +612,9 @@ class Terminal {
     const opts = a.filter(x => /^-[a-zA-Z]/.test(x)).join("").replace(/-/g, ""), pos = a.filter(x => !/^-[a-zA-Z]/.test(x) && !/^--/.test(x));
     const lignesDe = t => t.replace(/\n$/, "").split("\n");
     // sorties prévues par le contenu (dig, curl, docker…) : { "commande": "regex", "sortie": [...] }
-    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" "))) { if (s.effet) this.effet(s.effet); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
+    // "si": { "service": "postgresql", "actif": true } ou { "existe": "chemin" } / { "absent": "chemin" } : la sortie ne vaut que dans cet état
+    const vaut = c => !c || ((c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
+    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
     const m = this.m;
     switch (cmd) {
       case "pwd": return ok(m.cwd);
@@ -773,6 +775,12 @@ class Terminal {
       }
       case "ssh": return this.ssh(a);
       case "ssh-keygen": {
+        if (a.includes("-lf") || (a.includes("-l") && a.includes("-f"))) {   // empreinte d'une clé
+          const f = a[a.indexOf(a.includes("-lf") ? "-lf" : "-f") + 1]; const n = f && this.n(f);
+          if (!n || n.type !== "f") return ko(`${f}: No such file or directory`);
+          const pub = n.contenu.trim().replace(/^-----BEGIN[\s\S]*/, ""); const [typ, , ...com] = (pub || n.contenu.trim()).split(" ");
+          return ok(`256 SHA256:${btoa(unescape(encodeURIComponent(pub || n.contenu.trim()))).slice(10, 53)} ${com.join(" ") || m.util + "@" + m.nom} (${(typ || "ssh-ed25519").replace(/^ssh-/, "").toUpperCase()})`);
+        }
         const ssh = mkdirP(m.fs, m.home + "/.ssh", m.util); ssh.mode = 0o700;
         const type = a[a.indexOf("-t") + 1] && a.includes("-t") ? a[a.indexOf("-t") + 1] : "ed25519";
         const nom = `id_${type}`;
@@ -780,7 +788,7 @@ class Terminal {
         const pub = `ssh-${type} AAAAC3NzaC1lZDI1NTE5AAAAI${Math.random().toString(36).slice(2, 12)} ${m.util}@${m.nom}`;
         ssh.enfants[nom] = creerNoeud("f", { contenu:"-----BEGIN OPENSSH PRIVATE KEY-----\n(secret : ne jamais la partager)\n-----END OPENSSH PRIVATE KEY-----\n", mode:0o600, proprio:m.util });
         ssh.enfants[nom + ".pub"] = creerNoeud("f", { contenu:pub + "\n", mode:0o644, proprio:m.util });
-        return ok(`Generating public/private ${type} key pair.`, `Your identification has been saved in ${m.home}/.ssh/${nom}`, `Your public key has been saved in ${m.home}/.ssh/${nom}.pub`, "The key fingerprint is:", `SHA256:${btoa(pub).slice(10, 53)} ${m.util}@${m.nom}`);
+        return ok(`Generating public/private ${type} key pair.`, `Your identification has been saved in ${m.home}/.ssh/${nom}`, `Your public key has been saved in ${m.home}/.ssh/${nom}.pub`, "The key fingerprint is:", `SHA256:${btoa(unescape(encodeURIComponent(pub))).slice(10, 53)} ${m.util}@${m.nom}`);
       }
       case "ssh-copy-id": {
         const cible = pos[0]; if (!cible) return ko("Usage: ssh-copy-id [-i identity_file] [user@]machine");
@@ -984,6 +992,8 @@ class Terminal {
         const b = r.filter(x => !x.startsWith("-"))[0]; return this.fusionner(repo, b, r, null);
       }
       case "remote": {
+        if (r[0] === "rename") { if (!repo.remotes[r[1]]) return ko(`error: Pas de dépôt distant : '${r[1]}'`, 2); repo.remotes[r[2]] = repo.remotes[r[1]]; delete repo.remotes[r[1]]; for (const k of Object.keys(repo.distant || {})) if (k.startsWith(r[1] + "/")) { repo.distant[r[2] + k.slice(r[1].length)] = repo.distant[k]; delete repo.distant[k]; } if (repo.amont) for (const [b, a] of Object.entries(repo.amont)) if (a.startsWith(r[1] + "/")) repo.amont[b] = r[2] + a.slice(r[1].length); return ok(); }
+        if (r[0] === "add" && repo.remotes[r[1]]) return ko(`error: le dépôt distant ${r[1]} existe déjà.`, 3);
         if (r[0] === "add") { repo.remotes[r[1]] = r[2]; if (!this.remotes[r[2]]) this.remotes[r[2]] = { commits:{}, branches:{}, head:"main" }; return ok(); }
         if (r[0] === "rm" || r[0] === "remove") { if (!repo.remotes[r[1]]) return ko(`error: Pas de dépôt distant : '${r[1]}'`, 2); delete repo.remotes[r[1]]; for (const k of Object.keys(repo.distant || {})) if (k.startsWith(r[1] + "/")) delete repo.distant[k]; return ok(); }
         if (r[0] === "-v") return ok(Object.entries(repo.remotes).flatMap(([n, u]) => [`${n}\t${u} (fetch)`, `${n}\t${u} (push)`]));

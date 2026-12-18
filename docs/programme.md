@@ -81,7 +81,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : git-commit, git-branches, git-merge, ssh, gestion-cles
 - Leçons : 1. L'album de ton ami : les remotes 2. Envoyer et recevoir 3. Quand deux personnes changent la même ligne 4. GitHub : forks et pull requests 5. Faire tourner Guess It chez soi
 - Boss : « Hello GitHub » (204, scénario Alice/Bob) ; « Guess It » (205)
-- État : à écrire
+- État : écrite
 
 ## u05 — Le cloud et ton serveur
 - Objectif : comprendre le modèle client-serveur et les modèles de service du cloud, lancer un serveur virtuel, faire connaissance avec lui, et garder la sécurité en tête (OWASP).
