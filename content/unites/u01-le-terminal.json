@@ -2622,7 +2622,6 @@
             "suggestions": [
               "nano recette.txt",
               "cat recette.txt",
-              "vim recette.txt",
               "echo $0",
               "echo 'export EDITOR=nano' >> ~/.bashrc",
               "cat ~/.bashrc"
