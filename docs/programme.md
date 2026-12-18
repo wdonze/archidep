@@ -54,7 +54,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : —
 - Leçons : 1. Le terminal, ton nouveau super-pouvoir 2. Lire et écrire une commande 3. Se repérer : chemins et navigation 4. Créer, copier, déplacer, supprimer 5. Éditeurs et PATH
 - Boss : « Hello Shell » (102), la chasse au trésor en ligne de commande, en étude de cas avec terminaux
-- État : à écrire
+- État : écrite
 
 ## u02 — SSH
 - Objectif : se connecter à un serveur distant avec SSH, comprendre les known hosts, l'authentification par mot de passe puis par clé publique, gérer ses clés.

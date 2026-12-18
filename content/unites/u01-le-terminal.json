@@ -1,99 +1,5478 @@
 {
   "id": "u01",
   "titre": "Le terminal",
-  "sousTitre": "",
-  "objectif": "",
+  "sousTitre": "Command Line · Hello Shell",
+  "objectif": "Ouvrir un terminal, écrire une commande, te déplacer, manipuler fichiers et dossiers, éditer sans fenêtre et comprendre le PATH.",
   "icone": "$_",
   "fiches": [
     {
       "id": "cli",
-      "titre": "Cli",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Le terminal et le shell",
+      "icone": "$_",
+      "resume": "Piloter l'ordinateur en **écrivant** des commandes au lieu de cliquer.",
+      "analogie": "Dans l'immeuble Linux, le terminal est l'**interphone** : au lieu de te promener avec la souris, tu dis où aller et quoi faire. Le prompt `$>`, c'est l'interphone qui attend ta demande.",
+      "texte": "Une **interface en ligne de commande** (CLI, *Command Line Interface*) te fait utiliser l'ordinateur en écrivant des **commandes**. Le **shell** (Bash, Zsh) lit ta ligne et lance le bon programme.\n\nPourquoi s'en servir ?\n- très **peu de ressources** (pratique sur un serveur) ;\n- facile à **automatiser** (scripts) ;\n- plus **puissant** qu'une interface graphique pour beaucoup de tâches, et beaucoup d'outils de développement n'existent qu'en CLI.\n\nOù le trouver : l'app **Terminal** sur macOS et Linux ; sur Windows, le **WSL** (Ubuntu), pas `cmd` ni PowerShell.\n\nLe **prompt** (dans le cours : `$>`) dit que c'est à toi. Pendant qu'une commande travaille, il disparaît ; il revient quand elle a fini. `Ctrl-C` arrête une commande qui ne finit pas.",
+      "schema": {
+        "titre": "De ta commande à l'écran",
+        "largeur": 480,
+        "hauteur": 220,
+        "noeuds": [
+          {
+            "id": "toi",
+            "x": 55,
+            "y": 100,
+            "icone": "utilisateur",
+            "label": "Toi"
+          },
+          {
+            "id": "term",
+            "x": 165,
+            "y": 100,
+            "icone": "terminal",
+            "label": "Terminal",
+            "sous": "$> _"
+          },
+          {
+            "id": "shell",
+            "x": 285,
+            "y": 100,
+            "icone": "engrenage",
+            "label": "Shell",
+            "couleur": "teal",
+            "sous": "bash / zsh"
+          },
+          {
+            "id": "prog",
+            "x": 410,
+            "y": 100,
+            "icone": "fichier",
+            "label": "Programme",
+            "couleur": "gold",
+            "sous": "/bin/ls"
+          }
+        ],
+        "liens": [
+          {
+            "de": "toi",
+            "a": "term"
+          },
+          {
+            "de": "term",
+            "a": "shell"
+          },
+          {
+            "de": "shell",
+            "a": "prog",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Le **prompt** `$>` t'attend : c'est à toi. Tu tapes `ls -a` puis Entrée.",
+            "de": "toi",
+            "a": "term",
+            "paquet": "ls -a ⏎"
+          },
+          {
+            "texte": "Le terminal transmet ta ligne au **shell**, le programme qui comprend les commandes.",
+            "de": "term",
+            "a": "shell",
+            "paquet": "ls -a",
+            "sous": {
+              "term": "(occupé)"
+            }
+          },
+          {
+            "texte": "Le shell découpe la ligne aux espaces : la commande `ls`, l'option `-a`. Il trouve le programme `ls` et le lance.",
+            "de": "shell",
+            "a": "prog",
+            "paquet": "-a"
+          },
+          {
+            "texte": "Le programme travaille : **pas de prompt** pendant ce temps. Puis il affiche son résultat.",
+            "de": "prog",
+            "a": "term",
+            "paquet": ".  ..  notes",
+            "couleur": "ok",
+            "courbe": 0.3
+          },
+          {
+            "texte": "Fini : le prompt revient, tu as de nouveau la main.",
+            "actifs": [
+              "term"
+            ],
+            "sous": {
+              "term": "$> _"
+            }
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> sleep 5",
+            "(pas de prompt pendant 5 secondes…)",
+            "$>"
+          ],
+          "note": "`sleep` ne fait rien pendant N secondes : le prompt revient à la fin."
+        },
+        {
+          "code": [
+            "$> sleep 3600",
+            "^C",
+            "$>"
+          ],
+          "note": "`Ctrl-C` interrompt une commande trop longue (elle n'a peut-être pas fini son travail)."
+        },
+        {
+          "code": [
+            "$> history",
+            "   24  ls",
+            "   25  cd foo",
+            "$> !25"
+          ],
+          "note": "`history` liste tes commandes ; `!25` relance la n° 25."
+        }
+      ],
+      "pieges": [
+        "Ne tape jamais le `$>` : c'est le prompt, pas la commande.",
+        "Dans un terminal, `Ctrl-C` **arrête** la commande : il ne copie pas. Dans le WSL, copier = `Ctrl-Shift-C`, coller = `Ctrl-Shift-V`.",
+        "Sur Windows, tout se fait dans le WSL : une commande tapée dans PowerShell ne se comporte pas pareil."
+      ]
     },
     {
       "id": "syntaxe-commande",
-      "titre": "Syntaxe commande",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Commande, options, arguments",
+      "icone": "-a",
+      "resume": "`nom arg1 arg2…` : des mots séparés par des **espaces**.",
+      "analogie": "À l'interphone de l'immeuble, tu dis **quoi faire** (la commande), **comment** (les options, avec un tiret) et **sur quoi** (les valeurs).",
+      "texte": "Syntaxe : `nom arg1 arg2 arg3 …`. Le premier mot est la **commande**, les suivants ses **arguments**, séparés par des **espaces**.\n\n- Une **option** commence par `-` ou `--` et dit **comment** travailler : `ls -a -l`.\n- Une **valeur** sans tiret dit **quoi** utiliser : `cd /home/eleve`.\n- Une option peut avoir sa propre valeur : `head -n 5 notes.txt`.\n\n**Noms avec espaces** : `ls Why So Serious` donne **trois** arguments. Échappe avec des guillemets `\"Why So Serious\"` ou des barres obliques `Why\\ So\\ Serious`. Mieux : évite espaces et accents dans tes noms de fichiers.\n\n**Tab** complète un nom de fichier ; deux fois Tab liste les choix.\n\n**Aide** : `commande --help`, ou `man commande` (on quitte avec `q`). Dans une aide : `[ ]` = facultatif, `|` = l'un ou l'autre, `...` = répétable, `<value>` ou `VALUE` = à **remplacer** par ta valeur.",
+      "schema": {
+        "titre": "Anatomie d'une commande",
+        "largeur": 480,
+        "hauteur": 200,
+        "noeuds": [
+          {
+            "id": "cmd",
+            "x": 60,
+            "y": 90,
+            "icone": "engrenage",
+            "label": "head",
+            "sous": "commande"
+          },
+          {
+            "id": "opt",
+            "x": 175,
+            "y": 90,
+            "icone": "-",
+            "label": "-n",
+            "couleur": "teal",
+            "sous": "option"
+          },
+          {
+            "id": "val",
+            "x": 290,
+            "y": 90,
+            "icone": "5",
+            "label": "5",
+            "couleur": "gold",
+            "sous": "sa valeur"
+          },
+          {
+            "id": "arg",
+            "x": 410,
+            "y": 90,
+            "icone": "fichier",
+            "label": "notes.txt",
+            "couleur": "ok",
+            "sous": "valeur"
+          }
+        ],
+        "liens": [
+          {
+            "de": "cmd",
+            "a": "opt",
+            "label": "espace"
+          },
+          {
+            "de": "opt",
+            "a": "val",
+            "label": "espace"
+          },
+          {
+            "de": "val",
+            "a": "arg",
+            "label": "espace"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`head -n 5 notes.txt` : le **premier mot** est la commande, le programme à lancer.",
+            "actifs": [
+              "cmd"
+            ]
+          },
+          {
+            "texte": "Les **espaces** séparent les arguments. Le shell en voit trois ici.",
+            "de": "cmd",
+            "a": "arg",
+            "paquet": "3 arguments"
+          },
+          {
+            "texte": "`-n` commence par un tiret : c'est une **option**. Elle dit **comment** travailler (combien de lignes).",
+            "actifs": [
+              "opt"
+            ]
+          },
+          {
+            "texte": "`5` suit l'option : c'est **sa valeur**.",
+            "de": "opt",
+            "a": "val",
+            "paquet": "5 lignes"
+          },
+          {
+            "texte": "`notes.txt` est une **valeur** sans tiret : elle dit **sur quoi** travailler.",
+            "actifs": [
+              "arg"
+            ]
+          },
+          {
+            "texte": "Résultat : les 5 premières lignes de `notes.txt`.",
+            "de": "arg",
+            "a": "cmd",
+            "paquet": "5 lignes",
+            "couleur": "ok",
+            "courbe": 0.3
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> ls -a -l"
+          ],
+          "note": "Deux options : tout (`-a`, fichiers cachés compris) en liste détaillée (`-l`)."
+        },
+        {
+          "code": [
+            "$> head -n 5 notes.txt"
+          ],
+          "note": "`-n` et sa valeur `5`, puis la valeur `notes.txt`."
+        },
+        {
+          "code": [
+            "$> ls \"Why So Serious\"",
+            "$> ls Why\\ So\\ Serious"
+          ],
+          "note": "Deux façons d'écrire un nom qui contient des espaces."
+        },
+        {
+          "code": [
+            "$> man ls",
+            "$> git --help"
+          ],
+          "note": "L'aide. `q` pour quitter une page d'aide qui prend tout l'écran."
+        }
+      ],
+      "pieges": [
+        "Ne recopie pas `<value>` ou `VALUE` d'une documentation : remplace-les par ta valeur.",
+        "`ls Mes Photos` cherche deux dossiers, `Mes` et `Photos`.",
+        "Une page d'aide prend tout l'écran ? Ce n'est pas bloqué : `q` pour quitter."
+      ]
     },
     {
       "id": "chemins",
-      "titre": "Chemins",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Chemins absolus et relatifs",
+      "icone": "~/",
+      "resume": "Un chemin est une adresse dans l'arbre : depuis `/` (absolu) ou depuis là où tu es (relatif).",
+      "analogie": "L'immeuble Linux : `/` est le **hall d'entrée**, chaque dossier une **pièce**, `~` ton **appartement**. Un chemin absolu, c'est l'adresse complète depuis le hall ; un chemin relatif, c'est « deux portes plus loin » depuis la pièce où tu te trouves. `..` = la pièce d'où tu viens (un étage plus haut).",
+      "texte": "Tes fichiers forment un **arbre**. Un **chemin** est l'adresse d'un fichier ou d'un dossier.\n\n- **Absolu** : commence par `/` (la racine) ou `~` : `/home/eleve/photos`, `~/photos`. Marche d'où que tu sois.\n- **Relatif** : part du dossier courant : `photos/2026`, `./photos/2026` (pareil).\n\nLes chemins spéciaux :\n- `.` : le dossier courant ;\n- `..` : le dossier parent ;\n- `~` : ton dossier personnel (*home*) ;\n- `/` : la racine du système de fichiers.\n\nDans le WSL, tes disques Windows sont sous `/mnt` : `C:` devient `/mnt/c`.\n\nDans le cours, `/path/to/projects` veut dire **ton** dossier de projets : ne l'écris pas tel quel.",
+      "schema": {
+        "titre": "L'immeuble des fichiers",
+        "largeur": 480,
+        "hauteur": 250,
+        "noeuds": [
+          {
+            "id": "racine",
+            "x": 45,
+            "y": 125,
+            "icone": "dossier",
+            "label": "/",
+            "couleur": "gold",
+            "sous": "hall"
+          },
+          {
+            "id": "home",
+            "x": 145,
+            "y": 70,
+            "icone": "dossier",
+            "label": "home"
+          },
+          {
+            "id": "etc",
+            "x": 145,
+            "y": 190,
+            "icone": "dossier",
+            "label": "etc"
+          },
+          {
+            "id": "eleve",
+            "x": 245,
+            "y": 70,
+            "icone": "utilisateur",
+            "label": "eleve",
+            "couleur": "ok",
+            "sous": "~"
+          },
+          {
+            "id": "musique",
+            "x": 345,
+            "y": 70,
+            "icone": "dossier",
+            "label": "musique"
+          },
+          {
+            "id": "photos",
+            "x": 345,
+            "y": 190,
+            "icone": "dossier",
+            "label": "photos"
+          },
+          {
+            "id": "rock",
+            "x": 438,
+            "y": 130,
+            "icone": "dossier",
+            "label": "rock"
+          }
+        ],
+        "liens": [
+          {
+            "de": "racine",
+            "a": "home"
+          },
+          {
+            "de": "racine",
+            "a": "etc"
+          },
+          {
+            "de": "home",
+            "a": "eleve"
+          },
+          {
+            "de": "eleve",
+            "a": "musique"
+          },
+          {
+            "de": "eleve",
+            "a": "photos"
+          },
+          {
+            "de": "musique",
+            "a": "rock"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Le terminal s'ouvre dans ton appartement, `~` (ici `/home/eleve`). `pwd` le confirme.",
+            "actifs": [
+              "eleve"
+            ]
+          },
+          {
+            "texte": "`cd musique` : chemin **relatif**, il part de là où tu es.",
+            "de": "eleve",
+            "a": "musique",
+            "paquet": "cd musique"
+          },
+          {
+            "texte": "`cd rock` : une pièce plus loin. Tu es dans `/home/eleve/musique/rock`.",
+            "de": "musique",
+            "a": "rock",
+            "paquet": "cd rock",
+            "sous": {
+              "rock": "tu es ici"
+            }
+          },
+          {
+            "texte": "`cd ../..` : `..` remonte d'un étage, deux fois. Retour chez toi.",
+            "de": "rock",
+            "a": "eleve",
+            "paquet": "cd ../..",
+            "courbe": 0.3,
+            "sous": {
+              "rock": ""
+            }
+          },
+          {
+            "texte": "`cd /etc` : chemin **absolu**, il part du hall `/`, peu importe où tu es.",
+            "de": "racine",
+            "a": "etc",
+            "paquet": "cd /etc",
+            "couleur": "gold"
+          },
+          {
+            "texte": "`cd` tout seul (ou `cd ~`) te ramène toujours chez toi.",
+            "de": "etc",
+            "a": "eleve",
+            "paquet": "cd ~",
+            "couleur": "ok",
+            "courbe": 0.3
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> cd musique/rock      # relatif",
+            "$> cd ./musique/rock    # pareil",
+            "$> cd /home/eleve/musique/rock   # absolu"
+          ],
+          "note": "Trois chemins vers le même dossier."
+        },
+        {
+          "code": [
+            "$> pwd",
+            "/home/eleve/musique/rock",
+            "$> cd ../..",
+            "$> pwd",
+            "/home/eleve"
+          ],
+          "note": "`..` deux fois : deux étages plus haut."
+        },
+        {
+          "code": [
+            "$> cd /mnt/c/Users"
+          ],
+          "note": "Dans le WSL : le disque `C:` de Windows."
+        }
+      ],
+      "pieges": [
+        "`cd ..` avec une **espace** : `cd..` n'est pas la même chose.",
+        "`~/foo` est absolu (il part de ton home), `foo` est relatif.",
+        "Sur Windows, si ton nom d'utilisateur contient des espaces ou des accents, range tes projets ailleurs que dans ton home."
+      ]
     },
     {
       "id": "navigation",
-      "titre": "Navigation",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Se repérer : pwd, ls, cd",
+      "icone": "cd",
+      "resume": "`pwd` : où suis-je ? `ls` : qu'y a-t-il ici ? `cd` : aller ailleurs.",
+      "analogie": "Dans l'immeuble : `pwd` lit la plaque de la pièce où tu es, `ls` fait le tour de la pièce, `cd` passe une porte.",
+      "texte": "- `pwd` (*print working directory*) affiche le chemin **absolu** du dossier courant.\n- `ls` (*list*) liste le contenu ; `ls -a` montre aussi les fichiers **cachés** (leur nom commence par `.`) ; `ls -l` donne les détails ; `ls foo` liste le dossier `foo`.\n- `cd chemin` (*change directory*) : `cd ..` remonte, `cd` ou `cd ~` ramène chez toi, `cd /` va à la racine.\n\nLire un fichier : `cat` (tout), `head` / `tail` (début / fin, 10 lignes par défaut, `-n N`), `less` pour un long fichier (flèches, `/mot` pour chercher, `n` pour l'occurrence suivante, `q` pour quitter).\n\nChercher un fichier perdu dans l'arbre : `find . -name nom` affiche son chemin.",
+      "exemples": [
+        {
+          "code": [
+            "$> pwd",
+            "/home/eleve",
+            "$> ls",
+            "musique  photos",
+            "$> ls -a",
+            ".  ..  .config  musique  photos"
+          ],
+          "note": "Le fichier caché `.config` n'apparaît qu'avec `-a`."
+        },
+        {
+          "code": [
+            "$> head -n 3 journal.txt",
+            "$> tail journal.txt",
+            "$> less journal.txt"
+          ],
+          "note": "Début, fin, ou lecture page par page."
+        },
+        {
+          "code": [
+            "$> find . -name tresor.txt",
+            "./ile/grotte/fond/tresor.txt"
+          ],
+          "note": "`find` donne le chemin : copie-le tel quel, `./` compris."
+        }
+      ],
+      "pieges": [
+        "Un fichier qui commence par `.` est caché : `ls` seul ne le montre pas.",
+        "Coincé·e dans `less` ou `man` ? `q` pour quitter."
+      ]
     },
     {
       "id": "manipuler-fichiers",
-      "titre": "Manipuler fichiers",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Créer, copier, déplacer, supprimer",
+      "icone": "mv",
+      "resume": "`mkdir`, `touch`, `echo >`, `cat`, `cp`, `mv`, `rm` : les meubles de l'immeuble.",
+      "analogie": "Dans l'immeuble, `mkdir` construit une pièce, `touch` pose un carnet vide, `cp` photocopie, `mv` déménage (ou change l'étiquette), `rm` jette… dans un incinérateur : **pas de corbeille**.",
+      "texte": "- `mkdir dossier` crée un dossier ; `mkdir -p a/b/c` crée aussi les dossiers intermédiaires.\n- `touch fichier` crée un fichier vide (ou met à jour sa date).\n- `echo texte > fichier` **écrit** (et écrase !) ; `echo texte >> fichier` **ajoute** à la fin.\n- `cat f1 f2` affiche (et met bout à bout) des fichiers.\n- `cp source cible` copie ; `cp -r` (ou `-R`) pour un dossier.\n- `mv source cible` déplace **ou renomme**.\n- `rm fichier` supprime ; `rm -r dossier` supprime un dossier et tout son contenu.\n\n`rm` ne passe **pas** par la corbeille et ne s'annule pas : relis le nom avant Entrée.",
+      "schema": {
+        "titre": "Écrire avec > et >>",
+        "largeur": 480,
+        "hauteur": 200,
+        "noeuds": [
+          {
+            "id": "sh",
+            "x": 70,
+            "y": 95,
+            "icone": "terminal",
+            "label": "echo"
+          },
+          {
+            "id": "f",
+            "x": 400,
+            "y": 95,
+            "icone": "fichier",
+            "label": "bar.txt",
+            "couleur": "teal",
+            "sous": "(n'existe pas)"
+          }
+        ],
+        "liens": [
+          {
+            "de": "sh",
+            "a": "f",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`echo foo > bar.txt` : `>` **écrit** la sortie dans le fichier (et le crée).",
+            "de": "sh",
+            "a": "f",
+            "paquet": "> foo",
+            "sous": {
+              "f": "foo"
+            }
+          },
+          {
+            "texte": "`echo bar >> bar.txt` : `>>` **ajoute** à la fin, sans rien effacer.",
+            "de": "sh",
+            "a": "f",
+            "paquet": ">> bar",
+            "sous": {
+              "f": "foo ⏎ bar"
+            }
+          },
+          {
+            "texte": "`cat bar.txt` affiche les deux lignes.",
+            "de": "f",
+            "a": "sh",
+            "paquet": "foo ⏎ bar",
+            "couleur": "ok",
+            "courbe": 0.3
+          },
+          {
+            "texte": "`echo oups > bar.txt` : un seul `>` et tout est **écrasé** ! Pas de corbeille, pas d'annulation.",
+            "de": "sh",
+            "a": "f",
+            "paquet": "> oups",
+            "couleur": "ko",
+            "sous": {
+              "f": "oups (écrasé)"
+            }
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> mkdir -p atelier/brouillons",
+            "$> touch atelier/idee.txt",
+            "$> echo Bonjour > atelier/idee.txt",
+            "$> echo Salut >> atelier/idee.txt",
+            "$> cat atelier/idee.txt",
+            "Bonjour",
+            "Salut"
+          ],
+          "note": "Créer, écrire, ajouter, lire."
+        },
+        {
+          "code": [
+            "$> cp idee.txt copie.txt",
+            "$> mv copie.txt archives/",
+            "$> mv vieux.txt nouveau.txt"
+          ],
+          "note": "Copier, déplacer dans un dossier, renommer."
+        },
+        {
+          "code": [
+            "$> rm nouveau.txt",
+            "$> rm -r brouillons"
+          ],
+          "note": "Supprimer un fichier, puis un dossier entier."
+        }
+      ],
+      "pieges": [
+        "`>` écrase le fichier : pour ajouter une ligne, c'est `>>`.",
+        "`cp dossier copie` refuse sans `-r`.",
+        "`rm` est définitif. Méfie-toi de `rm *` et de `rm -r` sur un nom mal tapé."
+      ]
     },
     {
       "id": "editeur-terminal",
-      "titre": "Editeur terminal",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Éditer sans fenêtre : nano et Vim",
+      "icone": "^X",
+      "resume": "nano pour éditer simplement ; Vim : savoir **en sortir** (`Esc`, `:q!`, Entrée).",
+      "analogie": "Sur ton futur serveur, pas de fenêtres : l'immeuble n'a que l'interphone. nano est le carnet simple qu'on y trouve ; Vim, l'outil de pro à trois modes.",
+      "texte": "**nano** : `nano fichier` ouvre (ou crée) le fichier. Tu tapes, tu te déplaces avec les flèches. `^X` = `Ctrl-X` pour quitter : nano demande s'il faut enregistrer (`y` / `n`), puis le **nom du fichier** (Entrée pour garder le même).\n\nFaire de nano l'éditeur par défaut (Git en ouvre un tout seul) : ajouter `export EDITOR=nano` à `~/.bashrc` (WSL, Linux) ou `~/.zshrc` (macOS), puis **rouvrir le terminal**. `echo $0` dit quel shell tu utilises.\n\n**Vim** a trois modes : **Normal** (au démarrage, les touches sont des ordres), **Insertion** (`i`, on tape du texte, `-- INSERT --` en bas), **Commande** (`:`). `Esc` ramène en Normal. `:wq` enregistre et quitte, `:q!` quitte sans enregistrer.\n\nVim ouvert par surprise ? **Pas de panique** : `Esc`, `:q!`, Entrée.",
+      "schema": {
+        "titre": "Les trois modes de Vim",
+        "largeur": 480,
+        "hauteur": 220,
+        "noeuds": [
+          {
+            "id": "normal",
+            "x": 190,
+            "y": 120,
+            "icone": "N",
+            "label": "Normal",
+            "couleur": "teal"
+          },
+          {
+            "id": "insert",
+            "x": 55,
+            "y": 120,
+            "icone": "I",
+            "label": "Insertion",
+            "couleur": "ok"
+          },
+          {
+            "id": "cmd",
+            "x": 310,
+            "y": 120,
+            "icone": ":",
+            "label": "Commande",
+            "couleur": "gold"
+          },
+          {
+            "id": "prompt",
+            "x": 425,
+            "y": 120,
+            "icone": "terminal",
+            "label": "Prompt",
+            "sous": "$>"
+          }
+        ],
+        "liens": [
+          {
+            "de": "normal",
+            "a": "insert",
+            "label": "i / Esc"
+          },
+          {
+            "de": "normal",
+            "a": "cmd",
+            "label": ": / Esc"
+          },
+          {
+            "de": "cmd",
+            "a": "prompt",
+            "label": ":wq",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`vim test.txt` : tu arrives en mode **Normal**. Les touches sont des ordres, pas du texte.",
+            "actifs": [
+              "normal"
+            ]
+          },
+          {
+            "texte": "`i` passe en mode **Insertion** : en bas, `-- INSERT --`.",
+            "de": "normal",
+            "a": "insert",
+            "paquet": "i"
+          },
+          {
+            "texte": "Là, tu tapes ton texte normalement.",
+            "actifs": [
+              "insert"
+            ],
+            "sous": {
+              "insert": "Hello"
+            }
+          },
+          {
+            "texte": "`Esc` : retour au mode Normal.",
+            "de": "insert",
+            "a": "normal",
+            "paquet": "Esc",
+            "courbe": 0.3
+          },
+          {
+            "texte": "`:` ouvre le mode **Commande**, en bas de la fenêtre.",
+            "de": "normal",
+            "a": "cmd",
+            "paquet": ":"
+          },
+          {
+            "texte": "`wq` puis Entrée : enregistrer et quitter. (`q!` : quitter **sans** enregistrer.)",
+            "de": "cmd",
+            "a": "prompt",
+            "paquet": ":wq ⏎",
+            "couleur": "ok"
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> nano test.txt",
+            "(tu tapes ton texte)",
+            "Ctrl-X  →  y  →  Entrée"
+          ],
+          "note": "Quitter, enregistrer, confirmer le nom."
+        },
+        {
+          "code": [
+            "$> echo 'export EDITOR=nano' >> ~/.bashrc  # WSL / Linux",
+            "$> echo 'export EDITOR=nano' >> ~/.zshrc   # macOS"
+          ],
+          "note": "Deux chevrons : on **ajoute** à la fin du fichier de configuration."
+        },
+        {
+          "code": [
+            "Esc",
+            ":q!",
+            "Entrée"
+          ],
+          "note": "Sortir de Vim sans rien changer."
+        }
+      ],
+      "pieges": [
+        "`>` au lieu de `>>` dans `~/.bashrc` efface tout le reste du fichier.",
+        "Le changement d'éditeur ne compte qu'après avoir **rouvert** le terminal.",
+        "Dans Vim, taper du texte en mode Normal déclenche des ordres : `Esc` d'abord, regarde la ligne du bas."
+      ]
     },
     {
       "id": "variable-path",
-      "titre": "Variable path",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Le PATH : où le shell trouve les commandes",
+      "icone": "PATH",
+      "resume": "Une liste de **dossiers** séparés par `:` ; le shell lance le **premier** programme trouvé.",
+      "analogie": "Dans l'immeuble, le PATH est la liste des pièces où le shell va chercher un outil, dans l'ordre. Il prend le premier qu'il trouve et ne regarde pas plus loin.",
+      "texte": "Une commande comme `ls` est un **fichier exécutable** quelque part. Le shell le cherche dans les dossiers de la variable `PATH`, **dans l'ordre**, et lance le premier trouvé. Sinon : `command not found`.\n\n- `echo $PATH` affiche la liste (séparateur `:`).\n- `which ls` dit quel fichier sera lancé ; `which -a git` les liste tous.\n\nUn programme **hors du PATH** se lance par son chemin : `~/hello-program/bin/hello`, ou `./hello` depuis son dossier. Un premier mot qui commence par `/`, `~/`, `./` ou `../` est un chemin : le shell ne cherche pas dans le PATH.\n\nPour l'ajouter au PATH, une ligne dans `~/.bashrc` (ou `~/.zshrc`) : `export PATH=\"$HOME/hello-program/bin:$PATH\"`, soit le nouveau **dossier**, `:`, puis l'**ancien** PATH. Rouvre ensuite le terminal.",
+      "schema": {
+        "titre": "Le shell cherche ls dans le PATH",
+        "largeur": 480,
+        "hauteur": 260,
+        "noeuds": [
+          {
+            "id": "shell",
+            "x": 60,
+            "y": 125,
+            "icone": "engrenage",
+            "label": "Shell",
+            "couleur": "teal",
+            "sous": "ls ?"
+          },
+          {
+            "id": "d1",
+            "x": 230,
+            "y": 60,
+            "icone": "dossier",
+            "label": "Dossier 1",
+            "sous": "/usr/local/bin"
+          },
+          {
+            "id": "d2",
+            "x": 390,
+            "y": 60,
+            "icone": "dossier",
+            "label": "Dossier 2",
+            "sous": "/bin"
+          },
+          {
+            "id": "d3",
+            "x": 230,
+            "y": 195,
+            "icone": "dossier",
+            "label": "Dossier 3",
+            "sous": "/usr/bin"
+          },
+          {
+            "id": "d4",
+            "x": 390,
+            "y": 195,
+            "icone": "dossier",
+            "label": "Dossier 4",
+            "sous": "/custom/dir"
+          }
+        ],
+        "liens": [
+          {
+            "de": "shell",
+            "a": "d1",
+            "style": "pointille"
+          },
+          {
+            "de": "d1",
+            "a": "d2",
+            "style": "pointille"
+          },
+          {
+            "de": "d2",
+            "a": "d3",
+            "style": "pointille"
+          },
+          {
+            "de": "d3",
+            "a": "d4",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+            "actifs": [
+              "shell"
+            ]
+          },
+          {
+            "texte": "Le shell regarde le **premier** dossier du PATH.",
+            "de": "shell",
+            "a": "d1",
+            "paquet": "ls ?"
+          },
+          {
+            "texte": "Pas de `ls` ici : on continue.",
+            "actifs": [
+              "d1"
+            ],
+            "sous": {
+              "d1": "pas de ls"
+            }
+          },
+          {
+            "texte": "Deuxième dossier : `/bin/ls` existe !",
+            "de": "d1",
+            "a": "d2",
+            "paquet": "ls ?",
+            "sous": {
+              "d2": "/bin/ls ✓"
+            }
+          },
+          {
+            "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
+            "de": "d2",
+            "a": "shell",
+            "paquet": "/bin/ls",
+            "couleur": "ok",
+            "courbe": 0.3
+          },
+          {
+            "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+            "actifs": [
+              "d3",
+              "d4"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> echo $PATH",
+            "/usr/local/bin:/bin:/usr/bin:/custom/dir",
+            "$> which ls",
+            "/bin/ls"
+          ],
+          "note": "Le premier `ls` trouvé est dans `/bin`."
+        },
+        {
+          "code": [
+            "$> hello",
+            "command not found: hello",
+            "$> ~/hello-program/bin/hello",
+            "Hello World",
+            "$> cd ~/hello-program/bin && ./hello",
+            "Hello World"
+          ],
+          "note": "Hors du PATH, on donne le chemin."
+        },
+        {
+          "code": [
+            "export PATH=\"$HOME/hello-program/bin:$PATH\""
+          ],
+          "note": "La ligne à ajouter à `~/.bashrc` ou `~/.zshrc`."
+        }
+      ],
+      "pieges": [
+        "On met le **dossier** dans le PATH, pas le chemin du programme.",
+        "Sans `:$PATH` à la fin, tu remplaces tout le PATH : même `ls` devient `command not found` (dépannage : `/usr/bin/nano ~/.bashrc`).",
+        "Écris `$HOME`, pas `~`, entre guillemets (Zsh ne remplace pas `~` dans des guillemets).",
+        "Le fichier de configuration n'est lu qu'au démarrage du shell : rouvre le terminal."
+      ]
     }
   ],
   "lecons": [
     {
       "id": "u01-l1",
-      "titre": "",
+      "titre": "Le terminal, ton nouveau super-pouvoir",
       "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "notions": [
+        "cli"
+      ],
+      "cartes": [
+        {
+          "titre": "Une commande, pas à pas",
+          "texte": "Appuie sur ▶ et suis ta commande, du clavier jusqu'à l'écran.",
+          "schema": {
+            "titre": "De ta commande à l'écran",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "toi",
+                "x": 55,
+                "y": 100,
+                "icone": "utilisateur",
+                "label": "Toi"
+              },
+              {
+                "id": "term",
+                "x": 165,
+                "y": 100,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "$> _"
+              },
+              {
+                "id": "shell",
+                "x": 285,
+                "y": 100,
+                "icone": "engrenage",
+                "label": "Shell",
+                "couleur": "teal",
+                "sous": "bash / zsh"
+              },
+              {
+                "id": "prog",
+                "x": 410,
+                "y": 100,
+                "icone": "fichier",
+                "label": "Programme",
+                "couleur": "gold",
+                "sous": "/bin/ls"
+              }
+            ],
+            "liens": [
+              {
+                "de": "toi",
+                "a": "term"
+              },
+              {
+                "de": "term",
+                "a": "shell"
+              },
+              {
+                "de": "shell",
+                "a": "prog",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Le **prompt** `$>` t'attend : c'est à toi. Tu tapes `ls -a` puis Entrée.",
+                "de": "toi",
+                "a": "term",
+                "paquet": "ls -a ⏎"
+              },
+              {
+                "texte": "Le terminal transmet ta ligne au **shell**, le programme qui comprend les commandes.",
+                "de": "term",
+                "a": "shell",
+                "paquet": "ls -a",
+                "sous": {
+                  "term": "(occupé)"
+                }
+              },
+              {
+                "texte": "Le shell découpe la ligne aux espaces : la commande `ls`, l'option `-a`. Il trouve le programme `ls` et le lance.",
+                "de": "shell",
+                "a": "prog",
+                "paquet": "-a"
+              },
+              {
+                "texte": "Le programme travaille : **pas de prompt** pendant ce temps. Puis il affiche son résultat.",
+                "de": "prog",
+                "a": "term",
+                "paquet": ".  ..  notes",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "Fini : le prompt revient, tu as de nouveau la main.",
+                "actifs": [
+                  "term"
+                ],
+                "sous": {
+                  "term": "$> _"
+                }
+              }
+            ]
+          },
+          "fiche": "cli"
+        },
+        {
+          "titre": "Le prompt",
+          "texte": "Quand tu vois le **prompt** (`$>` dans le cours, souvent `eleve@laptop:~$`), l'ordinateur **attend ta commande**.",
+          "astuce": "On ne tape jamais le `$>` : il est déjà là."
+        },
+        {
+          "titre": "À toi de taper",
+          "texte": "Un terminal simulé. Touche une suggestion, ou tape toi-même puis Entrée.",
+          "terminal": {
+            "fichiers": {
+              "musique/rock/ac-dc.txt": [
+                "Highway to Hell"
+              ],
+              "musique/jazz/miles.txt": [
+                "Kind of Blue"
+              ],
+              "photos/2026/plage.jpg": "",
+              ".config_secrete": [
+                "mode=sombre"
+              ],
+              "notes.txt": [
+                "courses",
+                "sport",
+                "lire"
+              ]
+            },
+            "suggestions": [
+              "whoami",
+              "pwd",
+              "ls",
+              "date",
+              "echo Bonjour le terminal",
+              "sleep 2",
+              "history"
+            ]
+          }
+        },
+        {
+          "titre": "Reprendre la main",
+          "texte": "Une commande ne finit pas ? `Ctrl-C` l'arrête et le prompt revient.",
+          "piege": "Dans le terminal, `Ctrl-C` ne copie pas ! Dans le WSL : `Ctrl-Shift-C` pour copier, `Ctrl-Shift-V` pour coller."
+        },
+        {
+          "titre": "Pourquoi s'embêter ?",
+          "texte": "Peu de ressources, **automatisable**, plus puissant : et ton futur serveur n'aura **que** ça.",
+          "analogie": "Le terminal est l'interphone de l'immeuble Linux : tu demandes, il exécute."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u01-l1-e1",
+          "type": "schema-pointer",
+          "question": "Touche le programme qui **lit ta ligne** et lance la bonne commande.",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "toi",
+                "x": 55,
+                "y": 100,
+                "icone": "utilisateur",
+                "label": "Toi"
+              },
+              {
+                "id": "term",
+                "x": 165,
+                "y": 100,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "$> _"
+              },
+              {
+                "id": "shell",
+                "x": 285,
+                "y": 100,
+                "icone": "engrenage",
+                "label": "Shell",
+                "couleur": "teal",
+                "sous": "bash / zsh"
+              },
+              {
+                "id": "prog",
+                "x": 410,
+                "y": 100,
+                "icone": "fichier",
+                "label": "Programme",
+                "couleur": "gold",
+                "sous": "/bin/ls"
+              }
+            ],
+            "liens": [
+              {
+                "de": "toi",
+                "a": "term"
+              },
+              {
+                "de": "term",
+                "a": "shell"
+              },
+              {
+                "de": "shell",
+                "a": "prog",
+                "style": "pointille"
+              }
+            ]
+          },
+          "bonnes": [
+            "shell"
+          ],
+          "notions": [
+            "cli"
+          ],
+          "explication": "Le **shell** (Bash, Zsh) découpe ta ligne et lance le programme. Le terminal n'est que la fenêtre qui affiche."
+        },
+        {
+          "id": "u01-l1-e2",
+          "type": "terminal",
+          "question": "Demande au shell **qui tu es**, puis **où tu es**.",
+          "notions": [
+            "cli",
+            "navigation"
+          ],
+          "etat": {
+            "fichiers": {
+              "musique/rock/ac-dc.txt": [
+                "Highway to Hell"
+              ],
+              "musique/jazz/miles.txt": [
+                "Kind of Blue"
+              ],
+              "photos/2026/plage.jpg": "",
+              ".config_secrete": [
+                "mode=sombre"
+              ],
+              "notes.txt": [
+                "courses",
+                "sport",
+                "lire"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Ton nom d'utilisateur s'affiche",
+              "sortie": "^eleve$"
+            },
+            {
+              "texte": "Le chemin du dossier courant s'affiche",
+              "sortie": "^/home/eleve$"
+            }
+          ],
+          "solution": [
+            "whoami",
+            "pwd"
+          ],
+          "indices": [
+            "« Qui suis-je ? » se dit… `who am i`, collé.",
+            "Le dossier courant : *print working directory*.",
+            "whoami puis p__"
+          ],
+          "explication": "`whoami` affiche ton utilisateur, `pwd` le chemin absolu du dossier courant."
+        },
+        {
+          "id": "u01-l1-e3",
+          "type": "ordre",
+          "question": "Remets dans l'ordre ce qui se passe quand tu lances une commande.",
+          "items": [
+            "Tu tapes la commande et tu appuies sur Entrée",
+            "Le prompt disparaît : l'ordinateur travaille",
+            "Le programme affiche son résultat",
+            "Le prompt revient : tu as la main"
+          ],
+          "notions": [
+            "cli"
+          ],
+          "explication": "Tant que le prompt n'est pas revenu, ce que tu tapes ne va pas au shell."
+        },
+        {
+          "id": "u01-l1-e4",
+          "type": "tri",
+          "question": "Range chaque phrase : avantage du **terminal** ou de l'**interface graphique** ?",
+          "categories": [
+            "Terminal (CLI)",
+            "Interface graphique (GUI)"
+          ],
+          "items": [
+            [
+              "Consomme très peu de mémoire",
+              0
+            ],
+            [
+              "S'automatise avec des scripts",
+              0
+            ],
+            [
+              "Seul accès à un serveur sans écran",
+              0
+            ],
+            [
+              "Plus joli à regarder",
+              1
+            ],
+            [
+              "Plus facile à découvrir sans rien savoir",
+              1
+            ]
+          ],
+          "notions": [
+            "cli"
+          ],
+          "explication": "Le cours le dit : la CLI n'est ni jolie ni très accueillante, mais légère, automatisable et plus puissante."
+        },
+        {
+          "id": "u01-l1-e5",
+          "type": "assoc",
+          "question": "Associe chaque touche à son effet dans un terminal.",
+          "paires": [
+            [
+              "Ctrl-C",
+              "Arrêter la commande en cours"
+            ],
+            [
+              "Ctrl-Shift-C",
+              "Copier (WSL)"
+            ],
+            [
+              "Ctrl-Shift-V",
+              "Coller (WSL)"
+            ],
+            [
+              "q",
+              "Quitter une page d'aide"
+            ]
+          ],
+          "notions": [
+            "cli"
+          ],
+          "explication": "`Ctrl-C` interrompt ; pour copier-coller dans le WSL on ajoute `Shift` ; `q` quitte `man` ou `less`."
+        },
+        {
+          "id": "u01-l1-e6",
+          "type": "vf",
+          "question": "Pendant qu'une commande s'exécute, ce que tu tapes est lu par le shell.",
+          "bonne": false,
+          "notions": [
+            "cli"
+          ],
+          "explication": "Le prompt a disparu : ce que tu tapes va au programme en cours (par exemple `sleep`, qui l'ignore). `Ctrl-C` pour reprendre la main."
+        },
+        {
+          "id": "u01-l1-e7",
+          "type": "qcm",
+          "question": "Tu es sur Windows. Où tapes-tu les commandes de ce cours ?",
+          "choix": [
+            "Dans le WSL (Ubuntu)",
+            "Dans l'invite de commandes `cmd`",
+            "Dans PowerShell"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cli"
+          ],
+          "explication": "`cmd` et PowerShell n'ont pas la syntaxe Unix : tout le cours se fait dans le WSL."
+        }
+      ]
     },
     {
       "id": "u01-l2",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Lire et écrire une commande",
+      "duree": 6,
+      "notions": [
+        "syntaxe-commande"
+      ],
+      "cartes": [
+        {
+          "titre": "Anatomie d'une commande",
+          "texte": "Appuie sur ▶ : commande, option, valeur.",
+          "schema": {
+            "titre": "Anatomie d'une commande",
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "cmd",
+                "x": 60,
+                "y": 90,
+                "icone": "engrenage",
+                "label": "head",
+                "sous": "commande"
+              },
+              {
+                "id": "opt",
+                "x": 175,
+                "y": 90,
+                "icone": "-",
+                "label": "-n",
+                "couleur": "teal",
+                "sous": "option"
+              },
+              {
+                "id": "val",
+                "x": 290,
+                "y": 90,
+                "icone": "5",
+                "label": "5",
+                "couleur": "gold",
+                "sous": "sa valeur"
+              },
+              {
+                "id": "arg",
+                "x": 410,
+                "y": 90,
+                "icone": "fichier",
+                "label": "notes.txt",
+                "couleur": "ok",
+                "sous": "valeur"
+              }
+            ],
+            "liens": [
+              {
+                "de": "cmd",
+                "a": "opt",
+                "label": "espace"
+              },
+              {
+                "de": "opt",
+                "a": "val",
+                "label": "espace"
+              },
+              {
+                "de": "val",
+                "a": "arg",
+                "label": "espace"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`head -n 5 notes.txt` : le **premier mot** est la commande, le programme à lancer.",
+                "actifs": [
+                  "cmd"
+                ]
+              },
+              {
+                "texte": "Les **espaces** séparent les arguments. Le shell en voit trois ici.",
+                "de": "cmd",
+                "a": "arg",
+                "paquet": "3 arguments"
+              },
+              {
+                "texte": "`-n` commence par un tiret : c'est une **option**. Elle dit **comment** travailler (combien de lignes).",
+                "actifs": [
+                  "opt"
+                ]
+              },
+              {
+                "texte": "`5` suit l'option : c'est **sa valeur**.",
+                "de": "opt",
+                "a": "val",
+                "paquet": "5 lignes"
+              },
+              {
+                "texte": "`notes.txt` est une **valeur** sans tiret : elle dit **sur quoi** travailler.",
+                "actifs": [
+                  "arg"
+                ]
+              },
+              {
+                "texte": "Résultat : les 5 premières lignes de `notes.txt`.",
+                "de": "arg",
+                "a": "cmd",
+                "paquet": "5 lignes",
+                "couleur": "ok",
+                "courbe": 0.3
+              }
+            ]
+          },
+          "fiche": "syntaxe-commande"
+        },
+        {
+          "titre": "Options et valeurs",
+          "texte": "Avec un tiret : **comment** (`-l`, `--help`). Sans tiret : **quoi** (`notes.txt`).",
+          "code": [
+            "$> ls -a -l musique"
+          ]
+        },
+        {
+          "titre": "Essaie les espaces",
+          "texte": "Compare les trois façons de lister `Vacances 2026`. Laquelle échoue ?",
+          "terminal": {
+            "fichiers": {
+              "Vacances 2026/plage.jpg": "",
+              "Vacances 2026/glacier.jpg": "",
+              "notes.txt": [
+                "courses",
+                "sport",
+                "lire",
+                "dormir",
+                "cuisiner"
+              ]
+            },
+            "suggestions": [
+              "ls",
+              "ls Vacances 2026",
+              "ls \"Vacances 2026\"",
+              "ls Vacances\\ 2026",
+              "head -n 2 notes.txt",
+              "man ls"
+            ]
+          }
+        },
+        {
+          "titre": "Tab et l'aide",
+          "texte": "`Tab` complète un nom. `--help` ou `man` donnent l'aide ; `q` pour quitter.",
+          "astuce": "Dans une aide : `[ ]` facultatif, `|` au choix, `...` répétable, `<value>` à remplacer."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u01-l2-e1",
+          "type": "pointer-code",
+          "question": "Touche les **deux options**.",
+          "code": [
+            "ls ⟦-a⟧ ⟦-l⟧ musique"
+          ],
+          "multi": true,
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Les options commencent par un tiret. `musique` est une valeur : le dossier à lister."
+        },
+        {
+          "id": "u01-l2-e2",
+          "type": "tri",
+          "question": "Option (**comment**) ou valeur (**quoi**) ?",
+          "categories": [
+            "Option",
+            "Valeur"
+          ],
+          "items": [
+            [
+              "-l",
+              0
+            ],
+            [
+              "--help",
+              0
+            ],
+            [
+              "-n",
+              0
+            ],
+            [
+              "rapport.txt",
+              1
+            ],
+            [
+              "/home/eleve/photos",
+              1
+            ],
+            [
+              "Documents",
+              1
+            ]
+          ],
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Par convention, une option commence par `-` ou `--`."
+        },
+        {
+          "id": "u01-l2-e3",
+          "type": "terminal",
+          "question": "Liste le contenu du dossier `Vacances 2026` (sans y entrer).",
+          "notions": [
+            "syntaxe-commande",
+            "navigation"
+          ],
+          "etat": {
+            "fichiers": {
+              "Vacances 2026/plage.jpg": "",
+              "Vacances 2026/glacier.jpg": "",
+              "Vacances/": {},
+              "2026/": {}
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le contenu de `Vacances 2026` s'affiche",
+              "sortie": "glacier\\.jpg"
+            }
+          ],
+          "solution": [
+            "ls \"Vacances 2026\""
+          ],
+          "indices": [
+            "Le nom contient une espace : le shell y voit deux arguments.",
+            "Entoure le nom de guillemets, ou échappe l'espace avec `\\`.",
+            "ls \"_______ ____\""
+          ],
+          "explication": "`ls Vacances 2026` liste deux dossiers différents. Avec des guillemets ou `Vacances\\ 2026`, c'est un seul argument."
+        },
+        {
+          "id": "u01-l2-e4",
+          "type": "qcm",
+          "question": "Combien d'arguments reçoit `cat` dans `cat Mes Notes.txt` ?",
+          "choix": [
+            "1",
+            "2",
+            "3"
+          ],
+          "bonne": 1,
+          "ordreFixe": true,
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Les espaces séparent les arguments : `Mes` et `Notes.txt`. Pour un seul fichier : `cat \"Mes Notes.txt\"`."
+        },
+        {
+          "id": "u01-l2-e5",
+          "type": "terminal",
+          "question": "Affiche seulement les **3 premières lignes** de `courses.txt`.",
+          "notions": [
+            "syntaxe-commande",
+            "navigation"
+          ],
+          "etat": {
+            "fichiers": {
+              "courses.txt": [
+                "pain",
+                "lait",
+                "pommes",
+                "riz",
+                "café",
+                "chocolat"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Une commande `head` avec l'option `-n` et sa valeur 3",
+              "commande": "^head\\s+(-n\\s+3|-3)\\s+courses\\.txt$"
+            },
+            {
+              "texte": "`pommes` s'affiche",
+              "sortie": "^pommes$"
+            }
+          ],
+          "solution": [
+            "head -n 3 courses.txt"
+          ],
+          "indices": [
+            "La commande qui affiche le **début** d'un fichier : `head`.",
+            "Son option `-n` prend le nombre de lignes juste après.",
+            "head -n _ ___________"
+          ],
+          "explication": "`-n 3` : l'option et sa valeur ; `courses.txt` : la valeur de la commande."
+        },
+        {
+          "id": "u01-l2-e6",
+          "type": "assoc",
+          "question": "Dans une page d'aide, que veut dire chaque symbole ?",
+          "paires": [
+            [
+              "[-R]",
+              "Facultatif"
+            ],
+            [
+              "-L|-P",
+              "L'un ou l'autre"
+            ],
+            [
+              "[file ...]",
+              "Peut se répéter"
+            ],
+            [
+              "<value>",
+              "À remplacer par ta valeur"
+            ]
+          ],
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Ne recopie jamais `<value>` ou `VALUE` : mets ta vraie valeur à la place."
+        },
+        {
+          "id": "u01-l2-e7",
+          "type": "qcm",
+          "question": "`man ls` a pris tout l'écran et le prompt a disparu. Que fais-tu ?",
+          "choix": [
+            "J'appuie sur `q`",
+            "Je ferme le terminal",
+            "Je tape `exit`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Les pages d'aide interactives se quittent avec `q` (*quit*)."
+        }
+      ]
     },
     {
       "id": "u01-l3",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Se repérer : chemins et navigation",
+      "duree": 6,
+      "notions": [
+        "chemins",
+        "navigation"
+      ],
+      "cartes": [
+        {
+          "titre": "L'immeuble des fichiers",
+          "texte": "Suis les `cd` dans l'arbre : relatif, `..`, absolu, retour à la maison.",
+          "schema": {
+            "titre": "L'immeuble des fichiers",
+            "largeur": 480,
+            "hauteur": 250,
+            "noeuds": [
+              {
+                "id": "racine",
+                "x": 45,
+                "y": 125,
+                "icone": "dossier",
+                "label": "/",
+                "couleur": "gold",
+                "sous": "hall"
+              },
+              {
+                "id": "home",
+                "x": 145,
+                "y": 70,
+                "icone": "dossier",
+                "label": "home"
+              },
+              {
+                "id": "etc",
+                "x": 145,
+                "y": 190,
+                "icone": "dossier",
+                "label": "etc"
+              },
+              {
+                "id": "eleve",
+                "x": 245,
+                "y": 70,
+                "icone": "utilisateur",
+                "label": "eleve",
+                "couleur": "ok",
+                "sous": "~"
+              },
+              {
+                "id": "musique",
+                "x": 345,
+                "y": 70,
+                "icone": "dossier",
+                "label": "musique"
+              },
+              {
+                "id": "photos",
+                "x": 345,
+                "y": 190,
+                "icone": "dossier",
+                "label": "photos"
+              },
+              {
+                "id": "rock",
+                "x": 438,
+                "y": 130,
+                "icone": "dossier",
+                "label": "rock"
+              }
+            ],
+            "liens": [
+              {
+                "de": "racine",
+                "a": "home"
+              },
+              {
+                "de": "racine",
+                "a": "etc"
+              },
+              {
+                "de": "home",
+                "a": "eleve"
+              },
+              {
+                "de": "eleve",
+                "a": "musique"
+              },
+              {
+                "de": "eleve",
+                "a": "photos"
+              },
+              {
+                "de": "musique",
+                "a": "rock"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Le terminal s'ouvre dans ton appartement, `~` (ici `/home/eleve`). `pwd` le confirme.",
+                "actifs": [
+                  "eleve"
+                ]
+              },
+              {
+                "texte": "`cd musique` : chemin **relatif**, il part de là où tu es.",
+                "de": "eleve",
+                "a": "musique",
+                "paquet": "cd musique"
+              },
+              {
+                "texte": "`cd rock` : une pièce plus loin. Tu es dans `/home/eleve/musique/rock`.",
+                "de": "musique",
+                "a": "rock",
+                "paquet": "cd rock",
+                "sous": {
+                  "rock": "tu es ici"
+                }
+              },
+              {
+                "texte": "`cd ../..` : `..` remonte d'un étage, deux fois. Retour chez toi.",
+                "de": "rock",
+                "a": "eleve",
+                "paquet": "cd ../..",
+                "courbe": 0.3,
+                "sous": {
+                  "rock": ""
+                }
+              },
+              {
+                "texte": "`cd /etc` : chemin **absolu**, il part du hall `/`, peu importe où tu es.",
+                "de": "racine",
+                "a": "etc",
+                "paquet": "cd /etc",
+                "couleur": "gold"
+              },
+              {
+                "texte": "`cd` tout seul (ou `cd ~`) te ramène toujours chez toi.",
+                "de": "etc",
+                "a": "eleve",
+                "paquet": "cd ~",
+                "couleur": "ok",
+                "courbe": 0.3
+              }
+            ]
+          },
+          "fiche": "chemins"
+        },
+        {
+          "titre": "Les 4 chemins spéciaux",
+          "texte": "`.` ici · `..` le parent · `~` chez toi · `/` la racine.",
+          "analogie": "Hall d'entrée `/`, ton appartement `~`, la pièce d'où tu viens `..`."
+        },
+        {
+          "titre": "Explore",
+          "texte": "Promène-toi : `pwd` après chaque `cd` pour vérifier où tu es.",
+          "terminal": {
+            "fichiers": {
+              "musique/rock/ac-dc.txt": [
+                "Highway to Hell"
+              ],
+              "musique/jazz/miles.txt": [
+                "Kind of Blue"
+              ],
+              "photos/2026/plage.jpg": "",
+              ".config_secrete": [
+                "mode=sombre"
+              ],
+              "notes.txt": [
+                "courses",
+                "sport",
+                "lire"
+              ]
+            },
+            "suggestions": [
+              "pwd",
+              "ls",
+              "ls -a",
+              "cd musique/rock",
+              "pwd",
+              "cd ../..",
+              "cd /etc",
+              "cd ~",
+              "tree",
+              "find . -name miles.txt"
+            ],
+            "sorties": [
+              {
+                "commande": "^find \\. -name miles\\.txt$",
+                "sortie": [
+                  "./musique/jazz/miles.txt"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "titre": "Absolu ou relatif ?",
+          "texte": "Commence par `/` ou `~` : **absolu**, marche de partout. Sinon : **relatif** au dossier courant.",
+          "piege": "`cd ..` avec une espace. Et `/path/to/projects` du cours = **ton** dossier de projets."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u01-l3-e1",
+          "type": "schema-pointer",
+          "question": "Tu es dans `~/musique/rock`. Touche le dossier où t'emmène `cd ../..`",
+          "schema": {
+            "titre": "L'immeuble des fichiers",
+            "largeur": 480,
+            "hauteur": 250,
+            "noeuds": [
+              {
+                "id": "racine",
+                "x": 45,
+                "y": 125,
+                "icone": "dossier",
+                "label": "/",
+                "couleur": "gold",
+                "sous": "hall"
+              },
+              {
+                "id": "home",
+                "x": 145,
+                "y": 70,
+                "icone": "dossier",
+                "label": "home"
+              },
+              {
+                "id": "etc",
+                "x": 145,
+                "y": 190,
+                "icone": "dossier",
+                "label": "etc"
+              },
+              {
+                "id": "eleve",
+                "x": 245,
+                "y": 70,
+                "icone": "utilisateur",
+                "label": "eleve",
+                "couleur": "ok",
+                "sous": "~"
+              },
+              {
+                "id": "musique",
+                "x": 345,
+                "y": 70,
+                "icone": "dossier",
+                "label": "musique"
+              },
+              {
+                "id": "photos",
+                "x": 345,
+                "y": 190,
+                "icone": "dossier",
+                "label": "photos"
+              },
+              {
+                "id": "rock",
+                "x": 438,
+                "y": 130,
+                "icone": "dossier",
+                "label": "rock",
+                "sous": "tu es ici",
+                "couleur": "gold"
+              }
+            ],
+            "liens": [
+              {
+                "de": "racine",
+                "a": "home"
+              },
+              {
+                "de": "racine",
+                "a": "etc"
+              },
+              {
+                "de": "home",
+                "a": "eleve"
+              },
+              {
+                "de": "eleve",
+                "a": "musique"
+              },
+              {
+                "de": "eleve",
+                "a": "photos"
+              },
+              {
+                "de": "musique",
+                "a": "rock"
+              }
+            ]
+          },
+          "bonnes": [
+            "eleve"
+          ],
+          "notions": [
+            "chemins"
+          ],
+          "explication": "Un `..` remonte à `musique`, le second à `eleve` (ton home, `~`)."
+        },
+        {
+          "id": "u01-l3-e2",
+          "type": "tri",
+          "question": "Chemin **absolu** ou **relatif** ?",
+          "categories": [
+            "Absolu",
+            "Relatif"
+          ],
+          "items": [
+            [
+              "/etc/hosts",
+              0
+            ],
+            [
+              "~/photos",
+              0
+            ],
+            [
+              "/",
+              0
+            ],
+            [
+              "photos/2026",
+              1
+            ],
+            [
+              "./notes.txt",
+              1
+            ],
+            [
+              "../jazz",
+              1
+            ]
+          ],
+          "notions": [
+            "chemins"
+          ],
+          "explication": "Absolu : commence par `/` ou `~`. Relatif : part du dossier courant, avec ou sans `./`."
+        },
+        {
+          "id": "u01-l3-e3",
+          "type": "terminal",
+          "question": "Entre dans `ile/plage`, trouve le **fichier caché** et affiche-le.",
+          "notions": [
+            "navigation",
+            "chemins"
+          ],
+          "etat": {
+            "fichiers": {
+              "ile/plage/sable.txt": [
+                "Rien que du sable."
+              ],
+              "ile/plage/.message.txt": [
+                "Bravo, tu as trouvé le message caché !"
+              ],
+              "ile/foret/": {}
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es dans `~/ile/plage`",
+              "cwd": "ile/plage"
+            },
+            {
+              "texte": "Le message caché s'affiche",
+              "sortie": "message caché"
+            }
+          ],
+          "solution": [
+            "cd ile/plage",
+            "ls -a",
+            "cat .message.txt"
+          ],
+          "indices": [
+            "Un fichier caché commence par un point.",
+            "`ls` ne le montre pas : il faut l'option « tout ».",
+            "cd ile/plage puis ls -a puis cat .________.txt"
+          ],
+          "explication": "`ls -a` montre les fichiers cachés, `cat` les lit."
+        },
+        {
+          "id": "u01-l3-e4",
+          "type": "predire",
+          "question": "Qu'affiche le dernier `pwd` ?",
+          "code": [
+            "$> cd /home/eleve/musique",
+            "$> cd jazz",
+            "$> cd ..",
+            "$> cd ../photos",
+            "$> pwd"
+          ],
+          "choix": [
+            "/home/eleve/photos",
+            "/home/eleve/musique/photos",
+            "/home/photos",
+            "/home/eleve/musique/jazz/photos"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "chemins",
+            "navigation"
+          ],
+          "explication": "jazz → `..` = musique → `../photos` = remonter à eleve puis entrer dans photos."
+        },
+        {
+          "id": "u01-l3-e5",
+          "type": "terminal",
+          "question": "Tu es dans `~/ile/plage`. Va dans `/var/log` avec un chemin **absolu**, puis reviens chez toi.",
+          "notions": [
+            "chemins",
+            "navigation"
+          ],
+          "etat": {
+            "cwd": "ile/plage",
+            "fichiers": {
+              "ile/plage/sable.txt": [
+                "sable"
+              ],
+              "/var/log/syslog": [
+                "boot ok"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es passé·e par `/var/log` avec un chemin absolu",
+              "commande": "^cd\\s+/var/log/?\\s*$"
+            },
+            {
+              "texte": "Tu es de retour dans ton home",
+              "cwd": "~"
+            }
+          ],
+          "solution": [
+            "cd /var/log",
+            "cd"
+          ],
+          "indices": [
+            "Un chemin absolu commence par `/`.",
+            "`cd` sans argument, ou `cd ~`, ramène chez toi.",
+            "cd /___/___ puis cd"
+          ],
+          "explication": "`/var/log` part de la racine : il marche d'où que tu sois. `cd` seul te ramène dans ton home."
+        },
+        {
+          "id": "u01-l3-e6",
+          "type": "assoc",
+          "question": "Associe chaque chemin spécial à sa pièce de l'immeuble.",
+          "paires": [
+            [
+              ".",
+              "Le dossier courant"
+            ],
+            [
+              "..",
+              "Le dossier parent"
+            ],
+            [
+              "~",
+              "Ton dossier personnel"
+            ],
+            [
+              "/",
+              "La racine"
+            ]
+          ],
+          "notions": [
+            "chemins"
+          ],
+          "explication": "Ces quatre-là reviennent tout le temps."
+        },
+        {
+          "id": "u01-l3-e7",
+          "type": "vf",
+          "question": "`~/photos` est un chemin absolu.",
+          "bonne": true,
+          "notions": [
+            "chemins"
+          ],
+          "explication": "`~` vaut ton home (`/home/eleve`) : le chemin ne dépend pas du dossier courant."
+        }
+      ]
     },
     {
       "id": "u01-l4",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Créer, copier, déplacer, supprimer",
+      "duree": 7,
+      "notions": [
+        "manipuler-fichiers"
+      ],
+      "cartes": [
+        {
+          "titre": "> écrit, >> ajoute",
+          "texte": "Appuie sur ▶ et surveille le fichier.",
+          "schema": {
+            "titre": "Écrire avec > et >>",
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "sh",
+                "x": 70,
+                "y": 95,
+                "icone": "terminal",
+                "label": "echo"
+              },
+              {
+                "id": "f",
+                "x": 400,
+                "y": 95,
+                "icone": "fichier",
+                "label": "bar.txt",
+                "couleur": "teal",
+                "sous": "(n'existe pas)"
+              }
+            ],
+            "liens": [
+              {
+                "de": "sh",
+                "a": "f",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`echo foo > bar.txt` : `>` **écrit** la sortie dans le fichier (et le crée).",
+                "de": "sh",
+                "a": "f",
+                "paquet": "> foo",
+                "sous": {
+                  "f": "foo"
+                }
+              },
+              {
+                "texte": "`echo bar >> bar.txt` : `>>` **ajoute** à la fin, sans rien effacer.",
+                "de": "sh",
+                "a": "f",
+                "paquet": ">> bar",
+                "sous": {
+                  "f": "foo ⏎ bar"
+                }
+              },
+              {
+                "texte": "`cat bar.txt` affiche les deux lignes.",
+                "de": "f",
+                "a": "sh",
+                "paquet": "foo ⏎ bar",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "`echo oups > bar.txt` : un seul `>` et tout est **écrasé** ! Pas de corbeille, pas d'annulation.",
+                "de": "sh",
+                "a": "f",
+                "paquet": "> oups",
+                "couleur": "ko",
+                "sous": {
+                  "f": "oups (écrasé)"
+                }
+              }
+            ]
+          },
+          "fiche": "manipuler-fichiers"
+        },
+        {
+          "titre": "L'atelier",
+          "texte": "Construis, remplis, copie, déplace, efface. `tree` montre le résultat.",
+          "terminal": {
+            "suggestions": [
+              "mkdir -p atelier/brouillons",
+              "touch atelier/idee.txt",
+              "echo Bonjour > atelier/idee.txt",
+              "echo Salut >> atelier/idee.txt",
+              "cat atelier/idee.txt",
+              "cp atelier/idee.txt copie.txt",
+              "mv copie.txt atelier/final.txt",
+              "tree",
+              "rm atelier/final.txt"
+            ]
+          }
+        },
+        {
+          "titre": "mv : déménager ou renommer",
+          "texte": "`mv a.txt archives/` déplace ; `mv a.txt b.txt` renomme. Même commande !"
+        },
+        {
+          "titre": "rm ne pardonne pas",
+          "texte": "Pas de corbeille, pas d'annulation. `rm -r` efface un dossier **et tout son contenu**.",
+          "piege": "Relis le nom avant Entrée, surtout avec `*` et `-r`."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u01-l4-e1",
+          "type": "terminal",
+          "question": "Crée le dossier `recettes/desserts` (intermédiaires compris) et un fichier vide `tarte.txt` dedans.",
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "etat": {},
+          "objectifs": [
+            {
+              "texte": "Le dossier `~/recettes/desserts` existe",
+              "existe": "recettes/desserts",
+              "type": "d"
+            },
+            {
+              "texte": "Le fichier `tarte.txt` est dedans",
+              "existe": "recettes/desserts/tarte.txt",
+              "type": "f"
+            }
+          ],
+          "solution": [
+            "mkdir -p recettes/desserts",
+            "touch recettes/desserts/tarte.txt"
+          ],
+          "indices": [
+            "`mkdir` refuse si `recettes` n'existe pas encore : une option crée les parents.",
+            "`touch` crée un fichier vide.",
+            "mkdir -_ recettes/desserts && touch recettes/desserts/_____.txt"
+          ],
+          "explication": "`mkdir -p` crée tous les dossiers manquants ; `touch` un fichier vide."
+        },
+        {
+          "id": "u01-l4-e2",
+          "type": "terminal",
+          "question": "Écris `farine` dans `liste.txt`, puis ajoute `sucre` à la ligne suivante **sans rien effacer**.",
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "etat": {},
+          "objectifs": [
+            {
+              "texte": "`liste.txt` contient `farine` puis `sucre`",
+              "contenu": "liste.txt",
+              "egal": [
+                "farine",
+                "sucre"
+              ]
+            }
+          ],
+          "solution": [
+            "echo farine > liste.txt",
+            "echo sucre >> liste.txt"
+          ],
+          "indices": [
+            "`echo` + une redirection vers le fichier.",
+            "Un chevron écrit (et écrase), deux chevrons ajoutent.",
+            "echo farine _ liste.txt puis echo sucre __ liste.txt"
+          ],
+          "explication": "`>` crée ou écrase, `>>` ajoute à la fin."
+        },
+        {
+          "id": "u01-l4-e3",
+          "type": "predire",
+          "question": "Que contient `f.txt` à la fin ?",
+          "code": [
+            "$> echo a > f.txt",
+            "$> echo b > f.txt",
+            "$> echo c >> f.txt",
+            "$> cat f.txt"
+          ],
+          "choix": [
+            "b puis c",
+            "a, b puis c",
+            "c seulement",
+            "a puis c"
+          ],
+          "bonne": 0,
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "Le 2e `>` écrase `a` ; `>>` ajoute `c` après `b`."
+        },
+        {
+          "id": "u01-l4-e4",
+          "type": "terminal",
+          "question": "Renomme `brouillon.txt` en `final.txt` et range-le dans le dossier `archives`.",
+          "notions": [
+            "manipuler-fichiers",
+            "chemins"
+          ],
+          "etat": {
+            "fichiers": {
+              "brouillon.txt": [
+                "Mon texte"
+              ],
+              "archives/": {}
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`archives/final.txt` existe",
+              "existe": "archives/final.txt",
+              "type": "f"
+            },
+            {
+              "texte": "`brouillon.txt` n'est plus là",
+              "absent": "brouillon.txt"
+            }
+          ],
+          "solution": [
+            "mv brouillon.txt archives/final.txt"
+          ],
+          "indices": [
+            "Une seule commande déplace **et** renomme.",
+            "`mv source cible` : la cible peut contenir un dossier et un nouveau nom.",
+            "mv brouillon.txt ________/final.txt"
+          ],
+          "explication": "`mv` change l'adresse d'un fichier : son dossier, son nom, ou les deux."
+        },
+        {
+          "id": "u01-l4-e5",
+          "type": "parsons",
+          "question": "Remets dans l'ordre pour créer un dossier `jeu`, y écrire un indice, le copier et lire la copie.",
+          "lignes": [
+            "mkdir jeu",
+            "cd jeu",
+            "echo \"Va au lac\" > indice.txt",
+            "cp indice.txt copie.txt",
+            "cat copie.txt"
+          ],
+          "distracteurs": [
+            "cp indice.txt",
+            "cd jeu/indice.txt"
+          ],
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "On ne peut entrer que dans un dossier existant, copier qu'un fichier écrit, lire qu'une copie faite. `cp` a besoin d'une source **et** d'une cible."
+        },
+        {
+          "id": "u01-l4-e6",
+          "type": "terminal",
+          "question": "Sauvegarde tout le dossier `site` dans `site-backup`, puis supprime `site/vieux.html`.",
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "etat": {
+            "fichiers": {
+              "site/index.html": [
+                "<h1>Accueil</h1>"
+              ],
+              "site/vieux.html": [
+                "<h1>Ancien</h1>"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`site-backup/vieux.html` existe (la copie est complète)",
+              "existe": "site-backup/vieux.html",
+              "type": "f"
+            },
+            {
+              "texte": "`site-backup/index.html` existe",
+              "existe": "site-backup/index.html",
+              "type": "f"
+            },
+            {
+              "texte": "`site/vieux.html` est supprimé",
+              "absent": "site/vieux.html"
+            }
+          ],
+          "solution": [
+            "cp -r site site-backup",
+            "rm site/vieux.html"
+          ],
+          "indices": [
+            "Copier un **dossier** demande une option.",
+            "`cp -r` (récursif) ; puis `rm` sur le bon fichier, dans le bon dossier.",
+            "cp -_ site site-backup && rm ____/vieux.html"
+          ],
+          "explication": "Sans `-r`, `cp` refuse de copier un dossier. Copier **avant** de supprimer : `rm` est définitif."
+        },
+        {
+          "id": "u01-l4-e7",
+          "type": "assoc",
+          "question": "Associe chaque commande à son effet.",
+          "paires": [
+            [
+              "mkdir -p a/b",
+              "Créer des dossiers et leurs parents"
+            ],
+            [
+              "touch f.txt",
+              "Créer un fichier vide"
+            ],
+            [
+              "cp -r a b",
+              "Copier un dossier"
+            ],
+            [
+              "mv a.txt b.txt",
+              "Renommer"
+            ],
+            [
+              "rm -r a",
+              "Supprimer un dossier entier"
+            ]
+          ],
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "Les meubles de l'immeuble : construire, poser, photocopier, déménager, jeter."
+        },
+        {
+          "id": "u01-l4-e8",
+          "type": "vf",
+          "question": "Un fichier supprimé avec `rm` peut être récupéré dans la corbeille.",
+          "bonne": false,
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "Pas de corbeille dans le terminal : `rm` est définitif."
+        }
+      ]
     },
     {
       "id": "u01-l5",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Éditeurs et PATH",
+      "duree": 7,
+      "notions": [
+        "editeur-terminal",
+        "variable-path"
+      ],
+      "cartes": [
+        {
+          "titre": "Sortir de Vim",
+          "texte": "Les trois modes de Vim, pas à pas. Retiens surtout la sortie.",
+          "schema": {
+            "titre": "Les trois modes de Vim",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "normal",
+                "x": 190,
+                "y": 120,
+                "icone": "N",
+                "label": "Normal",
+                "couleur": "teal"
+              },
+              {
+                "id": "insert",
+                "x": 55,
+                "y": 120,
+                "icone": "I",
+                "label": "Insertion",
+                "couleur": "ok"
+              },
+              {
+                "id": "cmd",
+                "x": 310,
+                "y": 120,
+                "icone": ":",
+                "label": "Commande",
+                "couleur": "gold"
+              },
+              {
+                "id": "prompt",
+                "x": 425,
+                "y": 120,
+                "icone": "terminal",
+                "label": "Prompt",
+                "sous": "$>"
+              }
+            ],
+            "liens": [
+              {
+                "de": "normal",
+                "a": "insert",
+                "label": "i / Esc"
+              },
+              {
+                "de": "normal",
+                "a": "cmd",
+                "label": ": / Esc"
+              },
+              {
+                "de": "cmd",
+                "a": "prompt",
+                "label": ":wq",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`vim test.txt` : tu arrives en mode **Normal**. Les touches sont des ordres, pas du texte.",
+                "actifs": [
+                  "normal"
+                ]
+              },
+              {
+                "texte": "`i` passe en mode **Insertion** : en bas, `-- INSERT --`.",
+                "de": "normal",
+                "a": "insert",
+                "paquet": "i"
+              },
+              {
+                "texte": "Là, tu tapes ton texte normalement.",
+                "actifs": [
+                  "insert"
+                ],
+                "sous": {
+                  "insert": "Hello"
+                }
+              },
+              {
+                "texte": "`Esc` : retour au mode Normal.",
+                "de": "insert",
+                "a": "normal",
+                "paquet": "Esc",
+                "courbe": 0.3
+              },
+              {
+                "texte": "`:` ouvre le mode **Commande**, en bas de la fenêtre.",
+                "de": "normal",
+                "a": "cmd",
+                "paquet": ":"
+              },
+              {
+                "texte": "`wq` puis Entrée : enregistrer et quitter. (`q!` : quitter **sans** enregistrer.)",
+                "de": "cmd",
+                "a": "prompt",
+                "paquet": ":wq ⏎",
+                "couleur": "ok"
+              }
+            ]
+          },
+          "fiche": "editeur-terminal"
+        },
+        {
+          "titre": "nano, en vrai",
+          "texte": "Ici nano est **simulé** : la commande te raconte l'édition. Puis vérifie avec `cat`.",
+          "terminal": {
+            "fichiers": {
+              ".bashrc": [
+                "# ~/.bashrc",
+                "alias ll='ls -l'"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^nano recette\\.txt$",
+                "sortie": [
+                  "  GNU nano 7.2                recette.txt",
+                  "  (tu tapes : 200 g de farine)",
+                  "^X Exit → Save modified buffer? y → File Name to Write: recette.txt ⏎",
+                  "[ Wrote 1 line ]"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "recette.txt": [
+                      "200 g de farine"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^vim",
+                "sortie": [
+                  "(Vim s'ouvre en mode Normal. Pour sortir : Esc, puis :q!, puis Entrée.)"
+                ]
+              },
+              {
+                "commande": "^echo \\$0$",
+                "sortie": [
+                  "bash"
+                ]
+              }
+            ],
+            "suggestions": [
+              "nano recette.txt",
+              "cat recette.txt",
+              "vim recette.txt",
+              "echo $0",
+              "echo 'export EDITOR=nano' >> ~/.bashrc",
+              "cat ~/.bashrc"
+            ]
+          }
+        },
+        {
+          "titre": "Où est `ls` ?",
+          "texte": "Le shell fouille les dossiers du `PATH`, dans l'ordre. Appuie sur ▶.",
+          "schema": {
+            "titre": "Le shell cherche ls dans le PATH",
+            "largeur": 480,
+            "hauteur": 260,
+            "noeuds": [
+              {
+                "id": "shell",
+                "x": 60,
+                "y": 125,
+                "icone": "engrenage",
+                "label": "Shell",
+                "couleur": "teal",
+                "sous": "ls ?"
+              },
+              {
+                "id": "d1",
+                "x": 230,
+                "y": 60,
+                "icone": "dossier",
+                "label": "Dossier 1",
+                "sous": "/usr/local/bin"
+              },
+              {
+                "id": "d2",
+                "x": 390,
+                "y": 60,
+                "icone": "dossier",
+                "label": "Dossier 2",
+                "sous": "/bin"
+              },
+              {
+                "id": "d3",
+                "x": 230,
+                "y": 195,
+                "icone": "dossier",
+                "label": "Dossier 3",
+                "sous": "/usr/bin"
+              },
+              {
+                "id": "d4",
+                "x": 390,
+                "y": 195,
+                "icone": "dossier",
+                "label": "Dossier 4",
+                "sous": "/custom/dir"
+              }
+            ],
+            "liens": [
+              {
+                "de": "shell",
+                "a": "d1",
+                "style": "pointille"
+              },
+              {
+                "de": "d1",
+                "a": "d2",
+                "style": "pointille"
+              },
+              {
+                "de": "d2",
+                "a": "d3",
+                "style": "pointille"
+              },
+              {
+                "de": "d3",
+                "a": "d4",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+                "actifs": [
+                  "shell"
+                ]
+              },
+              {
+                "texte": "Le shell regarde le **premier** dossier du PATH.",
+                "de": "shell",
+                "a": "d1",
+                "paquet": "ls ?"
+              },
+              {
+                "texte": "Pas de `ls` ici : on continue.",
+                "actifs": [
+                  "d1"
+                ],
+                "sous": {
+                  "d1": "pas de ls"
+                }
+              },
+              {
+                "texte": "Deuxième dossier : `/bin/ls` existe !",
+                "de": "d1",
+                "a": "d2",
+                "paquet": "ls ?",
+                "sous": {
+                  "d2": "/bin/ls ✓"
+                }
+              },
+              {
+                "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
+                "de": "d2",
+                "a": "shell",
+                "paquet": "/bin/ls",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+                "actifs": [
+                  "d3",
+                  "d4"
+                ]
+              }
+            ]
+          },
+          "fiche": "variable-path"
+        },
+        {
+          "titre": "Lancer un programme hors du PATH",
+          "texte": "`hello` n'est pas dans le PATH : essaie son nom, puis son chemin.",
+          "terminal": {
+            "fichiers": {
+              "hello-program/bin/hello": {
+                "contenu": [
+                  "#!/bin/sh",
+                  "echo Hello World"
+                ],
+                "mode": "755"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^hello$",
+                "sortie": [
+                  "command not found: hello"
+                ],
+                "erreur": true
+              }
+            ],
+            "suggestions": [
+              "echo $PATH",
+              "which ls",
+              "hello",
+              "~/hello-program/bin/hello",
+              "cd ~/hello-program/bin",
+              "./hello"
+            ]
+          }
+        },
+        {
+          "titre": "Ajouter un dossier au PATH",
+          "texte": "Dans `~/.bashrc` (ou `~/.zshrc`) : le **dossier**, `:`, puis l'ancien PATH. Puis rouvre le terminal.",
+          "code": [
+            "export PATH=\"$HOME/hello-program/bin:$PATH\""
+          ],
+          "piege": "Oublie `:$PATH` et plus aucune commande n'est trouvée."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u01-l5-e1",
+          "type": "ordre",
+          "question": "Vim s'est ouvert tout seul. Remets dans l'ordre pour sortir **sans enregistrer**.",
+          "items": [
+            "Appuyer sur `Esc`",
+            "Taper `:q!`",
+            "Appuyer sur Entrée"
+          ],
+          "notions": [
+            "editeur-terminal"
+          ],
+          "explication": "`Esc` ramène en mode Normal, `:` ouvre le mode Commande, `q!` force la sortie."
+        },
+        {
+          "id": "u01-l5-e2",
+          "type": "schema-completer",
+          "question": "Complète les modes de Vim.",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "normal",
+                "x": 190,
+                "y": 120,
+                "icone": "N",
+                "label": "Normal",
+                "trou": true
+              },
+              {
+                "id": "insert",
+                "x": 55,
+                "y": 120,
+                "icone": "I",
+                "label": "Insertion",
+                "trou": true
+              },
+              {
+                "id": "cmd",
+                "x": 310,
+                "y": 120,
+                "icone": ":",
+                "label": "Commande",
+                "trou": true
+              },
+              {
+                "id": "prompt",
+                "x": 425,
+                "y": 120,
+                "icone": "terminal",
+                "label": "Prompt"
+              }
+            ],
+            "liens": [
+              {
+                "de": "normal",
+                "a": "insert",
+                "label": "i / Esc"
+              },
+              {
+                "de": "normal",
+                "a": "cmd",
+                "label": ": / Esc"
+              },
+              {
+                "de": "cmd",
+                "a": "prompt",
+                "label": ":wq",
+                "style": "pointille"
+              }
+            ]
+          },
+          "intrus": [
+            "Sauvegarde"
+          ],
+          "notions": [
+            "editeur-terminal"
+          ],
+          "explication": "Normal au démarrage ; `i` pour Insertion ; `:` pour Commande ; `Esc` ramène toujours en Normal."
+        },
+        {
+          "id": "u01-l5-e3",
+          "type": "terminal",
+          "question": "Fais de nano l'éditeur par défaut : ajoute `export EDITOR=nano` à `~/.bashrc`, **sans effacer** ce qu'il contient.",
+          "notions": [
+            "editeur-terminal",
+            "manipuler-fichiers"
+          ],
+          "etat": {
+            "fichiers": {
+              ".bashrc": [
+                "# ~/.bashrc",
+                "alias ll='ls -l'"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^nano",
+                "sortie": [
+                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
+                ],
+                "erreur": true
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`~/.bashrc` contient `export EDITOR=nano`",
+              "contenu": ".bashrc",
+              "contient": "export EDITOR=nano"
+            },
+            {
+              "texte": "L'ancien contenu est toujours là",
+              "contenu": ".bashrc",
+              "contient": "alias ll"
+            }
+          ],
+          "solution": [
+            "echo 'export EDITOR=nano' >> ~/.bashrc"
+          ],
+          "indices": [
+            "`echo` peut écrire une ligne dans un fichier.",
+            "Deux chevrons pour **ajouter** à la fin, sinon tout le fichier est remplacé.",
+            "echo 'export EDITOR=____' __ ~/.bashrc"
+          ],
+          "explication": "`>>` ajoute la ligne à la fin. Avec `>`, ton `~/.bashrc` ne contiendrait plus que cette ligne."
+        },
+        {
+          "id": "u01-l5-e4",
+          "type": "schema-pointer",
+          "question": "`PATH=/usr/local/bin:/usr/bin:/home/eleve/outils`. Les dossiers 2 et 3 contiennent chacun un `python3`. Touche celui que le shell lance.",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 230,
+            "noeuds": [
+              {
+                "id": "shell",
+                "x": 60,
+                "y": 115,
+                "icone": "engrenage",
+                "label": "Shell",
+                "couleur": "teal",
+                "sous": "python3 ?"
+              },
+              {
+                "id": "d1",
+                "x": 200,
+                "y": 115,
+                "icone": "dossier",
+                "label": "Dossier 1",
+                "sous": "/usr/local/bin"
+              },
+              {
+                "id": "d2",
+                "x": 310,
+                "y": 60,
+                "icone": "dossier",
+                "label": "Dossier 2",
+                "sous": "/usr/bin"
+              },
+              {
+                "id": "d3",
+                "x": 420,
+                "y": 160,
+                "icone": "dossier",
+                "label": "Dossier 3",
+                "sous": "~/outils"
+              }
+            ],
+            "liens": [
+              {
+                "de": "shell",
+                "a": "d1",
+                "style": "pointille"
+              },
+              {
+                "de": "d1",
+                "a": "d2",
+                "style": "pointille"
+              },
+              {
+                "de": "d2",
+                "a": "d3",
+                "style": "pointille"
+              }
+            ]
+          },
+          "bonnes": [
+            "d2"
+          ],
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "Le shell suit l'ordre du PATH et s'arrête au **premier** trouvé : `/usr/bin/python3`. `which -a python3` les montrerait tous les deux."
+        },
+        {
+          "id": "u01-l5-e5",
+          "type": "terminal",
+          "question": "Le programme `meteo` est dans `~/outils/bin`, hors du PATH. Lance-le avec son **chemin**, puis depuis **son dossier** avec `./`.",
+          "notions": [
+            "variable-path",
+            "chemins"
+          ],
+          "etat": {
+            "fichiers": {
+              "outils/bin/meteo": {
+                "contenu": [
+                  "#!/bin/sh",
+                  "echo Soleil sur Yverdon"
+                ],
+                "mode": "755"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^meteo$",
+                "sortie": [
+                  "meteo : commande introuvable"
+                ],
+                "erreur": true
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Lancé avec son chemin depuis ton home",
+              "commande": "^(~|/home/eleve)/outils/bin/meteo$"
+            },
+            {
+              "texte": "Lancé avec `./` depuis son dossier",
+              "commande": "^\\./meteo$"
+            },
+            {
+              "texte": "La météo s'affiche",
+              "sortie": "Soleil"
+            }
+          ],
+          "solution": [
+            "~/outils/bin/meteo",
+            "cd ~/outils/bin",
+            "./meteo"
+          ],
+          "indices": [
+            "Un premier mot qui commence par `/`, `~/` ou `./` est un chemin : le shell ne regarde pas le PATH.",
+            "Chemin complet d'abord, puis `cd` dans le dossier.",
+            "~/outils/bin/_____ puis cd ~/outils/bin && ./_____"
+          ],
+          "explication": "Hors du PATH, un programme se lance par son chemin (absolu, ou `./` = « ici »)."
+        },
+        {
+          "id": "u01-l5-e6",
+          "type": "terminal",
+          "question": "Ajoute le **dossier** `~/outils/bin` au début du PATH dans `~/.bashrc`, en gardant l'ancien PATH.",
+          "notions": [
+            "variable-path",
+            "editeur-terminal"
+          ],
+          "etat": {
+            "fichiers": {
+              ".bashrc": [
+                "# ~/.bashrc",
+                "export EDITOR=nano"
+              ],
+              "outils/bin/meteo": {
+                "contenu": [
+                  "#!/bin/sh",
+                  "echo Soleil"
+                ],
+                "mode": "755"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^nano",
+                "sortie": [
+                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
+                ],
+                "erreur": true
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "La ligne `export PATH=\"$HOME/outils/bin:$PATH\"` est dans `~/.bashrc`",
+              "contenu": ".bashrc",
+              "contient": "export PATH=\"?\\$HOME/outils/bin:\\$PATH\"?"
+            },
+            {
+              "texte": "`export EDITOR=nano` est toujours là",
+              "contenu": ".bashrc",
+              "contient": "EDITOR=nano"
+            }
+          ],
+          "solution": [
+            "echo 'export PATH=\"$HOME/outils/bin:$PATH\"' >> ~/.bashrc"
+          ],
+          "indices": [
+            "Le PATH reçoit un **dossier**, suivi de `:` et de l'ancien `$PATH`.",
+            "Entoure la ligne de guillemets simples `'…'` pour que `$HOME` et `$PATH` soient écrits tels quels, et ajoute avec `>>`.",
+            "echo 'export PATH=\"$HOME/______/___:$PATH\"' >> ~/.bashrc"
+          ],
+          "explication": "Le shell lira cette ligne au prochain démarrage : rouvre le terminal, et `meteo` marchera de partout."
+        },
+        {
+          "id": "u01-l5-e7",
+          "type": "bug",
+          "question": "Après avoir rouvert le terminal, `meteo` est toujours introuvable. Touche la ligne fautive.",
+          "code": [
+            "# ~/.bashrc",
+            "export EDITOR=nano",
+            "export PATH=\"$HOME/outils/bin/meteo:$PATH\""
+          ],
+          "ligne": 3,
+          "choix": [
+            "Le PATH doit contenir le dossier `~/outils/bin`, pas le fichier `meteo`",
+            "Il faut écrire `~` au lieu de `$HOME`",
+            "`EDITOR` empêche le PATH de marcher"
+          ],
+          "bonne": 0,
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "Le PATH est une liste de **dossiers** où chercher. `.../bin/meteo` n'est pas un dossier."
+        },
+        {
+          "id": "u01-l5-e8",
+          "type": "permissions",
+          "question": "`meteo` a le mode `644` : `./meteo` répond « Permission denied ». Rends-le exécutable par tout le monde, comme le ferait `chmod +x`.",
+          "attendu": "755",
+          "depart": "644",
+          "fichier": "meteo",
+          "cache": "octal",
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "Un fichier neuf n'est pas exécutable : `chmod +x` ajoute le `x` pour le propriétaire, le groupe et les autres (644 → 755). Les permissions en détail : plus tard dans le cours."
+        }
+      ]
     }
   ],
-  "jeux": [],
+  "jeux": [
+    {
+      "id": "u01-jeu",
+      "titre": "Éclair du terminal",
+      "description": "Des questions express sur les commandes de base : vise le sans-faute !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u01-jeu-q1",
+          "type": "qcm",
+          "question": "Quelle commande affiche le dossier courant ?",
+          "choix": [
+            "`pwd`",
+            "`ls`",
+            "`cd`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "navigation"
+          ],
+          "explication": "*print working directory*."
+        },
+        {
+          "id": "u01-jeu-q2",
+          "type": "qcm",
+          "question": "Quelle option de `ls` montre les fichiers cachés ?",
+          "choix": [
+            "`-a`",
+            "`-l`",
+            "`-h`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "navigation"
+          ],
+          "explication": "`-a` comme *all*."
+        },
+        {
+          "id": "u01-jeu-q3",
+          "type": "vf",
+          "question": "`echo hop > f.txt` ajoute `hop` à la fin de `f.txt`.",
+          "bonne": false,
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "`>` écrase ; `>>` ajoute."
+        },
+        {
+          "id": "u01-jeu-q4",
+          "type": "vf",
+          "question": "`cd` sans argument te ramène dans ton dossier personnel.",
+          "bonne": true,
+          "notions": [
+            "navigation"
+          ],
+          "explication": "Comme `cd ~`."
+        },
+        {
+          "id": "u01-jeu-q5",
+          "type": "qcm",
+          "question": "Comment quitter nano ?",
+          "choix": [
+            "`Ctrl-X`",
+            "`Ctrl-C`",
+            "`:q!`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "editeur-terminal"
+          ],
+          "explication": "`^X` = `Ctrl-X` ; `:q!` c'est Vim."
+        },
+        {
+          "id": "u01-jeu-q6",
+          "type": "predire",
+          "question": "Que montre `pwd` ?",
+          "code": [
+            "$> cd /home/eleve",
+            "$> cd photos/2026",
+            "$> cd ..",
+            "$> pwd"
+          ],
+          "choix": [
+            "/home/eleve/photos",
+            "/home/eleve",
+            "/home/eleve/photos/2026"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "chemins"
+          ],
+          "explication": "`..` remonte d'un seul niveau."
+        },
+        {
+          "id": "u01-jeu-q7",
+          "type": "assoc",
+          "question": "Commande → action",
+          "paires": [
+            [
+              "cp",
+              "Copier"
+            ],
+            [
+              "mv",
+              "Déplacer ou renommer"
+            ],
+            [
+              "rm",
+              "Supprimer"
+            ],
+            [
+              "mkdir",
+              "Créer un dossier"
+            ]
+          ],
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "*copy*, *move*, *remove*, *make directory*."
+        },
+        {
+          "id": "u01-jeu-q8",
+          "type": "tri",
+          "question": "Absolu ou relatif ?",
+          "categories": [
+            "Absolu",
+            "Relatif"
+          ],
+          "items": [
+            [
+              "/var/log",
+              0
+            ],
+            [
+              "~/notes",
+              0
+            ],
+            [
+              "notes",
+              1
+            ],
+            [
+              "../notes",
+              1
+            ]
+          ],
+          "notions": [
+            "chemins"
+          ],
+          "explication": "Absolu : `/` ou `~` au début."
+        },
+        {
+          "id": "u01-jeu-q9",
+          "type": "qcm",
+          "question": "Quel séparateur entre les dossiers du `PATH` ?",
+          "choix": [
+            "`:`",
+            "`;`",
+            "`/`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "`/usr/local/bin:/bin:/usr/bin`."
+        },
+        {
+          "id": "u01-jeu-q10",
+          "type": "qcm",
+          "question": "Quelle commande dit quel fichier `ls` est lancé ?",
+          "choix": [
+            "`which ls`",
+            "`where ls`",
+            "`find ls`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "`which ls` → `/bin/ls`."
+        },
+        {
+          "id": "u01-jeu-q11",
+          "type": "ordre",
+          "question": "Sortir de Vim sans enregistrer",
+          "items": [
+            "`Esc`",
+            "`:q!`",
+            "Entrée"
+          ],
+          "notions": [
+            "editeur-terminal"
+          ],
+          "explication": "Pas de panique : Esc, `:q!`, Entrée."
+        },
+        {
+          "id": "u01-jeu-q12",
+          "type": "schema-pointer",
+          "question": "Touche la **racine** du système de fichiers.",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 250,
+            "noeuds": [
+              {
+                "id": "racine",
+                "x": 45,
+                "y": 125,
+                "icone": "dossier",
+                "label": "/",
+                "couleur": "gold",
+                "sous": "hall"
+              },
+              {
+                "id": "home",
+                "x": 145,
+                "y": 70,
+                "icone": "dossier",
+                "label": "home"
+              },
+              {
+                "id": "etc",
+                "x": 145,
+                "y": 190,
+                "icone": "dossier",
+                "label": "etc"
+              },
+              {
+                "id": "eleve",
+                "x": 245,
+                "y": 70,
+                "icone": "utilisateur",
+                "label": "eleve",
+                "couleur": "ok",
+                "sous": "~"
+              },
+              {
+                "id": "musique",
+                "x": 345,
+                "y": 70,
+                "icone": "dossier",
+                "label": "musique"
+              },
+              {
+                "id": "photos",
+                "x": 345,
+                "y": 190,
+                "icone": "dossier",
+                "label": "photos"
+              },
+              {
+                "id": "rock",
+                "x": 438,
+                "y": 130,
+                "icone": "dossier",
+                "label": "rock"
+              }
+            ],
+            "liens": [
+              {
+                "de": "racine",
+                "a": "home"
+              },
+              {
+                "de": "racine",
+                "a": "etc"
+              },
+              {
+                "de": "home",
+                "a": "eleve"
+              },
+              {
+                "de": "eleve",
+                "a": "musique"
+              },
+              {
+                "de": "eleve",
+                "a": "photos"
+              },
+              {
+                "de": "musique",
+                "a": "rock"
+              }
+            ]
+          },
+          "bonnes": [
+            "racine"
+          ],
+          "notions": [
+            "chemins"
+          ],
+          "explication": "`/`, le hall d'entrée de l'immeuble."
+        },
+        {
+          "id": "u01-jeu-q13",
+          "type": "vf",
+          "question": "`ls Mes Photos` liste le dossier « Mes Photos ».",
+          "bonne": false,
+          "notions": [
+            "syntaxe-commande"
+          ],
+          "explication": "Deux arguments : `Mes` et `Photos`. Il faut `\"Mes Photos\"`."
+        },
+        {
+          "id": "u01-jeu-q14",
+          "type": "qcm",
+          "question": "Une commande ne s'arrête pas. Tu tapes…",
+          "choix": [
+            "`Ctrl-C`",
+            "`Ctrl-Z`",
+            "`exit`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cli"
+          ],
+          "explication": "`Ctrl-C` interrompt la commande en cours."
+        },
+        {
+          "id": "u01-jeu-q15",
+          "type": "qcm",
+          "question": "Quelle commande crée un fichier vide ?",
+          "choix": [
+            "`touch`",
+            "`mkdir`",
+            "`cat`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "manipuler-fichiers"
+          ],
+          "explication": "`touch` crée le fichier s'il n'existe pas."
+        }
+      ]
+    }
+  ],
   "quiz": {
     "titre": "Quiz : Le terminal",
-    "questions": []
+    "questions": [
+      {
+        "id": "u01-quiz-q1",
+        "type": "qcm",
+        "question": "Pourquoi le cours commence-t-il par la ligne de commande ?",
+        "choix": [
+          "Ton serveur n'aura aucune interface graphique",
+          "C'est plus joli",
+          "Les fenêtres sont interdites sur Linux"
+        ],
+        "bonne": 0,
+        "notions": [
+          "cli"
+        ],
+        "explication": "Le serveur du cours n'a ni Finder ni fenêtres : la CLI est le seul accès."
+      },
+      {
+        "id": "u01-quiz-q2",
+        "type": "terminal",
+        "question": "Crée le dossier `blog/images` et un fichier `blog/index.html` contenant `<h1>Mon blog</h1>`.",
+        "notions": [
+          "manipuler-fichiers"
+        ],
+        "etat": {},
+        "objectifs": [
+          {
+            "texte": "Le dossier `blog/images` existe",
+            "existe": "blog/images",
+            "type": "d"
+          },
+          {
+            "texte": "`blog/index.html` contient le titre",
+            "contenu": "blog/index.html",
+            "contient": "<h1>Mon blog</h1>"
+          }
+        ],
+        "solution": [
+          "mkdir -p blog/images",
+          "echo '<h1>Mon blog</h1>' > blog/index.html"
+        ],
+        "indices": [
+          "`mkdir -p` crée les parents.",
+          "`echo '…' > fichier` ; les guillemets protègent `<` et `>`.",
+          "mkdir -p blog/images && echo '<h1>Mon blog</h1>' > blog/__________"
+        ],
+        "explication": "Les guillemets empêchent le shell de prendre `<` et `>` pour des redirections."
+      },
+      {
+        "id": "u01-quiz-q3",
+        "type": "tri",
+        "question": "Absolu ou relatif ?",
+        "categories": [
+          "Absolu",
+          "Relatif"
+        ],
+        "items": [
+          [
+            "/usr/bin",
+            0
+          ],
+          [
+            "~",
+            0
+          ],
+          [
+            "~/blog/index.html",
+            0
+          ],
+          [
+            "blog",
+            1
+          ],
+          [
+            "./blog",
+            1
+          ],
+          [
+            "../../tmp",
+            1
+          ]
+        ],
+        "notions": [
+          "chemins"
+        ],
+        "explication": "Seuls `/` et `~` au début rendent un chemin absolu."
+      },
+      {
+        "id": "u01-quiz-q4",
+        "type": "predire",
+        "question": "Que montre le dernier `pwd` ?",
+        "code": [
+          "$> cd /tmp",
+          "$> cd ~/blog/images",
+          "$> cd ../..",
+          "$> pwd"
+        ],
+        "choix": [
+          "/home/eleve",
+          "/tmp",
+          "/home/eleve/blog",
+          "/"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "chemins",
+          "navigation"
+        ],
+        "explication": "`~/blog/images`, deux étages plus haut : `/home/eleve`."
+      },
+      {
+        "id": "u01-quiz-q5",
+        "type": "assoc",
+        "question": "Associe chaque commande à ce qu'elle fait.",
+        "paires": [
+          [
+            "head -n 2 f",
+            "Les 2 premières lignes"
+          ],
+          [
+            "tail f",
+            "Les 10 dernières lignes"
+          ],
+          [
+            "less f",
+            "Lire page par page"
+          ],
+          [
+            "cat a b",
+            "Afficher a puis b"
+          ]
+        ],
+        "notions": [
+          "navigation",
+          "manipuler-fichiers"
+        ],
+        "explication": "`head`/`tail` : 10 lignes par défaut ; `less` pour les longs fichiers."
+      },
+      {
+        "id": "u01-quiz-q6",
+        "type": "vf",
+        "question": "`>>` écrase le contenu du fichier.",
+        "bonne": false,
+        "notions": [
+          "manipuler-fichiers"
+        ],
+        "explication": "`>>` ajoute à la fin ; c'est `>` qui écrase."
+      },
+      {
+        "id": "u01-quiz-q7",
+        "type": "pointer-code",
+        "question": "Touche la **valeur de l'option** `-n`.",
+        "code": [
+          "tail -n ⟦20⟧ journal.txt"
+        ],
+        "notions": [
+          "syntaxe-commande"
+        ],
+        "explication": "`20` suit immédiatement `-n` ; `journal.txt` est la valeur de la commande."
+      },
+      {
+        "id": "u01-quiz-q8",
+        "type": "schema-pointer",
+        "question": "`PATH=/opt/node/bin:/usr/bin`. Les deux dossiers ont un `node`. Touche celui que le shell lance.",
+        "schema": {
+          "largeur": 480,
+          "hauteur": 200,
+          "noeuds": [
+            {
+              "id": "shell",
+              "x": 70,
+              "y": 95,
+              "icone": "engrenage",
+              "label": "Shell",
+              "couleur": "teal",
+              "sous": "node ?"
+            },
+            {
+              "id": "a",
+              "x": 250,
+              "y": 95,
+              "icone": "dossier",
+              "label": "Dossier A",
+              "sous": "/usr/bin"
+            },
+            {
+              "id": "b",
+              "x": 410,
+              "y": 95,
+              "icone": "dossier",
+              "label": "Dossier B",
+              "sous": "/opt/node/bin"
+            }
+          ],
+          "liens": [
+            {
+              "de": "shell",
+              "a": "a",
+              "style": "pointille"
+            },
+            {
+              "de": "a",
+              "a": "b",
+              "style": "pointille"
+            }
+          ]
+        },
+        "bonnes": [
+          "b"
+        ],
+        "notions": [
+          "variable-path"
+        ],
+        "explication": "Peu importe le dessin : c'est l'**ordre du PATH** qui compte, et `/opt/node/bin` vient en premier."
+      },
+      {
+        "id": "u01-quiz-q9",
+        "type": "ordre",
+        "question": "Enregistrer et quitter nano",
+        "items": [
+          "`Ctrl-X`",
+          "`y` pour enregistrer",
+          "Entrée pour confirmer le nom du fichier"
+        ],
+        "notions": [
+          "editeur-terminal"
+        ],
+        "explication": "nano demande toujours de confirmer le nom : Entrée garde le même."
+      },
+      {
+        "id": "u01-quiz-q10",
+        "type": "bug",
+        "question": "Depuis cette modification, plus aucune commande n'est trouvée. Touche la ligne fautive.",
+        "code": [
+          "# ~/.bashrc",
+          "export EDITOR=nano",
+          "export PATH=\"$HOME/outils/bin\""
+        ],
+        "ligne": 3,
+        "choix": [
+          "Il manque `:$PATH` : l'ancien PATH est remplacé",
+          "Il faut `~` à la place de `$HOME`",
+          "`EDITOR` doit être déclaré après `PATH`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "variable-path"
+        ],
+        "explication": "Sans `:$PATH`, le PATH ne contient plus que `~/outils/bin` : `ls`, `nano`… introuvables."
+      },
+      {
+        "id": "u01-quiz-q11",
+        "type": "terminal",
+        "question": "Tu es dans `~`. Range `photo.jpg` dans `images` sous le nom `chat.jpg`, puis supprime le dossier `tmp-vieux` et tout ce qu'il contient.",
+        "notions": [
+          "manipuler-fichiers"
+        ],
+        "etat": {
+          "fichiers": {
+            "photo.jpg": "",
+            "images/": {},
+            "tmp-vieux/a.txt": "x",
+            "tmp-vieux/b/c.txt": "y"
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "`images/chat.jpg` existe",
+            "existe": "images/chat.jpg",
+            "type": "f"
+          },
+          {
+            "texte": "`photo.jpg` n'est plus à la racine de ton home",
+            "absent": "photo.jpg"
+          },
+          {
+            "texte": "`tmp-vieux` a disparu",
+            "absent": "tmp-vieux"
+          }
+        ],
+        "solution": [
+          "mv photo.jpg images/chat.jpg",
+          "rm -r tmp-vieux"
+        ],
+        "indices": [
+          "`mv` déplace et renomme d'un coup.",
+          "Un dossier qui n'est pas vide : `rm` a besoin d'une option.",
+          "mv photo.jpg images/____.jpg && rm -_ tmp-vieux"
+        ],
+        "explication": "`rm -r` supprime un dossier et son contenu, définitivement."
+      },
+      {
+        "id": "u01-quiz-q12",
+        "type": "qcm",
+        "question": "Dans `ls [-a] [file ...]`, que signifie `[file ...]` ?",
+        "choix": [
+          "Zéro, un ou plusieurs fichiers, facultatifs",
+          "Exactement un fichier obligatoire",
+          "Il faut écrire le mot `file`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "syntaxe-commande"
+        ],
+        "explication": "`[ ]` facultatif, `...` répétable."
+      },
+      {
+        "id": "u01-quiz-q13",
+        "type": "schema-completer",
+        "question": "Complète le trajet d'une commande.",
+        "schema": {
+          "largeur": 480,
+          "hauteur": 200,
+          "noeuds": [
+            {
+              "id": "toi",
+              "x": 55,
+              "y": 95,
+              "icone": "utilisateur",
+              "label": "Toi"
+            },
+            {
+              "id": "term",
+              "x": 165,
+              "y": 95,
+              "icone": "terminal",
+              "label": "Terminal",
+              "trou": true
+            },
+            {
+              "id": "shell",
+              "x": 285,
+              "y": 95,
+              "icone": "engrenage",
+              "label": "Shell",
+              "trou": true
+            },
+            {
+              "id": "prog",
+              "x": 410,
+              "y": 95,
+              "icone": "fichier",
+              "label": "Programme",
+              "trou": true
+            }
+          ],
+          "liens": [
+            {
+              "de": "toi",
+              "a": "term"
+            },
+            {
+              "de": "term",
+              "a": "shell"
+            },
+            {
+              "de": "shell",
+              "a": "prog",
+              "style": "pointille"
+            }
+          ]
+        },
+        "intrus": [
+          "Navigateur"
+        ],
+        "notions": [
+          "cli",
+          "variable-path"
+        ],
+        "explication": "Tu tapes dans le terminal, le shell interprète et lance le programme trouvé dans le PATH."
+      },
+      {
+        "id": "u01-quiz-q14",
+        "type": "vf",
+        "question": "Un premier mot qui commence par `./` est lancé directement, sans chercher dans le PATH.",
+        "bonne": true,
+        "notions": [
+          "variable-path"
+        ],
+        "explication": "Pareil pour `/`, `~/` et `../` : c'est un chemin."
+      },
+      {
+        "id": "u01-quiz-q15",
+        "type": "terminal",
+        "question": "Trouve le **fichier caché** du dossier `coffre` et affiche-le.",
+        "notions": [
+          "navigation"
+        ],
+        "etat": {
+          "fichiers": {
+            "coffre/vide.txt": [
+              "Rien ici."
+            ],
+            "coffre/.secret": [
+              "Code : 1291"
+            ]
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "Le code secret s'affiche",
+            "sortie": "Code : 1291"
+          }
+        ],
+        "solution": [
+          "ls -a coffre",
+          "cat coffre/.secret"
+        ],
+        "indices": [
+          "Un fichier caché commence par `.`.",
+          "`ls -a` les montre.",
+          "ls -a coffre puis cat coffre/._____"
+        ],
+        "explication": "`ls -a` révèle `.secret`."
+      },
+      {
+        "id": "u01-quiz-q16",
+        "type": "parsons",
+        "question": "Crée un programme `salut` dans `~/outils/bin`, rends-le exécutable et lance-le par son chemin.",
+        "lignes": [
+          "mkdir -p ~/outils/bin",
+          "printf '#!/bin/sh\\necho Salut\\n' > ~/outils/bin/salut",
+          "chmod +x ~/outils/bin/salut",
+          "~/outils/bin/salut"
+        ],
+        "distracteurs": [
+          "salut",
+          "chmod +x ~/outils/bin"
+        ],
+        "notions": [
+          "variable-path",
+          "manipuler-fichiers"
+        ],
+        "explication": "Dossier, fichier, droit d'exécution, puis lancement par le chemin (pas dans le PATH)."
+      },
+      {
+        "id": "u01-quiz-q17",
+        "type": "qcm",
+        "question": "Tu as ajouté une ligne à `~/.bashrc`. Quand est-elle prise en compte ?",
+        "choix": [
+          "Quand tu ouvres un nouveau terminal",
+          "Immédiatement",
+          "Au prochain redémarrage de l'ordinateur seulement"
+        ],
+        "bonne": 0,
+        "notions": [
+          "variable-path",
+          "editeur-terminal"
+        ],
+        "explication": "Le shell ne lit son fichier de configuration qu'au démarrage."
+      }
+    ]
   },
-  "boss": []
+  "boss": [
+    {
+      "id": "u01-b1",
+      "titre": "Hello Shell : l'île au trésor",
+      "source": "Exercice « Hello Shell » (102) : Prepare the hunt, Go on the hunt",
+      "notions": [
+        "navigation",
+        "chemins",
+        "manipuler-fichiers",
+        "editeur-terminal",
+        "cli"
+      ],
+      "enonce": "Chasse au trésor sur ta propre machine. Un script prépare une île dans `~/treasure-hunt` : les lieux sont des **dossiers**, les indices des **fichiers**, et quelques éléments sont des **programmes**.\n\n**La règle de la chasse** : tout se fait dans le terminal, rien dans le Finder ou l'explorateur Windows. Une commande oubliée ? La cheatsheet « Command Line ». Coincé·e ? Chaque lieu a un indice caché : `cat .hint`.\n\nEn route, tu vas te déplacer (`cd`, `ls`, `pwd`), lire (`cat`, `less`), créer, copier, déplacer, supprimer (`mkdir`, `touch`, `cp`, `mv`, `rm`), éditer un fichier avec nano, lancer des programmes, en arrêter un, et chercher ce que `ls` ne montre pas (`ls -a`, `find`).",
+      "cartes": [
+        {
+          "titre": "Hello Shell : l'île au trésor",
+          "texte": "Chasse au trésor sur ta propre machine. Un script prépare une île dans `~/treasure-hunt` : les lieux sont des **dossiers**, les indices des **fichiers**, quelques éléments des **programmes**.\n\n**La règle** : tout dans le terminal, rien dans le Finder ou l'explorateur. Coincé·e ? `cat .hint`.",
+          "astuce": "Ici, les indices sont résumés : le vrai script de la chasse écrit ses propres textes."
+        },
+        {
+          "titre": "La carte de l'île",
+          "texte": "Ton trajet, lieu par lieu. Appuie sur ▶.",
+          "schema": {
+            "titre": "La chasse au trésor",
+            "largeur": 480,
+            "hauteur": 260,
+            "noeuds": [
+              {
+                "id": "plage",
+                "x": 50,
+                "y": 70,
+                "icone": "🏖",
+                "label": "Plage",
+                "sous": "beach"
+              },
+              {
+                "id": "temple",
+                "x": 145,
+                "y": 70,
+                "icone": "🏛",
+                "label": "Temple",
+                "sous": "old temple"
+              },
+              {
+                "id": "jungle",
+                "x": 240,
+                "y": 70,
+                "icone": "🌴",
+                "label": "Jungle",
+                "sous": "jungle"
+              },
+              {
+                "id": "epave",
+                "x": 335,
+                "y": 70,
+                "icone": "⚓",
+                "label": "Épave",
+                "sous": "shipwreck"
+              },
+              {
+                "id": "grotte",
+                "x": 430,
+                "y": 70,
+                "icone": "🐙",
+                "label": "Grotte",
+                "sous": "cave"
+              },
+              {
+                "id": "fort",
+                "x": 430,
+                "y": 195,
+                "icone": "🏰",
+                "label": "Fort",
+                "sous": "fort"
+              },
+              {
+                "id": "bateau",
+                "x": 290,
+                "y": 195,
+                "icone": "⛵",
+                "label": "Bateau",
+                "sous": "beach/boat"
+              },
+              {
+                "id": "crane",
+                "x": 150,
+                "y": 195,
+                "icone": "💀",
+                "label": "Crâne",
+                "couleur": "gold",
+                "sous": "skull-island"
+              }
+            ],
+            "liens": [
+              {
+                "de": "plage",
+                "a": "temple"
+              },
+              {
+                "de": "temple",
+                "a": "jungle"
+              },
+              {
+                "de": "jungle",
+                "a": "epave"
+              },
+              {
+                "de": "epave",
+                "a": "grotte"
+              },
+              {
+                "de": "grotte",
+                "a": "fort"
+              },
+              {
+                "de": "fort",
+                "a": "bateau"
+              },
+              {
+                "de": "bateau",
+                "a": "crane"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`cd ~/treasure-hunt`, `cat start.txt`, puis la plage : `ls -a` révèle une bouteille cachée.",
+                "actifs": [
+                  "plage"
+                ]
+              },
+              {
+                "texte": "Le vieux temple a une **espace** dans son nom : guillemets ou `\\`.",
+                "de": "plage",
+                "a": "temple",
+                "paquet": "cd \"../old temple\""
+              },
+              {
+                "texte": "La jungle, la rivière, la cascade, les ruines : des chemins relatifs avec `..`.",
+                "de": "temple",
+                "a": "jungle",
+                "paquet": "cd ../jungle/…"
+              },
+              {
+                "texte": "L'épave : un long journal à fouiller avec `less`.",
+                "de": "jungle",
+                "a": "epave",
+                "paquet": "less diary.txt"
+              },
+              {
+                "texte": "La grotte : un programme qui ne s'arrête pas seul (`Ctrl-C`) et une clé rouillée.",
+                "de": "epave",
+                "a": "grotte",
+                "paquet": "./octopus"
+              },
+              {
+                "texte": "Le fort : copier, créer, éditer avec nano, supprimer les pièges.",
+                "de": "grotte",
+                "a": "fort",
+                "paquet": "mv … key"
+              },
+              {
+                "texte": "Le bateau, puis l'île du Crâne : rendre le coffre exécutable.",
+                "de": "fort",
+                "a": "bateau",
+                "paquet": "cd …/boat"
+              },
+              {
+                "texte": "Le coffre s'ouvre : le trésor est dans ton sac (`bag`). Reste à le ramener à la maison grâce au `PATH`.",
+                "de": "bateau",
+                "a": "crane",
+                "paquet": "chmod +x chest",
+                "couleur": "ok"
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u01-b1-q1",
+          "type": "terminal",
+          "question": "Tu es dans `~/treasure-hunt`. Va sur la **plage** (`beach`) et lis le message de la **bouteille cachée**.",
+          "notions": [
+            "navigation"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es sur la plage",
+              "cwd": "treasure-hunt/beach"
+            },
+            {
+              "texte": "Le message de la bouteille s'affiche",
+              "sortie": "la bouteille"
+            }
+          ],
+          "solution": [
+            "cat start.txt",
+            "cd beach",
+            "ls -a",
+            "cat .bottle.txt"
+          ],
+          "indices": [
+            "`ls` seul ne montre rien d'intéressant sur la plage.",
+            "Les fichiers cachés commencent par un point : `ls -a`.",
+            "cd beach, ls -a, cat .______.txt"
+          ],
+          "explication": "`ls -a` révèle `.bottle.txt`, que `cat` affiche."
+        },
+        {
+          "id": "u01-b1-q2",
+          "type": "terminal",
+          "question": "Depuis la plage, rejoins le **vieux temple** (`old temple`, à côté de `beach`) et lis l'inscription.",
+          "notions": [
+            "chemins",
+            "syntaxe-commande"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt/beach",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es dans `old temple`",
+              "cwd": "treasure-hunt/old temple"
+            },
+            {
+              "texte": "L'inscription s'affiche",
+              "sortie": "l'inscription"
+            }
+          ],
+          "solution": [
+            "cd \"../old temple\"",
+            "cat inscription.txt"
+          ],
+          "indices": [
+            "Le temple est un voisin de la plage : remonte d'abord avec `..`.",
+            "Le nom contient une espace : guillemets ou `\\ `.",
+            "cd \"../___ ______\""
+          ],
+          "explication": "`cd \"../old temple\"` ou `cd ../old\\ temple` : sans échappement, le shell verrait deux arguments."
+        },
+        {
+          "id": "u01-b1-q3",
+          "type": "predire",
+          "question": "Où es-tu après ces deux commandes, lancées depuis `old temple` ?",
+          "code": [
+            "$> cd ../jungle/river/waterfall",
+            "$> cd ../../ruins"
+          ],
+          "choix": [
+            "~/treasure-hunt/jungle/ruins",
+            "~/treasure-hunt/ruins",
+            "~/treasure-hunt/jungle/river/ruins",
+            "~/ruins"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "chemins"
+          ],
+          "explication": "Depuis `waterfall`, `../..` remonte à `jungle`, puis on entre dans `ruins`."
+        },
+        {
+          "id": "u01-b1-q4",
+          "type": "assoc",
+          "question": "Le journal de l'épave est très long : tu l'ouvres avec `less diary.txt`. Associe chaque touche.",
+          "paires": [
+            [
+              "/octopus puis Entrée",
+              "Chercher le mot « octopus »"
+            ],
+            [
+              "n",
+              "Aller à l'occurrence suivante"
+            ],
+            [
+              "q",
+              "Quitter less"
+            ],
+            [
+              "Flèches",
+              "Défiler ligne par ligne"
+            ]
+          ],
+          "notions": [
+            "navigation"
+          ],
+          "explication": "`/` cherche, `n` passe au suivant, `q` quitte."
+        },
+        {
+          "id": "u01-b1-q5",
+          "type": "qcm",
+          "question": "Dans la grotte, `./octopus` tourne sans fin et le prompt a disparu. Que fais-tu ?",
+          "choix": [
+            "`Ctrl-C`",
+            "`q`",
+            "`Ctrl-X`",
+            "J'attends, il finira bien"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cli"
+          ],
+          "explication": "`Ctrl-C` interrompt un programme en cours (`q` quitte `less`, `Ctrl-X` quitte nano)."
+        },
+        {
+          "id": "u01-b1-q6",
+          "type": "terminal",
+          "question": "Dans la grotte : mets la **clé rouillée** (`den/rusty-key`) dans ton sac (`bag`), puis au fort, pose-la sous le nom `key` et lance `./door`.",
+          "notions": [
+            "manipuler-fichiers",
+            "chemins"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt/cave",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "La clé n'est plus dans `den`",
+              "absent": "treasure-hunt/cave/den/rusty-key"
+            },
+            {
+              "texte": "`fort/key` existe",
+              "existe": "treasure-hunt/fort/key",
+              "type": "f"
+            },
+            {
+              "texte": "La porte du fort s'ouvre",
+              "sortie": "porte du fort"
+            }
+          ],
+          "solution": [
+            "mv den/rusty-key ../bag/",
+            "cd ../fort",
+            "mv ../bag/rusty-key key",
+            "./door"
+          ],
+          "indices": [
+            "`mv` déplace ; le sac est à côté de la grotte : `../bag/`.",
+            "Au fort, `mv` renomme en même temps qu'il déplace.",
+            "mv den/rusty-key ../bag/ ; cd ../fort ; mv ../bag/rusty-key ___ ; ./door"
+          ],
+          "explication": "`mv` sert à déplacer **et** à renommer ; `./door` lance le programme du dossier courant."
+        },
+        {
+          "id": "u01-b1-q7",
+          "type": "terminal",
+          "question": "Dans la cour du fort (`courtyard`) : copie la carte de l'épave sous le nom `map-copy.txt`, puis crée un camp : dossier `camp`, fichier `camp/fire` contenant `lit`.",
+          "notions": [
+            "manipuler-fichiers",
+            "chemins"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt/fort/courtyard",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`map-copy.txt` est dans la cour",
+              "existe": "treasure-hunt/fort/courtyard/map-copy.txt",
+              "type": "f"
+            },
+            {
+              "texte": "La carte originale est toujours dans l'épave",
+              "existe": "treasure-hunt/shipwreck/map.txt"
+            },
+            {
+              "texte": "`camp/fire` contient `lit`",
+              "contenu": "treasure-hunt/fort/courtyard/camp/fire",
+              "egal": "lit"
+            }
+          ],
+          "solution": [
+            "cp ../../shipwreck/map.txt map-copy.txt",
+            "mkdir camp",
+            "touch camp/fire",
+            "echo lit > camp/fire"
+          ],
+          "indices": [
+            "L'épave est deux étages plus haut : `../../shipwreck`.",
+            "`cp` copie (l'original reste) ; `mkdir`, puis `echo … > …`.",
+            "cp ../../shipwreck/map.txt ____-____.txt && mkdir camp && echo lit > camp/____"
+          ],
+          "explication": "`cp` garde l'original (contrairement à `mv`) ; `echo lit > camp/fire` crée le fichier et y écrit."
+        },
+        {
+          "id": "u01-b1-q8",
+          "type": "terminal",
+          "question": "Ouvre le pont-levis (`drawbridge.conf` : `state=open` au lieu de `state=closed`), tire le levier, puis dans la tour supprime le coffre maudit et les trois pièges, **sans toucher** à l'escalier.",
+          "notions": [
+            "editeur-terminal",
+            "manipuler-fichiers"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt/fort/courtyard",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^(nano|vim|vi) drawbridge\\.conf$",
+                "sortie": [
+                  "  GNU nano 7.2          drawbridge.conf",
+                  "  state=closed  →  tu remplaces closed par open",
+                  "^X Exit → Save modified buffer? y → File Name to Write: drawbridge.conf ⏎",
+                  "[ Wrote 1 line ]"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "drawbridge.conf": [
+                      "state=open"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`drawbridge.conf` dit `state=open`",
+              "contenu": "treasure-hunt/fort/courtyard/drawbridge.conf",
+              "egal": "state=open"
+            },
+            {
+              "texte": "Le coffre maudit a disparu",
+              "absent": "treasure-hunt/fort/courtyard/tower/cursed-chest.txt"
+            },
+            {
+              "texte": "Les pieux ont disparu",
+              "absent": "treasure-hunt/fort/courtyard/tower/trap-spikes.txt"
+            },
+            {
+              "texte": "Les serpents ont disparu",
+              "absent": "treasure-hunt/fort/courtyard/tower/trap-snakes.txt"
+            },
+            {
+              "texte": "Les araignées ont disparu",
+              "absent": "treasure-hunt/fort/courtyard/tower/trap-spiders.txt"
+            },
+            {
+              "texte": "L'escalier `stairs` est toujours là",
+              "existe": "treasure-hunt/fort/courtyard/tower/stairs"
+            }
+          ],
+          "solution": [
+            "nano drawbridge.conf",
+            "./lever",
+            "cd tower",
+            "rm cursed-chest.txt trap-snakes.txt trap-spiders.txt trap-spikes.txt",
+            "./stairs"
+          ],
+          "indices": [
+            "nano est simulé ici : `nano drawbridge.conf` te raconte l'édition.",
+            "Dans `tower`, `rm` accepte plusieurs fichiers. Pas de `rm *` : l'escalier y passerait !",
+            "nano drawbridge.conf ; ./lever ; cd tower ; rm cursed-chest.txt trap-_______.txt …"
+          ],
+          "explication": "Un fichier de configuration se modifie dans un éditeur du terminal. `rm` est définitif : nomme précisément ce que tu effaces."
+        }
+      ]
+    },
+    {
+      "id": "u01-b2",
+      "titre": "Hello Shell : ramène le trésor",
+      "source": "Exercice « Hello Shell » (102) : Take the treasure home, Troubleshooting, Make your own hunt",
+      "notions": [
+        "variable-path",
+        "editeur-terminal",
+        "manipuler-fichiers",
+        "chemins"
+      ],
+      "enonce": "Fin de la chasse : sur l'île du Crâne, le coffre `chest` refuse de s'ouvrir (« permission denied »). Une fois ouvert, le trésor est un **programme** dans ton sac. `~/treasure-hunt/bag/treasure` le lance, mais `treasure` tout seul donne `command not found` : ton sac n'est pas dans ton `PATH`. Emporte-le partout : ajoute `~/treasure-hunt/bag` à ton `PATH`.",
+      "cartes": [
+        {
+          "titre": "Hello Shell : ramène le trésor",
+          "texte": "Sur l'île du Crâne, le coffre `chest` refuse de s'ouvrir (« permission denied »). Une fois ouvert, le trésor est un **programme** dans ton sac.\n\n`~/treasure-hunt/bag/treasure` le lance, mais `treasure` seul donne `command not found` : ton sac n'est pas dans le `PATH`. **Emporte-le partout.**"
+        },
+        {
+          "titre": "Pourquoi « command not found » ?",
+          "texte": "Le shell ne cherche que dans les dossiers du PATH. Appuie sur ▶.",
+          "schema": {
+            "titre": "Le shell cherche ls dans le PATH",
+            "largeur": 480,
+            "hauteur": 260,
+            "noeuds": [
+              {
+                "id": "shell",
+                "x": 60,
+                "y": 125,
+                "icone": "engrenage",
+                "label": "Shell",
+                "couleur": "teal",
+                "sous": "ls ?"
+              },
+              {
+                "id": "d1",
+                "x": 230,
+                "y": 60,
+                "icone": "dossier",
+                "label": "Dossier 1",
+                "sous": "/usr/local/bin"
+              },
+              {
+                "id": "d2",
+                "x": 390,
+                "y": 60,
+                "icone": "dossier",
+                "label": "Dossier 2",
+                "sous": "/bin"
+              },
+              {
+                "id": "d3",
+                "x": 230,
+                "y": 195,
+                "icone": "dossier",
+                "label": "Dossier 3",
+                "sous": "/usr/bin"
+              },
+              {
+                "id": "d4",
+                "x": 390,
+                "y": 195,
+                "icone": "dossier",
+                "label": "Dossier 4",
+                "sous": "/custom/dir"
+              }
+            ],
+            "liens": [
+              {
+                "de": "shell",
+                "a": "d1",
+                "style": "pointille"
+              },
+              {
+                "de": "d1",
+                "a": "d2",
+                "style": "pointille"
+              },
+              {
+                "de": "d2",
+                "a": "d3",
+                "style": "pointille"
+              },
+              {
+                "de": "d3",
+                "a": "d4",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+                "actifs": [
+                  "shell"
+                ]
+              },
+              {
+                "texte": "Le shell regarde le **premier** dossier du PATH.",
+                "de": "shell",
+                "a": "d1",
+                "paquet": "ls ?"
+              },
+              {
+                "texte": "Pas de `ls` ici : on continue.",
+                "actifs": [
+                  "d1"
+                ],
+                "sous": {
+                  "d1": "pas de ls"
+                }
+              },
+              {
+                "texte": "Deuxième dossier : `/bin/ls` existe !",
+                "de": "d1",
+                "a": "d2",
+                "paquet": "ls ?",
+                "sous": {
+                  "d2": "/bin/ls ✓"
+                }
+              },
+              {
+                "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
+                "de": "d2",
+                "a": "shell",
+                "paquet": "/bin/ls",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+                "actifs": [
+                  "d3",
+                  "d4"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u01-b2-q1",
+          "type": "terminal",
+          "question": "Sur l'île du Crâne : rends `chest` exécutable, lis les trois pièces de ton sac **en une commande**, puis ouvre le coffre.",
+          "notions": [
+            "manipuler-fichiers",
+            "chemins"
+          ],
+          "etat": {
+            "cwd": "treasure-hunt/skull-island",
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`chest` est exécutable",
+              "mode": "treasure-hunt/skull-island/chest",
+              "valeur": "755"
+            },
+            {
+              "texte": "Les trois pièces s'affichent",
+              "sortie": "Pièce 3"
+            },
+            {
+              "texte": "Le coffre s'ouvre",
+              "sortie": "coffre s'ouvre"
+            }
+          ],
+          "solution": [
+            "chmod +x chest",
+            "cat ../bag/coin-*",
+            "./chest"
+          ],
+          "indices": [
+            "`./chest` refuse tant que le fichier n'a pas le droit x.",
+            "`chmod +x` ; `cat` accepte plusieurs fichiers, ou un motif avec `*`.",
+            "chmod +x chest && cat ../bag/coin-_ && ./chest"
+          ],
+          "explication": "`chmod +x` rend le fichier exécutable ; `cat ../bag/coin-*` met les trois pièces bout à bout."
+        },
+        {
+          "id": "u01-b2-q2",
+          "type": "terminal",
+          "question": "Emporte ton sac partout : ajoute le dossier `~/treasure-hunt/bag` au début de ton PATH dans `~/.bashrc` (WSL), sans perdre le reste du PATH ni du fichier.",
+          "notions": [
+            "variable-path",
+            "editeur-terminal"
+          ],
+          "etat": {
+            "fichiers": {
+              "treasure-hunt/start.txt": [
+                "Bienvenue sur l'île ! Commence par la plage : cd beach"
+              ],
+              "treasure-hunt/beach/.bottle.txt": [
+                "(la bouteille) Le prochain indice est au vieux temple : old temple"
+              ],
+              "treasure-hunt/beach/.hint": [
+                "Indice : ls ne montre pas tout…"
+              ],
+              "treasure-hunt/beach/boat/": {},
+              "treasure-hunt/old temple/inscription.txt": [
+                "(l'inscription) Suis la rivière jusqu'à la cascade : jungle/river/waterfall"
+              ],
+              "treasure-hunt/jungle/river/waterfall/carving.txt": [
+                "(la gravure) Remonte vers les ruines : jungle/ruins"
+              ],
+              "treasure-hunt/jungle/ruins/stone.txt": [
+                "(la pierre) Cherche l'épave : shipwreck"
+              ],
+              "treasure-hunt/shipwreck/diary.txt": [
+                "(un très long journal de bord…)",
+                "…l'octopus garde la grotte…"
+              ],
+              "treasure-hunt/shipwreck/map.txt": [
+                "(la carte du fort)"
+              ],
+              "treasure-hunt/cave/octopus": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"L'octopus agite ses tentacules… (il ne s'arrête pas : Ctrl-C)\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/cave/den/rusty-key": [
+                "(une clé rouillée)"
+              ],
+              "treasure-hunt/fort/door": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"La porte du fort s'ouvre !\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/mapmaker": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le cartographe regarde ta copie de la carte.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/rest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu te reposes au coin du feu.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/lever": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu tires le levier…\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/drawbridge.conf": [
+                "state=closed"
+              ],
+              "treasure-hunt/fort/courtyard/tower/stairs": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Tu montes l'escalier de la tour.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/fort/courtyard/tower/cursed-chest.txt": [
+                "(un coffre maudit)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-snakes.txt": [
+                "(des serpents)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spiders.txt": [
+                "(des araignées)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/trap-spikes.txt": [
+                "(des pieux)"
+              ],
+              "treasure-hunt/fort/courtyard/tower/top/parrot.txt": [
+                "(le perroquet) Va au bateau, sur la plage."
+              ],
+              "treasure-hunt/bell": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Ding ! Le bateau t'emmène à l'île du Crâne.\""
+                ],
+                "mode": "755"
+              },
+              "treasure-hunt/skull-island/chest": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le coffre s'ouvre : le trésor est dans ton sac !\""
+                ],
+                "mode": "644"
+              },
+              "treasure-hunt/bag/coin-1": [
+                "Pièce 1 : 4"
+              ],
+              "treasure-hunt/bag/coin-2": [
+                "Pièce 2 : 2"
+              ],
+              "treasure-hunt/bag/coin-3": [
+                "Pièce 3 : 7"
+              ],
+              ".bashrc": [
+                "# ~/.bashrc",
+                "export EDITOR=nano"
+              ],
+              "treasure-hunt/bag/treasure": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Le trésor brille de mille feux !\""
+                ],
+                "mode": "755"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^nano",
+                "sortie": [
+                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
+                ],
+                "erreur": true
+              },
+              {
+                "commande": "^treasure$",
+                "sortie": [
+                  "treasure : commande introuvable (rouvre le terminal pour relire ~/.bashrc)"
+                ],
+                "erreur": true
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`~/.bashrc` ajoute `$HOME/treasure-hunt/bag` devant `$PATH`",
+              "contenu": ".bashrc",
+              "contient": "export PATH=\"?\\$HOME/treasure-hunt/bag:\\$PATH\"?"
+            },
+            {
+              "texte": "`export EDITOR=nano` est toujours là",
+              "contenu": ".bashrc",
+              "contient": "EDITOR=nano"
+            }
+          ],
+          "solution": [
+            "echo $PATH",
+            "echo 'export PATH=\"$HOME/treasure-hunt/bag:$PATH\"' >> ~/.bashrc"
+          ],
+          "indices": [
+            "Le PATH reçoit le **dossier** du sac, puis `:` et l'ancien `$PATH`.",
+            "Écris `$HOME` (pas `~`), entoure la ligne de `'…'` et ajoute-la avec `>>`.",
+            "echo 'export PATH=\"$HOME/______-____/___:$PATH\"' >> ~/.bashrc"
+          ],
+          "explication": "C'est la ligne du cours. Ensuite : fermer et rouvrir le terminal, puis `treasure` marche depuis n'importe quel dossier."
+        },
+        {
+          "id": "u01-b2-q3",
+          "type": "assoc",
+          "question": "Dépannage : associe chaque symptôme à sa cause.",
+          "paires": [
+            [
+              "`treasure` introuvable juste après avoir édité `~/.bashrc`",
+              "Le terminal n'a pas été rouvert"
+            ],
+            [
+              "Même `ls` est `command not found`",
+              "La ligne ne finit pas par `:$PATH`"
+            ],
+            [
+              "`~/.bashrc` ne contient plus qu'une ligne",
+              "`>` au lieu de `>>`"
+            ],
+            [
+              "Le terminal semble gelé",
+              "Un programme tourne encore (`Ctrl-C`)"
+            ]
+          ],
+          "notions": [
+            "variable-path",
+            "editeur-terminal",
+            "cli"
+          ],
+          "explication": "Ce sont les cas de la section « Troubleshooting » de Hello Shell."
+        },
+        {
+          "id": "u01-b2-q4",
+          "type": "bug",
+          "question": "Ta ligne pour le PATH ne marche pas. Touche l'erreur.",
+          "code": [
+            "# ~/.bashrc",
+            "export EDITOR=nano",
+            "export PATH=\"$HOME/treasure-hunt/bag/treasure:$PATH\""
+          ],
+          "ligne": 3,
+          "choix": [
+            "Il faut le dossier `bag`, pas le fichier `treasure`",
+            "Il manque `sudo` devant `export`",
+            "Les guillemets sont interdits"
+          ],
+          "bonne": 0,
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "Le PATH est une liste de **dossiers** : `$HOME/treasure-hunt/bag`."
+        },
+        {
+          "id": "u01-b2-q5",
+          "type": "qcm",
+          "question": "Tout est `command not found`, même `nano`. Comment rouvrir `~/.bashrc` pour corriger ?",
+          "choix": [
+            "`/usr/bin/nano ~/.bashrc`",
+            "`nano ~/.bashrc`",
+            "`sudo nano ~/.bashrc`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "variable-path"
+          ],
+          "explication": "Avec son chemin complet, le shell n'a pas besoin du PATH pour trouver nano."
+        },
+        {
+          "id": "u01-b2-q6",
+          "type": "parsons",
+          "question": "👾 Fabrique ta propre chasse : remets dans l'ordre pour créer un lieu, y cacher un indice, puis jouer.",
+          "lignes": [
+            "mkdir -p ~/my-hunt/cave",
+            "cd ~/my-hunt",
+            "echo \"GO TO THE LAKE.\" > cave/echo.txt",
+            "cat cave/echo.txt"
+          ],
+          "distracteurs": [
+            "echo \"GO TO THE LAKE.\" > cave",
+            "cd ~/my-hunt/cave/lake"
+          ],
+          "notions": [
+            "manipuler-fichiers",
+            "chemins"
+          ],
+          "explication": "On construit les lieux, on y écrit les indices, puis on joue indice par indice. On écrit dans un **fichier**, pas dans un dossier."
+        }
+      ]
+    }
+  ]
 }
