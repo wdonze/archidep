@@ -41,3 +41,12 @@ Corrige jusqu'au vert, sans avertissement sur ton unité. Pour les sorties longu
 Fiches, leçons, nombre de questions, boss (avec leur source) ; avertissements restants ; ce qui manque dans les supports ; besoins pour le moteur. Pas de contenu recopié.
 
 Si tu as été lancé directement par l'élève (`/ecrire-unite`, pas en sous-agent) : passe aussi l'« État » de l'unité à « écrite » dans `docs/programme.md`, relance `python3 tools/configurer.py --sans-icones` (README) et commite.
+
+## Propre à ArchiDep Quest (à respecter en plus du reste)
+
+- Lis `docs/format-memo.md` EN ENTIER (section « Module interactif ») et la référence vivante `tools/exemples/interactif/unite.json`.
+- Le squelette de l'unité contient déjà ses fiches en **ébauche** (« À écrire ») avec les bons ids : remplis-les sans changer les ids (ajoute un `schema` animé ou un `widget` quand c'est utile).
+- Exigence de l'élève : **complètement interactif, le plus ludique possible, jamais juste du texte**. Chaque leçon : au moins une carte `schema` / `terminal` (avec `suggestions`) / `widget` ; cartes texte très courtes ; au moins 2 exercices interactifs (`terminal` avec objectifs, `schema-pointer`, `schema-completer`, `ordre`, `tri`, `assoc`, `parsons`, `permissions`, `binaire`) en plus de qcm / vf / predire. Jeu et quiz mélangent aussi ces types.
+- Boss = **études de cas** fidèles aux exercices du cours, avec au moins 2 questions `terminal` ; commandes non simulées → `etat.sorties`. Types interdits (ils exécutent du code) : trous, corriger, ecrire, boss de code, predire sans `choix` / `reponse`.
+- Schémas : largeur 480, labels courts. Le cours est en anglais : écris en français, tutoiement ; commandes et messages des outils tels quels.
+- Tests : `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (ou le Chromium de Playwright) devant `tools/tester-exercices.py --unite uNN` ; les avertissements des unités encore en ébauche sont normaux.
