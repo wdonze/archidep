@@ -2581,7 +2581,7 @@
         },
         {
           "titre": "nano, en vrai",
-          "texte": "Ici nano est **simulé** : la commande te raconte l'édition. Puis vérifie avec `cat`.",
+          "texte": "Ce terminal a un **vrai nano** : essaie !\n\n1. `nano recette.txt`\n2. Écris une ligne, par exemple `200 g de farine`.\n3. `Ctrl-X` pour quitter, `y` pour enregistrer, Entrée pour garder le nom.\n4. `cat recette.txt` pour vérifier.\n\nSur téléphone, les boutons sous le terminal font `^X` (Ctrl-X). Et pour t'entraîner à **sortir de Vim** : `vim test.txt`, puis `Esc`, `:q!`, Entrée.",
           "terminal": {
             "fichiers": {
               ".bashrc": [
@@ -2590,28 +2590,6 @@
               ]
             },
             "sorties": [
-              {
-                "commande": "^nano recette\\.txt$",
-                "sortie": [
-                  "  GNU nano 7.2                recette.txt",
-                  "  (tu tapes : 200 g de farine)",
-                  "^X Exit → Save modified buffer? y → File Name to Write: recette.txt ⏎",
-                  "[ Wrote 1 line ]"
-                ],
-                "effet": {
-                  "ecrire": {
-                    "recette.txt": [
-                      "200 g de farine"
-                    ]
-                  }
-                }
-              },
-              {
-                "commande": "^vim",
-                "sortie": [
-                  "(Vim s'ouvre en mode Normal. Pour sortir : Esc, puis :q!, puis Entrée.)"
-                ]
-              },
               {
                 "commande": "^echo \\$0$",
                 "sortie": [
@@ -2622,9 +2600,15 @@
             "suggestions": [
               "nano recette.txt",
               "cat recette.txt",
-              "echo $0",
-              "echo 'export EDITOR=nano' >> ~/.bashrc",
-              "cat ~/.bashrc"
+              "vim test.txt",
+              "echo $0"
+            ],
+            "objectifs": [
+              {
+                "texte": "`recette.txt` contient du texte",
+                "contenu": "recette.txt",
+                "contient": "\\S"
+              }
             ]
           }
         },
@@ -2896,6 +2880,89 @@
           "explication": "`Ctrl-X` pour quitter, `y` pour dire « oui, enregistre », Entrée pour garder le nom du fichier. `:q!` sert à sortir de Vim ; `Ctrl-C` interrompt un programme."
         },
         {
+          "id": "u01-l5-e9",
+          "type": "terminal",
+          "question": "Avec **nano**, crée `courses.txt` avec deux lignes : `pain` puis `lait`. Enregistre et **quitte** nano.",
+          "notions": [
+            "editeur-terminal"
+          ],
+          "etat": {
+            "fichiers": {
+              "notes.txt": [
+                "à faire : les courses"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`courses.txt` contient `pain`",
+              "contenu": "courses.txt",
+              "contient": "pain"
+            },
+            {
+              "texte": "`courses.txt` contient `lait`",
+              "contenu": "courses.txt",
+              "contient": "lait"
+            }
+          ],
+          "solution": [
+            "nano courses.txt",
+            "+ pain",
+            "+ lait",
+            "^X",
+            "y",
+            "⏎"
+          ],
+          "indices": [
+            "`nano` suivi du nom du fichier l'ouvre (et le crée s'il n'existe pas).",
+            "Tape les deux lignes (Entrée entre les deux), puis regarde le bas de l'écran : `^X` = Ctrl-X.",
+            "nano courses.txt → pain ⏎ lait → Ctrl-X → _ → Entrée"
+          ],
+          "explication": "`nano courses.txt` crée le fichier. Tu tapes, puis `Ctrl-X` : nano demande *Save modified buffer?*, `y` pour oui, puis Entrée pour garder le nom. Te voilà de retour au prompt."
+        },
+        {
+          "id": "u01-l5-e10",
+          "type": "terminal",
+          "question": "Entraîne-toi à **sortir de Vim** : ouvre `liste.txt` avec `vim`, puis quitte **sans rien changer**.",
+          "notions": [
+            "editeur-terminal"
+          ],
+          "etat": {
+            "fichiers": {
+              "liste.txt": [
+                "pommes",
+                "poires"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as ouvert `liste.txt` avec vim",
+              "commande": "^vim liste\\.txt$"
+            },
+            {
+              "texte": "`liste.txt` n'a pas changé",
+              "contenu": "liste.txt",
+              "egal": [
+                "pommes",
+                "poires"
+              ]
+            }
+          ],
+          "solution": [
+            "vim liste.txt",
+            "Esc",
+            ":q!",
+            "⏎"
+          ],
+          "indices": [
+            "Dans Vim, les lettres ne s'écrivent pas tout de suite : c'est normal.",
+            "`Esc` d'abord, puis tape `:q!` (il apparaît en bas), puis Entrée.",
+            "Esc → :q! → Entrée"
+          ],
+          "explication": "`Esc` revient au mode normal, `:q!` veut dire « quitter sans enregistrer », Entrée valide. C'est tout ce que le cours te demande sur Vim."
+        },
+        {
           "id": "u01-l5-e3",
           "type": "terminal",
           "question": "Fais de nano l'éditeur par défaut : ajoute `export EDITOR=nano` à `~/.bashrc`, **sans effacer** ce qu'il contient.",
@@ -2909,16 +2976,7 @@
                 "# ~/.bashrc",
                 "alias ll='ls -l'"
               ]
-            },
-            "sorties": [
-              {
-                "commande": "^nano",
-                "sortie": [
-                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
-                ],
-                "erreur": true
-              }
-            ]
+            }
           },
           "objectifs": [
             {
@@ -2936,11 +2994,11 @@
             "echo 'export EDITOR=nano' >> ~/.bashrc"
           ],
           "indices": [
-            "`echo` peut écrire une ligne dans un fichier.",
-            "Deux chevrons pour **ajouter** à la fin, sinon tout le fichier est remplacé.",
+            "Ouvre `~/.bashrc` dans nano, ou utilise `echo`.",
+            "Dans nano : descends tout en bas, tape la ligne, puis `Ctrl-X`, `y`, Entrée. Avec `echo`, **deux** chevrons `>>` pour ajouter à la fin.",
             "echo 'export EDITOR=____' __ ~/.bashrc"
           ],
-          "explication": "`>>` ajoute la ligne à la fin. Avec `>`, ton `~/.bashrc` ne contiendrait plus que cette ligne."
+          "explication": "Dans nano, tu ajoutes la ligne à la fin puis tu enregistres (`Ctrl-X`, `y`, Entrée). Avec `echo`, `>>` ajoute la ligne à la fin ; avec `>`, ton `~/.bashrc` ne contiendrait plus que cette ligne."
         },
         {
           "id": "u01-l5-e4",
@@ -3091,16 +3149,7 @@
                 ],
                 "mode": "755"
               }
-            },
-            "sorties": [
-              {
-                "commande": "^nano",
-                "sortie": [
-                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
-                ],
-                "erreur": true
-              }
-            ]
+            }
           },
           "objectifs": [
             {
@@ -3119,7 +3168,7 @@
           ],
           "indices": [
             "Le PATH reçoit un **dossier**, suivi de `:` et de l'ancien `$PATH`.",
-            "Entoure la ligne de guillemets simples `'…'` pour que `$HOME` et `$PATH` soient écrits tels quels, et ajoute avec `>>`.",
+            "Entoure la ligne de guillemets simples `'…'` pour que `$HOME` et `$PATH` soient écrits tels quels, et ajoute avec `>>`. (Ou ouvre `~/.bashrc` dans nano et tape la ligne à la fin, sans les `'…'`.)",
             "echo 'export PATH=\"$HOME/______/___:$PATH\"' >> ~/.bashrc"
           ],
           "explication": "Le shell lira cette ligne au prochain démarrage : rouvre le terminal, et `meteo` marchera de partout."
@@ -4917,25 +4966,7 @@
               "treasure-hunt/bag/coin-3": [
                 "Pièce 3 : 7"
               ]
-            },
-            "sorties": [
-              {
-                "commande": "^(nano|vim|vi) drawbridge\\.conf$",
-                "sortie": [
-                  "  GNU nano 7.2          drawbridge.conf",
-                  "  state=closed  →  tu remplaces closed par open",
-                  "^X Exit → Save modified buffer? y → File Name to Write: drawbridge.conf ⏎",
-                  "[ Wrote 1 line ]"
-                ],
-                "effet": {
-                  "ecrire": {
-                    "drawbridge.conf": [
-                      "state=open"
-                    ]
-                  }
-                }
-              }
-            ]
+            }
           },
           "objectifs": [
             {
@@ -4966,15 +4997,19 @@
           ],
           "solution": [
             "nano drawbridge.conf",
+            "= state=open",
+            "^X",
+            "y",
+            "⏎",
             "./lever",
             "cd tower",
             "rm cursed-chest.txt trap-snakes.txt trap-spiders.txt trap-spikes.txt",
             "./stairs"
           ],
           "indices": [
-            "nano est simulé ici : `nano drawbridge.conf` te raconte l'édition.",
+            "`nano drawbridge.conf` ouvre le fichier : remplace `closed` par `open`, puis `Ctrl-X`, `y`, Entrée.",
             "Dans `tower`, `rm` accepte plusieurs fichiers. Pas de `rm *` : l'escalier y passerait !",
-            "nano drawbridge.conf ; ./lever ; cd tower ; rm cursed-chest.txt trap-_______.txt …"
+            "nano drawbridge.conf (closed → open, Ctrl-X, y, ⏎) ; ./lever ; cd tower ; rm cursed-chest.txt trap-_______.txt …"
           ],
           "explication": "Un fichier de configuration se modifie dans un éditeur du terminal. `rm` est définitif : nomme précisément ce que tu effaces."
         }
@@ -5431,13 +5466,6 @@
             },
             "sorties": [
               {
-                "commande": "^nano",
-                "sortie": [
-                  "(nano n'est pas simulé ici : ajoute la ligne avec echo '…' >> ~/.bashrc, deux chevrons !)"
-                ],
-                "erreur": true
-              },
-              {
                 "commande": "^treasure$",
                 "sortie": [
                   "treasure : commande introuvable (rouvre le terminal pour relire ~/.bashrc)"
@@ -5464,7 +5492,7 @@
           ],
           "indices": [
             "Le PATH reçoit le **dossier** du sac, puis `:` et l'ancien `$PATH`.",
-            "Écris `$HOME` (pas `~`), entoure la ligne de `'…'` et ajoute-la avec `>>`.",
+            "Écris `$HOME` (pas `~`), entoure la ligne de `'…'` et ajoute-la avec `>>`. (Ou dans nano : la ligne à la fin, sans les `'…'`.)",
             "echo 'export PATH=\"$HOME/______-____/___:$PATH\"' >> ~/.bashrc"
           ],
           "explication": "C'est la ligne du cours. Ensuite : fermer et rouvrir le terminal, puis `treasure` marche depuis n'importe quel dossier."

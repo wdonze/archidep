@@ -702,3 +702,20 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .oct-lect{margin-top:12px;display:grid;gap:6px}
 .oct-calc{font:600 14px var(--f-code);color:var(--muted)}
 .ex-term .zone-indices{margin-top:10px}
+/* éditeurs du terminal simulé (nano, Vim) */
+.ed{display:flex;flex-direction:column;height:320px;color:var(--term-ink);font-size:14px}
+.ed[hidden]{display:none}
+.ed-tete{display:flex;justify-content:space-between;gap:8px;background:var(--term-ink);color:var(--term-bg);padding:2px 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+.ed-tete .ed-nom{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.ed-zone{flex:1;width:100%;resize:none;border:none;outline:none;background:transparent;color:var(--term-ink);font:inherit;font-size:16px;line-height:1.4;padding:8px 10px;caret-color:var(--term-ok);font-variant-ligatures:none}
+.ed-statut{min-height:24px;padding:2px 10px;text-align:center;font-size:13px}
+.ed-vim .ed-statut{text-align:left}
+.ed-msg{background:var(--term-ink);color:var(--term-bg);padding:0 6px}
+.ed-q{display:flex;align-items:center;gap:6px;background:var(--term-ink);color:var(--term-bg);padding:1px 6px;text-align:left}
+.ed-vim .ed-q{background:transparent;color:var(--term-ink);padding:0;gap:0}
+.ed-in{flex:1;min-width:40px;background:transparent;border:none;outline:none;color:inherit;font:inherit;font-size:16px;padding:0}
+.ed-err{color:var(--term-bg);background:var(--term-ko);padding:0 4px}
+.ed-racc{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;padding:4px 8px 8px;font-size:12px}
+.ed-k{background:none;border:none;color:var(--term-ink);font:inherit;text-align:left;padding:4px 2px;min-height:30px;cursor:pointer;line-height:1.25}
+.ed-k b{background:var(--term-ink);color:var(--term-bg);padding:0 3px;font-weight:700}
+.ed-k:focus-visible{outline:2px solid var(--term-ok)}

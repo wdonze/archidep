@@ -305,6 +305,102 @@ function gitIgnore(travail){
   return f => re.some(r => r.test(f));
 }
 
+/* ---- éditeurs du terminal : nano (vrai mode d'emploi : ^X, y, Entrée) et un mini Vim (pour apprendre à en sortir) ----
+   Le modèle vit dans le Terminal (testable sans page) ; terminalUI l'affiche.
+   Dans une "solution", une fois l'éditeur ouvert, chaque ligne est une touche : "^X", "^O", "^S", "^K", "^C", "y", "n", "⏎",
+   "+ texte" (ajoute une ligne à la fin), "= texte" (remplace tout ; \n pour plusieurs lignes) ; Vim : "Esc", "i", ":q!", ":wq", ":q", ":w". */
+class EditeurTerminal {
+  constructor(t, prog, nom, root){
+    this.t = t; this.prog = prog; this.nom = nom || ""; this.root = root;
+    this.mode = prog === "nano" ? "edition" : "normal"; this.message = ""; this.modifie = false; this.ferme = false; this.coupe = ""; this.cmd = "";
+    const n = nom ? t.n(nom) : null;
+    this.nouveau = !n;
+    if (n && !this.peut(n, "r")) { this.texte = ""; this.message = prog === "nano" ? `[ Error reading ${nom}: Permission denied ]` : `"${nom}" [Permission Denied]`; }
+    else this.texte = n ? n.contenu.replace(/\n$/, "") : "";
+    if (!this.message) this.message = prog === "nano" ? (!nom ? "" : !n ? "[ New File ]" : !this.peut(n, "w") ? `[ File '${nom}' is unwritable ]` : `[ Read ${this.nbLignes()} line${this.nbLignes() > 1 ? "s" : ""} ]`)
+      : `"${nom || "[No Name]"}"${n ? ` ${this.nbLignes()}L` : " [New]"}`;
+  }
+  peut(n, d){ return this.root ? this.t.peut(n, d, "root") : this.t.peut(n, d); }
+  nbLignes(){ return this.texte === "" ? 0 : this.texte.split("\n").length; }
+  setTexte(x){ if (x !== this.texte) { this.texte = x; this.modifie = true; } }
+  ecrire(nom){
+    const t = this.t, m = t.m, avant = [m.util, m.groupes];
+    if (this.root) { m.util = "root"; m.groupes = ["root"]; }
+    let e; try { e = t.ecrireRedir(nom, this.texte === "" ? "" : this.texte + "\n", false); } finally { [m.util, m.groupes] = avant; }
+    if (e) { this.message = this.prog === "nano" ? `[ Error writing ${nom}: ${/Permission/.test(e.t) ? "Permission denied" : "No such file or directory"} ]` : `"${nom}" E212: Can't open file for writing`; return false; }
+    this.nom = nom; this.modifie = false; this.enregistre = true;
+    const n = this.nbLignes();
+    this.message = this.prog === "nano" ? `[ Wrote ${n} line${n > 1 ? "s" : ""} ]` : `"${nom}" ${n}L written`;
+    return true;
+  }
+  fermer(){ this.ferme = true; }
+  /* une touche (ou une ligne de solution) */
+  touche(k){
+    if (this.prog === "nano") return this.toucheNano(k);
+    return this.toucheVim(k);
+  }
+  toucheNano(k){
+    const K = k.toUpperCase();
+    if (this.mode === "edition") {
+      if (K === "^X") { if (!this.modifie) return this.fermer(); this.mode = "enregistrer"; this.quitter = true; this.message = ""; return; }
+      if (K === "^O") { this.mode = "nom"; this.quitter = false; this.nomSaisi = this.nom; this.message = ""; return; }
+      if (K === "^S") { if (this.nom) { this.ecrire(this.nom); return; } this.mode = "nom"; this.quitter = false; this.nomSaisi = ""; return; }
+      if (K === "^K") { const L = this.texte.split("\n"); this.coupe = L.pop() ?? ""; this.setTexte(L.join("\n")); return; }
+      if (K === "^U") { this.setTexte(this.texte + (this.texte ? "\n" : "") + this.coupe); return; }
+      if (K === "^C" || K === "^G" || K === "^W" || K === "^T" || K === "^R" || K === "^J" || K === "^\\" || K === "^_") { this.message = K === "^C" ? `[ line ${Math.max(1, this.nbLignes())}/${Math.max(1, this.nbLignes())} ]` : "[ Raccourci pas simulé ici : ^O enregistre, ^X quitte ]"; return; }
+      if (k.startsWith("+ ")) { this.setTexte(this.texte + (this.texte ? "\n" : "") + k.slice(2)); return; }
+      if (k.startsWith("= ")) { this.setTexte(k.slice(2).replace(/\\n/g, "\n")); return; }
+      return;
+    }
+    if (this.mode === "enregistrer") {
+      if (K === "Y") { this.mode = "nom"; this.nomSaisi = this.nom; return; }
+      if (K === "N") return this.fermer();
+      if (K === "^C") { this.mode = "edition"; this.message = "[ Cancelled ]"; return; }
+      return;
+    }
+    if (this.mode === "nom") {
+      if (K === "^C") { this.mode = "edition"; this.message = "[ Cancelled ]"; return; }
+      if (k === "⏎") {
+        if (!this.nomSaisi) { this.mode = "edition"; this.message = "[ Cancelled ]"; return; }
+        const ok = this.ecrire(this.nomSaisi); this.mode = "edition";
+        if (ok && this.quitter) this.fermer();
+        return;
+      }
+      this.nomSaisi = k; return;
+    }
+  }
+  toucheVim(k){
+    if (k === "Esc") { this.mode = "normal"; this.cmd = ""; if (this.message === "-- INSERT --") this.message = ""; return; }
+    if (this.mode === "insert") {
+      if (k.startsWith("+ ")) { this.setTexte(this.texte + (this.texte ? "\n" : "") + k.slice(2)); return; }
+      if (k.startsWith("= ")) { this.setTexte(k.slice(2).replace(/\\n/g, "\n")); return; }
+      return;   // tout le reste est du texte tapé (dans la page : directement dans la zone)
+    }
+    if (this.mode === "normal") {
+      if (/^[iaoIAO]$/.test(k)) { this.mode = "insert"; this.message = "-- INSERT --"; return; }
+      if (k.startsWith(":")) { this.mode = "cmd"; this.cmd = k.slice(1); if (k.length > 1) return; return; }
+      return;
+    }
+    if (this.mode === "cmd") {
+      if (k === "⏎") {
+        const c = this.cmd.trim(); this.mode = "normal"; this.cmd = "";
+        if (c === "q!") return this.fermer();
+        if (c === "q") { if (this.modifie) { this.message = "E37: No write since last change (add ! to override)"; this.erreur = true; return; } return this.fermer(); }
+        if (c === "w" || c === "wq" || c === "x" || /^w(q)? \S+$/.test(c)) {
+          const nom = c.split(" ")[1] || this.nom;
+          if (!nom) { this.message = "E32: No file name"; return; }
+          if (this.ecrire(nom) && /q|x/.test(c.split(" ")[0])) this.fermer();
+          return;
+        }
+        this.message = `E492: Not an editor command: ${c}`; return;
+      }
+      this.cmd = k.startsWith(":") ? k.slice(1) : k; return;
+    }
+  }
+  /* ce qui reste dans le terminal une fois l'éditeur fermé (aide l'élève à voir ce qui s'est passé) */
+  bilan(){ return this.enregistre ? `(${this.prog} fermé : ${this.nom} enregistré)` : `(${this.prog} fermé sans enregistrer)`; }
+}
+
 class Terminal {
   constructor(spec = {}){
     this.spec = spec;
@@ -322,6 +418,7 @@ class Terminal {
     this.historique = []; this.sorties = []; this.commandes = [];
     this.remotes = cloner(s.depotsDistants || {});   // url → { commits:{}, branches:{} }
     this.gitDistant = {};
+    this.ed = null;
   }
   nouvelleMachine(nom, util, s){
     const home = util === "root" ? "/root" : "/home/" + util;
@@ -377,6 +474,11 @@ class Terminal {
   /* ---- exécution d'une ligne ---- */
   executer(ligne){
     ligne = ligne.trim();
+    if (this.ed && !this.ed.ferme) {   // éditeur ouvert : la ligne est une touche (solutions, tests)
+      if (!ligne) return [];
+      this.commandes.push(ligne); this.ed.touche(ligne);
+      return this.ed.ferme ? this.fermerEditeur() : [];
+    }
     if (!ligne) return [];
     this.historique.push(ligne); this.commandes.push(ligne);
     const out = [];
@@ -390,6 +492,7 @@ class Terminal {
     this.sorties.push(...out.map(l => l.t));
     return out;
   }
+  fermerEditeur(){ const ed = this.ed; this.ed = null; const l = { t:ed.bilan(), cls:"muted" }; this.sorties.push(l.t); return [l]; }
   decouperSequence(ligne){
     const res = []; let cur = "", q = null;
     for (let i = 0; i < ligne.length; i++) {
@@ -639,7 +742,13 @@ class Terminal {
       case "env": case "printenv": { if (cmd === "printenv" && pos.length) return m.env[pos[0]] !== undefined ? ok(m.env[pos[0]]) : { sortie:[], code:1 }; return ok(Object.entries(m.env).map(([k, v]) => `${k}=${v}`)); }
       case "which": case "type": return pos[0] && (CMDS.has(pos[0])) ? ok(`/usr/bin/${pos[0]}`) : { sortie:[], code:1 };
       case "man": case "help": return ok(pos[0] ? `${pos[0]} — ${MANS[pos[0]] || "pas de page de manuel dans ce terminal simulé"}` : "Quelle page de manuel voulez-vous ?");
-      case "nano": case "vim": case "vi": case "code": return ko(`${cmd} : pas d'éditeur dans ce terminal simulé. Pour écrire dans un fichier : echo "texte" > ${pos[0] || "fichier"}`);
+      case "nano": case "vim": case "vi": {
+        const f = pos[0], n = f ? this.n(f) : null;
+        if (n && n.type === "d") return ko(cmd === "nano" ? `nano : « ${f} » est un dossier` : `${cmd} : « ${f} » est un dossier`);
+        this.ed = new EditeurTerminal(this, cmd === "nano" ? "nano" : "vim", f, m.util === "root");
+        return ok();
+      }
+      case "code": return ko(`code : pas d'éditeur graphique dans ce terminal. Utilise nano : nano ${pos[0] || "fichier"}`);
       case "exit": case "logout": {
         const p = this.pile.pop(); if (!p) return ok("(tu es déjà sur ta machine : rien à quitter)");
         if (p.sudoShell) { p.m.util = p.util; p.m.groupes = p.groupes; return ok("exit"); }
@@ -1004,8 +1113,8 @@ function terminalUI(spec, opts = {}){
   const el = h(`<div class="term-zone">
     ${objectifs.length ? `<ul class="term-obj">${objectifs.map((o, k) => `<li data-o="${k}"><span class="tk" aria-hidden="true"></span><span class="rich">${richInline(o.texte)}</span></li>`).join("")}</ul>` : ""}
     <div class="term" role="group" aria-label="Terminal simulé"><div class="term-barre"><i></i><i></i><i></i><span class="term-titre"></span>${opts.reset !== false ? `<button type="button" class="term-reset" aria-label="Recommencer le terminal">⟲</button>` : ""}</div>
-    <div class="term-ecran" tabindex="-1"><div class="term-hist"></div><label class="term-ligne"><span class="term-invite term-invite-saisie"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Commande"></label></div></div>
-    <div class="term-sym">${["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"].map(s => `<button type="button" data-sym="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+    <div class="term-ecran" tabindex="-1"><div class="term-hist"></div><label class="term-ligne"><span class="term-invite term-invite-saisie"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Commande"></label></div><div class="ed" hidden></div></div>
+    <div class="term-sym"></div>
     ${opts.suggestions?.length ? `<div class="term-sugg"><span>Essaie :</span>${opts.suggestions.map(s => `<button type="button" class="chip c" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
     ${spec.git || opts.git ? `<div class="git-panneau"><div class="git-tete">${icoSVG("branche", 16)} Graphe du dépôt</div><div class="git-graphe"></div></div>` : ""}
   </div>`);
@@ -1016,19 +1125,101 @@ function terminalUI(spec, opts = {}){
   const majObjectifs = () => { let n = 0; objectifs.forEach((o, k) => { const fait = objectifAtteint(t, o); if (fait) n++; const li = el.querySelector(`[data-o="${k}"]`); if (li && fait && !li.classList.contains("fait")) li.classList.add("pop"); li?.classList.toggle("fait", fait); }); return n; };
   const majGit = () => { const g = el.querySelector(".git-graphe"); if (g) g.innerHTML = grapheGit(t.repo() || Object.values(t.m.gitRepos || {})[0]); };
   const afficher = (ligne, out) => {
-    hist.insertAdjacentHTML("beforeend", `<div class="tl"><span class="term-invite">${ligne.invite}</span>${esc(ligne.cmd)}</div>`);
+    if (ligne) hist.insertAdjacentHTML("beforeend", `<div class="tl"><span class="term-invite">${ligne.invite}</span>${esc(ligne.cmd)}</div>`);
     for (const l of out) {
       if (l.clear) { hist.innerHTML = ""; continue; }
       if (l.noms) hist.insertAdjacentHTML("beforeend", `<div class="tl">${l.noms.map(([n, c]) => `<span class="${c}">${esc(n)}</span>`).join("  ")}</div>`);
       else hist.insertAdjacentHTML("beforeend", `<div class="tl ${l.err ? "err" : ""} ${l.cls || ""}">${esc(l.t) || "&nbsp;"}</div>`);
     }
   };
+  const SYM = ["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"], SYM_ED = { nano:["^X", "^O", "^K", "^U"], vim:["Esc", ":", "i"] };
+  const majSym = () => { const l = t.ed ? SYM_ED[t.ed.prog] : SYM; el.querySelector(".term-sym").innerHTML = l.map(s => `<button type="button" data-sym="${esc(s)}">${esc(s)}</button>`).join(""); };
+  /* ---- vue de l'éditeur (nano, Vim) ---- */
+  const edEl = el.querySelector(".ed");
+  let edVu = null;   // l'éditeur affiché
+  const RACC = [["^G", "Help"], ["^O", "Write Out"], ["^W", "Where Is"], ["^K", "Cut"], ["^X", "Exit"], ["^R", "Read File"], ["^\\", "Replace"], ["^U", "Paste"]];
+  const bouton = (k, lab) => `<button type="button" class="ed-k" data-ed="${esc(k)}"><b>${esc(k.replace(/^\^/, "^"))}</b> ${esc(lab)}</button>`;
+  const zone = () => edEl.querySelector(".ed-zone");
+  const ouvrirEditeur = () => {
+    const ed = t.ed; edVu = ed;
+    ecran.hidden = true; edEl.hidden = false; edEl.className = "ed ed-" + ed.prog;
+    edEl.innerHTML = `${ed.prog === "nano" ? `<div class="ed-tete"><span>GNU nano 7.2</span><span class="ed-nom"></span><span class="ed-mod"></span></div>` : ""}<textarea class="ed-zone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Contenu du fichier (${ed.prog})"></textarea><div class="ed-statut" aria-live="polite"></div>${ed.prog === "nano" ? `<div class="ed-racc"></div>` : ""}`;
+    zone().value = ed.texte;
+    majSym(); majEditeur();
+    setTimeout(() => zone().focus({ preventScroll:true }), 30);
+  };
+  const fermerEditeur = lignesBilan => {
+    edVu = null; edEl.hidden = true; edEl.innerHTML = ""; ecran.hidden = false; majSym();
+    if (lignesBilan) afficherSorties(lignesBilan);
+    majInvite(); majGit(); majObjectifs(); ecran.scrollTop = ecran.scrollHeight; opts.onChange?.();
+    setTimeout(() => input.focus({ preventScroll:true }), 30);
+  };
+  const majEditeur = () => {
+    const ed = t.ed; if (!ed) return;
+    const z = zone();
+    if (z.value !== ed.texte) z.value = ed.texte;
+    z.readOnly = verrou || (ed.prog === "nano" ? ed.mode !== "edition" : ed.mode !== "insert");
+    const st = edEl.querySelector(".ed-statut");
+    if (ed.prog === "nano") {
+      edEl.querySelector(".ed-nom").textContent = ed.nom || "New Buffer";
+      edEl.querySelector(".ed-mod").textContent = ed.modifie ? "Modified" : "";
+      const r = edEl.querySelector(".ed-racc");
+      if (ed.mode === "edition") { st.innerHTML = ed.message ? `<span class="ed-msg">${esc(ed.message)}</span>` : ""; r.innerHTML = RACC.map(([k, l]) => bouton(k, l)).join(""); }
+      else if (ed.mode === "enregistrer") { st.innerHTML = `<span class="ed-q">Save modified buffer?</span>`; r.innerHTML = bouton("Y", "Yes") + bouton("N", "No") + bouton("^C", "Cancel"); }
+      else { st.innerHTML = `<label class="ed-q">File Name to Write: <input type="text" class="ed-in" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done"></label>`; const i = st.querySelector("input"); i.value = ed.nomSaisi || ""; r.innerHTML = bouton("⏎", "Entrée") + bouton("^C", "Cancel"); i.focus({ preventScroll:true }); i.setSelectionRange(i.value.length, i.value.length); }
+      if (ed.mode === "enregistrer") edEl.querySelector('[data-ed="Y"]')?.focus({ preventScroll:true }); else if (ed.mode === "edition") zone().focus({ preventScroll:true });
+    } else {
+      if (ed.mode === "cmd") { st.innerHTML = `<label class="ed-q">:<input type="text" class="ed-in" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" aria-label="Commande de Vim"></label>`; const i = st.querySelector("input"); i.value = ed.cmd; i.focus({ preventScroll:true }); }
+      else { st.innerHTML = ed.message ? `<span class="${ed.erreur ? "ed-err" : ""}">${esc(ed.message)}</span>` : "&nbsp;"; ed.erreur = false; if (ed.mode === "normal" || ed.mode === "insert") zone()?.focus({ preventScroll:true }); }
+    }
+  };
+  /* une touche venue du clavier ou d'un bouton */
+  const toucheEd = k => {
+    const ed = t.ed; if (!ed || verrou) return;
+    const z = zone();
+    if (z && !z.readOnly) ed.setTexte(z.value);
+    if (ed.prog === "nano" && ed.mode === "edition" && (k === "^K" || k === "^U") && z) {   // couper / coller la ligne du curseur
+      const L = z.value.split("\n"), i = z.value.slice(0, z.selectionStart).split("\n").length - 1;
+      if (k === "^K") { ed.coupe = L.splice(i, 1)[0] ?? ""; } else L.splice(i, 0, ed.coupe);
+      ed.setTexte(L.join("\n")); majEditeur();
+      const pos = L.slice(0, i).join("\n").length + (i ? 1 : 0); z.setSelectionRange(pos, pos); return;
+    }
+    const i = edEl.querySelector(".ed-in");
+    if (i && k === "⏎") { if (ed.prog === "nano") ed.nomSaisi = i.value; else ed.cmd = i.value; }
+    ed.touche(k);
+    if (ed.ferme) { fermerEditeur(t.fermerEditeur()); return; }
+    majEditeur(); opts.onChange?.();
+  };
+  edEl.addEventListener("keydown", e => {
+    e.stopPropagation();
+    const ed = t.ed; if (!ed) return;
+    const k = e.key, C = e.ctrlKey && !e.altKey && !e.metaKey;
+    if (ed.prog === "nano") {
+      if (C && /^[xoskucgrtj\\_]$/i.test(k)) { e.preventDefault(); toucheEd("^" + k.toUpperCase()); return; }
+      if (ed.mode === "enregistrer" && /^[yno]$/i.test(k)) { e.preventDefault(); toucheEd(k.toLowerCase() === "n" ? "N" : "Y"); return; }
+      if (ed.mode === "nom" && k === "Enter") { e.preventDefault(); toucheEd("⏎"); return; }
+      if (ed.mode === "enregistrer" && k === "Enter") { e.preventDefault(); return; }
+      return;
+    }
+    if (k === "Escape") { e.preventDefault(); toucheEd("Esc"); return; }
+    if (ed.mode === "cmd") { if (k === "Enter") { e.preventDefault(); toucheEd("⏎"); } else if (k === "Backspace" && !e.target.value) { e.preventDefault(); toucheEd("Esc"); } return; }
+    if (ed.mode === "normal") {
+      if (k.startsWith("Arrow") || k.startsWith("Page") || k === "Home" || k === "End" || e.metaKey || (e.ctrlKey && k !== "c")) return;
+      if (k.length === 1 || k === "Enter" || k === "Backspace" || k === "Tab") { e.preventDefault(); if (/^[oO]$/.test(k)) { const z = zone(), v = z.value, c = z.selectionStart; const fin = k === "o" ? (v.indexOf("\n", c) < 0 ? v.length : v.indexOf("\n", c)) : v.lastIndexOf("\n", c - 1) + 1; const ins = k === "o" ? "\n" : "\n"; t.ed.setTexte(v.slice(0, fin) + ins + v.slice(fin)); toucheEd("i"); const pos = k === "o" ? fin + 1 : fin; z.setSelectionRange(pos, pos); } else if (/^[iaIA]$/.test(k) || k === ":") toucheEd(k); else { ed.message = k === "Enter" || k.length === 1 ? "" : ed.message; majEditeur(); } }
+    }
+  });
+  edEl.addEventListener("input", e => { if (e.target.classList.contains("ed-zone") && t.ed) { t.ed.setTexte(e.target.value); if (t.ed.prog === "nano" && t.ed.message) { t.ed.message = ""; majEditeur(); } const m = edEl.querySelector(".ed-mod"); if (m) m.textContent = t.ed.modifie ? "Modified" : ""; opts.onChange?.(); } });
+  edEl.addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) { toucheEd(b.dataset.ed); return; } if (e.target === edEl) zone()?.focus(); });
+  const afficherSorties = out => { afficher(null, out); };
   const lancer = cmd => {
+    const dansEditeur = !!t.ed;
     const inv = inviteHTML();
     const out = t.executer(cmd);
+    if (dansEditeur) { if (!t.ed) fermerEditeur(out); else majEditeur(); return; }
     afficher({ invite:inv, cmd }, out);
     majInvite(); majGit(); majObjectifs();
     ecran.scrollTop = ecran.scrollHeight;
+    if (t.ed) ouvrirEditeur();
     opts.onChange?.();
   };
   const completer = () => {
@@ -1049,15 +1240,16 @@ function terminalUI(spec, opts = {}){
   });
   el.addEventListener("click", e => {
     const s = e.target.closest("[data-sym]");
+    if (s && t.ed) { toucheEd(s.dataset.sym); return; }
     if (s) { const v = s.dataset.sym; if (v === "Tab") completer(); else if (v === "↑") { const H = t.historique; posH = posH === null ? H.length - 1 : Math.max(0, posH - 1); input.value = H[posH] ?? ""; } else input.value += v; input.focus(); return; }
     const g = e.target.closest("[data-sug]"); if (g && !verrou) { lancer(g.dataset.sug); return; }
-    if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
+    if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
     if (e.target.closest(".term-ecran") && !window.getSelection()?.toString()) input.focus({ preventScroll:true });
   });
   if (spec.accueil) hist.insertAdjacentHTML("beforeend", lignes(spec.accueil).split("\n").map(l => `<div class="tl muted">${esc(l)}</div>`).join(""));
-  majInvite(); majGit(); majObjectifs();
-  return { el, t, lancer, majObjectifs, objectifsAtteints:() => objectifs.filter(o => objectifAtteint(t, o)).length, verrouiller(v = true){ verrou = v; input.disabled = v; }, focus(){ input.focus({ preventScroll:true }); },
-    rejouer(cmds){ t.reset(); hist.innerHTML = ""; majInvite(); cmds.forEach(c => lancer(c)); } };
+  majInvite(); majGit(); majObjectifs(); majSym();
+  return { el, t, lancer, majObjectifs, objectifsAtteints:() => objectifs.filter(o => objectifAtteint(t, o)).length, verrouiller(v = true){ verrou = v; input.disabled = v; majEditeur(); }, focus(){ if (t.ed) zone()?.focus({ preventScroll:true }); else input.focus({ preventScroll:true }); },
+    rejouer(cmds){ t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); cmds.forEach(c => lancer(c)); } };
 }
 
 /* exercice « terminal » : "etat": { fichiers, cwd, utilisateur, machines, git, … }, "objectifs": [{ "texte", …vérif }], "solution": ["cmd", …], "indices" */
@@ -1075,8 +1267,10 @@ Q.terminal = (q, onChange) => {
     resoudre(){ ui.rejouer(lignes(q.solution).split("\n").filter(Boolean)); onChange(); },
     check(){
       essais++; ui.verrouiller();
+      const ouvert = ui.t.ed;   // un éditeur encore ouvert : il faut d'abord le quitter, comme sur un vrai terminal
       const manquants = q.objectifs.filter(o => !objectifAtteint(ui.t, o));
-      const ok = !manquants.length;
+      const ok = !manquants.length && !ouvert;
+      if (ouvert) return { ok:false, retry:true, essais, detailHTML:`<p><b>${ouvert.prog} est encore ouvert.</b> Quitte-le d'abord : ${ouvert.prog === "nano" ? "<code>Ctrl-X</code>, puis <code>y</code> et Entrée pour enregistrer" : "<code>Esc</code>, puis <code>:wq</code> et Entrée pour enregistrer (ou <code>:q!</code> pour tout abandonner)"}.</p>` };
       return { ok, retry:!ok, essais, detailHTML: ok ? `<p><b>Tous les objectifs sont remplis.</b>${essais === 1 ? " Du premier coup !" : ""}</p>` : `<p>Il reste ${manquants.length === 1 ? "un objectif" : manquants.length + " objectifs"} :</p><ul>${manquants.map(o => `<li>${richInline(o.texte)}</li>`).join("")}</ul><p class="note">Ton terminal garde son état : continue là où tu en es (ou ⟲ pour recommencer).</p>` };
     } };
 };

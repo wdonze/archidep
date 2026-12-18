@@ -1,66 +1,637 @@
 {
-  "id": "u90", "titre": "Démo du module interactif", "sousTitre": "Référence vivante", "objectif": "Voir chaque mécanique interactive.", "icone": "$_",
+  "id": "u90",
+  "titre": "Démo du module interactif",
+  "sousTitre": "Référence vivante",
+  "objectif": "Voir chaque mécanique interactive.",
+  "icone": "$_",
   "fiches": [
-    { "id": "demo-web", "titre": "Le trajet d'une requête web", "icone": "globe", "resume": "Du navigateur au serveur, et retour.",
+    {
+      "id": "demo-web",
+      "titre": "Le trajet d'une requête web",
+      "icone": "globe",
+      "resume": "Du navigateur au serveur, et retour.",
       "analogie": "Le DNS est l'annuaire, le serveur est le restaurant.",
       "texte": "Une requête part du **client**, passe par le **DNS**, puis arrive au **serveur**.",
-      "schema": { "titre": "Requête HTTP", "largeur": 640, "hauteur": 220,
-        "noeuds": [ { "id": "pc", "x": 80, "y": 100, "icone": "navigateur", "label": "Navigateur" }, { "id": "dns", "x": 320, "y": 60, "icone": "annuaire", "label": "DNS", "couleur": "teal" }, { "id": "srv", "x": 560, "y": 100, "icone": "serveur", "label": "Serveur", "couleur": "ok" } ],
-        "liens": [ { "de": "pc", "a": "dns", "style": "pointille" }, { "de": "pc", "a": "srv", "label": "HTTP" } ],
-        "etapes": [ { "texte": "Le navigateur demande l'adresse IP de **example.com** au DNS.", "de": "pc", "a": "dns", "paquet": "example.com ?" }, { "texte": "Le DNS répond avec l'adresse IP.", "de": "dns", "a": "pc", "paquet": "93.184.216.34", "couleur": "teal" }, { "texte": "Le navigateur envoie la requête HTTP au serveur.", "de": "pc", "a": "srv", "paquet": "GET /" }, { "texte": "Le serveur renvoie la page.", "de": "srv", "a": "pc", "paquet": "200 OK", "couleur": "ok", "sous": { "srv": "a répondu" } } ] } },
-    { "id": "demo-shell", "titre": "Le shell", "icone": "terminal", "resume": "On tape des commandes.", "texte": "`pwd`, `ls`, `cd`." },
-    { "id": "demo-perm", "titre": "Les permissions", "icone": "cadenas", "resume": "rwx pour u, g, o.", "texte": "Octal : r=4, w=2, x=1.", "widget": "permissions", "mode": "750" },
-    { "id": "demo-git", "titre": "Git", "icone": "branche", "resume": "Commits et branches.", "texte": "`git add`, `git commit`." }
+      "schema": {
+        "titre": "Requête HTTP",
+        "largeur": 640,
+        "hauteur": 220,
+        "noeuds": [
+          {
+            "id": "pc",
+            "x": 80,
+            "y": 100,
+            "icone": "navigateur",
+            "label": "Navigateur"
+          },
+          {
+            "id": "dns",
+            "x": 320,
+            "y": 60,
+            "icone": "annuaire",
+            "label": "DNS",
+            "couleur": "teal"
+          },
+          {
+            "id": "srv",
+            "x": 560,
+            "y": 100,
+            "icone": "serveur",
+            "label": "Serveur",
+            "couleur": "ok"
+          }
+        ],
+        "liens": [
+          {
+            "de": "pc",
+            "a": "dns",
+            "style": "pointille"
+          },
+          {
+            "de": "pc",
+            "a": "srv",
+            "label": "HTTP"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Le navigateur demande l'adresse IP de **example.com** au DNS.",
+            "de": "pc",
+            "a": "dns",
+            "paquet": "example.com ?"
+          },
+          {
+            "texte": "Le DNS répond avec l'adresse IP.",
+            "de": "dns",
+            "a": "pc",
+            "paquet": "93.184.216.34",
+            "couleur": "teal"
+          },
+          {
+            "texte": "Le navigateur envoie la requête HTTP au serveur.",
+            "de": "pc",
+            "a": "srv",
+            "paquet": "GET /"
+          },
+          {
+            "texte": "Le serveur renvoie la page.",
+            "de": "srv",
+            "a": "pc",
+            "paquet": "200 OK",
+            "couleur": "ok",
+            "sous": {
+              "srv": "a répondu"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo-shell",
+      "titre": "Le shell",
+      "icone": "terminal",
+      "resume": "On tape des commandes.",
+      "texte": "`pwd`, `ls`, `cd`."
+    },
+    {
+      "id": "demo-perm",
+      "titre": "Les permissions",
+      "icone": "cadenas",
+      "resume": "rwx pour u, g, o.",
+      "texte": "Octal : r=4, w=2, x=1.",
+      "widget": "permissions",
+      "mode": "750"
+    },
+    {
+      "id": "demo-git",
+      "titre": "Git",
+      "icone": "branche",
+      "resume": "Commits et branches.",
+      "texte": "`git add`, `git commit`."
+    }
   ],
   "lecons": [
-    { "id": "u90-l1", "titre": "Schémas et terminal", "duree": 5, "notions": ["demo-web", "demo-shell"],
+    {
+      "id": "u90-l1",
+      "titre": "Schémas et terminal",
+      "duree": 5,
+      "notions": [
+        "demo-web",
+        "demo-shell"
+      ],
       "cartes": [
-        { "titre": "Une requête, pas à pas", "texte": "Appuie sur ▶ pour suivre la requête.", "schema": { "largeur": 640, "hauteur": 230,
-          "zones": [ { "x": 400, "y": 20, "l": 230, "h": 190, "label": "Ton serveur", "couleur": "ok" } ],
-          "noeuds": [ { "id": "c", "x": 80, "y": 115, "icone": "navigateur", "label": "Client" }, { "id": "ng", "x": 470, "y": 115, "icone": "proxy", "label": "nginx", "couleur": "ok", "sous": ":443" }, { "id": "app", "x": 580, "y": 115, "icone": "app", "label": "App", "couleur": "gold", "cache": true, "sous": ":3000" } ],
-          "liens": [ { "de": "c", "a": "ng" }, { "de": "ng", "a": "app" } ],
-          "etapes": [ { "texte": "Le client envoie la requête à nginx.", "de": "c", "a": "ng", "paquet": "GET /" }, { "texte": "nginx la transmet à l'application.", "de": "ng", "a": "app", "paquet": "GET /", "montre": ["app"] }, { "texte": "La réponse revient.", "de": "app", "a": "c", "paquet": "200", "couleur": "ok", "courbe": 0.25, "montre": ["app"] } ] } },
-        { "titre": "À toi de taper", "texte": "Un vrai terminal (simulé). Touche une suggestion ou tape toi-même.", "terminal": { "fichiers": { "notes.txt": ["pomme", "kiwi", "pomme"], "projets/": {} }, "suggestions": ["ls -l", "cat notes.txt | sort | uniq -c", "cd projets"] } },
-        { "titre": "Permissions", "texte": "Touche les cases.", "widget": "permissions", "mode": "644", "fichier": "index.html" },
-        { "titre": "Binaire", "texte": "Allume les bits.", "widget": "binaire", "valeur": 65 }
+        {
+          "titre": "Une requête, pas à pas",
+          "texte": "Appuie sur ▶ pour suivre la requête.",
+          "schema": {
+            "largeur": 640,
+            "hauteur": 230,
+            "zones": [
+              {
+                "x": 400,
+                "y": 20,
+                "l": 230,
+                "h": 190,
+                "label": "Ton serveur",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "c",
+                "x": 80,
+                "y": 115,
+                "icone": "navigateur",
+                "label": "Client"
+              },
+              {
+                "id": "ng",
+                "x": 470,
+                "y": 115,
+                "icone": "proxy",
+                "label": "nginx",
+                "couleur": "ok",
+                "sous": ":443"
+              },
+              {
+                "id": "app",
+                "x": 580,
+                "y": 115,
+                "icone": "app",
+                "label": "App",
+                "couleur": "gold",
+                "cache": true,
+                "sous": ":3000"
+              }
+            ],
+            "liens": [
+              {
+                "de": "c",
+                "a": "ng"
+              },
+              {
+                "de": "ng",
+                "a": "app"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Le client envoie la requête à nginx.",
+                "de": "c",
+                "a": "ng",
+                "paquet": "GET /"
+              },
+              {
+                "texte": "nginx la transmet à l'application.",
+                "de": "ng",
+                "a": "app",
+                "paquet": "GET /",
+                "montre": [
+                  "app"
+                ]
+              },
+              {
+                "texte": "La réponse revient.",
+                "de": "app",
+                "a": "c",
+                "paquet": "200",
+                "couleur": "ok",
+                "courbe": 0.25,
+                "montre": [
+                  "app"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "titre": "À toi de taper",
+          "texte": "Un vrai terminal (simulé). Touche une suggestion ou tape toi-même.",
+          "terminal": {
+            "fichiers": {
+              "notes.txt": [
+                "pomme",
+                "kiwi",
+                "pomme"
+              ],
+              "projets/": {}
+            },
+            "suggestions": [
+              "ls -l",
+              "cat notes.txt | sort | uniq -c",
+              "cd projets"
+            ]
+          }
+        },
+        {
+          "titre": "Permissions",
+          "texte": "Touche les cases.",
+          "widget": "permissions",
+          "mode": "644",
+          "fichier": "index.html"
+        },
+        {
+          "titre": "Binaire",
+          "texte": "Allume les bits.",
+          "widget": "binaire",
+          "valeur": 65
+        }
       ],
       "exercices": [
-        { "id": "u90-l1-e1", "type": "terminal", "question": "Crée le dossier `site` et entre dedans", "notions": ["demo-shell"],
-          "etat": { "fichiers": { "notes.txt": "x" } },
-          "objectifs": [ { "texte": "Le dossier `~/site` existe", "existe": "site", "type": "d" }, { "texte": "Tu es dans `~/site`", "cwd": "site" } ],
-          "solution": ["mkdir site", "cd site"], "indices": ["`mkdir` crée un dossier.", "Puis `cd`.", "mkdir ___ && cd ___"], "explication": "`mkdir` puis `cd`." },
-        { "id": "u90-l1-e2", "type": "terminal", "question": "Rends `deploy.sh` exécutable par toi seul·e, puis lance-le", "notions": ["demo-perm"],
-          "etat": { "fichiers": { "deploy.sh": { "contenu": ["#!/bin/bash", "echo \"Déployé !\""], "mode": "644" } } },
-          "objectifs": [ { "texte": "Mode `744` sur `deploy.sh`", "mode": "deploy.sh", "valeur": "744" }, { "texte": "Le script a affiché « Déployé ! »", "sortie": "Déployé" } ],
-          "solution": ["chmod u+x deploy.sh", "./deploy.sh"], "indices": ["chmod", "u+x", "chmod u+x ___"], "explication": "x pour exécuter." },
-        { "id": "u90-l1-e3", "type": "schema-pointer", "question": "Touche le composant qui traduit un nom de domaine en adresse IP", "notions": ["demo-web"],
-          "schema": { "largeur": 600, "hauteur": 200, "noeuds": [ { "id": "pc", "x": 80, "y": 90, "icone": "pc", "label": "PC" }, { "id": "dns", "x": 300, "y": 90, "icone": "annuaire", "label": "DNS" }, { "id": "srv", "x": 520, "y": 90, "icone": "serveur", "label": "Serveur" } ], "liens": [ { "de": "pc", "a": "dns" }, { "de": "dns", "a": "srv" } ] },
-          "bonnes": ["dns"], "explication": "Le DNS est l'annuaire." },
-        { "id": "u90-l1-e4", "type": "schema-completer", "question": "Complète le schéma du reverse proxy", "notions": ["demo-web"],
-          "schema": { "largeur": 600, "hauteur": 200, "noeuds": [ { "id": "c", "x": 80, "y": 90, "icone": "navigateur", "label": "Client" }, { "id": "p", "x": 300, "y": 90, "icone": "proxy", "label": "nginx", "trou": true }, { "id": "a", "x": 520, "y": 90, "icone": "app", "label": "Application", "trou": true } ], "liens": [ { "de": "c", "a": "p" }, { "de": "p", "a": "a" } ] },
-          "intrus": ["DNS"], "explication": "nginx devant, l'app derrière." },
-        { "id": "u90-l1-e5", "type": "permissions", "question": "Règle les permissions `750`", "notions": ["demo-perm"], "attendu": "750", "cache": "octal", "fichier": "script.sh", "explication": "7 = rwx, 5 = r-x, 0 = ---." },
-        { "id": "u90-l1-e6", "type": "binaire", "question": "Code le nombre **42** en binaire", "notions": ["demo-shell"], "attendu": 42, "explication": "32 + 8 + 2 = 42." }
-      ] },
-    { "id": "u90-l2", "titre": "Git et SSH", "duree": 5, "notions": ["demo-git"],
-      "cartes": [ { "titre": "Git en direct", "texte": "Regarde le graphe se dessiner.", "terminal": { "git": { "dossier": "projet", "commits": [ { "message": "Premier commit", "fichiers": { "README.md": "# Projet" } } ] }, "cwd": "projet", "suggestions": ["git log --oneline", "git switch -c feature", "git status"] } } ],
+        {
+          "id": "u90-l1-e1",
+          "type": "terminal",
+          "question": "Crée le dossier `site` et entre dedans",
+          "notions": [
+            "demo-shell"
+          ],
+          "etat": {
+            "fichiers": {
+              "notes.txt": "x"
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le dossier `~/site` existe",
+              "existe": "site",
+              "type": "d"
+            },
+            {
+              "texte": "Tu es dans `~/site`",
+              "cwd": "site"
+            }
+          ],
+          "solution": [
+            "mkdir site",
+            "cd site"
+          ],
+          "indices": [
+            "`mkdir` crée un dossier.",
+            "Puis `cd`.",
+            "mkdir ___ && cd ___"
+          ],
+          "explication": "`mkdir` puis `cd`."
+        },
+        {
+          "id": "u90-l1-e2",
+          "type": "terminal",
+          "question": "Rends `deploy.sh` exécutable par toi seul·e, puis lance-le",
+          "notions": [
+            "demo-perm"
+          ],
+          "etat": {
+            "fichiers": {
+              "deploy.sh": {
+                "contenu": [
+                  "#!/bin/bash",
+                  "echo \"Déployé !\""
+                ],
+                "mode": "644"
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Mode `744` sur `deploy.sh`",
+              "mode": "deploy.sh",
+              "valeur": "744"
+            },
+            {
+              "texte": "Le script a affiché « Déployé ! »",
+              "sortie": "Déployé"
+            }
+          ],
+          "solution": [
+            "chmod u+x deploy.sh",
+            "./deploy.sh"
+          ],
+          "indices": [
+            "chmod",
+            "u+x",
+            "chmod u+x ___"
+          ],
+          "explication": "x pour exécuter."
+        },
+        {
+          "id": "u90-l1-e3",
+          "type": "schema-pointer",
+          "question": "Touche le composant qui traduit un nom de domaine en adresse IP",
+          "notions": [
+            "demo-web"
+          ],
+          "schema": {
+            "largeur": 600,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 80,
+                "y": 90,
+                "icone": "pc",
+                "label": "PC"
+              },
+              {
+                "id": "dns",
+                "x": 300,
+                "y": 90,
+                "icone": "annuaire",
+                "label": "DNS"
+              },
+              {
+                "id": "srv",
+                "x": 520,
+                "y": 90,
+                "icone": "serveur",
+                "label": "Serveur"
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "dns"
+              },
+              {
+                "de": "dns",
+                "a": "srv"
+              }
+            ]
+          },
+          "bonnes": [
+            "dns"
+          ],
+          "explication": "Le DNS est l'annuaire."
+        },
+        {
+          "id": "u90-l1-e4",
+          "type": "schema-completer",
+          "question": "Complète le schéma du reverse proxy",
+          "notions": [
+            "demo-web"
+          ],
+          "schema": {
+            "largeur": 600,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "c",
+                "x": 80,
+                "y": 90,
+                "icone": "navigateur",
+                "label": "Client"
+              },
+              {
+                "id": "p",
+                "x": 300,
+                "y": 90,
+                "icone": "proxy",
+                "label": "nginx",
+                "trou": true
+              },
+              {
+                "id": "a",
+                "x": 520,
+                "y": 90,
+                "icone": "app",
+                "label": "Application",
+                "trou": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "c",
+                "a": "p"
+              },
+              {
+                "de": "p",
+                "a": "a"
+              }
+            ]
+          },
+          "intrus": [
+            "DNS"
+          ],
+          "explication": "nginx devant, l'app derrière."
+        },
+        {
+          "id": "u90-l1-e5",
+          "type": "permissions",
+          "question": "Règle les permissions `750`",
+          "notions": [
+            "demo-perm"
+          ],
+          "attendu": "750",
+          "cache": "octal",
+          "fichier": "script.sh",
+          "explication": "7 = rwx, 5 = r-x, 0 = ---."
+        },
+        {
+          "id": "u90-l1-e6",
+          "type": "binaire",
+          "question": "Code le nombre **42** en binaire",
+          "notions": [
+            "demo-shell"
+          ],
+          "attendu": 42,
+          "explication": "32 + 8 + 2 = 42."
+        },
+        {
+          "id": "u90-l1-e7",
+          "type": "terminal",
+          "question": "Avec nano, écris `bonjour` dans `salut.txt`, enregistre et quitte.",
+          "notions": [
+            "demo-shell"
+          ],
+          "objectifs": [
+            {
+              "texte": "`salut.txt` contient `bonjour`",
+              "contenu": "salut.txt",
+              "contient": "bonjour"
+            }
+          ],
+          "solution": [
+            "nano salut.txt",
+            "+ bonjour",
+            "^X",
+            "y",
+            "⏎"
+          ],
+          "indices": [
+            "`nano salut.txt`",
+            "Tape le mot, puis `Ctrl-X`.",
+            "nano salut.txt → bonjour → Ctrl-X → y → Entrée"
+          ],
+          "explication": "`Ctrl-X` quitte, `y` enregistre, Entrée garde le nom."
+        }
+      ]
+    },
+    {
+      "id": "u90-l2",
+      "titre": "Git et SSH",
+      "duree": 5,
+      "notions": [
+        "demo-git"
+      ],
+      "cartes": [
+        {
+          "titre": "Git en direct",
+          "texte": "Regarde le graphe se dessiner.",
+          "terminal": {
+            "git": {
+              "dossier": "projet",
+              "commits": [
+                {
+                  "message": "Premier commit",
+                  "fichiers": {
+                    "README.md": "# Projet"
+                  }
+                }
+              ]
+            },
+            "cwd": "projet",
+            "suggestions": [
+              "git log --oneline",
+              "git switch -c feature",
+              "git status"
+            ]
+          }
+        }
+      ],
       "exercices": [
-        { "id": "u90-l2-e1", "type": "terminal", "question": "Crée une branche `feature`, fais-y un commit, puis fusionne-la dans `main`", "notions": ["demo-git"], "graphe": true,
-          "etat": { "git": { "dossier": "projet", "commits": [ { "message": "Init", "fichiers": { "index.html": "<h1>Hello</h1>" } } ] }, "cwd": "projet" },
-          "objectifs": [ { "texte": "La branche `feature` existe", "git": "branche", "nom": "feature" }, { "texte": "Au moins 2 commits", "git": "commits", "min": 2 }, { "texte": "Tu es revenu·e sur `main`", "git": "head", "nom": "main" }, { "texte": "`main` contient `about.html`", "existe": "projet/about.html" } ],
-          "solution": ["git switch -c feature", "echo '<h1>About</h1>' > about.html", "git add about.html", "git commit -m 'Page about'", "git switch main", "git merge feature"],
-          "indices": ["git switch -c", "add puis commit", "git switch main && git merge feature"], "explication": "Fusion en avance rapide." },
-        { "id": "u90-l2-e2", "type": "terminal", "question": "Connecte-toi au serveur `archidep` avec une clé SSH", "notions": ["demo-git"],
-          "etat": { "machines": { "archidep": { "utilisateur": "john", "motDePasse": false, "fichiers": {} } } },
-          "objectifs": [ { "texte": "Une paire de clés existe (sur ton laptop)", "existe": ".ssh/id_ed25519.pub" }, { "texte": "Ta clé est autorisée sur le serveur", "machine": "archidep", "contenu": "/home/john/.ssh/authorized_keys", "contient": "ssh-ed25519" }, { "texte": "Tu es connecté·e sur `archidep`", "hote": "archidep" } ],
-          "solution": ["ssh-keygen -t ed25519", "ssh-copy-id john@archidep", "ssh john@archidep"],
-          "indices": ["ssh-keygen", "ssh-copy-id", "ssh john@archidep"], "explication": "Clé publique sur le serveur." },
-        { "id": "u90-l2-e3", "type": "qcm", "question": "Quelle commande enregistre un instantané ?", "choix": ["git commit", "git add", "git push"], "bonne": 0, "notions": ["demo-git"], "explication": "commit." }
-      ] }
+        {
+          "id": "u90-l2-e1",
+          "type": "terminal",
+          "question": "Crée une branche `feature`, fais-y un commit, puis fusionne-la dans `main`",
+          "notions": [
+            "demo-git"
+          ],
+          "graphe": true,
+          "etat": {
+            "git": {
+              "dossier": "projet",
+              "commits": [
+                {
+                  "message": "Init",
+                  "fichiers": {
+                    "index.html": "<h1>Hello</h1>"
+                  }
+                }
+              ]
+            },
+            "cwd": "projet"
+          },
+          "objectifs": [
+            {
+              "texte": "La branche `feature` existe",
+              "git": "branche",
+              "nom": "feature"
+            },
+            {
+              "texte": "Au moins 2 commits",
+              "git": "commits",
+              "min": 2
+            },
+            {
+              "texte": "Tu es revenu·e sur `main`",
+              "git": "head",
+              "nom": "main"
+            },
+            {
+              "texte": "`main` contient `about.html`",
+              "existe": "projet/about.html"
+            }
+          ],
+          "solution": [
+            "git switch -c feature",
+            "echo '<h1>About</h1>' > about.html",
+            "git add about.html",
+            "git commit -m 'Page about'",
+            "git switch main",
+            "git merge feature"
+          ],
+          "indices": [
+            "git switch -c",
+            "add puis commit",
+            "git switch main && git merge feature"
+          ],
+          "explication": "Fusion en avance rapide."
+        },
+        {
+          "id": "u90-l2-e2",
+          "type": "terminal",
+          "question": "Connecte-toi au serveur `archidep` avec une clé SSH",
+          "notions": [
+            "demo-git"
+          ],
+          "etat": {
+            "machines": {
+              "archidep": {
+                "utilisateur": "john",
+                "motDePasse": false,
+                "fichiers": {}
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Une paire de clés existe (sur ton laptop)",
+              "existe": ".ssh/id_ed25519.pub"
+            },
+            {
+              "texte": "Ta clé est autorisée sur le serveur",
+              "machine": "archidep",
+              "contenu": "/home/john/.ssh/authorized_keys",
+              "contient": "ssh-ed25519"
+            },
+            {
+              "texte": "Tu es connecté·e sur `archidep`",
+              "hote": "archidep"
+            }
+          ],
+          "solution": [
+            "ssh-keygen -t ed25519",
+            "ssh-copy-id john@archidep",
+            "ssh john@archidep"
+          ],
+          "indices": [
+            "ssh-keygen",
+            "ssh-copy-id",
+            "ssh john@archidep"
+          ],
+          "explication": "Clé publique sur le serveur."
+        },
+        {
+          "id": "u90-l2-e3",
+          "type": "qcm",
+          "question": "Quelle commande enregistre un instantané ?",
+          "choix": [
+            "git commit",
+            "git add",
+            "git push"
+          ],
+          "bonne": 0,
+          "notions": [
+            "demo-git"
+          ],
+          "explication": "commit."
+        }
+      ]
+    }
   ],
   "jeux": [],
-  "quiz": { "titre": "Quiz démo", "questions": [
-    { "id": "u90-q1", "type": "vf", "question": "chmod 777 est une bonne idée.", "bonne": false, "notions": ["demo-perm"], "explication": "Jamais." }
-  ] },
+  "quiz": {
+    "titre": "Quiz démo",
+    "questions": [
+      {
+        "id": "u90-q1",
+        "type": "vf",
+        "question": "chmod 777 est une bonne idée.",
+        "bonne": false,
+        "notions": [
+          "demo-perm"
+        ],
+        "explication": "Jamais."
+      }
+    ]
+  },
   "boss": []
 }

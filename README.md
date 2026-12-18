@@ -6,7 +6,7 @@
 
 Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
 
-**20 unités · 100 leçons · 212 questions · 118 fiches de théorie · 6 boss** (les exercices du cours).
+**20 unités · 100 leçons · 214 questions · 118 fiches de théorie · 6 boss** (les exercices du cours).
 
 ## Les unités
 
