@@ -30,7 +30,7 @@
             "y": 100,
             "icone": "terminal",
             "label": "Terminal",
-            "sous": "$> _"
+            "sous": "la fenêtre"
           },
           {
             "id": "shell",
@@ -38,17 +38,15 @@
             "y": 100,
             "icone": "engrenage",
             "label": "Shell",
-            "couleur": "teal",
-            "sous": "bash / zsh"
+            "sous": "l'interprète"
           },
           {
             "id": "prog",
             "x": 410,
             "y": 100,
             "icone": "fichier",
-            "label": "Programme",
-            "couleur": "gold",
-            "sous": "/bin/ls"
+            "label": "ls",
+            "sous": "le programme"
           }
         ],
         "liens": [
@@ -62,34 +60,30 @@
           },
           {
             "de": "shell",
-            "a": "prog",
-            "style": "pointille"
+            "a": "prog"
           }
         ],
         "etapes": [
           {
-            "texte": "Le **prompt** `$>` t'attend : c'est à toi. Tu tapes `ls -a` puis Entrée.",
+            "texte": "Le **prompt** `$>` est le petit signe qui veut dire « à toi ». Tu tapes `ls -a`, puis Entrée.",
             "de": "toi",
             "a": "term",
             "paquet": "ls -a ⏎"
           },
           {
-            "texte": "Le terminal transmet ta ligne au **shell**, le programme qui comprend les commandes.",
+            "texte": "Le **terminal**, c'est juste la fenêtre : il ne comprend rien, il transmet ta ligne au **shell**.",
             "de": "term",
             "a": "shell",
-            "paquet": "ls -a",
-            "sous": {
-              "term": "(occupé)"
-            }
+            "paquet": "ls -a"
           },
           {
-            "texte": "Le shell découpe la ligne aux espaces : la commande `ls`, l'option `-a`. Il trouve le programme `ls` et le lance.",
+            "texte": "Le **shell** lit ta ligne. Premier mot, `ls` : c'est le **programme** à lancer. `-a` est un réglage pour lui (« montre aussi les fichiers cachés »).",
             "de": "shell",
             "a": "prog",
-            "paquet": "-a"
+            "paquet": "lance ls"
           },
           {
-            "texte": "Le programme travaille : **pas de prompt** pendant ce temps. Puis il affiche son résultat.",
+            "texte": "Le programme `ls` fait son travail : il liste les fichiers et affiche le résultat. Pendant ce temps, pas de prompt : on attend.",
             "de": "prog",
             "a": "term",
             "paquet": ".  ..  notes",
@@ -97,13 +91,11 @@
             "courbe": 0.3
           },
           {
-            "texte": "Fini : le prompt revient, tu as de nouveau la main.",
+            "texte": "Terminé : le prompt `$>` revient. Tu peux taper la commande suivante.",
             "actifs": [
+              "toi",
               "term"
-            ],
-            "sous": {
-              "term": "$> _"
-            }
+            ]
           }
         ]
       },
@@ -158,7 +150,7 @@
             "y": 90,
             "icone": "engrenage",
             "label": "head",
-            "sous": "commande"
+            "sous": "programme"
           },
           {
             "id": "opt",
@@ -176,7 +168,7 @@
             "icone": "5",
             "label": "5",
             "couleur": "gold",
-            "sous": "sa valeur"
+            "sous": "son réglage"
           },
           {
             "id": "arg",
@@ -185,7 +177,7 @@
             "icone": "fichier",
             "label": "notes.txt",
             "couleur": "ok",
-            "sous": "valeur"
+            "sous": "sur quoi"
           }
         ],
         "liens": [
@@ -207,37 +199,37 @@
         ],
         "etapes": [
           {
-            "texte": "`head -n 5 notes.txt` : le **premier mot** est la commande, le programme à lancer.",
+            "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer.",
             "actifs": [
               "cmd"
             ]
           },
           {
-            "texte": "Les **espaces** séparent les arguments. Le shell en voit trois ici.",
+            "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : on les appelle les **arguments**.",
             "de": "cmd",
             "a": "arg",
-            "paquet": "3 arguments"
+            "paquet": "3 morceaux"
           },
           {
-            "texte": "`-n` commence par un tiret : c'est une **option**. Elle dit **comment** travailler (combien de lignes).",
+            "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher.",
             "actifs": [
               "opt"
             ]
           },
           {
-            "texte": "`5` suit l'option : c'est **sa valeur**.",
+            "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes.",
             "de": "opt",
             "a": "val",
             "paquet": "5 lignes"
           },
           {
-            "texte": "`notes.txt` est une **valeur** sans tiret : elle dit **sur quoi** travailler.",
+            "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire.",
             "actifs": [
               "arg"
             ]
           },
           {
-            "texte": "Résultat : les 5 premières lignes de `notes.txt`.",
+            "texte": "Résultat : les 5 premières lignes de `notes.txt` s'affichent.",
             "de": "arg",
             "a": "cmd",
             "paquet": "5 lignes",
@@ -510,28 +502,27 @@
             "x": 70,
             "y": 95,
             "icone": "terminal",
-            "label": "echo"
+            "label": "echo",
+            "sous": "ce que tu écris"
           },
           {
             "id": "f",
-            "x": 400,
+            "x": 380,
             "y": 95,
             "icone": "fichier",
             "label": "bar.txt",
-            "couleur": "teal",
             "sous": "(n'existe pas)"
           }
         ],
         "liens": [
           {
             "de": "sh",
-            "a": "f",
-            "style": "pointille"
+            "a": "f"
           }
         ],
         "etapes": [
           {
-            "texte": "`echo foo > bar.txt` : `>` **écrit** la sortie dans le fichier (et le crée).",
+            "texte": "`echo foo > bar.txt` : au lieu d'afficher `foo` à l'écran, `>` l'**écrit dans le fichier**. Le fichier n'existait pas : il est créé.",
             "de": "sh",
             "a": "f",
             "paquet": "> foo",
@@ -540,30 +531,30 @@
             }
           },
           {
-            "texte": "`echo bar >> bar.txt` : `>>` **ajoute** à la fin, sans rien effacer.",
+            "texte": "`echo bar >> bar.txt` : avec **deux** chevrons `>>`, la ligne est **ajoutée à la fin**. Rien n'est effacé.",
             "de": "sh",
             "a": "f",
             "paquet": ">> bar",
             "sous": {
-              "f": "foo ⏎ bar"
+              "f": "foo · bar"
             }
           },
           {
-            "texte": "`cat bar.txt` affiche les deux lignes.",
+            "texte": "`cat bar.txt` affiche ce que contient le fichier : les deux lignes.",
             "de": "f",
             "a": "sh",
             "paquet": "foo ⏎ bar",
-            "couleur": "ok",
+            "couleur": "teal",
             "courbe": 0.3
           },
           {
-            "texte": "`echo oups > bar.txt` : un seul `>` et tout est **écrasé** ! Pas de corbeille, pas d'annulation.",
+            "texte": "Attention : `echo oups > bar.txt`. Avec **un seul** `>`, tout l'ancien contenu est **remplacé**. Pas de corbeille, pas d'annulation.",
             "de": "sh",
             "a": "f",
             "paquet": "> oups",
             "couleur": "ko",
             "sous": {
-              "f": "oups (écrasé)"
+              "f": "seulement oups"
             }
           }
         ]
@@ -605,108 +596,120 @@
     },
     {
       "id": "editeur-terminal",
-      "titre": "Éditer sans fenêtre : nano et Vim",
+      "titre": "Éditer sans fenêtre : nano",
       "icone": "^X",
-      "resume": "nano pour éditer simplement ; Vim : savoir **en sortir** (`Esc`, `:q!`, Entrée).",
-      "analogie": "Sur ton futur serveur, pas de fenêtres : l'immeuble n'a que l'interphone. nano est le carnet simple qu'on y trouve ; Vim, l'outil de pro à trois modes.",
-      "texte": "**nano** : `nano fichier` ouvre (ou crée) le fichier. Tu tapes, tu te déplaces avec les flèches. `^X` = `Ctrl-X` pour quitter : nano demande s'il faut enregistrer (`y` / `n`), puis le **nom du fichier** (Entrée pour garder le même).\n\nFaire de nano l'éditeur par défaut (Git en ouvre un tout seul) : ajouter `export EDITOR=nano` à `~/.bashrc` (WSL, Linux) ou `~/.zshrc` (macOS), puis **rouvrir le terminal**. `echo $0` dit quel shell tu utilises.\n\n**Vim** a trois modes : **Normal** (au démarrage, les touches sont des ordres), **Insertion** (`i`, on tape du texte, `-- INSERT --` en bas), **Commande** (`:`). `Esc` ramène en Normal. `:wq` enregistre et quitte, `:q!` quitte sans enregistrer.\n\nVim ouvert par surprise ? **Pas de panique** : `Esc`, `:q!`, Entrée.",
+      "resume": "nano pour éditer un fichier dans le terminal (`Ctrl-X` pour quitter). Vim ouvert par surprise ? `Esc`, `:q!`, Entrée.",
+      "analogie": "Sur ton futur serveur, pas de fenêtres ni de souris : l'immeuble n'a que l'interphone. nano est le carnet simple qu'on y trouve, et qui affiche son mode d'emploi en bas de la page.",
+      "texte": "**nano** est l'éditeur que le cours te conseille : simple, et installé presque partout.\n\n- `nano fichier` ouvre le fichier (et le crée s'il n'existe pas).\n- Tu tapes ton texte, tu te déplaces avec les **flèches**.\n- En bas, nano rappelle ses raccourcis. Le signe `^` veut dire la touche **Ctrl** : `^X` = `Ctrl-X`.\n- `Ctrl-X` pour quitter. nano demande s'il faut enregistrer (`y` oui, `n` non), puis le **nom du fichier** : Entrée pour garder le même.\n\n**Faire de nano l'éditeur par défaut** (des outils comme Git en ouvrent un tout seuls) : ajoute `export EDITOR=nano` à `~/.bashrc` (WSL, Linux) ou `~/.zshrc` (macOS), puis **rouvre le terminal**. `echo $0` dit quel shell tu utilises.\n\n**Et Vim ?** C'est un autre éditeur, plus compliqué, que certains outils ouvrent sans te demander. Pour ce cours, il suffit de savoir **en sortir** : `Esc`, puis `:q!`, puis Entrée (on quitte sans rien enregistrer).",
       "schema": {
-        "titre": "Les trois modes de Vim",
+        "titre": "Enregistrer et quitter nano",
         "largeur": 480,
-        "hauteur": 220,
+        "hauteur": 190,
         "noeuds": [
           {
-            "id": "normal",
-            "x": 190,
-            "y": 120,
-            "icone": "N",
-            "label": "Normal",
-            "couleur": "teal"
-          },
-          {
-            "id": "insert",
-            "x": 55,
-            "y": 120,
-            "icone": "I",
-            "label": "Insertion",
-            "couleur": "ok"
-          },
-          {
-            "id": "cmd",
-            "x": 310,
-            "y": 120,
-            "icone": ":",
-            "label": "Commande",
-            "couleur": "gold"
-          },
-          {
-            "id": "prompt",
-            "x": 425,
-            "y": 120,
+            "id": "p",
+            "x": 50,
+            "y": 80,
             "icone": "terminal",
             "label": "Prompt",
             "sous": "$>"
+          },
+          {
+            "id": "n",
+            "x": 145,
+            "y": 80,
+            "icone": "fichier",
+            "label": "nano",
+            "couleur": "prim",
+            "sous": "tu écris"
+          },
+          {
+            "id": "x",
+            "x": 240,
+            "y": 80,
+            "icone": "⌃X",
+            "label": "Ctrl-X",
+            "couleur": "gold",
+            "sous": "quitter"
+          },
+          {
+            "id": "y",
+            "x": 335,
+            "y": 80,
+            "icone": "y",
+            "label": "y",
+            "couleur": "teal",
+            "sous": "oui"
+          },
+          {
+            "id": "e",
+            "x": 430,
+            "y": 80,
+            "icone": "⏎",
+            "label": "Entrée",
+            "couleur": "ok",
+            "sous": "même nom"
           }
         ],
         "liens": [
           {
-            "de": "normal",
-            "a": "insert",
-            "label": "i / Esc"
+            "de": "p",
+            "a": "n"
           },
           {
-            "de": "normal",
-            "a": "cmd",
-            "label": ": / Esc"
+            "de": "n",
+            "a": "x"
           },
           {
-            "de": "cmd",
-            "a": "prompt",
-            "label": ":wq",
-            "style": "pointille"
+            "de": "x",
+            "a": "y"
+          },
+          {
+            "de": "y",
+            "a": "e"
           }
         ],
         "etapes": [
           {
-            "texte": "`vim test.txt` : tu arrives en mode **Normal**. Les touches sont des ordres, pas du texte.",
-            "actifs": [
-              "normal"
-            ]
+            "texte": "`nano recette.txt` ouvre le fichier dans le terminal (il est créé s'il n'existe pas).",
+            "de": "p",
+            "a": "n",
+            "paquet": "nano recette.txt"
           },
           {
-            "texte": "`i` passe en mode **Insertion** : en bas, `-- INSERT --`.",
-            "de": "normal",
-            "a": "insert",
-            "paquet": "i"
-          },
-          {
-            "texte": "Là, tu tapes ton texte normalement.",
+            "texte": "Tu tapes ton texte normalement et tu te déplaces avec les **flèches**. En bas, nano affiche ses raccourcis : `^` veut dire la touche **Ctrl**.",
             "actifs": [
-              "insert"
+              "n"
             ],
             "sous": {
-              "insert": "Hello"
+              "n": "tu écris…"
             }
           },
           {
-            "texte": "`Esc` : retour au mode Normal.",
-            "de": "insert",
-            "a": "normal",
-            "paquet": "Esc",
-            "courbe": 0.3
+            "texte": "Fini ? `Ctrl-X` (`^X`, *Exit*) pour quitter.",
+            "de": "n",
+            "a": "x",
+            "paquet": "Ctrl-X"
           },
           {
-            "texte": "`:` ouvre le mode **Commande**, en bas de la fenêtre.",
-            "de": "normal",
-            "a": "cmd",
-            "paquet": ":"
+            "texte": "nano demande s'il faut enregistrer (*Save modified buffer?*) : `y` pour oui, `n` pour non.",
+            "de": "x",
+            "a": "y",
+            "paquet": "y"
           },
           {
-            "texte": "`wq` puis Entrée : enregistrer et quitter. (`q!` : quitter **sans** enregistrer.)",
-            "de": "cmd",
-            "a": "prompt",
-            "paquet": ":wq ⏎",
-            "couleur": "ok"
+            "texte": "Il demande le **nom du fichier** (*File Name to Write*). Entrée garde le même nom.",
+            "de": "y",
+            "a": "e",
+            "paquet": "⏎"
+          },
+          {
+            "texte": "Enregistré : te revoilà au prompt. `cat recette.txt` pour vérifier.",
+            "de": "e",
+            "a": "p",
+            "paquet": "[ Wrote 1 line ]",
+            "couleur": "ok",
+            "courbe": 0.35
           }
         ]
       },
@@ -732,13 +735,13 @@
             ":q!",
             "Entrée"
           ],
-          "note": "Sortir de Vim sans rien changer."
+          "note": "Vim s'est ouvert tout seul ? Ces trois touches t'en sortent, sans rien changer."
         }
       ],
       "pieges": [
         "`>` au lieu de `>>` dans `~/.bashrc` efface tout le reste du fichier.",
         "Le changement d'éditeur ne compte qu'après avoir **rouvert** le terminal.",
-        "Dans Vim, taper du texte en mode Normal déclenche des ordres : `Esc` d'abord, regarde la ligne du bas."
+        "Dans nano, `^X` ne veut pas dire la touche `^` puis `X` : c'est **Ctrl** et `X` en même temps."
       ]
     },
     {
@@ -747,121 +750,145 @@
       "icone": "PATH",
       "resume": "Une liste de **dossiers** séparés par `:` ; le shell lance le **premier** programme trouvé.",
       "analogie": "Dans l'immeuble, le PATH est la liste des pièces où le shell va chercher un outil, dans l'ordre. Il prend le premier qu'il trouve et ne regarde pas plus loin.",
-      "texte": "Une commande comme `ls` est un **fichier exécutable** quelque part. Le shell le cherche dans les dossiers de la variable `PATH`, **dans l'ordre**, et lance le premier trouvé. Sinon : `command not found`.\n\n- `echo $PATH` affiche la liste (séparateur `:`).\n- `which ls` dit quel fichier sera lancé ; `which -a git` les liste tous.\n\nUn programme **hors du PATH** se lance par son chemin : `~/hello-program/bin/hello`, ou `./hello` depuis son dossier. Un premier mot qui commence par `/`, `~/`, `./` ou `../` est un chemin : le shell ne cherche pas dans le PATH.\n\nPour l'ajouter au PATH, une ligne dans `~/.bashrc` (ou `~/.zshrc`) : `export PATH=\"$HOME/hello-program/bin:$PATH\"`, soit le nouveau **dossier**, `:`, puis l'**ancien** PATH. Rouvre ensuite le terminal.",
+      "texte": "Quand tu tapes `ls`, tu demandes au shell de lancer le **programme** `ls`. Un programme est un **fichier** rangé dans un dossier ; encore faut-il le trouver.\n\nLe **PATH** est la **liste des dossiers** où le shell va chercher, **dans l'ordre**. Il lance le premier fichier du bon nom qu'il trouve, et ne regarde pas plus loin. S'il ne trouve rien : `command not found`.\n\n- `echo $PATH` affiche la liste (les dossiers sont séparés par `:`).\n- `which ls` dit quel fichier sera lancé ; `which -a git` les liste tous.\n\nUn programme **hors du PATH** se lance en donnant son chemin : `~/hello-program/bin/hello`, ou `./hello` depuis son dossier. Quand le premier mot commence par `/`, `~/`, `./` ou `../`, c'est un chemin : le shell ne cherche pas dans le PATH.\n\nPour ajouter un dossier au PATH, une ligne dans `~/.bashrc` (ou `~/.zshrc`) : `export PATH=\"$HOME/hello-program/bin:$PATH\"`. On lit : le nouveau **dossier**, `:`, puis l'**ancien** PATH. Rouvre ensuite le terminal.",
       "schema": {
-        "titre": "Le shell cherche ls dans le PATH",
+        "titre": "Où le shell trouve-t-il ls ?",
         "largeur": 480,
-        "hauteur": 260,
+        "hauteur": 290,
+        "zones": [
+          {
+            "x": 118,
+            "y": 15,
+            "l": 352,
+            "h": 160,
+            "label": "PATH : les dossiers, dans l'ordre",
+            "couleur": "gold"
+          }
+        ],
         "noeuds": [
           {
             "id": "shell",
-            "x": 60,
-            "y": 125,
+            "x": 55,
+            "y": 85,
             "icone": "engrenage",
             "label": "Shell",
-            "couleur": "teal",
-            "sous": "ls ?"
+            "sous": "cherche ls"
           },
           {
             "id": "d1",
-            "x": 230,
-            "y": 60,
+            "x": 175,
+            "y": 85,
             "icone": "dossier",
-            "label": "Dossier 1",
+            "label": "1er",
             "sous": "/usr/local/bin"
           },
           {
             "id": "d2",
-            "x": 390,
-            "y": 60,
+            "x": 285,
+            "y": 85,
             "icone": "dossier",
-            "label": "Dossier 2",
+            "label": "2e",
             "sous": "/bin"
           },
           {
             "id": "d3",
-            "x": 230,
-            "y": 195,
+            "x": 400,
+            "y": 85,
             "icone": "dossier",
-            "label": "Dossier 3",
-            "sous": "/usr/bin"
+            "label": "3e",
+            "sous": "/custom/dir"
           },
           {
-            "id": "d4",
-            "x": 390,
-            "y": 195,
-            "icone": "dossier",
-            "label": "Dossier 4",
-            "sous": "/custom/dir"
+            "id": "ls",
+            "x": 285,
+            "y": 225,
+            "icone": "fichier",
+            "label": "ls",
+            "couleur": "ok",
+            "cache": true,
+            "sous": "/bin/ls"
           }
         ],
         "liens": [
           {
             "de": "shell",
-            "a": "d1",
-            "style": "pointille"
+            "a": "d1"
           },
           {
             "de": "d1",
-            "a": "d2",
-            "style": "pointille"
+            "a": "d2"
           },
           {
             "de": "d2",
-            "a": "d3",
-            "style": "pointille"
+            "a": "d3"
           },
           {
-            "de": "d3",
-            "a": "d4",
+            "de": "d2",
+            "a": "ls",
             "style": "pointille"
           }
         ],
         "etapes": [
           {
-            "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+            "texte": "Tu tapes `ls`. Pour le shell, `ls` est le nom d'un **programme**, c'est-à-dire un fichier rangé quelque part sur l'ordinateur. Mais dans quel dossier ?",
             "actifs": [
               "shell"
             ]
           },
           {
-            "texte": "Le shell regarde le **premier** dossier du PATH.",
-            "de": "shell",
-            "a": "d1",
-            "paquet": "ls ?"
+            "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+            "actifs": [
+              "d1",
+              "d2",
+              "d3"
+            ]
           },
           {
-            "texte": "Pas de `ls` ici : on continue.",
-            "actifs": [
-              "d1"
-            ],
+            "texte": "Il ouvre le **1er** dossier de la liste et cherche un fichier nommé `ls`. Il n'y en a pas : il passe au suivant.",
+            "de": "shell",
+            "a": "d1",
+            "paquet": "ls ?",
             "sous": {
-              "d1": "pas de ls"
+              "d1": "pas de ls ✗"
             }
           },
           {
-            "texte": "Deuxième dossier : `/bin/ls` existe !",
+            "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
             "de": "d1",
             "a": "d2",
             "paquet": "ls ?",
+            "montre": [
+              "ls"
+            ],
             "sous": {
-              "d2": "/bin/ls ✓"
+              "d2": "trouvé ✓"
             }
           },
           {
-            "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
-            "de": "d2",
+            "texte": "Le shell lance `/bin/ls` et **arrête de chercher**. Le 3e dossier n'est jamais ouvert, même s'il contient aussi un `ls` : c'est **le premier trouvé qui gagne**.",
+            "de": "ls",
             "a": "shell",
-            "paquet": "/bin/ls",
+            "paquet": "lance /bin/ls",
             "couleur": "ok",
-            "courbe": 0.3
+            "courbe": 0.25,
+            "montre": [
+              "ls"
+            ],
+            "sous": {
+              "d3": "jamais ouvert"
+            }
           },
           {
-            "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+            "texte": "Et si **aucun** dossier de la liste n'a le programme ? Le shell abandonne : `command not found`. C'est pour ça qu'on **ajoute au PATH** le dossier d'un programme qu'on a installé soi-même.",
             "actifs": [
-              "d3",
-              "d4"
-            ]
+              "shell"
+            ],
+            "montre": [
+              "ls"
+            ],
+            "sous": {
+              "shell": "command not found ?"
+            }
           }
         ]
       },
@@ -912,7 +939,7 @@
       "cartes": [
         {
           "titre": "Une commande, pas à pas",
-          "texte": "Appuie sur ▶ et suis ta commande, du clavier jusqu'à l'écran.",
+          "texte": "**Comment lire le schéma** : chaque rond est un acteur (toi, la fenêtre du terminal, le shell, le programme). La bulle colorée qui se déplace, c'est ce qui passe de l'un à l'autre. Appuie sur ▶ pour avancer d'une étape, ◀ pour revenir.",
           "schema": {
             "titre": "De ta commande à l'écran",
             "largeur": 480,
@@ -931,7 +958,7 @@
                 "y": 100,
                 "icone": "terminal",
                 "label": "Terminal",
-                "sous": "$> _"
+                "sous": "la fenêtre"
               },
               {
                 "id": "shell",
@@ -939,17 +966,15 @@
                 "y": 100,
                 "icone": "engrenage",
                 "label": "Shell",
-                "couleur": "teal",
-                "sous": "bash / zsh"
+                "sous": "l'interprète"
               },
               {
                 "id": "prog",
                 "x": 410,
                 "y": 100,
                 "icone": "fichier",
-                "label": "Programme",
-                "couleur": "gold",
-                "sous": "/bin/ls"
+                "label": "ls",
+                "sous": "le programme"
               }
             ],
             "liens": [
@@ -963,34 +988,30 @@
               },
               {
                 "de": "shell",
-                "a": "prog",
-                "style": "pointille"
+                "a": "prog"
               }
             ],
             "etapes": [
               {
-                "texte": "Le **prompt** `$>` t'attend : c'est à toi. Tu tapes `ls -a` puis Entrée.",
+                "texte": "Le **prompt** `$>` est le petit signe qui veut dire « à toi ». Tu tapes `ls -a`, puis Entrée.",
                 "de": "toi",
                 "a": "term",
                 "paquet": "ls -a ⏎"
               },
               {
-                "texte": "Le terminal transmet ta ligne au **shell**, le programme qui comprend les commandes.",
+                "texte": "Le **terminal**, c'est juste la fenêtre : il ne comprend rien, il transmet ta ligne au **shell**.",
                 "de": "term",
                 "a": "shell",
-                "paquet": "ls -a",
-                "sous": {
-                  "term": "(occupé)"
-                }
+                "paquet": "ls -a"
               },
               {
-                "texte": "Le shell découpe la ligne aux espaces : la commande `ls`, l'option `-a`. Il trouve le programme `ls` et le lance.",
+                "texte": "Le **shell** lit ta ligne. Premier mot, `ls` : c'est le **programme** à lancer. `-a` est un réglage pour lui (« montre aussi les fichiers cachés »).",
                 "de": "shell",
                 "a": "prog",
-                "paquet": "-a"
+                "paquet": "lance ls"
               },
               {
-                "texte": "Le programme travaille : **pas de prompt** pendant ce temps. Puis il affiche son résultat.",
+                "texte": "Le programme `ls` fait son travail : il liste les fichiers et affiche le résultat. Pendant ce temps, pas de prompt : on attend.",
                 "de": "prog",
                 "a": "term",
                 "paquet": ".  ..  notes",
@@ -998,13 +1019,11 @@
                 "courbe": 0.3
               },
               {
-                "texte": "Fini : le prompt revient, tu as de nouveau la main.",
+                "texte": "Terminé : le prompt `$>` revient. Tu peux taper la commande suivante.",
                 "actifs": [
+                  "toi",
                   "term"
-                ],
-                "sous": {
-                  "term": "$> _"
-                }
+                ]
               }
             ]
           },
@@ -1287,7 +1306,7 @@
       "cartes": [
         {
           "titre": "Anatomie d'une commande",
-          "texte": "Appuie sur ▶ : commande, option, valeur.",
+          "texte": "**Comment lire le schéma** : chaque rond est un morceau de la commande `head -n 5 notes.txt`, dans l'ordre où tu les tapes. Le petit texte sous chaque rond dit son rôle. Appuie sur ▶.",
           "schema": {
             "titre": "Anatomie d'une commande",
             "largeur": 480,
@@ -1299,7 +1318,7 @@
                 "y": 90,
                 "icone": "engrenage",
                 "label": "head",
-                "sous": "commande"
+                "sous": "programme"
               },
               {
                 "id": "opt",
@@ -1317,7 +1336,7 @@
                 "icone": "5",
                 "label": "5",
                 "couleur": "gold",
-                "sous": "sa valeur"
+                "sous": "son réglage"
               },
               {
                 "id": "arg",
@@ -1326,7 +1345,7 @@
                 "icone": "fichier",
                 "label": "notes.txt",
                 "couleur": "ok",
-                "sous": "valeur"
+                "sous": "sur quoi"
               }
             ],
             "liens": [
@@ -1348,37 +1367,37 @@
             ],
             "etapes": [
               {
-                "texte": "`head -n 5 notes.txt` : le **premier mot** est la commande, le programme à lancer.",
+                "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer.",
                 "actifs": [
                   "cmd"
                 ]
               },
               {
-                "texte": "Les **espaces** séparent les arguments. Le shell en voit trois ici.",
+                "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : on les appelle les **arguments**.",
                 "de": "cmd",
                 "a": "arg",
-                "paquet": "3 arguments"
+                "paquet": "3 morceaux"
               },
               {
-                "texte": "`-n` commence par un tiret : c'est une **option**. Elle dit **comment** travailler (combien de lignes).",
+                "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher.",
                 "actifs": [
                   "opt"
                 ]
               },
               {
-                "texte": "`5` suit l'option : c'est **sa valeur**.",
+                "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes.",
                 "de": "opt",
                 "a": "val",
                 "paquet": "5 lignes"
               },
               {
-                "texte": "`notes.txt` est une **valeur** sans tiret : elle dit **sur quoi** travailler.",
+                "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire.",
                 "actifs": [
                   "arg"
                 ]
               },
               {
-                "texte": "Résultat : les 5 premières lignes de `notes.txt`.",
+                "texte": "Résultat : les 5 premières lignes de `notes.txt` s'affichent.",
                 "de": "arg",
                 "a": "cmd",
                 "paquet": "5 lignes",
@@ -1623,7 +1642,7 @@
       "cartes": [
         {
           "titre": "L'immeuble des fichiers",
-          "texte": "Suis les `cd` dans l'arbre : relatif, `..`, absolu, retour à la maison.",
+          "texte": "**Comment lire le schéma** : chaque rond est un dossier, une pièce de l'immeuble ; un trait relie un dossier à ceux qu'il contient. La bulle qui se déplace, c'est toi qui changes de pièce avec `cd`. Appuie sur ▶.",
           "schema": {
             "titre": "L'immeuble des fichiers",
             "largeur": 480,
@@ -2109,7 +2128,7 @@
       "cartes": [
         {
           "titre": "> écrit, >> ajoute",
-          "texte": "Appuie sur ▶ et surveille le fichier.",
+          "texte": "**Comment lire le schéma** : à gauche, ce que tu écris avec `echo` ; à droite, le fichier. Le petit texte sous le fichier montre ce qu'il contient à chaque étape. Appuie sur ▶.",
           "schema": {
             "titre": "Écrire avec > et >>",
             "largeur": 480,
@@ -2120,28 +2139,27 @@
                 "x": 70,
                 "y": 95,
                 "icone": "terminal",
-                "label": "echo"
+                "label": "echo",
+                "sous": "ce que tu écris"
               },
               {
                 "id": "f",
-                "x": 400,
+                "x": 380,
                 "y": 95,
                 "icone": "fichier",
                 "label": "bar.txt",
-                "couleur": "teal",
                 "sous": "(n'existe pas)"
               }
             ],
             "liens": [
               {
                 "de": "sh",
-                "a": "f",
-                "style": "pointille"
+                "a": "f"
               }
             ],
             "etapes": [
               {
-                "texte": "`echo foo > bar.txt` : `>` **écrit** la sortie dans le fichier (et le crée).",
+                "texte": "`echo foo > bar.txt` : au lieu d'afficher `foo` à l'écran, `>` l'**écrit dans le fichier**. Le fichier n'existait pas : il est créé.",
                 "de": "sh",
                 "a": "f",
                 "paquet": "> foo",
@@ -2150,30 +2168,30 @@
                 }
               },
               {
-                "texte": "`echo bar >> bar.txt` : `>>` **ajoute** à la fin, sans rien effacer.",
+                "texte": "`echo bar >> bar.txt` : avec **deux** chevrons `>>`, la ligne est **ajoutée à la fin**. Rien n'est effacé.",
                 "de": "sh",
                 "a": "f",
                 "paquet": ">> bar",
                 "sous": {
-                  "f": "foo ⏎ bar"
+                  "f": "foo · bar"
                 }
               },
               {
-                "texte": "`cat bar.txt` affiche les deux lignes.",
+                "texte": "`cat bar.txt` affiche ce que contient le fichier : les deux lignes.",
                 "de": "f",
                 "a": "sh",
                 "paquet": "foo ⏎ bar",
-                "couleur": "ok",
+                "couleur": "teal",
                 "courbe": 0.3
               },
               {
-                "texte": "`echo oups > bar.txt` : un seul `>` et tout est **écrasé** ! Pas de corbeille, pas d'annulation.",
+                "texte": "Attention : `echo oups > bar.txt`. Avec **un seul** `>`, tout l'ancien contenu est **remplacé**. Pas de corbeille, pas d'annulation.",
                 "de": "sh",
                 "a": "f",
                 "paquet": "> oups",
                 "couleur": "ko",
                 "sous": {
-                  "f": "oups (écrasé)"
+                  "f": "seulement oups"
                 }
               }
             ]
@@ -2444,109 +2462,122 @@
       ],
       "cartes": [
         {
-          "titre": "Sortir de Vim",
-          "texte": "Les trois modes de Vim, pas à pas. Retiens surtout la sortie.",
+          "titre": "Éditer avec nano",
+          "texte": "**Comment lire le schéma** : chaque rond est une touche ou un écran, dans l'ordre où tu les rencontres. La bulle montre ce que tu tapes. Appuie sur ▶.",
           "schema": {
-            "titre": "Les trois modes de Vim",
+            "titre": "Enregistrer et quitter nano",
             "largeur": 480,
-            "hauteur": 220,
+            "hauteur": 190,
             "noeuds": [
               {
-                "id": "normal",
-                "x": 190,
-                "y": 120,
-                "icone": "N",
-                "label": "Normal",
-                "couleur": "teal"
-              },
-              {
-                "id": "insert",
-                "x": 55,
-                "y": 120,
-                "icone": "I",
-                "label": "Insertion",
-                "couleur": "ok"
-              },
-              {
-                "id": "cmd",
-                "x": 310,
-                "y": 120,
-                "icone": ":",
-                "label": "Commande",
-                "couleur": "gold"
-              },
-              {
-                "id": "prompt",
-                "x": 425,
-                "y": 120,
+                "id": "p",
+                "x": 50,
+                "y": 80,
                 "icone": "terminal",
                 "label": "Prompt",
                 "sous": "$>"
+              },
+              {
+                "id": "n",
+                "x": 145,
+                "y": 80,
+                "icone": "fichier",
+                "label": "nano",
+                "couleur": "prim",
+                "sous": "tu écris"
+              },
+              {
+                "id": "x",
+                "x": 240,
+                "y": 80,
+                "icone": "⌃X",
+                "label": "Ctrl-X",
+                "couleur": "gold",
+                "sous": "quitter"
+              },
+              {
+                "id": "y",
+                "x": 335,
+                "y": 80,
+                "icone": "y",
+                "label": "y",
+                "couleur": "teal",
+                "sous": "oui"
+              },
+              {
+                "id": "e",
+                "x": 430,
+                "y": 80,
+                "icone": "⏎",
+                "label": "Entrée",
+                "couleur": "ok",
+                "sous": "même nom"
               }
             ],
             "liens": [
               {
-                "de": "normal",
-                "a": "insert",
-                "label": "i / Esc"
+                "de": "p",
+                "a": "n"
               },
               {
-                "de": "normal",
-                "a": "cmd",
-                "label": ": / Esc"
+                "de": "n",
+                "a": "x"
               },
               {
-                "de": "cmd",
-                "a": "prompt",
-                "label": ":wq",
-                "style": "pointille"
+                "de": "x",
+                "a": "y"
+              },
+              {
+                "de": "y",
+                "a": "e"
               }
             ],
             "etapes": [
               {
-                "texte": "`vim test.txt` : tu arrives en mode **Normal**. Les touches sont des ordres, pas du texte.",
-                "actifs": [
-                  "normal"
-                ]
+                "texte": "`nano recette.txt` ouvre le fichier dans le terminal (il est créé s'il n'existe pas).",
+                "de": "p",
+                "a": "n",
+                "paquet": "nano recette.txt"
               },
               {
-                "texte": "`i` passe en mode **Insertion** : en bas, `-- INSERT --`.",
-                "de": "normal",
-                "a": "insert",
-                "paquet": "i"
-              },
-              {
-                "texte": "Là, tu tapes ton texte normalement.",
+                "texte": "Tu tapes ton texte normalement et tu te déplaces avec les **flèches**. En bas, nano affiche ses raccourcis : `^` veut dire la touche **Ctrl**.",
                 "actifs": [
-                  "insert"
+                  "n"
                 ],
                 "sous": {
-                  "insert": "Hello"
+                  "n": "tu écris…"
                 }
               },
               {
-                "texte": "`Esc` : retour au mode Normal.",
-                "de": "insert",
-                "a": "normal",
-                "paquet": "Esc",
-                "courbe": 0.3
+                "texte": "Fini ? `Ctrl-X` (`^X`, *Exit*) pour quitter.",
+                "de": "n",
+                "a": "x",
+                "paquet": "Ctrl-X"
               },
               {
-                "texte": "`:` ouvre le mode **Commande**, en bas de la fenêtre.",
-                "de": "normal",
-                "a": "cmd",
-                "paquet": ":"
+                "texte": "nano demande s'il faut enregistrer (*Save modified buffer?*) : `y` pour oui, `n` pour non.",
+                "de": "x",
+                "a": "y",
+                "paquet": "y"
               },
               {
-                "texte": "`wq` puis Entrée : enregistrer et quitter. (`q!` : quitter **sans** enregistrer.)",
-                "de": "cmd",
-                "a": "prompt",
-                "paquet": ":wq ⏎",
-                "couleur": "ok"
+                "texte": "Il demande le **nom du fichier** (*File Name to Write*). Entrée garde le même nom.",
+                "de": "y",
+                "a": "e",
+                "paquet": "⏎"
+              },
+              {
+                "texte": "Enregistré : te revoilà au prompt. `cat recette.txt` pour vérifier.",
+                "de": "e",
+                "a": "p",
+                "paquet": "[ Wrote 1 line ]",
+                "couleur": "ok",
+                "courbe": 0.35
               }
             ]
           },
-          "fiche": "editeur-terminal"
+          "fiche": "editeur-terminal",
+          "astuce": "Vim s'ouvre parfois tout seul (Git, par exemple). Pour en sortir sans rien changer : `Esc`, `:q!`, Entrée. C'est tout ce que le cours te demande sur Vim."
         },
         {
           "titre": "nano, en vrai",
@@ -2600,121 +2631,145 @@
         },
         {
           "titre": "Où est `ls` ?",
-          "texte": "Le shell fouille les dossiers du `PATH`, dans l'ordre. Appuie sur ▶.",
+          "texte": "**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle qui se déplace, c'est le shell qui cherche `ls`. Appuie sur ▶.",
           "schema": {
-            "titre": "Le shell cherche ls dans le PATH",
+            "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
-            "hauteur": 260,
+            "hauteur": 290,
+            "zones": [
+              {
+                "x": 118,
+                "y": 15,
+                "l": 352,
+                "h": 160,
+                "label": "PATH : les dossiers, dans l'ordre",
+                "couleur": "gold"
+              }
+            ],
             "noeuds": [
               {
                 "id": "shell",
-                "x": 60,
-                "y": 125,
+                "x": 55,
+                "y": 85,
                 "icone": "engrenage",
                 "label": "Shell",
-                "couleur": "teal",
-                "sous": "ls ?"
+                "sous": "cherche ls"
               },
               {
                 "id": "d1",
-                "x": 230,
-                "y": 60,
+                "x": 175,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 1",
+                "label": "1er",
                 "sous": "/usr/local/bin"
               },
               {
                 "id": "d2",
-                "x": 390,
-                "y": 60,
+                "x": 285,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 2",
+                "label": "2e",
                 "sous": "/bin"
               },
               {
                 "id": "d3",
-                "x": 230,
-                "y": 195,
+                "x": 400,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 3",
-                "sous": "/usr/bin"
+                "label": "3e",
+                "sous": "/custom/dir"
               },
               {
-                "id": "d4",
-                "x": 390,
-                "y": 195,
-                "icone": "dossier",
-                "label": "Dossier 4",
-                "sous": "/custom/dir"
+                "id": "ls",
+                "x": 285,
+                "y": 225,
+                "icone": "fichier",
+                "label": "ls",
+                "couleur": "ok",
+                "cache": true,
+                "sous": "/bin/ls"
               }
             ],
             "liens": [
               {
                 "de": "shell",
-                "a": "d1",
-                "style": "pointille"
+                "a": "d1"
               },
               {
                 "de": "d1",
-                "a": "d2",
-                "style": "pointille"
+                "a": "d2"
               },
               {
                 "de": "d2",
-                "a": "d3",
-                "style": "pointille"
+                "a": "d3"
               },
               {
-                "de": "d3",
-                "a": "d4",
+                "de": "d2",
+                "a": "ls",
                 "style": "pointille"
               }
             ],
             "etapes": [
               {
-                "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+                "texte": "Tu tapes `ls`. Pour le shell, `ls` est le nom d'un **programme**, c'est-à-dire un fichier rangé quelque part sur l'ordinateur. Mais dans quel dossier ?",
                 "actifs": [
                   "shell"
                 ]
               },
               {
-                "texte": "Le shell regarde le **premier** dossier du PATH.",
-                "de": "shell",
-                "a": "d1",
-                "paquet": "ls ?"
+                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+                "actifs": [
+                  "d1",
+                  "d2",
+                  "d3"
+                ]
               },
               {
-                "texte": "Pas de `ls` ici : on continue.",
-                "actifs": [
-                  "d1"
-                ],
+                "texte": "Il ouvre le **1er** dossier de la liste et cherche un fichier nommé `ls`. Il n'y en a pas : il passe au suivant.",
+                "de": "shell",
+                "a": "d1",
+                "paquet": "ls ?",
                 "sous": {
-                  "d1": "pas de ls"
+                  "d1": "pas de ls ✗"
                 }
               },
               {
-                "texte": "Deuxième dossier : `/bin/ls` existe !",
+                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
                 "de": "d1",
                 "a": "d2",
                 "paquet": "ls ?",
+                "montre": [
+                  "ls"
+                ],
                 "sous": {
-                  "d2": "/bin/ls ✓"
+                  "d2": "trouvé ✓"
                 }
               },
               {
-                "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
-                "de": "d2",
+                "texte": "Le shell lance `/bin/ls` et **arrête de chercher**. Le 3e dossier n'est jamais ouvert, même s'il contient aussi un `ls` : c'est **le premier trouvé qui gagne**.",
+                "de": "ls",
                 "a": "shell",
-                "paquet": "/bin/ls",
+                "paquet": "lance /bin/ls",
                 "couleur": "ok",
-                "courbe": 0.3
+                "courbe": 0.25,
+                "montre": [
+                  "ls"
+                ],
+                "sous": {
+                  "d3": "jamais ouvert"
+                }
               },
               {
-                "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+                "texte": "Et si **aucun** dossier de la liste n'a le programme ? Le shell abandonne : `command not found`. C'est pour ça qu'on **ajoute au PATH** le dossier d'un programme qu'on a installé soi-même.",
                 "actifs": [
-                  "d3",
-                  "d4"
-                ]
+                  "shell"
+                ],
+                "montre": [
+                  "ls"
+                ],
+                "sous": {
+                  "shell": "command not found ?"
+                }
               }
             ]
           },
@@ -2765,7 +2820,7 @@
         {
           "id": "u01-l5-e1",
           "type": "ordre",
-          "question": "Vim s'est ouvert tout seul. Remets dans l'ordre pour sortir **sans enregistrer**.",
+          "question": "Vim s'est ouvert tout seul (Git l'a lancé pour toi). Remets dans l'ordre pour en sortir **sans rien enregistrer**.",
           "items": [
             "Appuyer sur `Esc`",
             "Taper `:q!`",
@@ -2774,74 +2829,72 @@
           "notions": [
             "editeur-terminal"
           ],
-          "explication": "`Esc` ramène en mode Normal, `:` ouvre le mode Commande, `q!` force la sortie."
+          "explication": "`Esc` d'abord (au cas où tu aurais commencé à taper), puis `:q!` (« quitter sans enregistrer »), puis Entrée. C'est tout ce qu'il faut savoir sur Vim pour ce cours."
         },
         {
           "id": "u01-l5-e2",
           "type": "schema-completer",
-          "question": "Complète les modes de Vim.",
+          "question": "Complète les étapes pour **enregistrer et quitter** nano.",
           "schema": {
             "largeur": 480,
-            "hauteur": 220,
+            "hauteur": 200,
             "noeuds": [
               {
-                "id": "normal",
-                "x": 190,
-                "y": 120,
-                "icone": "N",
-                "label": "Normal",
-                "trou": true
-              },
-              {
-                "id": "insert",
+                "id": "n",
                 "x": 55,
-                "y": 120,
-                "icone": "I",
-                "label": "Insertion",
+                "y": 90,
+                "icone": "fichier",
+                "label": "nano",
+                "sous": "tu as écrit"
+              },
+              {
+                "id": "x",
+                "x": 175,
+                "y": 90,
+                "icone": "⌃X",
+                "label": "Ctrl-X",
                 "trou": true
               },
               {
-                "id": "cmd",
-                "x": 310,
-                "y": 120,
-                "icone": ":",
-                "label": "Commande",
+                "id": "y",
+                "x": 295,
+                "y": 90,
+                "icone": "?",
+                "label": "y",
                 "trou": true
               },
               {
-                "id": "prompt",
-                "x": 425,
-                "y": 120,
-                "icone": "terminal",
-                "label": "Prompt"
+                "id": "e",
+                "x": 415,
+                "y": 90,
+                "icone": "⏎",
+                "label": "Entrée",
+                "trou": true
               }
             ],
             "liens": [
               {
-                "de": "normal",
-                "a": "insert",
-                "label": "i / Esc"
+                "de": "n",
+                "a": "x"
               },
               {
-                "de": "normal",
-                "a": "cmd",
-                "label": ": / Esc"
+                "de": "x",
+                "a": "y"
               },
               {
-                "de": "cmd",
-                "a": "prompt",
-                "label": ":wq",
-                "style": "pointille"
+                "de": "y",
+                "a": "e"
               }
             ]
           },
           "intrus": [
-            "Sauvegarde"
+            ":q!",
+            "Ctrl-C"
           ],
           "notions": [
             "editeur-terminal"
           ],
-          "explication": "Normal au démarrage ; `i` pour Insertion ; `:` pour Commande ; `Esc` ramène toujours en Normal."
+          "explication": "`Ctrl-X` pour quitter, `y` pour dire « oui, enregistre », Entrée pour garder le nom du fichier. `:q!` sert à sortir de Vim ; `Ctrl-C` interrompt un programme."
         },
         {
           "id": "u01-l5-e3",
@@ -2893,60 +2946,66 @@
         {
           "id": "u01-l5-e4",
           "type": "schema-pointer",
-          "question": "`PATH=/usr/local/bin:/usr/bin:/home/eleve/outils`. Les dossiers 2 et 3 contiennent chacun un `python3`. Touche celui que le shell lance.",
+          "question": "Ton PATH contient trois dossiers, dans cet ordre : `/usr/local/bin`, puis `/usr/bin`, puis `~/outils`. Le 2e et le 3e contiennent **tous les deux** un programme `python3`. Touche le dossier dont le shell lancera le `python3`.",
           "schema": {
             "largeur": 480,
-            "hauteur": 230,
+            "hauteur": 200,
+            "zones": [
+              {
+                "x": 115,
+                "y": 15,
+                "l": 355,
+                "h": 150,
+                "label": "PATH, dans l'ordre",
+                "couleur": "gold"
+              }
+            ],
             "noeuds": [
               {
                 "id": "shell",
-                "x": 60,
-                "y": 115,
+                "x": 50,
+                "y": 90,
                 "icone": "engrenage",
                 "label": "Shell",
-                "couleur": "teal",
                 "sous": "python3 ?"
               },
               {
                 "id": "d1",
-                "x": 200,
-                "y": 115,
+                "x": 175,
+                "y": 90,
                 "icone": "dossier",
-                "label": "Dossier 1",
+                "label": "1er",
                 "sous": "/usr/local/bin"
               },
               {
                 "id": "d2",
-                "x": 310,
-                "y": 60,
+                "x": 295,
+                "y": 90,
                 "icone": "dossier",
-                "label": "Dossier 2",
+                "label": "2e",
                 "sous": "/usr/bin"
               },
               {
                 "id": "d3",
-                "x": 420,
-                "y": 160,
+                "x": 415,
+                "y": 90,
                 "icone": "dossier",
-                "label": "Dossier 3",
+                "label": "3e",
                 "sous": "~/outils"
               }
             ],
             "liens": [
               {
                 "de": "shell",
-                "a": "d1",
-                "style": "pointille"
+                "a": "d1"
               },
               {
                 "de": "d1",
-                "a": "d2",
-                "style": "pointille"
+                "a": "d2"
               },
               {
                 "de": "d2",
-                "a": "d3",
-                "style": "pointille"
+                "a": "d3"
               }
             ]
           },
@@ -2956,7 +3015,7 @@
           "notions": [
             "variable-path"
           ],
-          "explication": "Le shell suit l'ordre du PATH et s'arrête au **premier** trouvé : `/usr/bin/python3`. `which -a python3` les montrerait tous les deux."
+          "explication": "Le shell ouvre les dossiers dans l'ordre du PATH et s'arrête au **premier** `python3` trouvé : celui de `/usr/bin` (le 2e). Celui de `~/outils` n'est jamais utilisé. `which -a python3` les montrerait tous les deux."
         },
         {
           "id": "u01-l5-e5",
@@ -4940,121 +4999,145 @@
         },
         {
           "titre": "Pourquoi « command not found » ?",
-          "texte": "Le shell ne cherche que dans les dossiers du PATH. Appuie sur ▶.",
+          "texte": "Le shell ne cherche que dans les dossiers du PATH. Appuie sur ▶.\n\n**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle qui se déplace, c'est le shell qui cherche `ls`. Appuie sur ▶.",
           "schema": {
-            "titre": "Le shell cherche ls dans le PATH",
+            "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
-            "hauteur": 260,
+            "hauteur": 290,
+            "zones": [
+              {
+                "x": 118,
+                "y": 15,
+                "l": 352,
+                "h": 160,
+                "label": "PATH : les dossiers, dans l'ordre",
+                "couleur": "gold"
+              }
+            ],
             "noeuds": [
               {
                 "id": "shell",
-                "x": 60,
-                "y": 125,
+                "x": 55,
+                "y": 85,
                 "icone": "engrenage",
                 "label": "Shell",
-                "couleur": "teal",
-                "sous": "ls ?"
+                "sous": "cherche ls"
               },
               {
                 "id": "d1",
-                "x": 230,
-                "y": 60,
+                "x": 175,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 1",
+                "label": "1er",
                 "sous": "/usr/local/bin"
               },
               {
                 "id": "d2",
-                "x": 390,
-                "y": 60,
+                "x": 285,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 2",
+                "label": "2e",
                 "sous": "/bin"
               },
               {
                 "id": "d3",
-                "x": 230,
-                "y": 195,
+                "x": 400,
+                "y": 85,
                 "icone": "dossier",
-                "label": "Dossier 3",
-                "sous": "/usr/bin"
+                "label": "3e",
+                "sous": "/custom/dir"
               },
               {
-                "id": "d4",
-                "x": 390,
-                "y": 195,
-                "icone": "dossier",
-                "label": "Dossier 4",
-                "sous": "/custom/dir"
+                "id": "ls",
+                "x": 285,
+                "y": 225,
+                "icone": "fichier",
+                "label": "ls",
+                "couleur": "ok",
+                "cache": true,
+                "sous": "/bin/ls"
               }
             ],
             "liens": [
               {
                 "de": "shell",
-                "a": "d1",
-                "style": "pointille"
+                "a": "d1"
               },
               {
                 "de": "d1",
-                "a": "d2",
-                "style": "pointille"
+                "a": "d2"
               },
               {
                 "de": "d2",
-                "a": "d3",
-                "style": "pointille"
+                "a": "d3"
               },
               {
-                "de": "d3",
-                "a": "d4",
+                "de": "d2",
+                "a": "ls",
                 "style": "pointille"
               }
             ],
             "etapes": [
               {
-                "texte": "`PATH=/usr/local/bin:/bin:/usr/bin:/custom/dir`. Tu tapes `ls -a -l`.",
+                "texte": "Tu tapes `ls`. Pour le shell, `ls` est le nom d'un **programme**, c'est-à-dire un fichier rangé quelque part sur l'ordinateur. Mais dans quel dossier ?",
                 "actifs": [
                   "shell"
                 ]
               },
               {
-                "texte": "Le shell regarde le **premier** dossier du PATH.",
-                "de": "shell",
-                "a": "d1",
-                "paquet": "ls ?"
+                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+                "actifs": [
+                  "d1",
+                  "d2",
+                  "d3"
+                ]
               },
               {
-                "texte": "Pas de `ls` ici : on continue.",
-                "actifs": [
-                  "d1"
-                ],
+                "texte": "Il ouvre le **1er** dossier de la liste et cherche un fichier nommé `ls`. Il n'y en a pas : il passe au suivant.",
+                "de": "shell",
+                "a": "d1",
+                "paquet": "ls ?",
                 "sous": {
-                  "d1": "pas de ls"
+                  "d1": "pas de ls ✗"
                 }
               },
               {
-                "texte": "Deuxième dossier : `/bin/ls` existe !",
+                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
                 "de": "d1",
                 "a": "d2",
                 "paquet": "ls ?",
+                "montre": [
+                  "ls"
+                ],
                 "sous": {
-                  "d2": "/bin/ls ✓"
+                  "d2": "trouvé ✓"
                 }
               },
               {
-                "texte": "Le shell lance `/bin/ls` avec `-a` et `-l`.",
-                "de": "d2",
+                "texte": "Le shell lance `/bin/ls` et **arrête de chercher**. Le 3e dossier n'est jamais ouvert, même s'il contient aussi un `ls` : c'est **le premier trouvé qui gagne**.",
+                "de": "ls",
                 "a": "shell",
-                "paquet": "/bin/ls",
+                "paquet": "lance /bin/ls",
                 "couleur": "ok",
-                "courbe": 0.3
+                "courbe": 0.25,
+                "montre": [
+                  "ls"
+                ],
+                "sous": {
+                  "d3": "jamais ouvert"
+                }
               },
               {
-                "texte": "Les dossiers 3 et 4 ne sont **jamais** regardés : le premier trouvé gagne.",
+                "texte": "Et si **aucun** dossier de la liste n'a le programme ? Le shell abandonne : `command not found`. C'est pour ça qu'on **ajoute au PATH** le dossier d'un programme qu'on a installé soi-même.",
                 "actifs": [
-                  "d3",
-                  "d4"
-                ]
+                  "shell"
+                ],
+                "montre": [
+                  "ls"
+                ],
+                "sous": {
+                  "shell": "command not found ?"
+                }
               }
             ]
           }
