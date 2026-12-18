@@ -109,15 +109,26 @@ try:
             pg.click("[data-cont]"); pg.click("[data-done]")
             pg.wait_for_selector(".unit-head")
 
-        # 2. tout le parcours, nœud après nœud
+        # 2. tout le parcours, nœud après nœud, jusqu'à la première unité pas encore écrite (quiz vide : on ne pourrait pas la valider)
+        ecrites = pg.evaluate("() => { const ids = []; for (const u of D.unites) { if (!u.quiz?.questions?.length) break; ids.push(u.id); } return ids; }")
+        if len(ecrites) < pg.evaluate("() => D.unites.length"):
+            print(f"(unités écrites : {len(ecrites)} ; la suite, pas encore écrite, n'est pas jouée)")
         sessions = -1
         while pg.query_selector(".node-wrap.has-start .node"):
+            if pg.evaluate("() => document.querySelector('.node-wrap.has-start').closest('.unit')?.dataset.unite") not in ecrites:
+                break
             label = pg.inner_text(".node-wrap.has-start .node-label").split("\n")[0]
             pg.click(".node-wrap.has-start .node")
             jouer_session(pg, label)
             sessions += 1
             pg.wait_for_selector(".unit-head")
-        etat = pg.evaluate("() => ({ xp: ST.xp, unites: D.unites.length, quiz: Object.values(ST.quiz).filter(q => q.passed).length, boss: Object.values(ST.boss).filter(b => b.fait).length, totalBoss: D.unites.reduce((s, u) => s + u.boss.length, 0), notions: Object.keys(ST.notions).length })")
+        # les boss pas encore faits des unités écrites (« Continuer » passe devant eux tant que la suite n'est pas finie)
+        for uid, bid in pg.evaluate("(ids) => D.unites.filter(u => ids.includes(u.id)).flatMap(u => u.boss.filter(b => !ST.boss[b.id]?.fait).map(b => [u.id, b.id]))", ecrites):
+            pg.evaluate("([uid, bid]) => startBoss(D.unites.find(u => u.id === uid), bid)", [uid, bid])
+            jouer_session(pg, f"boss {bid}")
+            sessions += 1
+            pg.wait_for_selector(".unit-head")
+        etat = pg.evaluate("(ids) => { const us = D.unites.filter(u => ids.includes(u.id)); return { xp: ST.xp, unites: us.length, quiz: us.filter(u => ST.quiz[u.id]?.passed).length, boss: us.flatMap(u => u.boss).filter(b => ST.boss[b.id]?.fait).length, totalBoss: us.reduce((s, u) => s + u.boss.length, 0), notions: Object.keys(ST.notions).length }; }", ecrites)
         print(f"{sessions + 1} sessions jouées · {etat['xp']} XP · {etat['quiz']}/{etat['unites']} unités validées · {etat['boss']}/{etat['totalBoss']} boss · {etat['notions']} notions suivies")
         if etat["quiz"] != etat["unites"]: problemes.append("toutes les unités ne sont pas validées")
         if etat["boss"] != etat["totalBoss"]: problemes.append("tous les boss ne sont pas vaincus")
