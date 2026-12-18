@@ -1146,7 +1146,7 @@ function terminalUI(spec, opts = {}){
     edEl.innerHTML = `${ed.prog === "nano" ? `<div class="ed-tete"><span>GNU nano 7.2</span><span class="ed-nom"></span><span class="ed-mod"></span></div>` : ""}<textarea class="ed-zone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Contenu du fichier (${ed.prog})"></textarea><div class="ed-statut" aria-live="polite"></div>${ed.prog === "nano" ? `<div class="ed-racc"></div>` : ""}`;
     zone().value = ed.texte;
     majSym(); majEditeur();
-    setTimeout(() => zone().focus({ preventScroll:true }), 30);
+    setTimeout(() => zone()?.focus({ preventScroll:true }), 30);
   };
   const fermerEditeur = lignesBilan => {
     edVu = null; edEl.hidden = true; edEl.innerHTML = ""; ecran.hidden = false; majSym();
@@ -1167,7 +1167,7 @@ function terminalUI(spec, opts = {}){
       if (ed.mode === "edition") { st.innerHTML = ed.message ? `<span class="ed-msg">${esc(ed.message)}</span>` : ""; r.innerHTML = RACC.map(([k, l]) => bouton(k, l)).join(""); }
       else if (ed.mode === "enregistrer") { st.innerHTML = `<span class="ed-q">Save modified buffer?</span>`; r.innerHTML = bouton("Y", "Yes") + bouton("N", "No") + bouton("^C", "Cancel"); }
       else { st.innerHTML = `<label class="ed-q">File Name to Write: <input type="text" class="ed-in" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done"></label>`; const i = st.querySelector("input"); i.value = ed.nomSaisi || ""; r.innerHTML = bouton("⏎", "Entrée") + bouton("^C", "Cancel"); i.focus({ preventScroll:true }); i.setSelectionRange(i.value.length, i.value.length); }
-      if (ed.mode === "enregistrer") edEl.querySelector('[data-ed="Y"]')?.focus({ preventScroll:true }); else if (ed.mode === "edition") zone().focus({ preventScroll:true });
+      if (ed.mode === "enregistrer") edEl.querySelector('[data-ed="Y"]')?.focus({ preventScroll:true }); else if (ed.mode === "edition") zone()?.focus({ preventScroll:true });
     } else {
       if (ed.mode === "cmd") { st.innerHTML = `<label class="ed-q">:<input type="text" class="ed-in" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" aria-label="Commande de Vim"></label>`; const i = st.querySelector("input"); i.value = ed.cmd; i.focus({ preventScroll:true }); }
       else { st.innerHTML = ed.message ? `<span class="${ed.erreur ? "ed-err" : ""}">${esc(ed.message)}</span>` : "&nbsp;"; ed.erreur = false; if (ed.mode === "normal" || ed.mode === "insert") zone()?.focus({ preventScroll:true }); }
