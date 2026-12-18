@@ -1,7 +1,7 @@
 {
-  "name": "Mon cours — apprendre en jouant",
-  "short_name": "Mon cours",
-  "description": "Apprendre le cours en jouant : leçons courtes, exercices interactifs, défi du jour et révisions espacées.",
+  "name": "ArchiDep Quest — l'architecture et le déploiement en jouant",
+  "short_name": "ArchiDep Quest",
+  "description": "Tout le cours ArchiDep (HEIG-VD) en jeu : ligne de commande, SSH, Git, Unix, réseau, systemd, DNS, nginx, TLS, Docker, PaaS. Terminal simulé, schémas animés, défis et révisions espacées.",
   "lang": "fr",
   "id": "./",
   "start_url": "./",

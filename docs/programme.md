@@ -63,7 +63,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : chemins, navigation, manipuler-fichiers
 - Leçons : 1. Se connecter à distance 2. Es-tu bien le serveur que je cherche ? 3. Les clés : cadenas et clé 4. Gérer ses clés 5. Cryptographie en coulisses
 - Boss : « Hello SSH » (104)
-- État : à écrire
+- État : écrite
 
 ## u03 — Git : les bases
 - Objectif : versionner un projet avec Git : les trois zones, add, commit, status, diff, log, branches et fusion, annuler.

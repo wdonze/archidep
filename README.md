@@ -1,1 +1,56 @@
-# ArchiDep Quest
+<p align="center"><img src="icones/mascotte.svg" width="150" alt="Root, la mascotte de ArchiDep Quest"></p>
+<h1 align="center">ArchiDep Quest</h1>
+<p align="center"><b>Tout le cours ArchiDep (HEIG-VD) en jeu : ligne de commande, SSH, Git, Unix, réseau, systemd, DNS, nginx, TLS, Docker, PaaS. Terminal simulé, schémas animés, défis et révisions espacées.</b></p>
+<p align="center">Architecture & Déploiement d'applications web (ArchiDep), HEIG-VD, 2026 — https://archidep.ch</p>
+<p align="center"><a href="https://wdonze.github.io/archidep/"><b>Ouvrir l'appli →</b></a></p>
+
+Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
+
+**20 unités · 100 leçons · 140 questions · 118 fiches de théorie · 4 boss** (les exercices du cours).
+
+## Les unités
+
+| | Unité | Ce que tu sauras faire | Boss |
+|---|---|---|---|
+| 1 | **Le terminal**<br><sub>Command Line · Hello Shell</sub> | Ouvrir un terminal, écrire une commande, te déplacer, manipuler fichiers et dossiers, éditer sans fenêtre et comprendre le PATH. | Exercice « Hello Shell » (102) : Prepare the hunt, Go on the hunt<br>Exercice « Hello Shell » (102) : Take the treasure home, Troubleshooting, Make your own hunt |
+| 2 | **SSH**<br><sub>Secure Shell · Hello SSH</sub> | Te connecter à un serveur avec SSH, vérifier qu'il est bien le bon, passer à l'authentification par clé, gérer tes clés et copier des fichiers avec scp. | Exercice « Hello SSH » (104) : Connect to the exercise server, Spot the difference, Set up public key authentication, Which key is where?<br>Exercice « Hello SSH » (104) : Copy a file with the scp command, The remote land of Avalon, A message on the shore |
+| 3 | **Git : les bases** |  | — |
+| 4 | **Git : collaborer avec GitHub** |  | — |
+| 5 | **Le cloud et ton serveur** |  | — |
+| 6 | **Unix : fichiers, utilisateurs et permissions** |  | — |
+| 7 | **Réseau Unix et TCP** |  | — |
+| 8 | **Processus et tuyauterie Unix** |  | — |
+| 9 | **Comment marche un ordinateur** |  | — |
+| 10 | **Premiers déploiements : SFTP puis Git** |  | — |
+| 11 | **Configuration par l'environnement** |  | — |
+| 12 | **Gérer les processus : signaux et systemd** |  | — |
+| 13 | **DNS** |  | — |
+| 14 | **nginx et reverse proxy** |  | — |
+| 15 | **HTTPS et TLS** |  | — |
+| 16 | **Déploiement automatisé : les hooks Git** |  | — |
+| 17 | **Docker** |  | — |
+| 18 | **Isolation des conteneurs : réseaux et stockage** |  | — |
+| 19 | **Docker Compose** |  | — |
+| 20 | **PaaS : déployer sans serveur à gérer** |  | — |
+
+## Sur ton téléphone
+
+Ouvre [l'appli](https://wdonze.github.io/archidep/) sur ton téléphone : après la première leçon, Root te montre comment l'ajouter à l'écran d'accueil (iPhone : Partager → « Sur l'écran d'accueil » ; Android : « Installer »). Le mode d'emploi est aussi dans Profil.
+
+## Compléter le cours
+
+- **Nouveaux supports** (slides, énoncés, PDF) : dépose-les dans `supports/` (sur GitHub : *Add file → Upload files*), puis, dans une session Claude Code sur ce dépôt, tape **`/ajouter-supports`**. Claude propose les nouvelles unités, tu valides, il les écrit et les teste.
+- **Améliorations du moteur** : **`/mettre-a-jour-moteur`** reprend la dernière version du modèle sans toucher au contenu.
+
+## Pour développer
+
+```bash
+python3 -m http.server 8765        # puis http://localhost:8765/
+python3 tools/valider-contenu.py && python3 tools/tester-exercices.py && python3 tools/test-parcours.py
+```
+
+Le contenu est en JSON dans `content/` (une unité par fichier), le format dans `docs/format-contenu.md`, le programme dans `docs/programme.md`.
+
+---
+
+<p align="center"><sub>Créé à partir du <a href="https://github.com/williamdonze/cours-duolingo-template">modèle de cours façon Duolingo</a> de <a href="https://github.com/williamdonze">William Donzé</a>.</sub></p>
