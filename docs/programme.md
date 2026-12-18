@@ -72,7 +72,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : navigation, manipuler-fichiers, editeur-terminal
 - Leçons : 1. Pourquoi versionner 2. Les trois zones 3. Commit après commit 4. Branches et fusion 5. Annuler sans paniquer
 - Boss : « Hello Git » (202)
-- État : à écrire
+- État : écrite
 
 ## u04 — Git : collaborer avec GitHub
 - Objectif : travailler à plusieurs : remotes, push, fetch, pull, branches de suivi, conflits ; forks et pull requests sur GitHub ; récupérer et lancer un projet (Guess It).

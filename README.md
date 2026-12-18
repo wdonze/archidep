@@ -6,7 +6,7 @@
 
 Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
 
-**20 unités · 100 leçons · 140 questions · 118 fiches de théorie · 4 boss** (les exercices du cours).
+**20 unités · 100 leçons · 212 questions · 118 fiches de théorie · 6 boss** (les exercices du cours).
 
 ## Les unités
 
@@ -14,7 +14,7 @@ Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exer
 |---|---|---|---|
 | 1 | **Le terminal**<br><sub>Command Line · Hello Shell</sub> | Ouvrir un terminal, écrire une commande, te déplacer, manipuler fichiers et dossiers, éditer sans fenêtre et comprendre le PATH. | Exercice « Hello Shell » (102) : Prepare the hunt, Go on the hunt<br>Exercice « Hello Shell » (102) : Take the treasure home, Troubleshooting, Make your own hunt |
 | 2 | **SSH**<br><sub>Secure Shell · Hello SSH</sub> | Te connecter à un serveur avec SSH, vérifier qu'il est bien le bon, passer à l'authentification par clé, gérer tes clés et copier des fichiers avec scp. | Exercice « Hello SSH » (104) : Connect to the exercise server, Spot the difference, Set up public key authentication, Which key is where?<br>Exercice « Hello SSH » (104) : Copy a file with the scp command, The remote land of Avalon, A message on the shore |
-| 3 | **Git : les bases** |  | — |
+| 3 | **Git : les bases**<br><sub>Version Control with Git · Hello Git</sub> | Versionner un projet avec Git : les trois zones, add, commit, status, diff, log, branches, fusions, et annuler sans paniquer. | Exercice « Hello Git » (202) : Set up Git, Create a repository, Your first commit, Staged and modified, Ignore a secret, A secret committed too late<br>Exercice « Hello Git » (202) : Branch and switch, Two merges, Merge in the reverse order, Delete an unmerged branch |
 | 4 | **Git : collaborer avec GitHub** |  | — |
 | 5 | **Le cloud et ton serveur** |  | — |
 | 6 | **Unix : fichiers, utilisateurs et permissions** |  | — |

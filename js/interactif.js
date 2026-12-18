@@ -287,6 +287,9 @@ function mkdirP(fs, abs, proprio){ let n = fs.racine; for (const s of decouper(a
 function ecrireFichier(fs, abs, contenu, proprio){ const [p, nom] = parentEtNom(fs, abs); if (!p) return null; if (p.enfants[nom] && p.enfants[nom].type === "f") { p.enfants[nom].contenu = contenu; return p.enfants[nom]; } return p.enfants[nom] = creerNoeud("f", { contenu, proprio }); }
 function cloner(o){ return structuredClone(o); }
 
+/* * et ? entre guillemets ou échappés : jamais développés par le shell */
+const LITT = { "*":"\u0001", "?":"\u0002" };
+const sansLitt = m => typeof m === "string" ? m.replace(/\u0001/g, "*").replace(/\u0002/g, "?") : m;
 /* ----- git en mémoire ----- */
 let GIT_COMPTEUR = 0;
 const hashCommit = (msg, n) => { let x = 2166136261 ^ n; for (const c of msg + n) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return (x >>> 0).toString(16).padStart(8, "0").slice(0, 7); };
@@ -294,6 +297,12 @@ function gitFichiersTravail(fs, dir){
   const out = {};
   const parcourir = (n, rel) => { for (const [nom, e] of Object.entries(n.enfants)) { if (nom === ".git") continue; const r = rel ? rel + "/" + nom : nom; if (e.type === "d") parcourir(e, r); else out[r] = e.contenu; } };
   parcourir(dir, ""); return out;
+}
+/* .gitignore : noms exacts, motifs avec * et ?, dossiers « nom/ » ; ne s'applique qu'aux fichiers non suivis */
+function gitIgnore(travail){
+  const motifs = (travail[".gitignore"] || "").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+  const re = motifs.map(m => { const dossier = m.endsWith("/"); const x = m.replace(/^\//, "").replace(/\/$/, "").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]"); return new RegExp((m.includes("/") && !dossier ? "^" : "(^|/)") + x + (dossier ? "/" : "$")); });
+  return f => re.some(r => r.test(f));
 }
 
 class Terminal {
@@ -333,11 +342,11 @@ class Terminal {
     const repo = { dir, commits:{}, branches:{}, head: g.branche || "main", index:{}, ordre:[], remotes:{} };
     n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
     m.gitRepos = m.gitRepos || {}; m.gitRepos[dir] = repo;
+    const acc = {};   // seuls les fichiers déclarés dans les commits sont commités (les autres restent non suivis)
     for (const c of g.commits || []) {
       if (c.branche && c.branche !== repo.head) { if (!repo.branches[c.branche]) repo.branches[c.branche] = repo.branches[repo.head]; repo.head = c.branche; }
-      for (const [f, v] of Object.entries(c.fichiers || {})) { const abs = dir + "/" + f; mkdirP(m.fs, abs.replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, abs, Array.isArray(v) ? v.join("\n") + "\n" : String(v), m.util); }
-      const arbre = gitFichiersTravail(m.fs, n);
-      this.creerCommit(repo, c.message, arbre);
+      for (const [f, v] of Object.entries(c.fichiers || {})) { const abs = dir + "/" + f; const txt = Array.isArray(v) ? v.join("\n") + "\n" : String(v); mkdirP(m.fs, abs.replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, abs, txt, m.util); acc[f] = txt; }
+      this.creerCommit(repo, c.message, { ...acc });
     }
     if (g.branche) repo.head = g.branche;
     for (const [b, cible] of Object.entries(g.branches || {})) repo.branches[b] = repo.branches[cible] || cible;
@@ -401,8 +410,8 @@ class Terminal {
     const pousser = () => { if (cur !== null) mots.push(cur); cur = null; };
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
-      if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
-      if (q === '"') { if (c === '"') { q = null; continue; } if (c === "$") { const m = s.slice(i + 1).match(/^(\{(\w+)\}|\w+|\?)/); if (m) { cur += m[0] === "?" ? String(this.statut ?? 0) : (env[m[2] || m[1]] ?? ""); i += m[0].length; continue; } } if (c === "\\" && i + 1 < s.length) { cur += s[++i]; continue; } cur += c; continue; }
+      if (q === "'") { if (c === "'") q = null; else cur += LITT[c] || c; continue; }
+      if (q === '"') { if (c === '"') { q = null; continue; } if (c === "$") { const m = s.slice(i + 1).match(/^(\{(\w+)\}|\w+|\?)/); if (m) { cur += m[0] === "?" ? String(this.statut ?? 0) : (env[m[2] || m[1]] ?? ""); i += m[0].length; continue; } } if (c === "\\" && i + 1 < s.length) { cur += LITT[s[i + 1]] || s[i + 1]; i++; continue; } cur += LITT[c] || c; continue; }
       if (c === "'" || c === '"') { q = c; cur = cur ?? ""; continue; }
       if (/\s/.test(c)) { pousser(); continue; }
       if (c === "|") { pousser(); mots.push({ op:"|" }); continue; }
@@ -415,21 +424,22 @@ class Terminal {
       if (c === "&" && cur === null && !s[i + 1]) { mots.push({ op:"&" }); continue; }
       if (c === "$" && cur !== "\\") { const m = s.slice(i + 1).match(/^(\{(\w+)\}|\w+|\?)/); if (m) { cur = (cur ?? "") + (m[0] === "?" ? String(this.statut ?? 0) : (env[m[2] || m[1]] ?? "")); i += m[0].length; continue; } }
       if (c === "~" && cur === null && (s[i + 1] === undefined || s[i + 1] === "/" || /\s/.test(s[i + 1]))) { cur = this.m.home; continue; }
-      if (c === "\\" && i + 1 < s.length) { cur = (cur ?? "") + s[++i]; continue; }
+      if (c === "\\" && i + 1 < s.length) { cur = (cur ?? "") + (LITT[s[i + 1]] || s[i + 1]); i++; continue; }
       cur = (cur ?? "") + c;
     }
     pousser();
     return mots;
   }
   glob(mot){
-    if (typeof mot !== "string" || !/[*?]/.test(mot)) return [mot];
+    if (typeof mot !== "string") return [mot];
+    if (!/[*?]/.test(mot)) return [sansLitt(mot)];
     const dir = mot.includes("/") ? mot.replace(/\/[^/]*$/, "") || "/" : "";
     const motif = mot.slice(dir ? dir.length + 1 : 0);
     const n = noeudDe(this.m.fs, this.abs(dir || "."));
-    if (!n || n.type !== "d") return [mot];
-    const re = new RegExp("^" + motif.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+    if (!n || n.type !== "d") return [sansLitt(mot)];
+    const re = new RegExp("^" + motif.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".").replace(/\u0001/g, "\\*").replace(/\u0002/g, "\\?") + "$");
     const res = Object.keys(n.enfants).filter(x => !x.startsWith(".") && re.test(x)).sort().map(x => dir ? (dir === "/" ? "/" : dir + "/") + x : x);
-    return res.length ? res : [mot];
+    return res.length ? res : [sansLitt(mot)];
   }
   pipeline(s){
     const mots = this.mots(s);
@@ -442,7 +452,7 @@ class Terminal {
       let fond = false;
       for (let i = 0; i < brut.length; i++) {
         const m = brut[i];
-        if (m && m.op) { if (m.op === "&") { fond = true; continue; } if (m.op === "2>&1") { redir.push({ op:m.op }); continue; } redir.push({ op:m.op, cible:brut[++i] }); continue; }
+        if (m && m.op) { if (m.op === "&") { fond = true; continue; } if (m.op === "2>&1") { redir.push({ op:m.op }); continue; } redir.push({ op:m.op, cible:sansLitt(brut[++i] ?? "") }); continue; }
         args.push(...this.glob(m));
       }
       for (const r of redir) if (r.op === "<") { const f = this.n(r.cible); if (!f) return { sortie:[{ t:`bash: ${r.cible}: Aucun fichier ou dossier de ce type`, err:1 }], code:1 }; entree = f.contenu; }
@@ -762,7 +772,7 @@ class Terminal {
         const t = travail(), idx = repo.index, hd = arbreHead();
         const prets = Object.keys({ ...idx, ...hd }).filter(f => idx[f] !== hd[f]).sort();
         const modifies = Object.keys(idx).filter(f => f in t && t[f] !== idx[f] || !(f in t)).sort();
-        const nonSuivis = Object.keys(t).filter(f => !(f in idx)).sort();
+        const ign = gitIgnore(t); const nonSuivis = Object.keys(t).filter(f => !(f in idx) && !ign(f)).sort();
         const out = [`Sur la branche ${repo.head}`];
         if (!headC()) out.push("", "Aucun commit");
         const dist = repo.distant?.["origin/" + repo.head];
@@ -774,11 +784,12 @@ class Terminal {
         return ok(out);
       }
       case "add": {
-        const t = travail(); const cibles = r.filter(x => !x.startsWith("-"));
+        const t = travail(); const cibles = r.filter(x => !x.startsWith("-") || x === "-A"); const ign = gitIgnore(t);
         if (!cibles.length) return ko("Rien de spécifié, rien n'a été ajouté.");
         for (const c of cibles) {
           const p = c === "." || c === "-A" ? "" : rel(c);
-          const touches = Object.keys({ ...t, ...repo.index }).filter(f => !p || f === p || f.startsWith(p + "/"));
+          if (p && p in t && !(p in repo.index) && ign(p)) return ko(`Les chemins suivants sont ignorés par un de vos fichiers .gitignore :\n${p}\nastuce: Utilisez -f si vous voulez vraiment les ajouter.`);
+          const touches = Object.keys({ ...t, ...repo.index }).filter(f => (!p || f === p || f.startsWith(p + "/")) && (f in repo.index || !ign(f)));
           if (!touches.length) return ko(`fatal: le chemin '${c}' ne correspond à aucun fichier`, 128);
           touches.forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; });
         }
@@ -788,6 +799,11 @@ class Terminal {
       case "commit": {
         let msg = null; const i = r.findIndex(x => x === "-m" || x === "-am" || x === "-a"); if (r.includes("-m")) msg = r[r.indexOf("-m") + 1]; if (r.includes("-am")) msg = r[r.indexOf("-am") + 1];
         if (r.includes("-a") || r.includes("-am")) { const t = travail(); Object.keys(repo.index).forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; }); }
+        if (r.includes("--amend")) {
+          const vieux = headC(); if (!vieux) return ko("fatal: vous n'avez rien à corriger (--amend)", 128);
+          const id = this.creerCommit(repo, msg ?? vieux.message, repo.index, [...vieux.parents]);
+          return ok(`[${repo.head} ${id}] ${msg ?? vieux.message}`, ` (remplace le commit ${vieux.id})`);
+        }
         if (msg === null || msg === undefined) return ko("Ce terminal n'ouvre pas d'éditeur : donne le message avec git commit -m \"message\"");
         if (repo.fusion) { const id = this.creerCommit(repo, msg, repo.index, [repo.branches[repo.head], repo.fusion]); repo.fusion = null; return ok(`[${repo.head} ${id}] ${msg}`); }
         if (JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(arbreHead()).sort())) return ko(`Sur la branche ${repo.head}\nrien à valider, la copie de travail est propre`);
@@ -805,7 +821,7 @@ class Terminal {
       }
       case "branch": {
         const noms = r.filter(x => !x.startsWith("-"));
-        if (r.includes("-d") || r.includes("-D")) { const b = noms[0]; if (!repo.branches[b]) return ko(`error: branche '${b}' non trouvée.`); if (b === repo.head) return ko(`error: impossible de supprimer la branche '${b}' extraite`); delete repo.branches[b]; return ok(`Branche ${b} supprimée.`); }
+        if (r.includes("-d") || r.includes("-D")) { const b = noms[0]; if (!repo.branches[b]) return ko(`error: branche '${b}' non trouvée.`); if (b === repo.head) return ko(`error: impossible de supprimer la branche '${b}' extraite`); if (r.includes("-d") && !this.ancetre(repo, repo.branches[b], repo.branches[repo.head])) return ko(`error: la branche '${b}' n'est pas totalement fusionnée.\nastuce: Si vous êtes sûr de vouloir la supprimer, lancez 'git branch -D ${b}'.`); const was = repo.branches[b]; delete repo.branches[b]; return ok(`Branche ${b} supprimée (précédemment ${was}).`); }
         if (!noms.length) return ok(Object.keys(repo.branches).sort().map(b => ({ t:(b === repo.head ? "* " : "  ") + b, cls: b === repo.head ? "ok" : "" })), ...(r.includes("-a") ? Object.keys(repo.distant || {}).map(d => `  remotes/${d}`) : []));
         if (!repo.branches[repo.head]) return ko(`fatal: nom d'objet invalide : '${repo.head}'.`, 128);
         if (repo.branches[noms[0]]) return ko(`fatal: une branche nommée '${noms[0]}' existe déjà.`, 128);
@@ -841,6 +857,7 @@ class Terminal {
       }
       case "remote": {
         if (r[0] === "add") { repo.remotes[r[1]] = r[2]; if (!this.remotes[r[2]]) this.remotes[r[2]] = { commits:{}, branches:{}, head:"main" }; return ok(); }
+        if (r[0] === "rm" || r[0] === "remove") { if (!repo.remotes[r[1]]) return ko(`error: Pas de dépôt distant : '${r[1]}'`, 2); delete repo.remotes[r[1]]; for (const k of Object.keys(repo.distant || {})) if (k.startsWith(r[1] + "/")) delete repo.distant[k]; return ok(); }
         if (r[0] === "-v") return ok(Object.entries(repo.remotes).flatMap(([n, u]) => [`${n}\t${u} (fetch)`, `${n}\t${u} (push)`]));
         return ok(Object.keys(repo.remotes));
       }
@@ -864,14 +881,30 @@ class Terminal {
         if (sous === "fetch") return ok(`Depuis ${url}`);
         return this.git(["merge", nomR + "/" + repo.head]);
       }
-      case "diff": { const t = travail(); const f = Object.keys(t).filter(x => x in repo.index && t[x] !== repo.index[x]); return ok(f.flatMap(x => [{ t:`diff --git a/${x} b/${x}`, cls:"git" }, ...diffLignes(repo.index[x], t[x])])); }
-      case "show": case "reset": case "stash": case "rebase": case "restore": return ko(`git ${sous} : non simulé dans ce terminal.`);
+      case "diff": {
+        if (r.includes("--cached") || r.includes("--staged")) { const hd = arbreHead(), idx = repo.index; const f = Object.keys({ ...hd, ...idx }).filter(x => hd[x] !== idx[x]).sort(); return ok(f.flatMap(x => [{ t:`diff --git a/${x} b/${x}`, cls:"git" }, ...(x in hd ? [] : [{ t:"nouveau fichier", cls:"git" }]), ...diffLignes(hd[x] || "", idx[x] || "")])); }
+        const t = travail(); const f = Object.keys(t).filter(x => x in repo.index && t[x] !== repo.index[x]); return ok(f.flatMap(x => [{ t:`diff --git a/${x} b/${x}`, cls:"git" }, ...diffLignes(repo.index[x], t[x])]));
+      }
+      case "restore": {
+        const fs = r.filter(x => !x.startsWith("-")); if (!fs.length) return ko("fatal: vous devez spécifier des chemins à restaurer", 128);
+        const t = travail(), hd = arbreHead();
+        for (const c of fs) {
+          const p = c === "." ? "" : rel(c); const vise = Object.keys({ ...t, ...repo.index, ...hd }).filter(f => !p || f === p || f.startsWith(p + "/"));
+          if (!vise.length) return ko(`error: la spécification de chemin '${c}' ne correspond à aucun fichier connu de git`);
+          for (const f of vise) {
+            if (r.includes("--staged") || r.includes("-S")) { if (f in hd) repo.index[f] = hd[f]; else delete repo.index[f]; }
+            else if (f in repo.index) { const abs = repo.dir + "/" + f; mkdirP(m.fs, abs.replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, abs, repo.index[f], m.util); }
+          }
+        }
+        return ok();
+      }
+      case "show": case "reset": case "stash": case "rebase": return ko(`git ${sous} : non simulé dans ce terminal.`);
       default: return ko(`git : '${sous}' n'est pas une commande git. Voir 'git --help'.`);
     }
   }
   extraire(repo, id){
-    const dirN = noeudDe(this.m.fs, repo.dir);
-    for (const k of Object.keys(dirN.enfants)) if (k !== ".git") delete dirN.enfants[k];
+    // retire les fichiers suivis (index) ; les fichiers non suivis ou ignorés restent, comme avec git
+    for (const f of Object.keys(repo.index || {})) { const [p, nom] = parentEtNom(this.m.fs, repo.dir + "/" + f); if (p) delete p.enfants[nom]; }
     const arbre = id ? repo.commits[id].arbre : {};
     for (const [f, c] of Object.entries(arbre)) { mkdirP(this.m.fs, (repo.dir + "/" + f).replace(/\/[^/]+$/, ""), this.m.util); ecrireFichier(this.m.fs, repo.dir + "/" + f, c, this.m.util); }
     repo.index = { ...arbre };
@@ -936,7 +969,7 @@ function objectifAtteint(t, o){
     if (o.git === "fusion") return Object.values(repo.commits).some(c => c.parents.length > 1);
     if (o.git === "suivi") return o.fichier in repo.index && (!repo.branches[repo.head] || o.fichier in repo.commits[repo.branches[repo.head]].arbre);
     if (o.git === "indexe") return o.fichier in repo.index;
-    if (o.git === "propre") { const dirN = noeudDe(m.fs, repo.dir); const tr = gitFichiersTravail(m.fs, dirN); const hd = repo.branches[repo.head] ? repo.commits[repo.branches[repo.head]].arbre : {}; return JSON.stringify(Object.entries(tr).sort()) === JSON.stringify(Object.entries(hd).sort()) && JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(hd).sort()); }
+    if (o.git === "propre") { const dirN = noeudDe(m.fs, repo.dir); const tr0 = gitFichiersTravail(m.fs, dirN); const hd = repo.branches[repo.head] ? repo.commits[repo.branches[repo.head]].arbre : {}; const ign = gitIgnore(tr0); const tr = Object.fromEntries(Object.entries(tr0).filter(([f]) => f in repo.index || f in hd || !ign(f))); return JSON.stringify(Object.entries(tr).sort()) === JSON.stringify(Object.entries(hd).sort()) && JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(hd).sort()); }
     if (o.git === "pousse") { const url = repo.remotes.origin; const d = url && t.remotes[url]; const b = o.branche || repo.head; return !!d && d.branches[b] === repo.branches[b]; }
     if (o.git === "message") return Object.values(repo.commits).some(c => new RegExp(o.motif, "i").test(c.message));
   }
