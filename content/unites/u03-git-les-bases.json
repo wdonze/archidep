@@ -2211,7 +2211,7 @@
         },
         {
           "titre": "Fusionne pour de vrai",
-          "texte": "Un blog cloné avec deux branches. Tu es sur `main`.",
+          "texte": "Un blog cloné avec deux branches. Tu es sur `main`.\n\nQuand la fusion crée un commit, git **ouvre nano** avec un message tout prêt : garde-le et quitte avec `Ctrl-X`.",
           "terminal": {
             "cwd": "projets",
             "fichiers": {
@@ -2497,18 +2497,19 @@
             "git switch photos",
             "git switch main",
             "git merge titre",
-            "git merge photos"
+            "git merge photos",
+            "^X"
           ],
           "indices": [
             "`git clone <url>`, puis `cd blog`. Un `git switch` vers chaque branche la crée en local.",
-            "Place-toi sur la branche qui **reçoit** (`main`), puis `git merge`.",
+            "Place-toi sur la branche qui **reçoit** (`main`), puis `git merge`. Pour une vraie fusion, git ouvre nano avec le message déjà écrit : garde-le, `Ctrl-X`.",
             "git switch main ; git merge ___ ; git merge ___"
           ],
           "notions": [
             "git-merge",
             "git-branches"
           ],
-          "explication": "`titre` était juste devant `main` : avance rapide. `photos` partait de l'ancien `main` : les histoires avaient divergé, d'où un commit de fusion à deux parents.",
+          "explication": "`titre` était juste devant `main` : avance rapide. `photos` partait de l'ancien `main` : les histoires avaient divergé, d'où un commit de fusion à deux parents. Pour ce commit de fusion, git ouvre ton éditeur avec un message tout prêt : on le garde et on quitte (`Ctrl-X` dans nano).",
           "graphe": true
         },
         {
@@ -4689,18 +4690,19 @@
             "git switch main",
             "git remote rm origin",
             "git merge fix-typo",
-            "git merge contact-page"
+            "git merge contact-page",
+            "^X"
           ],
           "indices": [
             "Après le clone, seule `main` existe en local : un `git switch` vers chaque branche la crée.",
-            "Retire le lien avant de fusionner : `git remote rm origin`.",
+            "Retire le lien avant de fusionner : `git remote rm origin`. La deuxième fusion ouvre nano avec le message : garde-le, `Ctrl-X`.",
             "… ; git switch main ; git remote rm origin ; git merge fix-typo ; git merge ___"
           ],
           "notions": [
             "git-merge",
             "git-branches"
           ],
-          "explication": "`fix-typo` était juste devant : avance rapide, sans commit. `contact-page` avait divergé depuis `3947df4` : fusion à trois points et commit de fusion `Merge branch 'contact-page'` à deux parents.",
+          "explication": "`fix-typo` était juste devant : avance rapide, sans commit. `contact-page` avait divergé depuis `3947df4` : fusion à trois points et commit de fusion `Merge branch 'contact-page'` à deux parents. Git ouvre ton éditeur pour ce message : comme dans le cours, garde-le et quitte (`Ctrl-X` dans nano).",
           "graphe": true
         },
         {

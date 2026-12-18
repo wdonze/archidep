@@ -411,12 +411,12 @@ class Terminal {
     this.machines = {};
     const util = s.utilisateur || "eleve";
     const hote = s.hote || "laptop";
+    this.remotes = cloner(s.depotsDistants || {});   // url → { commits:{}, branches:{} }
     this.machines[hote] = this.nouvelleMachine(hote, util, s);
     for (const [nom, m] of Object.entries(s.machines || {})) this.machines[nom] = this.nouvelleMachine(nom, m.utilisateur || util, m);
     this.pile = [];
     this.m = this.machines[hote]; this.depart = hote;
     this.historique = []; this.sorties = []; this.commandes = [];
-    this.remotes = cloner(s.depotsDistants || {});   // url → { commits:{}, branches:{} }
     this.gitDistant = {};
     this.ed = null;
   }
@@ -427,7 +427,7 @@ class Terminal {
     const m = { nom, util, home, fs, cwd: s.cwd ? (s.cwd.startsWith("/") ? s.cwd : home + "/" + s.cwd) : home,
       env: { HOME: home, USER: util, SHELL: "/bin/bash", PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "fr_CH.UTF-8", ...(s.env || {}) },
       groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
-      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, motDePasse: s.motDePasse, ip: s.ip };
+      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip };
     if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
     if (s.git) this.initGitDepuisSpec(m, s.git);
     return m;
@@ -435,6 +435,7 @@ class Terminal {
   /* "git": { "dossier": "projet", "commits": [{ "message", "fichiers": {…}, "branche" }], "branche": "main" } : un dépôt déjà commencé */
   initGitDepuisSpec(m, g){
     const dir = g.dossier ? (g.dossier.startsWith("/") ? g.dossier : m.home + "/" + g.dossier) : m.cwd;
+    if (g.clone) return this.cloneDepuisSpec(m, g, dir);
     const n = mkdirP(m.fs, dir, m.util);
     const repo = { dir, commits:{}, branches:{}, head: g.branche || "main", index:{}, ordre:[], remotes:{} };
     n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
@@ -449,6 +450,22 @@ class Terminal {
     for (const [b, cible] of Object.entries(g.branches || {})) repo.branches[b] = repo.branches[cible] || cible;
     repo.index = repo.branches[repo.head] ? { ...repo.commits[repo.branches[repo.head]].arbre } : {};
     for (const [nom, url] of Object.entries(g.remotes || {})) repo.remotes[nom] = url;
+  }
+  /* "git": { "clone": url, "depuis": "id" (sinon la branche du dépôt distant), "dossier", "commits": [{ message, fichiers }] (commits locaux, pas encore poussés) } :
+     un clone fait plus tôt ; le dépôt distant a pu avancer depuis (les collègues ont poussé) */
+  cloneDepuisSpec(m, g, dir){
+    const src = this.remotes[g.clone]; if (!src) throw new Error("dépôt distant inconnu : " + g.clone);
+    const head = g.branche || src.head || "main", depuis = g.depuis || src.branches[head];
+    const vus = new Set(), pile = [depuis]; while (pile.length) { const c = pile.pop(); if (!c || vus.has(c)) continue; vus.add(c); pile.push(...src.commits[c].parents); }
+    const n = mkdirP(m.fs, dir, m.util); n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
+    const repo = { dir, commits:cloner(Object.fromEntries([...vus].map(id => [id, src.commits[id]]))), branches:{ [head]:depuis }, head, index:{}, ordre:[...vus].sort((a, b) => src.commits[a].n - src.commits[b].n), remotes:{ origin:g.clone }, distant:{ ["origin/" + head]:depuis } };
+    m.gitRepos = m.gitRepos || {}; m.gitRepos[dir] = repo;
+    let acc = { ...repo.commits[depuis].arbre };
+    for (const c of g.commits || []) {
+      for (const [f, v] of Object.entries(c.fichiers || {})) { if (v === null) delete acc[f]; else acc[f] = Array.isArray(v) ? v.join("\n") + "\n" : String(v); }
+      const id = this.creerCommit(repo, c.message, { ...acc }); if (c.auteur) repo.commits[id].auteur = c.auteur;
+    }
+    const sauve = this.m; this.m = m; this.extraire(repo, repo.branches[head]); this.m = sauve;
   }
   creerCommit(repo, message, arbre, parents){
     const pere = parents || (repo.branches[repo.head] ? [repo.branches[repo.head]] : []);
@@ -492,7 +509,7 @@ class Terminal {
     this.sorties.push(...out.map(l => l.t));
     return out;
   }
-  fermerEditeur(){ const ed = this.ed; this.ed = null; const l = { t:ed.bilan(), cls:"muted" }; this.sorties.push(l.t); return [l]; }
+  fermerEditeur(){ const ed = this.ed; this.ed = null; const out = ed.silencieux ? [] : [{ t:ed.bilan(), cls:"muted" }]; if (ed.apres) out.push(...ed.apres()); this.sorties.push(...out.map(l => l.t)); return out; }
   decouperSequence(ligne){
     const res = []; let cur = "", q = null;
     for (let i = 0; i < ligne.length; i++) {
@@ -848,7 +865,7 @@ class Terminal {
     const ko = (t, code = 1) => ({ sortie:lignes(t).split("\n").map(x => ({ t:x, err:1 })), code });
     if (!sous) return ok("usage: git <commande> [<args>]");
     if (sous === "--version" || sous === "version") return ok("git version 2.43.0");
-    if (sous === "config") { m.gitConfig = m.gitConfig || {}; const k = r.filter(x => !x.startsWith("--")); if (k.length >= 2) { m.gitConfig[k[0]] = k.slice(1).join(" "); return ok(); } return k[0] && m.gitConfig[k[0]] ? ok(m.gitConfig[k[0]]) : { sortie:[], code:1 }; }
+    if (sous === "config") { m.gitConfig = m.gitConfig || {}; const k = r.filter(x => !x.startsWith("--")); if (k.length >= 2) { m.gitConfig[k[0]] = k.slice(1).join(" "); return ok(); } if (r.includes("--list") || r.includes("-l")) return ok(Object.entries(m.gitConfig).map(([a, b]) => `${a}=${b}`)); return k[0] && m.gitConfig[k[0]] ? ok(m.gitConfig[k[0]]) : { sortie:[], code:1 }; }
     if (sous === "init") {
       const dir = r[0] && !r[0].startsWith("-") ? this.abs(r[0]) : m.cwd;
       const n = mkdirP(m.fs, dir, m.util); m.gitRepos = m.gitRepos || {};
@@ -879,17 +896,20 @@ class Terminal {
     switch (sous) {
       case "status": {
         const t = travail(), idx = repo.index, hd = arbreHead();
-        const prets = Object.keys({ ...idx, ...hd }).filter(f => idx[f] !== hd[f]).sort();
-        const modifies = Object.keys(idx).filter(f => f in t && t[f] !== idx[f] || !(f in t)).sort();
+        const prets = Object.keys({ ...idx, ...hd }).filter(f => idx[f] !== hd[f] && !(repo.fusion && (repo.conflits || []).includes(f))).sort();
+        const modifies = Object.keys(idx).filter(f => !(repo.fusion && (repo.conflits || []).includes(f)) && (f in t && t[f] !== idx[f] || !(f in t))).sort();
         const ign = gitIgnore(t); const nonSuivis = Object.keys(t).filter(f => !(f in idx) && !ign(f)).sort();
         const out = [`Sur la branche ${repo.head}`];
         if (!headC()) out.push("", "Aucun commit");
-        const dist = repo.distant?.["origin/" + repo.head];
-        if (dist && headC()) { const av = this.compter(repo, repo.branches[repo.head], dist), ar = this.compter(repo, dist, repo.branches[repo.head]); out.push(av && !ar ? `Votre branche est en avance sur 'origin/${repo.head}' de ${av} commit${av > 1 ? "s" : ""}.` : ar && !av ? `Votre branche est en retard sur 'origin/${repo.head}' de ${ar} commit${ar > 1 ? "s" : ""}.` : !av && !ar ? `Votre branche est à jour avec 'origin/${repo.head}'.` : `Votre branche et 'origin/${repo.head}' ont divergé.`); }
+        const amont = this.amont(repo), dist = amont && repo.distant?.[amont];
+        if (dist && headC()) { const av = this.compter(repo, repo.branches[repo.head], dist), ar = this.compter(repo, dist, repo.branches[repo.head]); const s = x => x > 1 ? "s" : ""; out.push(...(av && !ar ? [`Votre branche est en avance sur '${amont}' de ${av} commit${s(av)}.`, "  (utilisez \"git push\" pour publier vos commits locaux)"] : ar && !av ? [`Votre branche est en retard sur '${amont}' de ${ar} commit${s(ar)}, et peut être mise à jour en avance rapide.`, "  (utilisez \"git pull\" pour mettre à jour votre branche locale)"] : !av && !ar ? [`Votre branche est à jour avec '${amont}'.`] : [`Votre branche et '${amont}' ont divergé,`, `et ont ${av} et ${ar} commits différents chacune respectivement.`, "  (utilisez \"git pull\" pour intégrer la branche distante dans la vôtre)"])); }
+        const conflits = repo.fusion ? (repo.conflits || []) : [];
+        if (repo.fusion) out.push("", ...(conflits.length ? ["Vous avez des chemins non fusionnés.", "  (réglez les conflits puis lancez \"git commit\")", "  (utilisez \"git merge --abort\" pour annuler la fusion)"] : ["Tous les conflits sont réglés mais la fusion n'est pas terminée.", "  (utilisez \"git commit\" pour terminer la fusion)"]));
+        if (conflits.length) out.push("", "Chemins non fusionnés :", "  (utilisez \"git add <fichier>...\" pour marquer comme résolu)", ...conflits.map(f => ({ t:`        modifié des deux côtés :  ${f}`, cls:"ko" })));
         if (prets.length) out.push("", "Modifications qui seront validées :", ...prets.map(f => ({ t:`        ${!(f in hd) ? "nouveau fichier :" : !(f in idx) ? "supprimé :      " : "modifié :       "} ${f}`, cls:"ok" })));
         if (modifies.length) out.push("", "Modifications qui ne seront pas validées :", "  (utilisez \"git add <fichier>...\" pour mettre à jour ce qui sera validé)", ...modifies.map(f => ({ t:`        ${f in t ? "modifié :" : "supprimé :"}        ${f}`, cls:"ko" })));
         if (nonSuivis.length) out.push("", "Fichiers non suivis:", "  (utilisez \"git add <fichier>...\" pour inclure dans ce qui sera validé)", ...nonSuivis.map(f => ({ t:`        ${f}`, cls:"ko" })));
-        if (!prets.length && !modifies.length && !nonSuivis.length) out.push(headC() ? "rien à valider, la copie de travail est propre" : "rien à valider (créez/copiez des fichiers et utilisez \"git add\" pour les suivre)");
+        if (!prets.length && !modifies.length && !nonSuivis.length && !repo.fusion) out.push(headC() ? "rien à valider, la copie de travail est propre" : "rien à valider (créez/copiez des fichiers et utilisez \"git add\" pour les suivre)");
         return ok(out);
       }
       case "add": {
@@ -900,7 +920,7 @@ class Terminal {
           if (p && p in t && !(p in repo.index) && ign(p)) return ko(`Les chemins suivants sont ignorés par un de vos fichiers .gitignore :\n${p}\nastuce: Utilisez -f si vous voulez vraiment les ajouter.`);
           const touches = Object.keys({ ...t, ...repo.index }).filter(f => (!p || f === p || f.startsWith(p + "/")) && (f in repo.index || !ign(f)));
           if (!touches.length) return ko(`fatal: le chemin '${c}' ne correspond à aucun fichier`, 128);
-          touches.forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; });
+          touches.forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; if (repo.conflits) repo.conflits = repo.conflits.filter(x => x !== f); });
         }
         return ok();
       }
@@ -910,23 +930,36 @@ class Terminal {
         if (r.includes("-a") || r.includes("-am")) { const t = travail(); Object.keys(repo.index).forEach(f => { if (f in t) repo.index[f] = t[f]; else delete repo.index[f]; }); }
         if (r.includes("--amend")) {
           const vieux = headC(); if (!vieux) return ko("fatal: vous n'avez rien à corriger (--amend)", 128);
-          const id = this.creerCommit(repo, msg ?? vieux.message, repo.index, [...vieux.parents]);
-          return ok(`[${repo.head} ${id}] ${msg ?? vieux.message}`, ` (remplace le commit ${vieux.id})`);
+          const refaire = message => { const id = this.creerCommit(repo, message, repo.index, [...vieux.parents]); return [{ t:`[${repo.head} ${id}] ${message}` }, { t:` (remplace le commit ${vieux.id})` }]; };
+          if (msg == null && !r.includes("--no-edit")) return this.editeurGit(repo, "COMMIT_EDITMSG", `${vieux.message}\n\n# Veuillez saisir le message de validation pour vos modifications. Les lignes\n# commençant par '#' seront ignorées, et un message vide abandonne la validation.\n`, texte => texte ? refaire(texte) : [{ t:"Abandon de la validation dû à un message de validation vide.", err:1 }]);
+          return { sortie:refaire(msg ?? vieux.message), code:0 };
         }
-        if (msg === null || msg === undefined) return ko("Ce terminal n'ouvre pas d'éditeur : donne le message avec git commit -m \"message\"");
-        if (repo.fusion) { const id = this.creerCommit(repo, msg, repo.index, [repo.branches[repo.head], repo.fusion]); repo.fusion = null; return ok(`[${repo.head} ${id}] ${msg}`); }
+        if (repo.fusion && (repo.conflits || []).length) return ko(`error: La validation n'est pas possible car vous avez des fichiers non fusionnés.\nastuce: Corrigez-les puis faites 'git add <chemin>' ou 'git rm <chemin>'.\nfatal: Sortie à cause de conflits non résolus.`, 128);
+        if (repo.fusion) {
+          const fin = message => { const id = this.creerCommit(repo, message, repo.index, [repo.branches[repo.head], repo.fusion]); repo.fusion = null; repo.conflits = null; return [{ t:`[${repo.head} ${id}] ${message}` }]; };
+          if (msg != null) return { sortie:fin(msg), code:0 };
+          if (r.includes("--no-edit")) return { sortie:fin(repo.fusionMessage), code:0 };
+          return this.editeurGit(repo, "MERGE_MSG", repo.fusionMessage + "\n# Conflits :\n#\t" + (repo.fusionFichiers || []).join("\n#\t") + "\n#\n# Il semble que vous validiez une fusion. Les lignes commençant par '#'\n# seront ignorées, et un message vide abandonne la validation.\n", texte => texte ? fin(texte) : [{ t:"Abandon de la validation dû à un message de validation vide.", err:1 }]);
+        }
+        if (msg === null || msg === undefined) {
+          if (JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(arbreHead()).sort())) return ko(`Sur la branche ${repo.head}\nrien à valider, la copie de travail est propre`);
+          return this.editeurGit(repo, "COMMIT_EDITMSG", `\n# Veuillez saisir le message de validation pour vos modifications. Les lignes\n# commençant par '#' seront ignorées, et un message vide abandonne la validation.\n#\n# Sur la branche ${repo.head}\n`, texte => { if (!texte) return [{ t:"Abandon de la validation dû à un message de validation vide.", err:1 }]; const id = this.creerCommit(repo, texte, repo.index); return [{ t:`[${repo.head} ${id}] ${texte}` }]; });
+        }
         if (JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(arbreHead()).sort())) return ko(`Sur la branche ${repo.head}\nrien à valider, la copie de travail est propre`);
         const avant = arbreHead(); const id = this.creerCommit(repo, msg, repo.index);
         const nb = Object.keys({ ...avant, ...repo.index }).filter(f => avant[f] !== repo.index[f]).length;
         return ok(`[${repo.head}${Object.keys(repo.commits).length === 1 ? " (commit racine)" : ""} ${id}] ${msg}`, ` ${nb} fichier${nb > 1 ? "s" : ""} modifié${nb > 1 ? "s" : ""}`);
       }
+      case "graph": return this.git(["log", "--oneline", "--all"]);
       case "log": {
-        const debut = repo.branches[repo.head]; if (!debut) return ko(`fatal: votre branche actuelle '${repo.head}' ne contient encore aucun commit`, 128);
-        const vus = [], pile = [debut]; while (pile.length) { const c = pile.shift(); if (!c || vus.includes(c)) continue; vus.push(c); pile.push(...repo.commits[c].parents); }
+        const ref = r.find(x => !x.startsWith("-"));
+        if (ref && !repo.branches[ref] && !repo.distant?.[ref] && !repo.commits[ref]) return ko(`fatal: argument '${ref}' ambigu : révision inconnue ou chemin inexistant.`, 128);
+        const debut = ref ? (repo.branches[ref] || repo.distant[ref] || ref) : repo.branches[repo.head]; if (!debut) return ko(`fatal: votre branche actuelle '${repo.head}' ne contient encore aucun commit`, 128);
+        const vus = [], pile = r.includes("--all") ? [debut, ...Object.values(repo.branches), ...Object.values(repo.distant || {})] : [debut]; while (pile.length) { const c = pile.shift(); if (!c || vus.includes(c)) continue; vus.push(c); pile.push(...repo.commits[c].parents); }
         vus.sort((x, y) => repo.commits[y].n - repo.commits[x].n);
         const deco = id => { const b = Object.entries(repo.branches).filter(([, c]) => c === id).map(([n]) => n === repo.head ? `HEAD -> ${n}` : n); const d = Object.entries(repo.distant || {}).filter(([, c]) => c === id).map(([n]) => n); const all = [...b, ...d]; return all.length ? ` (${all.join(", ")})` : ""; };
-        if (r.some(x => x.startsWith("--oneline"))) return ok(vus.map(id => ({ t:`${id}${deco(id)} ${repo.commits[id].message}`, cls:"git" })));
-        return ok(vus.flatMap(id => [{ t:`commit ${id}${deco(id)}`, cls:"git" }, `Author: ${m.gitConfig?.["user.name"] || m.util} <${m.gitConfig?.["user.email"] || m.util + "@example.com"}>`, "", `    ${repo.commits[id].message}`, ""]));
+        if (r.some(x => x.startsWith("--oneline"))) return ok(vus.map(id => ({ t:`${r.includes("--all") || r.includes("--graph") ? "* " : ""}${id}${deco(id)} ${repo.commits[id].message}`, cls:"git" })));
+        return ok(vus.flatMap(id => [{ t:`commit ${id}${deco(id)}`, cls:"git" }, ...(repo.commits[id].parents.length > 1 ? [`Merge: ${repo.commits[id].parents.join(" ")}`] : []), `Author: ${repo.commits[id].auteur || `${m.gitConfig?.["user.name"] || m.util} <${m.gitConfig?.["user.email"] || m.util + "@example.com"}>`}`, "", `    ${repo.commits[id].message}`, ""]));
       }
       case "branch": {
         const noms = r.filter(x => !x.startsWith("-"));
@@ -946,23 +979,9 @@ class Terminal {
         return ok(`Basculement sur la branche '${nom}'`);
       }
       case "merge": {
-        const b = r.filter(x => !x.startsWith("-"))[0]; const cible = repo.branches[b] || repo.distant?.[b];
-        if (!cible) return ko(`merge: ${b} - pas une chose que l'on peut fusionner`);
-        const ici = repo.branches[repo.head];
-        if (ici === cible || this.ancetre(repo, cible, ici)) return ok("Déjà à jour.");
-        if (this.ancetre(repo, ici, cible) && !r.includes("--no-ff")) { repo.branches[repo.head] = cible; this.extraire(repo, cible); return ok(`Mise à jour ${ici}..${cible}`, "Avance rapide"); }
-        const base = this.baseCommune(repo, ici, cible); const A = repo.commits[ici].arbre, B = repo.commits[cible].arbre, O = base ? repo.commits[base].arbre : {};
-        const res = {}, conflits = [];
-        for (const f of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(O)])) {
-          if (A[f] === B[f]) { if (A[f] !== undefined) res[f] = A[f]; }
-          else if (A[f] === O[f]) { if (B[f] !== undefined) res[f] = B[f]; }
-          else if (B[f] === O[f]) { if (A[f] !== undefined) res[f] = A[f]; }
-          else { conflits.push(f); res[f] = `<<<<<<< HEAD\n${A[f] || ""}=======\n${B[f] || ""}>>>>>>> ${b}\n`; }
-        }
-        for (const [f, c] of Object.entries(res)) { mkdirP(m.fs, (repo.dir + "/" + f).replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, repo.dir + "/" + f, c, m.util); }
-        if (conflits.length) { repo.fusion = cible; Object.assign(repo.index, Object.fromEntries(Object.entries(res).filter(([f]) => !conflits.includes(f)))); return { sortie:[...conflits.map(f => ({ t:`CONFLIT (contenu) : Conflit de fusion dans ${f}`, err:1 })), { t:"La fusion automatique a échoué ; réglez les conflits et validez le résultat.", err:1 }], code:1 }; }
-        repo.index = { ...res }; const id = this.creerCommit(repo, `Merge branch '${b}'`, res, [ici, cible]);
-        return ok(`Merge made by the 'ort' strategy. (${id})`);
+        if (r.includes("--abort")) { if (!repo.fusion) return ko("fatal: Pas de fusion à abandonner (MERGE_HEAD manquant).", 128); repo.fusion = null; repo.conflits = null; this.extraire(repo, repo.branches[repo.head]); return ok(); }
+        if (repo.fusion) return ko("error: Vous n'avez pas terminé votre fusion (MERGE_HEAD existe).\nastuce: Veuillez valider vos modifications avant de fusionner.\nfatal: Sortie à cause d'une fusion non terminée.", 128);
+        const b = r.filter(x => !x.startsWith("-"))[0]; return this.fusionner(repo, b, r, null);
       }
       case "remote": {
         if (r[0] === "add") { repo.remotes[r[1]] = r[2]; if (!this.remotes[r[2]]) this.remotes[r[2]] = { commits:{}, branches:{}, head:"main" }; return ok(); }
@@ -971,24 +990,48 @@ class Terminal {
         return ok(Object.keys(repo.remotes));
       }
       case "push": {
-        const noms = r.filter(x => !x.startsWith("-")); const nomR = noms[0] || "origin", br = noms[1] || repo.head;
-        const url = repo.remotes[nomR]; if (!url) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git`, 128);
+        const noms = r.filter(x => !x.startsWith("-")); const amont = this.amont(repo);
+        const nomR = noms[0] || (amont ? amont.split("/")[0] : "origin"), br = noms[1] || repo.head;
+        const url = repo.remotes[nomR]; if (!url) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git\nfatal: Impossible de lire le dépôt distant.\n\nVeuillez vérifier que vous avez les droits d'accès\net que le dépôt existe.`, 128);
         const d = this.remotes[url] || (this.remotes[url] = { commits:{}, branches:{}, head:"main" });
-        const local = repo.branches[br]; if (!local) return ko(`error: la spécification de référence '${br}' ne correspond à aucune`);
+        if (d.refus) return ko(lignes(d.refus).replace(/\$URL/g, url), 128);
+        const local = repo.branches[br]; if (!local) return ko(`error: la spécification de référence '${br}' ne correspond à aucune\nerror: impossible de pousser des références vers '${url}'`);
         const distant = d.branches[br];
-        if (distant && distant !== local && !this.ancetre(repo, distant, local)) return ko(`! [rejected]        ${br} -> ${br} (fetch first)\nerror: impossible de pousser des références vers '${url}'\nastuce: Les mises à jour ont été rejetées car la branche distante contient du travail\nastuce: que vous n'avez pas en local. Faites d'abord git pull.`);
-        Object.assign(d.commits, cloner(repo.commits)); d.branches[br] = local;
+        const suivi = r.includes("-u") || r.includes("--set-upstream");
+        const finSuivi = () => { if (!suivi) return []; repo.amont = repo.amont || {}; repo.amont[br] = nomR + "/" + br; return [`la branche '${br}' est paramétrée pour suivre '${nomR}/${br}'.`]; };
+        if (distant === local) return ok("Tout est à jour", ...finSuivi());
+        if (distant && !this.ancetre(repo, distant, local)) {
+          const connu = !!repo.commits[distant];
+          return { sortie:[{ t:`To ${url}` }, ...[` ! [rejected]        ${br} -> ${br} (${connu ? "non-fast-forward" : "fetch first"})`, `error: impossible de pousser des références vers '${url}'`,
+            ...(connu ? ["astuce: Les mises à jour ont été rejetées car la pointe de la branche actuelle est derrière", "astuce: sa contrepartie distante. Si vous souhaitez intégrer les changements distants,", "astuce: utilisez 'git pull' avant de pousser à nouveau."]
+                      : ["astuce: Les mises à jour ont été rejetées car la branche distante contient du travail que", "astuce: vous n'avez pas en local. Ceci est généralement causé par un autre dépôt poussé", "astuce: vers la même référence. Si vous souhaitez intégrer les changements distants,", "astuce: utilisez 'git pull' avant de pousser à nouveau."])].map(t => ({ t, err:1 }))], code:1 };
+        }
+        for (const id of this.ancetres(repo, local)) if (!d.commits[id]) d.commits[id] = cloner(repo.commits[id]);
+        d.branches[br] = local;
         repo.distant = repo.distant || {}; repo.distant[nomR + "/" + br] = local;
         if (d.hook) this.effet(d.hook);
-        return ok(`To ${url}`, `   ${(distant || "0000000")}..${local}  ${br} -> ${br}`);
+        return ok(`To ${url}`, distant ? `   ${distant}..${local}  ${br} -> ${br}` : ` * [new branch]      ${br} -> ${br}`, ...finSuivi());
       }
       case "fetch": case "pull": {
-        const nomR = r.filter(x => !x.startsWith("-"))[0] || "origin", url = repo.remotes[nomR]; const d = url && this.remotes[url];
-        if (!d) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git`, 128);
+        const noms = r.filter(x => !x.startsWith("-")); const amont = this.amont(repo);
+        const nomR = noms[0] || (amont ? amont.split("/")[0] : "origin"), url = repo.remotes[nomR]; const d = url && this.remotes[url];
+        if (!d) return ko(`fatal: '${nomR}' ne semble pas être un dépôt git\nfatal: Impossible de lire le dépôt distant.`, 128);
+        if (sous === "pull" && repo.fusion) return ko("error: Vous n'avez pas terminé votre fusion (MERGE_HEAD existe).\nastuce: Veuillez valider vos modifications avant de fusionner.\nfatal: Sortie à cause d'une fusion non terminée.", 128);
         for (const [id, c] of Object.entries(d.commits)) if (!repo.commits[id]) { repo.commits[id] = cloner(c); repo.ordre.push(id); }
-        repo.distant = repo.distant || {}; for (const [b, c] of Object.entries(d.branches)) repo.distant[nomR + "/" + b] = c;
-        if (sous === "fetch") return ok(`Depuis ${url}`);
-        return this.git(["merge", nomR + "/" + repo.head]);
+        repo.distant = repo.distant || {};
+        const recu = [];
+        for (const [b, c] of Object.entries(d.branches)) { const avant = repo.distant[nomR + "/" + b]; if (avant !== c) recu.push(avant ? `   ${avant}..${c}  ${b.padEnd(10)} -> ${nomR}/${b}` : ` * [nouvelle branche] ${b.padEnd(10)} -> ${nomR}/${b}`); repo.distant[nomR + "/" + b] = c; }
+        const entete = recu.length ? [`Depuis ${url.replace(/^git@/, "").replace(/\.git$/, "")}`, ...recu] : [];
+        if (sous === "fetch") return ok(entete);
+        const br = noms[1] || repo.head, cible = repo.distant[nomR + "/" + br];
+        if (!cible) return ko(`fatal: impossible de trouver la référence distante ${br}`, 128);
+        const ici = repo.branches[repo.head];
+        if (ici && !this.ancetre(repo, ici, cible) && !this.ancetre(repo, cible, ici) && !m.gitConfig["pull.rebase"] && !m.gitConfig["pull.ff"] && !r.includes("--no-rebase") && !r.includes("--rebase")) {
+          return { sortie:[...entete.map(t => ({ t })), ...["astuce: Vous avez des branches divergentes et vous devez spécifier comment les réconcilier.", "astuce: Vous pouvez le faire en lançant une des commandes suivantes avant votre prochain tirage :", "astuce:", "astuce:   git config pull.rebase false  # fusion", "astuce:   git config pull.rebase true   # rebasage", "astuce:   git config pull.ff only       # avance rapide uniquement", "astuce:", "astuce: Vous pouvez remplacer \"git config\" par \"git config --global\" pour régler une préférence", "astuce: par défaut pour tous les dépôts.", "fatal: Besoin de spécifier comment réconcilier des branches divergentes."].map(t => ({ t, err:1 }))], code:128 };
+        }
+        const res = this.fusionner(repo, nomR + "/" + br, r, `Merge branch '${br}' of ${url.replace(/^git@/, "").replace(/\.git$/, "")}`);
+        res.sortie = [...entete.map(t => ({ t })), ...res.sortie];
+        return res;
       }
       case "diff": {
         if (r.includes("--cached") || r.includes("--staged")) { const hd = arbreHead(), idx = repo.index; const f = Object.keys({ ...hd, ...idx }).filter(x => hd[x] !== idx[x]).sort(); return ok(f.flatMap(x => [{ t:`diff --git a/${x} b/${x}`, cls:"git" }, ...(x in hd ? [] : [{ t:"nouveau fichier", cls:"git" }]), ...diffLignes(hd[x] || "", idx[x] || "")])); }
@@ -1011,6 +1054,55 @@ class Terminal {
       default: return ko(`git : '${sous}' n'est pas une commande git. Voir 'git --help'.`);
     }
   }
+  amont(repo){ return repo.amont?.[repo.head] || (repo.distant?.["origin/" + repo.head] ? "origin/" + repo.head : null); }
+  /* fusionne la référence b (branche ou origin/main) dans la branche courante ; message : celui de git pull (sinon celui de git merge) */
+  fusionner(repo, b, r, message){
+    const m = this.m;
+    const ok = (...l) => ({ sortie:l.flat().map(t => typeof t === "string" ? { t } : t), code:0 });
+    const cible = repo.branches[b] || repo.distant?.[b] || (repo.commits[b] ? b : null);
+    if (!cible) return { sortie:[{ t:`merge: ${b} - pas une chose que l'on peut fusionner`, err:1 }], code:1 };
+    const ici = repo.branches[repo.head];
+    if (ici === cible || this.ancetre(repo, cible, ici)) return ok("Déjà à jour.");
+    const stat = (a, c) => { const A = repo.commits[a].arbre, C = repo.commits[c].arbre; const fs = Object.keys({ ...A, ...C }).filter(f => A[f] !== C[f]).sort(); return fs.map(f => ({ t:` ${f} | modifié` })); };
+    if (!ici || (this.ancetre(repo, ici, cible) && !r.includes("--no-ff"))) { repo.branches[repo.head] = cible; this.extraire(repo, cible); return ok(`Mise à jour ${ici || "0000000"}..${cible}`, "Avance rapide", ...(ici ? stat(ici, cible) : [])); }
+    const base = this.baseCommune(repo, ici, cible); const A = repo.commits[ici].arbre, B = repo.commits[cible].arbre, O = base ? repo.commits[base].arbre : {};
+    const res = {}, conflits = [], fusionnes = [];
+    for (const f of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(O)])) {
+      if (A[f] === B[f]) { if (A[f] !== undefined) res[f] = A[f]; }
+      else if (A[f] === O[f]) { if (B[f] !== undefined) res[f] = B[f]; }
+      else if (B[f] === O[f]) { if (A[f] !== undefined) res[f] = A[f]; }
+      else { const x = fusion3(O[f] || "", A[f] || "", B[f] || "", b); res[f] = x.texte; fusionnes.push(f); if (x.conflit) conflits.push(f); }
+    }
+    for (const [f, c] of Object.entries(res)) { mkdirP(m.fs, (repo.dir + "/" + f).replace(/\/[^/]+$/, ""), m.util); ecrireFichier(m.fs, repo.dir + "/" + f, c, m.util); }
+    for (const f of Object.keys(repo.index)) if (!(f in res)) { const [p, nom] = parentEtNom(m.fs, repo.dir + "/" + f); if (p) delete p.enfants[nom]; }
+    const msg = message || (repo.branches[b] ? `Merge branch '${b}'` : `Merge remote-tracking branch '${b}'`);
+    repo.fusionMessage = msg; repo.fusionFichiers = conflits;
+    const auto = fusionnes.map(f => ({ t:`Fusion automatique de ${f}` }));
+    if (conflits.length) {
+      repo.fusion = cible; repo.conflits = conflits.slice();
+      repo.index = Object.fromEntries(Object.entries(res).filter(([f]) => !conflits.includes(f)));
+      for (const f of conflits) if (A[f] !== undefined) repo.index[f] = A[f];
+      return { sortie:[...auto, ...conflits.map(f => ({ t:`CONFLIT (contenu) : Conflit de fusion dans ${f}`, err:1 })), { t:"La fusion automatique a échoué ; réglez les conflits et validez le résultat.", err:1 }], code:1 };
+    }
+    repo.index = { ...res };
+    const fin = texte => { const id = this.creerCommit(repo, texte, res, [ici, cible]); return [{ t:"Merge made by the 'ort' strategy." }, ...stat(ici, id)]; };
+    if (r.includes("--no-edit") || r.includes("-m")) return { sortie:[...auto, ...fin(r.includes("-m") ? r[r.indexOf("-m") + 1] : msg)], code:0 };
+    // comme le vrai git : l'éditeur s'ouvre avec le message de fusion ; le garder et quitter (nano : Ctrl-X ; Vim : Esc :q!)
+    repo.fusion = cible;
+    const attente = this.editeurGit(repo, "MERGE_MSG", `${msg}\n# Veuillez saisir un message de validation pour expliquer en quoi cette fusion est\n# nécessaire, surtout si elle fusionne une branche amont mise à jour dans une branche de sujet.\n#\n# Les lignes commençant par '#' seront ignorées, et un message vide\n# abandonne la validation.\n`, texte => { repo.fusion = null; if (!texte) { this.extraire(repo, ici); return [{ t:"Pas de message de fusion -- pas de fusion.", err:1 }]; } return fin(texte); });
+    attente.sortie.unshift(...auto); return attente;
+  }
+  /* git ouvre l'éditeur ($EDITOR, nano par défaut ; vim si EDITOR=vim) sur .git/NOM ; à la fermeture, suite(message sans les lignes #) */
+  editeurGit(repo, nom, contenu, suite){
+    const m = this.m, abs = repo.dir + "/.git/" + nom;
+    ecrireFichier(m.fs, abs, contenu, m.util);
+    const prog = /vi/.test(m.env.GIT_EDITOR || m.env.EDITOR || "") ? "vim" : "nano";
+    const relatif = abs.startsWith(m.cwd + "/") ? abs.slice(m.cwd.length + 1) : abs;
+    this.ed = new EditeurTerminal(this, prog, relatif, m.util === "root");
+    this.ed.silencieux = true;
+    this.ed.apres = () => { const txt = (noeudDe(m.fs, abs)?.contenu || "").split("\n").filter(l => !l.startsWith("#")).join("\n").trim(); return suite(txt); };
+    return { sortie:[{ t:`astuce: En attente de la fermeture du fichier par votre éditeur…`, cls:"muted" }], code:0 };
+  }
   extraire(repo, id){
     // retire les fichiers suivis (index) ; les fichiers non suivis ou ignorés restent, comme avec git
     for (const f of Object.keys(repo.index || {})) { const [p, nom] = parentEtNom(this.m.fs, repo.dir + "/" + f); if (p) delete p.enfants[nom]; }
@@ -1022,6 +1114,37 @@ class Terminal {
   ancetre(repo, a, b){ return this.ancetres(repo, b).has(a); }
   baseCommune(repo, a, b){ const A = this.ancetres(repo, a); return [...this.ancetres(repo, b)].filter(x => A.has(x)).sort((x, y) => repo.commits[y].n - repo.commits[x].n)[0]; }
   compter(repo, a, b){ const B = this.ancetres(repo, b); return [...this.ancetres(repo, a)].filter(x => !B.has(x)).length; }
+}
+function lignesDe(t){ return t === "" ? [] : t.replace(/\n$/, "").split("\n"); }
+function blocsDiff(O, X){   // les blocs modifiés de X par rapport à O : { d, f (exclu, dans O), l: lignes de X }
+  const n = O.length, k = X.length, L = Array.from({ length:n + 1 }, () => new Array(k + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) L[i][j] = O[i] === X[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const blocs = []; let i = 0, j = 0, cur = null;
+  const fermer = () => { if (cur) { blocs.push(cur); cur = null; } };
+  while (i < n || j < k) {
+    if (i < n && j < k && O[i] === X[j]) { fermer(); i++; j++; }
+    else if (j < k && (i >= n || L[i][j + 1] >= L[i + 1][j])) { cur = cur || { d:i, f:i, l:[] }; cur.l.push(X[j]); j++; }
+    else { cur = cur || { d:i, f:i, l:[] }; i++; cur.f = i; }
+  }
+  fermer(); return blocs;
+}
+function fusion3(o, a, b, nomB){
+  const O = lignesDe(o), A = lignesDe(a), B = lignesDe(b);
+  const ba = blocsDiff(O, A).map(x => ({ ...x, cote:"a" })), bb = blocsDiff(O, B).map(x => ({ ...x, cote:"b" }));
+  const tous = [...ba, ...bb].sort((x, y) => x.d - y.d || x.f - y.f);
+  const groupes = [];
+  for (const x of tous) { const g = groupes[groupes.length - 1]; if (g && x.d <= g.f && (x.d < g.f || x.d === x.f || g.d === g.f || x.d === g.d)) { g.membres.push(x); g.f = Math.max(g.f, x.f); } else groupes.push({ d:x.d, f:x.f, membres:[x] }); }
+  const appliquer = (g, cote) => { const out = []; let p = g.d; for (const x of g.membres.filter(m => m.cote === cote)) { out.push(...O.slice(p, x.d), ...x.l); p = x.f; } out.push(...O.slice(p, g.f)); return out; };
+  const res = []; let p = 0, conflit = false;
+  for (const g of groupes) {
+    res.push(...O.slice(p, g.d));
+    const va = appliquer(g, "a"), vb = appliquer(g, "b"), ca = g.membres.some(m => m.cote === "a"), cb = g.membres.some(m => m.cote === "b");
+    if (!ca) res.push(...vb); else if (!cb || va.join("\n") === vb.join("\n")) res.push(...va);
+    else { conflit = true; res.push("<<<<<<< HEAD", ...va, "=======", ...vb, ">>>>>>> " + nomB); }
+    p = g.f;
+  }
+  res.push(...O.slice(p));
+  return { texte: res.length ? res.join("\n") + "\n" : "", conflit };
 }
 function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
 const CMDS = new Set("pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
@@ -1080,11 +1203,17 @@ function objectifAtteint(t, o){
     if (o.git === "indexe") return o.fichier in repo.index;
     if (o.git === "propre") { const dirN = noeudDe(m.fs, repo.dir); const tr0 = gitFichiersTravail(m.fs, dirN); const hd = repo.branches[repo.head] ? repo.commits[repo.branches[repo.head]].arbre : {}; const ign = gitIgnore(tr0); const tr = Object.fromEntries(Object.entries(tr0).filter(([f]) => f in repo.index || f in hd || !ign(f))); return JSON.stringify(Object.entries(tr).sort()) === JSON.stringify(Object.entries(hd).sort()) && JSON.stringify(Object.entries(repo.index).sort()) === JSON.stringify(Object.entries(hd).sort()); }
     if (o.git === "pousse") { const url = repo.remotes.origin; const d = url && t.remotes[url]; const b = o.branche || repo.head; return !!d && d.branches[b] === repo.branches[b]; }
+    if (o.git === "distant") { const url = repo.remotes[o.remote || "origin"]; const d = url && t.remotes[url]; const b = o.branche || repo.head; const c = d?.branches[b]; if (!c) return false; if (!o.motif) return c === repo.branches[b]; const vus = new Set(), pile = [c]; while (pile.length) { const x = pile.pop(); if (!x || vus.has(x)) continue; vus.add(x); pile.push(...(d.commits[x]?.parents || [])); } return [...vus].some(x => new RegExp(o.motif, "i").test(d.commits[x]?.message || "")); }
+    if (o.git === "aJour") { const a = repo.amont?.[repo.head] || "origin/" + repo.head; return !!repo.branches[repo.head] && repo.distant?.[a] === repo.branches[repo.head]; }
+    if (o.git === "contient") { const c = repo.branches[o.branche || repo.head]; return !!c && this_ancetre(repo, o.commit, c); }
+    if (o.git === "sansConflit") { const tr = gitFichiersTravail(m.fs, noeudDe(m.fs, repo.dir)); return !repo.fusion && !Object.values(tr).some(c => /^(<<<<<<<|=======|>>>>>>>)( |$)/m.test(c)); }
+    if (o.git === "fusionEnCours") return !!repo.fusion === (o.valeur !== false);
     if (o.git === "message") return Object.values(repo.commits).some(c => new RegExp(o.motif, "i").test(c.message));
   }
   return false;
 }
 
+function this_ancetre(repo, a, b){ const vus = new Set(), pile = [b]; while (pile.length) { const c = pile.pop(); if (!c || vus.has(c)) continue; if (c === a) return true; vus.add(c); pile.push(...(repo.commits[c]?.parents || [])); } return false; }
 /* ---- graphe git (SVG) ---- */
 function grapheGit(repo){
   if (!repo) return `<div class="git-vide">Pas encore de dépôt git ici (<code>git init</code>).</div>`;
@@ -1242,7 +1371,7 @@ function terminalUI(spec, opts = {}){
     const s = e.target.closest("[data-sym]");
     if (s && t.ed) { toucheEd(s.dataset.sym); return; }
     if (s) { const v = s.dataset.sym; if (v === "Tab") completer(); else if (v === "↑") { const H = t.historique; posH = posH === null ? H.length - 1 : Math.max(0, posH - 1); input.value = H[posH] ?? ""; } else input.value += v; input.focus(); return; }
-    const g = e.target.closest("[data-sug]"); if (g && !verrou) { lancer(g.dataset.sug); return; }
+    const g = e.target.closest("[data-sug]"); if (g && !verrou && !t.ed) { lancer(g.dataset.sug); return; }
     if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
     if (e.target.closest(".term-ecran") && !window.getSelection()?.toString()) input.focus({ preventScroll:true });
   });
