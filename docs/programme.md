@@ -99,7 +99,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : chemins, navigation, decouvrir-serveur
 - Leçons : 1. L'immeuble Linux 2. Locataires et concierge : utilisateurs, groupes, root 3. sudo et su 4. Lire les serrures : rwx 5. Changer les serrures : chmod et chown
 - Boss : « Permissions » (403)
-- État : à écrire
+- État : écrite
 
 ## u07 — Réseau Unix et TCP
 - Objectif : adresses IP, ports, outils réseau (ip, ping, ss, nc), établir une connexion TCP et parler HTTP à la main.

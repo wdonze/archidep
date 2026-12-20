@@ -256,12 +256,46 @@ function widgetHTML(c){
    Terminal simulé : un petit Linux en mémoire (fichiers, droits, variables, tubes, git, ssh, services)
    ===================================================================== */
 const MODE_DOSSIER = 0o755, MODE_FICHIER = 0o644;
-function creerNoeud(type, opts = {}){ return { type, contenu: opts.contenu ?? "", mode: opts.mode ?? (type === "d" ? MODE_DOSSIER : MODE_FICHIER), proprio: opts.proprio || "eleve", groupe: opts.groupe || opts.proprio || "eleve", enfants: type === "d" ? {} : null, cible: opts.cible, date: opts.date || "déc. 18 10:42" }; }
+let UMASK = 0o022;   // masque de la machine courante (Terminal.executer le règle) : nouveaux fichiers 666 & ~umask, dossiers 777 & ~umask
+function creerNoeud(type, opts = {}){ return { type, contenu: opts.contenu ?? "", mode: opts.mode ?? (type === "d" ? 0o777 & ~UMASK : 0o666 & ~UMASK), proprio: opts.proprio || "eleve", groupe: opts.groupe || opts.proprio || "eleve", enfants: type === "d" ? {} : null, cible: opts.cible, date: opts.date || "déc. 18 10:42" }; }
 /* "fichiers": { "chemin/fichier.txt": "contenu" | ["ligne", …] | { "contenu", "mode":"755", "proprio" }, "chemin/dossier/": {} } */
+/* ---- comptes : /etc/passwd et /etc/group font foi (créés s'ils manquent), /etc/shadow (root:shadow 640) ---- */
+const SYS_COMPTES = [["daemon", 1, "/usr/sbin", "/usr/sbin/nologin"], ["bin", 2, "/bin", "/usr/sbin/nologin"], ["www-data", 33, "/var/www", "/usr/sbin/nologin"], ["nobody", 65534, "/nonexistent", "/usr/sbin/nologin"], ["syslog", 102, "/nonexistent", "/usr/sbin/nologin"], ["sshd", 105, "/run/sshd", "/usr/sbin/nologin"]];
+const SYS_GROUPES = [["root", 0], ["daemon", 1], ["bin", 2], ["adm", 4], ["cdrom", 24], ["sudo", 27], ["dip", 30], ["www-data", 33], ["shadow", 42], ["users", 100], ["syslog", 102], ["lxd", 105], ["nogroup", 65534]];
+function comptesParDefaut(m, autres, s){
+  const fs = m.fs, ex = p => noeudDe(fs, p);
+  if (!ex("/etc/passwd")) {
+    const l = ["root:x:0:0:root:/root:/bin/bash", ...SYS_COMPTES.map(([n, id, h, sh]) => `${n}:x:${id}:${id === 65534 ? 65534 : id}::${h}:${sh}`)];
+    let uid = 1000;
+    if (m.util !== "root") l.push(`${m.util}:x:${uid}:${uid}:${m.util}:/home/${m.util}:/bin/bash`);
+    for (const u of autres) { if (u.systeme) l.push(`${u.nom}:x:${u.uid || 998}:${u.uid || 998}::/home/${u.nom}:${u.shell || "/usr/sbin/nologin"}`); else { uid++; l.push(`${u.nom}:x:${uid}:${uid}:${u.nom}:/home/${u.nom}:${u.shell || "/bin/bash"}`); } }
+    ecrireFichier(fs, "/etc/passwd", l.join("\n") + "\n", "root");
+  }
+  if (!ex("/etc/group")) {
+    const pw = lirePasswd(m), membres = {};
+    const ajoute = (g, u) => { (membres[g] = membres[g] || []); if (u && !membres[g].includes(u)) membres[g].push(u); };
+    SYS_GROUPES.forEach(([g]) => ajoute(g));
+    const persos = pw.filter(c => c.uid >= 1000 && c.uid < 65534 || (c.uid >= 100 && c.uid < 1000 && !SYS_GROUPES.some(([g]) => g === c.nom) && !SYS_COMPTES.some(([n]) => n === c.nom)));
+    persos.forEach(c => ajoute(c.nom));
+    for (const g of m.groupes) if (g !== m.util) ajoute(g, m.util);
+    for (const u of autres) for (const g of u.groupes || []) if (g !== u.nom) ajoute(g, u.nom);
+    for (const g of s.groupesSupp || []) ajoute(g);
+    const gid = Object.fromEntries([...SYS_GROUPES, ...persos.map(c => [c.nom, c.gid])]); let n = 1100;
+    const l = Object.entries(membres).map(([g, us]) => `${g}:x:${gid[g] ?? n++}:${us.join(",")}`);
+    ecrireFichier(fs, "/etc/group", l.join("\n") + "\n", "root");
+  }
+  if (!ex("/etc/shadow")) { ecrireFichier(fs, "/etc/shadow", lirePasswd(m).map(c => `${c.nom}:${c.uid >= 1000 && c.shell.endsWith("sh") ? "$y$j9T$…(empreinte)" : "*"}:20440:0:99999:7:::`).join("\n") + "\n", "root"); const sh = ex("/etc/shadow"); sh.mode = 0o640; sh.groupe = "shadow"; }
+  for (const f of ["/etc/passwd", "/etc/group"]) { const n = ex(f); if (n && n.proprio === "root") n.mode = n.mode & 0o777 || 0o644; }
+}
+function lirePasswd(m){ return (noeudDe(m.fs, "/etc/passwd")?.contenu || "").split("\n").filter(Boolean).map(l => { const [nom, , uid, gid, gecos, home, shell] = l.split(":"); return { nom, uid:+uid, gid:+gid, gecos, home, shell }; }); }
+function lireGroupes(m){ return (noeudDe(m.fs, "/etc/group")?.contenu || "").split("\n").filter(Boolean).map(l => { const [nom, , gid, us] = l.split(":"); return { nom, gid:+gid, membres:(us || "").split(",").filter(Boolean) }; }); }
+function groupesDuCompte(m, u){ if (u === "root") return ["root"]; const c = lirePasswd(m).find(x => x.nom === u); if (!c) return null; const gs = lireGroupes(m); const prim = gs.find(g => g.gid === c.gid)?.nom || u; return [prim, ...gs.filter(g => g.membres.includes(u) && g.nom !== prim).map(g => g.nom)]; }
+function ecrireLignes(m, f, lignes){ const n = noeudDe(m.fs, f); n.contenu = lignes.join("\n") + "\n"; }
+
 function construireFS(spec, utilisateur, home){
   const racine = creerNoeud("d", { proprio:"root" });
   const fs = { racine };
-  const base = ["/bin", "/etc", "/home", "/tmp", "/var", "/var/log", "/usr", "/usr/bin", "/root"];
+  const base = ["/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/media", "/mnt", "/opt", "/root", "/sbin", "/srv", "/tmp", "/usr", "/usr/bin", "/var", "/var/log"];
   base.forEach(p => mkdirP(fs, p, "root"));
   noeudDe(fs, "/tmp").mode = 0o777; noeudDe(fs, "/root").mode = 0o700;
   mkdirP(fs, home, utilisateur);
@@ -423,14 +457,17 @@ class Terminal {
   nouvelleMachine(nom, util, s){
     const home = util === "root" ? "/root" : "/home/" + util;
     const fs = construireFS(s.fichiers, util, home);
-    for (const u of s.autresUtilisateurs || []) mkdirP(fs, "/home/" + u, u);
+    const autres = (s.autresUtilisateurs || []).map(u => typeof u === "string" ? { nom:u } : u);
+    for (const u of autres) if (!u.systeme) { const d = mkdirP(fs, "/home/" + u.nom, u.nom); d.mode = 0o750; }
+    if (util !== "root" && !(s.fichiers || {})["/home/" + util + "/"]?.mode) { const h = noeudDe(fs, home); if (h && s.homeMode !== "755") h.mode = 0o750; }
     const m = { nom, util, home, fs, cwd: s.cwd ? (s.cwd.startsWith("/") ? s.cwd : home + "/" + s.cwd) : home,
       env: { HOME: home, USER: util, SHELL: "/bin/bash", PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "fr_CH.UTF-8", ...(s.env || {}) },
       groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
       processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip };
     if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
     const hn = noeudDe(fs, "/etc/hostname"); if (hn && hn.contenu === "machine\n") hn.contenu = nom + "\n";
-    m.swap = !!s.swap; m.sudoSansMotDePasse = s.sudoSansMotDePasse;
+    m.swap = !!s.swap; m.sudoSansMotDePasse = s.sudoSansMotDePasse; m.umask = s.umask ? parseInt(s.umask, 8) : 0o022;
+    comptesParDefaut(m, autres, s);
     if (s.git) this.initGitDepuisSpec(m, s.git);
     return m;
   }
@@ -484,7 +521,7 @@ class Terminal {
     if (util === "root") return droit !== "x" || n.type === "d" || (n.mode & 0o111);
     const bit = { r:4, w:2, x:1 }[droit];
     if (n.proprio === util) return !!((n.mode >> 6) & bit);
-    if (this.m.groupes.includes(n.groupe)) return !!((n.mode >> 3) & bit);
+    if ((util === this.m.util ? this.m.groupes : groupesDuCompte(this.m, util) || []).includes(n.groupe)) return !!((n.mode >> 3) & bit);
     return !!(n.mode & bit);
   }
   invite(){ const m = this.m; const cwd = m.cwd === m.home ? "~" : m.cwd.startsWith(m.home + "/") ? "~" + m.cwd.slice(m.home.length) : m.cwd; return { util:m.util, hote:m.nom, cwd, signe: m.util === "root" ? "#" : "$" }; }
@@ -492,7 +529,7 @@ class Terminal {
 
   /* ---- exécution d'une ligne ---- */
   executer(ligne){
-    ligne = ligne.trim();
+    ligne = ligne.trim(); UMASK = this.m?.umask ?? 0o022;
     if (this.ed && !this.ed.ferme) {   // éditeur ouvert : la ligne est une touche (solutions, tests)
       if (!ligne) return [];
       this.commandes.push(ligne); this.ed.touche(ligne);
@@ -637,7 +674,7 @@ class Terminal {
         m.processus = m.processus.filter(x => x.user === "root" && x.pid < 1000);
         for (const sv of Object.values(m.services)) sv.actif = !!sv.enable;
         const vers = this.pile.length ? this.pile[this.pile.length - 1].vers : null;
-        while (this.pile.length && this.m === m) { const p = this.pile.pop(); if (p.sudoShell) { p.m.util = p.util; p.m.groupes = p.groupes; continue; } this.m = p.m; }
+        while (this.pile.length && this.m === m) { const p = this.pile.pop(); if (p.sudoShell) { this.restaurer(p); continue; } this.m = p.m; }
         return vers && this.m !== m ? { sortie:[{ t:`Connection to ${vers} closed by remote host.` }, { t:`Connection to ${vers} closed.` }], code:0 } : ok("Le système redémarre…");
       }
       case "fallocate": {
@@ -657,8 +694,13 @@ class Terminal {
         if (n.mode & 0o077) { m.swap = true; return ok(`swapon: ${pos[0]}: permissions non sûres ${(n.mode & 0o777).toString(8).padStart(4, "0")}, 0600 conseillé.`); }
         m.swap = true; return ok();
       }
-      case "id": { const GID = { root:0, adm:4, cdrom:24, sudo:27, dip:30, users:100, lxd:105, "www-data":33, docker:999 }; const u = m.util === "root" ? 0 : 1000; const g = x => `${x === m.util ? u : GID[x] ?? 1001}(${x})`; return ok(`uid=${u}(${m.util}) gid=${u}(${m.util}) groupes=${m.groupes.map(g).join(",")}`); }
-      case "groups": return ok(m.groupes.join(" "));
+      case "id": {
+        const qui = pos[0] || m.util; const gs = pos[0] ? groupesDuCompte(m, qui) : m.groupes; if (!gs) return ko(`id: '${qui}' : utilisateur inexistant`);
+        const pw = lirePasswd(m), gr = lireGroupes(m); const c = pw.find(x => x.nom === qui); const uid = qui === "root" ? 0 : c?.uid ?? 1000;
+        const gid = x => gr.find(g => g.nom === x)?.gid ?? (x === qui ? uid : 1001);
+        return ok(`uid=${uid}(${qui}) gid=${gid(gs[0])}(${gs[0]}) groupes=${gs.map(x => `${gid(x)}(${x})`).join(",")}`);
+      }
+      case "groups": { if (!pos[0]) return ok(m.groupes.join(" ")); const gs = groupesDuCompte(m, pos[0]); return gs ? ok(`${pos[0]} : ${gs.join(" ")}`) : ko(`groups: '${pos[0]}' : utilisateur inexistant`); }
       case "date": return ok("ven. 18 déc. 2026 10:42:00 CET");
       case "uptime": return ok(" 10:42:00 up 12 days,  3:14,  1 user,  load average: 0.08, 0.03, 0.01");
       case "clear": return { sortie:[{ t:"", clear:1 }], code:0 };
@@ -790,8 +832,11 @@ class Terminal {
         if (!a.length) return ko("usage: sudo commande");
         if (!m.sudo || !m.groupes.includes("sudo")) return ko(`${m.util} n'est pas dans le fichier sudoers. Cet incident sera signalé.`);
         if (a[0] === "-l") return ok(`User ${m.util} may run the following commands on ${m.nom}:`, "    (ALL : ALL) ALL", ...(m.sudoSansMotDePasse !== false ? ["    (ALL) NOPASSWD: ALL"] : []));
-        const avant = m.util, gr = m.groupes; m.util = "root"; m.groupes = ["root"];
-        let r; try { r = a[0] === "su" || (a[0] === "-i") ? (() => { this.pile.push({ m, util:avant, groupes:gr, sudoShell:true }); return { sortie:[], code:0, garder:true }; })() : this.commande(a, entree, fond); } finally { if (!r?.garder) { m.util = avant; m.groupes = gr; } }
+        if (a[0] === "-i") return this.devenir("root", true);
+        if (a[0] === "su") return this.su(a.slice(1), true);
+        let cible = "root", reste = a; if (a[0] === "-u") { cible = a[1]; reste = a.slice(2); if (!groupesDuCompte(m, cible)) return ko(`sudo: utilisateur inconnu : ${cible}`); }
+        const avant = m.util, gr = m.groupes; m.util = cible; m.groupes = cible === "root" ? ["root"] : groupesDuCompte(m, cible);
+        let r; try { r = this.commande(reste, entree, fond); } finally { m.util = avant; m.groupes = gr; }
         return r;
       }
       case "export": { for (const x of a) { const [n, ...v] = x.split("="); if (v.length) m.env[n] = v.join("="); else m.env[n] = m.env[n] ?? ""; } return ok(); }
@@ -806,9 +851,12 @@ class Terminal {
         return ok();
       }
       case "code": return ko(`code : pas d'éditeur graphique dans ce terminal. Utilise nano : nano ${pos[0] || "fichier"}`);
+      case "su": return this.su(a, m.util === "root");
+      case "useradd": case "adduser": case "usermod": case "passwd": case "groupadd": case "userdel": case "deluser": return this.comptes(cmd, a);
+      case "visudo": return m.util === "root" ? ok("(visudo ouvrirait /etc/sudoers dans un éditeur et vérifierait la syntaxe avant d'enregistrer)") : ko("visudo: /etc/sudoers: Permission non accordée");
       case "exit": case "logout": {
         const p = this.pile.pop(); if (!p) return ok("(tu es déjà sur ta machine : rien à quitter)");
-        if (p.sudoShell) { p.m.util = p.util; p.m.groupes = p.groupes; return ok("exit"); }
+        if (p.sudoShell) { this.restaurer(p); return ok("logout"); }
         this.m = p.m; return ok("logout", `Connection to ${p.vers} closed.`);
       }
       case "ssh": return this.ssh(a);
@@ -871,6 +919,91 @@ class Terminal {
     if (e.service) for (const [n, v] of Object.entries(e.service)) m.services[n] = { ...(m.services[n] || {}), ...v };
     if (e.processus) m.processus.push(...cloner(e.processus));
     if (e.env) Object.assign(m.env, e.env);
+  }
+  /* changer d'utilisateur sur la machine courante (su, sudo -i) ; exit revient */
+  devenir(u, login){
+    const m = this.m, c = lirePasswd(m).find(x => x.nom === u);
+    this.pile.push({ m, util:m.util, groupes:m.groupes, home:m.home, cwd:m.cwd, env:{ HOME:m.env.HOME, USER:m.env.USER, PWD:m.env.PWD }, sudoShell:true });
+    m.util = u; m.groupes = groupesDuCompte(m, u) || [u];
+    const home = u === "root" ? "/root" : c?.home || "/home/" + u; const h = noeudDe(m.fs, home);
+    m.home = h ? home : "/"; m.env.HOME = m.home; m.env.USER = u;
+    const out = [];
+    if (!h) out.push({ t:"No directory, logging in with HOME=/" });
+    if (login || !h) { m.cwd = m.home; m.env.PWD = m.cwd; }
+    return { sortie:out, code:0 };
+  }
+  restaurer(p){ const m = p.m; m.util = p.util; m.groupes = p.groupes; if (p.home) { m.home = p.home; m.cwd = p.cwd; Object.assign(m.env, p.env); } }
+  su(a, autorise){
+    const m = this.m; let shell = null; const r = [];
+    for (let i = 0; i < a.length; i++) { if (a[i] === "-s" || a[i] === "--shell") { shell = a[++i]; continue; } r.push(a[i]); }
+    const login = r.includes("-l") || r.includes("-") || r.includes("--login");
+    const u = r.filter(x => !x.startsWith("-"))[0] || "root";
+    const c = u === "root" ? { shell:"/bin/bash" } : lirePasswd(m).find(x => x.nom === u);
+    if (!c) return { sortie:[{ t:`su: l'utilisateur ${u} n'existe pas ou le compte utilisateur n'est pas un compte local`, err:1 }], code:1 };
+    if (!autorise) return { sortie:[{ t:"Mot de passe : " }, { t:"su: Échec de l'authentification", err:1 }], code:1 };
+    const sh = shell || c.shell;
+    if (/nologin|false/.test(sh)) { const h = noeudDe(m.fs, c.home || "/home/" + u); return { sortie:[...(h ? [] : [{ t:"No directory, logging in with HOME=/" }]), { t:"This account is currently not available.", err:1 }], code:1 }; }
+    return this.devenir(u, login);
+  }
+  /* useradd, usermod, passwd, groupadd, userdel, deluser : root seulement */
+  comptes(cmd, a){
+    const m = this.m; const ok = (...l) => ({ sortie:l.flat().map(t => ({ t })), code:0 }); const ko = (t, c = 1) => ({ sortie:String(t).split("\n").map(t => ({ t, err:1 })), code:c });
+    const pw = lirePasswd(m), gr = lireGroupes(m), ligneP = c => `${c.nom}:x:${c.uid}:${c.gid}:${c.gecos || ""}:${c.home}:${c.shell}`, ligneG = g => `${g.nom}:x:${g.gid}:${g.membres.join(",")}`;
+    const opt = (...noms) => { for (const n of noms) { const i = a.indexOf(n); if (i >= 0) return a[i + 1]; } return undefined; };
+    const nonOpt = () => { const r = []; for (let i = 0; i < a.length; i++) { if (/^-(a?G|[sgdlpcu])$|^--(shell|groups|gid|home|login|comment|uid)$/.test(a[i])) { i++; continue; } if (!a[i].startsWith("-")) r.push(a[i]); } return r; };
+    const nonRoot = () => m.util !== "root";
+    if (cmd === "passwd") {
+      const u = nonOpt()[0] || m.util;
+      if (u !== m.util && nonRoot()) return ko("passwd : Vous ne pouvez pas voir ou modifier les informations de mot de passe pour " + u + ".");
+      if (!pw.some(c => c.nom === u) && u !== "root") return ko(`passwd : l'utilisateur « ${u} » n'existe pas`);
+      if (a.includes("--lock") || a.includes("-l")) { if (nonRoot()) return ko("passwd : Permission refusée."); return ok("passwd : informations d'expiration du mot de passe modifiées."); }
+      return ok("Nouveau mot de passe : ", "Retapez le nouveau mot de passe : ", "passwd : le mot de passe a été mis à jour avec succès");
+    }
+    if (nonRoot()) return ko(`${cmd}: Permission non accordée.\n${cmd}: impossible de verrouiller /etc/passwd ; réessayez plus tard.`);
+    if (cmd === "useradd" || cmd === "adduser") {
+      const u = nonOpt()[0]; if (!u) return ko("Utilisation : useradd [options] IDENTIFIANT");
+      if (pw.some(c => c.nom === u)) return ko(`useradd : l'utilisateur « ${u} » existe déjà`, 9);
+      const sys = a.includes("--system") || a.includes("-r");
+      const uid = sys ? Math.min(999, ...pw.filter(c => c.uid < 1000 && c.uid >= 100 && c.uid < 65534).map(c => c.uid)) - (pw.some(c => c.uid === 999) ? 1 : 0) : Math.max(999, ...pw.filter(c => c.uid >= 1000 && c.uid < 65534).map(c => c.uid)) + 1;
+      const id = sys && !pw.some(c => c.uid === 999) ? 999 : uid;
+      const home = opt("-d", "--home") || "/home/" + u, shell = opt("-s", "--shell") || (sys ? "/usr/sbin/nologin" : "/bin/sh");
+      pw.push({ nom:u, uid:id, gid:id, gecos:"", home, shell }); ecrireLignes(m, "/etc/passwd", pw.map(ligneP));
+      if (!gr.some(g => g.nom === u)) { gr.push({ nom:u, gid:id, membres:[] }); ecrireLignes(m, "/etc/group", gr.map(ligneG)); }
+      const sh = noeudDe(m.fs, "/etc/shadow"); if (sh) sh.contenu += `${u}:!:20440:0:99999:7:::\n`;
+      if (a.includes("-m") || a.includes("--create-home")) { const d = mkdirP(m.fs, home, u); d.mode = 0o750; d.groupe = u; }
+      const gs = opt("-G", "--groups"); if (gs) return this.comptes("usermod", ["-a", "-G", gs, u]);
+      return ok();
+    }
+    if (cmd === "groupadd") {
+      const g = nonOpt()[0]; if (!g) return ko("Utilisation : groupadd [options] GROUPE");
+      if (gr.some(x => x.nom === g)) return ko(`groupadd : le groupe « ${g} » existe déjà`, 9);
+      gr.push({ nom:g, gid:Math.max(1000, ...gr.filter(x => x.gid < 65534).map(x => x.gid)) + 1, membres:[] }); ecrireLignes(m, "/etc/group", gr.map(ligneG)); return ok();
+    }
+    if (cmd === "usermod") {
+      const u = nonOpt()[0]; const c = pw.find(x => x.nom === u); if (!c) return ko(`usermod : l'utilisateur « ${u} » n'existe pas`, 6);
+      const ajout = a.includes("-a") || a.includes("--append") || a.some(x => /^-a[G]$/.test(x)) || a.includes("-aG");
+      const gs = opt("-G", "--groups", "-aG");
+      if (gs !== undefined) {
+        const liste = gs.split(",").filter(Boolean); const manque = liste.find(g => !gr.some(x => x.nom === g)); if (manque) return ko(`usermod : le groupe « ${manque} » n'existe pas`, 6);
+        for (const g of gr) { if (liste.includes(g.nom)) { if (!g.membres.includes(u)) g.membres.push(u); } else if (!ajout && g.gid !== c.gid) g.membres = g.membres.filter(x => x !== u); }
+        ecrireLignes(m, "/etc/group", gr.map(ligneG));
+      }
+      const sh = opt("-s", "--shell"); if (sh) { c.shell = sh; ecrireLignes(m, "/etc/passwd", pw.map(ligneP)); }
+      return ok();
+    }
+    if (cmd === "deluser" && nonOpt().length === 2) {
+      const [u, g] = nonOpt(); const G = gr.find(x => x.nom === g); if (!G) return ko(`/usr/sbin/deluser : le groupe « ${g} » n'existe pas.`);
+      if (!G.membres.includes(u)) return ko(`/usr/sbin/deluser : l'utilisateur « ${u} » n'est pas membre du groupe « ${g} ».`);
+      G.membres = G.membres.filter(x => x !== u); ecrireLignes(m, "/etc/group", gr.map(ligneG)); return ok(`Retrait de l'utilisateur « ${u} » du groupe « ${g} »...`, "Fait.");
+    }
+    if (cmd === "userdel" || cmd === "deluser") {
+      const u = nonOpt()[0]; const c = pw.find(x => x.nom === u); if (!c) return ko(`${cmd} : l'utilisateur « ${u} » n'existe pas`, 6);
+      ecrireLignes(m, "/etc/passwd", pw.filter(x => x !== c).map(ligneP));
+      ecrireLignes(m, "/etc/group", gr.filter(g => !(g.nom === u && g.gid === c.gid)).map(g => ({ ...g, membres:g.membres.filter(x => x !== u) })).map(ligneG));
+      if (a.includes("-r") || a.includes("--remove-home")) { const [par, nom] = parentEtNom(m.fs, c.home); if (par?.enfants?.[nom]) delete par.enfants[nom]; }
+      return ok();
+    }
+    return ko(`${cmd} : option inconnue`);
   }
   ssh(a){
     const cible = a.filter(x => !x.startsWith("-") && !/^\d+$/.test(x))[0]; if (!cible) return { sortie:[{ t:"usage: ssh [-p port] [user@]hostname", err:1 }], code:255 };
@@ -1201,7 +1334,7 @@ function fusion3(o, a, b, nomB){
   return { texte: res.length ? res.join("\n") + "\n" : "", conflit };
 }
 function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
-const CMDS = new Set("tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
+const CMDS = new Set("su useradd usermod passwd groupadd userdel deluser visudo tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
 const MANS = { ls:"lister le contenu d'un dossier (-l : détails, -a : fichiers cachés)", cd:"changer de dossier courant", pwd:"afficher le dossier courant", mkdir:"créer un dossier (-p : avec les parents)", touch:"créer un fichier vide", cat:"afficher le contenu d'un fichier", rm:"supprimer (-r : un dossier et son contenu)", mv:"déplacer ou renommer", cp:"copier (-r : un dossier)", chmod:"changer les permissions", chown:"changer le propriétaire", grep:"chercher un motif dans du texte", echo:"afficher du texte", sudo:"exécuter une commande en tant que root", ssh:"se connecter à une machine distante", git:"gestion de versions", ps:"lister les processus", kill:"envoyer un signal (arrêter) un processus", systemctl:"piloter les services systemd", wc:"compter lignes (-l), mots (-w), octets (-c)", head:"début d'un fichier (-n N)", tail:"fin d'un fichier (-n N)", sort:"trier les lignes", uniq:"fusionner les lignes identiques consécutives", export:"définir une variable d'environnement" };
 function appliquerChmod(mode, txt){
   if (/^[0-7]{3,4}$/.test(txt)) return parseInt(txt.slice(-3), 8);

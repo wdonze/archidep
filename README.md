@@ -6,7 +6,7 @@
 
 Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
 
-**20 unités · 100 leçons · 349 questions · 118 fiches de théorie · 10 boss** (les exercices du cours).
+**20 unités · 100 leçons · 419 questions · 118 fiches de théorie · 11 boss** (les exercices du cours).
 
 ## Les unités
 
@@ -17,7 +17,7 @@ Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exer
 | 3 | **Git : les bases**<br><sub>Version Control with Git · Hello Git</sub> | Versionner un projet avec Git : les trois zones, add, commit, status, diff, log, branches, fusions, et annuler sans paniquer. | Exercice « Hello Git » (202) : Set up Git, Create a repository, Your first commit, Staged and modified, Ignore a secret, A secret committed too late<br>Exercice « Hello Git » (202) : Branch and switch, Two merges, Merge in the reverse order, Delete an unmerged branch |
 | 4 | **Git : collaborer avec GitHub**<br><sub>Collaborating with Git · Hello GitHub · Guess It</sub> | Travailler à plusieurs : remotes, push, fetch, pull, branches de suivi, conflits ; forks et collaborateurs sur GitHub ; récupérer et lancer un projet (Guess It). | Exercice « Hello GitHub » (204) : fork, invitation, configure git pull, clone the fork, Share a change, Conflicting changes<br>Exercice « Guess It » (205) : Install Node.js, Run PostgreSQL with Docker Desktop, Check what you already have, Start your server, Create the database, Configure and start the application, Implement the missing queries, Troubleshooting |
 | 5 | **Le cloud et ton serveur**<br><sub>Cloud Computing · Run a virtual server · Meet your server · Security</sub> | Comprendre le modèle client-serveur et les modèles de service du cloud, lancer un serveur virtuel, faire connaissance avec lui, et garder la sécurité en tête (OWASP). | Exercices « Run your own virtual server on Microsoft Azure » (404) et « Meet your server » (405)<br>Démonstration « The Image Gallery » (302) : Get your public SSH key, Launch a virtual server, Set up the image gallery application |
-| 6 | **Unix : fichiers, utilisateurs et permissions** |  | — |
+| 6 | **Unix : fichiers, utilisateurs et permissions**<br><sub>Unix Basics · Unix Permissions</sub> | Se repérer dans l'arborescence Unix, comprendre utilisateurs, groupes et root, utiliser sudo, lire et changer les permissions. | Exercice « Unix Permissions » (403) : Read and write your own file, Directories, Execute a script, Where you are “other”, Decide what others can read |
 | 7 | **Réseau Unix et TCP** |  | — |
 | 8 | **Processus et tuyauterie Unix** |  | — |
 | 9 | **Comment marche un ordinateur** |  | — |
