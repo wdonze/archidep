@@ -106,9 +106,9 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Supports : docs/cours/406-unix-networking.md, docs/cours/407-tcp.md (+ liens théoriques du chapitre : adresses IP, ports)
 - Fiches : adresse-ip (IPv4, IPv6, localhost, IP publique / privée), ports (ports bien connus, un processus écoute sur un port), commandes-reseau (ip, ping, ss, nc), tcp (connexion bidirectionnelle fiable), http-brut (une requête HTTP est du texte : méthode, chemin, en-têtes, réponse)
 - Notions des unités précédentes à revoir : client-serveur, ssh, decouvrir-serveur
-- Leçons : 1. Adresses et boîtes aux lettres 2. Les outils réseau du serveur 3. TCP, le recommandé 4. Parler HTTP à la main
+- Leçons : 1. Adresses et boîtes aux lettres 2. Les outils réseau du serveur 3. TCP, le recommandé 4. Parler HTTP à la main 5. Pourquoi ça ne répond pas ?
 - Boss : « TCP » (407)
-- État : à écrire
+- État : écrite
 
 ## u08 — Processus et tuyauterie Unix
 - Objectif : processus, PID, parents, code de sortie, flux standard, redirections, pipelines ; observer les processus.

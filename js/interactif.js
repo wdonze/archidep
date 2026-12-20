@@ -452,7 +452,7 @@ class Terminal {
     this.m = this.machines[hote]; this.depart = hote;
     this.historique = []; this.sorties = []; this.commandes = [];
     this.gitDistant = {};
-    this.ed = null;
+    this.ed = null; this.nc = null;
   }
   nouvelleMachine(nom, util, s){
     const home = util === "root" ? "/root" : "/home/" + util;
@@ -463,7 +463,7 @@ class Terminal {
     const m = { nom, util, home, fs, cwd: s.cwd ? (s.cwd.startsWith("/") ? s.cwd : home + "/" + s.cwd) : home,
       env: { HOME: home, USER: util, SHELL: "/bin/bash", PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "fr_CH.UTF-8", ...(s.env || {}) },
       groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
-      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip };
+      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip, ipPrivee: s.ipPrivee || "10.0.0.4", ecoute: cloner(s.ecoute || []), ncEntrant: cloner(s.ncEntrant || {}) };
     if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
     const hn = noeudDe(fs, "/etc/hostname"); if (hn && hn.contenu === "machine\n") hn.contenu = nom + "\n";
     m.swap = !!s.swap; m.sudoSansMotDePasse = s.sudoSansMotDePasse; m.umask = s.umask ? parseInt(s.umask, 8) : 0o022;
@@ -529,6 +529,7 @@ class Terminal {
 
   /* ---- exécution d'une ligne ---- */
   executer(ligne){
+    if (this.nc) { this.commandes.push(ligne); const out = this.ncLigne(ligne.replace(/\r$/, "")); this.sorties.push(...out.map(l => l.t)); return out; }
     ligne = ligne.trim(); UMASK = this.m?.umask ?? 0o022;
     if (this.ed && !this.ed.ferme) {   // éditeur ouvert : la ligne est une touche (solutions, tests)
       if (!ligne) return [];
@@ -660,7 +661,7 @@ class Terminal {
       case "whoami": return ok(m.util);
       case "hostname": {
         if (pos[0]) { if (m.util !== "root") return ko("hostname: you must be root to change the host name"); m.nom = pos[0]; return ok(); }
-        return ok(opts.includes("I") ? (m.ip || "10.0.0.5") : m.nom);
+        return ok(opts.includes("I") ? m.ipPrivee : m.nom);
       }
       case "tee": {
         const ajout = opts.includes("a") || a.includes("--append"); const txt = entree || ""; const errs = [];
@@ -904,7 +905,12 @@ class Terminal {
       case "systemctl": return this.systemctl(pos);
       case "git": return this.git(a);
       case "free": return ok("               total        used        free      shared  buff/cache   available", "Mem:           914Mi       404Mi       316Mi        31Mi       193Mi       331Mi", m.swap ? "Swap:          2.0Gi          0B       2.0Gi" : "Swap:             0B          0B          0B");
-      case "curl": case "wget": case "dig": case "nslookup": case "host": case "ping": case "docker": case "nginx": case "certbot": case "npm": case "node": case "apt": case "apt-get": case "ip": case "ss": case "netstat": case "journalctl": case "sftp": case "scp": case "top": case "htop": case "df": case "du":
+      case "ip": return this.ipCmd(pos);
+      case "ping": return this.ping(a);
+      case "ss": return this.ss(opts);
+      case "nc": case "netcat": return this.ncCmd(a);
+      case "^C": return ok();
+      case "curl": case "wget": case "dig": case "nslookup": case "host": case "docker": case "nginx": case "certbot": case "npm": case "node": case "apt": case "apt-get": case "netstat": case "journalctl": case "sftp": case "scp": case "top": case "htop": case "df": case "du":
         return ko(`${cmd} : cette commande n'est pas simulée dans cet exercice.`, 127);
       default:
         if (cmd.startsWith("./") || cmd.startsWith("/")) { const n = this.n(cmd); if (!n) return ko(`bash: ${cmd}: Aucun fichier ou dossier de ce type`, 127); if (n.type === "d") return ko(`bash: ${cmd}: est un dossier`, 126); if (!this.peut(n, "x")) return ko(`bash: ${cmd}: Permission non accordée`, 126); const echo = n.contenu.split("\n").filter(l => /^\s*echo /.test(l)).map(l => l.replace(/^\s*echo\s+/, "").replace(/^["']|["']$/g, "")); return ok(echo.length ? echo : []); }
@@ -1004,6 +1010,122 @@ class Terminal {
       return ok();
     }
     return ko(`${cmd} : option inconnue`);
+  }
+  /* ---- réseau : "reseau": { "google.com": { "ip", "alias": [...], "ports": { "80": "http" | { "pair", "dit": [...], "premier" } | null }, "sites": { "www.google.com": html | { "/": html } }, "ping": false, "ms" } } ---- */
+  hoteReseau(nom){
+    const R = this.spec.reseau || {}, m = this.m;
+    if (nom === "localhost" || nom === "127.0.0.1" || nom === m.nom || nom === m.ipPrivee) return { local:true, ip: nom === m.ipPrivee ? m.ipPrivee : "127.0.0.1", nom };
+    for (const [cle, h] of Object.entries(R)) if (cle === nom || h.ip === nom || (h.alias || []).includes(nom)) return { ...h, nom, ip: h.ip || cle };
+    const mach = this.machines[nom] || Object.values(this.machines).find(x => x.ip === nom);
+    if (mach && mach !== m) return { ip: mach.ip || nom, nom, ports: { 22:null, ...Object.fromEntries(mach.ecoute.map(e => [e.port, e.http ? "http" : null])) }, ssh:true };
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(nom)) return { ip:nom, nom, ports:{}, ping:false };   // une adresse que personne n'occupe : rien ne répond
+    return null;
+  }
+  ipCmd(pos){
+    const m = this.m, sc = pos[0] || "";
+    if (!/^(a|addr|address)$/.test(sc)) return { sortie:[{ t: sc ? `Object "${sc}" is unknown, try "ip help".` : "Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }", err:1 }], code:1 };
+    const ip = m.ipPrivee, oct = ip.split(".").map(Number);
+    return { sortie:[
+      "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000", "    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00",
+      "    inet 127.0.0.1/8 scope host lo", "       valid_lft forever preferred_lft forever", "    inet6 ::1/128 scope host", "       valid_lft forever preferred_lft forever",
+      "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000", "    link/ether 60:45:bd:8f:2a:1c brd ff:ff:ff:ff:ff:ff",
+      `    inet ${ip}/24 metric 100 brd ${oct.slice(0, 3).join(".")}.255 scope global eth0`, "       valid_lft forever preferred_lft forever",
+      "    inet6 fe80::6245:bdff:fe8f:2a1c/64 scope link", "       valid_lft forever preferred_lft forever"].map(t => ({ t })), code:0 };
+  }
+  ping(a){
+    let n = 4; const pos = []; for (let i = 0; i < a.length; i++) { if (a[i] === "-c") n = +a[++i] || 1; else if (/^-c\d+$/.test(a[i])) n = +a[i].slice(2); else if (!a[i].startsWith("-")) pos.push(a[i]); }
+    const nom = pos[0]; if (!nom) return { sortie:[{ t:"ping: usage error: Destination address required", err:1 }], code:1 };
+    const h = this.hoteReseau(nom); if (!h) return { sortie:[{ t:`ping: ${nom}: Temporary failure in name resolution`, err:1 }], code:2 };
+    const estIp = h.ip === nom, ms = h.local ? 0.03 : (h.ms || 1.12);
+    const out = [`PING ${nom} (${h.ip}) 56(84) bytes of data.`];
+    if (h.ping === false) { out.push("", `--- ${nom} ping statistics ---`, `${n} packets transmitted, 0 received, 100% packet loss, time ${(n - 1) * 1000 + 30}ms`); return { sortie:out.map(t => ({ t })), code:1 }; }
+    for (let i = 1; i <= n; i++) out.push(`64 bytes from ${estIp ? nom : nom + " (" + h.ip + ")"}: icmp_seq=${i} ttl=${h.local ? 64 : 53} time=${(ms + (i % 3) * 0.04).toFixed(2)} ms`);
+    out.push("", `--- ${nom} ping statistics ---`, `${n} packets transmitted, ${n} received, 0% packet loss, time ${(n - 1) * 1001}ms`, `rtt min/avg/max/mdev = ${ms.toFixed(3)}/${(ms + 0.04).toFixed(3)}/${(ms + 0.08).toFixed(3)}/0.030 ms`);
+    return { sortie:out.map(t => ({ t })), code:0 };
+  }
+  ecoutes(){
+    const m = this.m;
+    const l = [{ adresse:"127.0.0.53%lo", port:53, processus:"systemd-resolve", pid:603 }, { adresse:"0.0.0.0", port:22, processus:"sshd", pid:812 }, { adresse:"[::]", port:22, processus:"sshd", pid:812 }, ...m.ecoute];
+    for (const [nom, sv] of Object.entries(m.services)) if (sv.actif && sv.port) l.push({ adresse: sv.adresse || "0.0.0.0", port: sv.port, processus: sv.processus || nom, pid: sv.pid || 1200 });
+    return l;
+  }
+  ss(opts){
+    const m = this.m, root = m.util === "root", NOMS = { 22:"ssh", 53:"domain", 80:"http", 443:"https", 3306:"mysql", 5432:"postgresql" };
+    const pad = (x, n) => String(x).padEnd(n), padG = (x, n) => String(x).padStart(n);
+    const port = p => opts.includes("n") ? p : (NOMS[p] || p), proc = e => opts.includes("p") && (root || e.user === m.util) ? `users:(("${e.processus}",pid=${e.pid || 1000},fd=3))` : "";
+    const out = [`${pad("State", 8)}${pad("Recv-Q", 8)}${pad("Send-Q", 8)}${padG("Local Address:Port", 20)}  ${padG("Peer Address:Port", 18)} Process`];
+    if (opts.includes("l")) for (const e of this.ecoutes()) { const v6 = e.adresse.startsWith("["); out.push(`${pad("LISTEN", 8)}${pad(0, 8)}${pad(e.backlog || 128, 8)}${padG(e.adresse + ":" + port(e.port), 20)}  ${padG(v6 ? "[::]:*" : "0.0.0.0:*", 18)} ${proc(e)}`.trimEnd()); }
+    else out.push(`${pad("ESTAB", 8)}${pad(0, 8)}${pad(0, 8)}${padG(m.ipPrivee + ":" + port(22), 20)}  ${padG("85.218.44.12:53422", 18)}`);
+    return { sortie:out.map(t => ({ t })), code:0 };
+  }
+  ncCmd(a){
+    const m = this.m, ko = (t, c = 1) => ({ sortie:t.split("\n").map(x => ({ t:x, err:1 })), code:c });
+    let ecoute = false, z = false, v = false; const pos = [];
+    for (let i = 0; i < a.length; i++) { const x = a[i]; if (x === "-w" || x === "-p") { i++; continue; } if (/^-[a-zA-Z]+$/.test(x)) { if (x.includes("l")) ecoute = true; if (x.includes("z")) z = true; if (x.includes("v")) v = true; if (/w$/.test(x)) i++; continue; } pos.push(x); }
+    if (ecoute) {
+      const port = +pos[pos.length - 1]; if (!port) return ko("usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]");
+      if (port < 1024 && m.util !== "root") return ko("nc: Permission denied");
+      if (this.ecoutes().some(e => +e.port === port && !e.adresse.startsWith("127."))) return ko("nc: Address already in use");
+      const pair = m.ncEntrant[port];
+      this.nc = { mode:"pair", ecoute:true, port, pair: pair || null, i:0 };
+      const out = v ? [{ t:`Listening on 0.0.0.0 ${port}` }] : [];
+      if (pair) { if (v) out.push({ t:`Connection received on ${pair.ip || "20.71.3.9"} ${pair.portSource || 49822}` }); else out.push({ t:`[ ${pair.pair} se connecte depuis ${pair.ip || "20.71.3.9"} ]`, cls:"muted" }); out.push(...this.ncParle(pair, true)); }
+      return { sortie:out, code:0 };
+    }
+    const [nom, p] = pos; const port = +p;
+    if (!nom || !port) return ko("usage: nc [-46CDdFhklNnrStUuvZz] [destination] [port]");
+    const h = this.hoteReseau(nom);
+    if (!h) return ko(`nc: getaddrinfo for host "${nom}" port ${port}: Name or service not known`);
+    const NOMS = { 22:"ssh", 80:"http", 443:"https" };
+    let cible;
+    let loc = null;
+    if (h.local) { const e = loc = this.ecoutes().find(x => +x.port === port && (h.ip !== "127.0.0.1" ? !x.adresse.startsWith("127.") : true)); cible = e ? (e.http ? "http" : e.processus === "sshd" ? { ssh:true } : { pair: e.processus, dit: e.dit || [], premier: e.premier }) : null; if (!e) return ko(`nc: connect to ${nom} port ${port} (tcp) failed: Connection refused`); }
+    else {
+      const ports = h.ports || {};
+      if (!(port in ports)) return ko(`nc: connect to ${nom} port ${port} (tcp) timed out: Operation now in progress${z ? `\nnc: connect to ${nom} port ${port} (tcp) failed: Network is unreachable` : ""}`);
+      cible = ports[port];
+      if (cible === null) return ko(`nc: connect to ${nom} port ${port} (tcp) failed: Connection refused`);
+    }
+    const succes = `Connection to ${nom} ${port} port [tcp/${NOMS[port] || "*"}] succeeded!`;
+    if (z) return { sortie: v ? [{ t:succes }] : [], code:0 };
+    const out = v ? [{ t:succes }] : [];
+    if (cible === "http" || cible?.http) { this.nc = { mode:"http", hote: loc ? { ...h, ...loc } : h, nom, port, tampon:[] }; return { sortie:out, code:0 }; }
+    if (cible?.ssh || (h.ssh && port === 22)) { this.nc = { mode:"pair", pair:{ pair:"sshd", dit:[] }, i:0 }; out.push({ t:"SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13" }); return { sortie:out, code:0 }; }
+    this.nc = { mode:"pair", pair: cible || { pair:"?", dit:[] }, i:0 };
+    out.push(...this.ncParle(this.nc.pair, true));
+    return { sortie:out, code:0 };
+  }
+  /* le pair scripté parle : "dit": ["Hello", …] ; "premier": true → il parle dès la connexion, puis une réplique après chaque ligne envoyée */
+  ncParle(pair, connexion){
+    if (!pair || !this.nc) return [];
+    if (connexion && !pair.premier) return [];
+    const msg = (pair.dit || [])[this.nc.i]; if (msg === undefined) return [];
+    this.nc.i++; return lignes(msg).split("\n").map(t => ({ t, cls:"nc-recu" }));
+  }
+  ncLigne(l){
+    const nc = this.nc;
+    if (l.trim() === "^C") { this.nc = null; return []; }
+    if (nc.mode === "pair") return nc.pair ? this.ncParle(nc.pair, false) : [];
+    nc.tampon.push(l);
+    if (l !== "" ) return [];
+    const req = nc.tampon.filter((x, i) => x !== "" || i < nc.tampon.length - 1); nc.tampon = [];
+    while (req.length && req[0] === "") req.shift();
+    if (!req.length) return [];
+    return this.httpReponse(req);
+  }
+  httpReponse(req){
+    const nc = this.nc, h = nc.hote, date = "Date: Sun, 20 Dec 2026 10:00:00 GMT", serveur = "Server: " + (h.serveur || "gws");
+    const premiere = req[0].match(/^([A-Z]+) (\S+) HTTP\/(1\.[01])$/);
+    const ent = {}; let mauvais = !premiere;
+    for (const x of req.slice(1)) { const mm = x.match(/^([A-Za-z0-9-]+):\s*(.*)$/); if (!mm) { mauvais = true; break; } ent[mm[1].toLowerCase()] = mm[2].trim(); }
+    if (premiere && premiere[3] === "1.1" && !ent.host) mauvais = true;
+    const page = (code, texte, corps, ferme) => { const c = lignes(corps); const out = [`HTTP/1.1 ${code} ${texte}`, date, "Content-Type: text/html; charset=UTF-8", serveur, `Content-Length: ${new TextEncoder().encode(c).length}`, ...(ferme ? ["Connection: close"] : []), "", ...(premiere?.[1] === "HEAD" ? [] : c.split("\n"))]; if (ferme) this.nc = null; return out.map(t => ({ t, cls:"nc-recu" })); };
+    if (mauvais) return page(400, "Bad Request", h.erreur400 || ["<!DOCTYPE html>", "<html lang=en>", "  <title>Error 400 (Bad Request)!!1</title>", "  <p><b>400.</b> <ins>That’s an error.</ins>", "  <p>Your client has issued a malformed or illegal request.  <ins>That’s all we know.</ins>"], true);
+    if (!/^(GET|HEAD)$/.test(premiere[1])) return page(405, "Method Not Allowed", ["<!DOCTYPE html>", "<p><b>405.</b> <ins>That’s an error.</ins>"], false);
+    const sites = h.sites || {}, site = sites[ent.host || ""] ?? sites["*"];
+    const corps = site === undefined ? undefined : typeof site === "object" && !Array.isArray(site) ? site[premiere[2]] : premiere[2] === "/" ? site : undefined;
+    if (corps === undefined) return page(404, "Not Found", ["<!DOCTYPE html>", "<p><b>404.</b> <ins>That’s an error.</ins>", `<p>The requested URL <code>${premiere[2]}</code> was not found on this server.`], false);
+    return page(200, "OK", corps, false);
   }
   ssh(a){
     const cible = a.filter(x => !x.startsWith("-") && !/^\d+$/.test(x))[0]; if (!cible) return { sortie:[{ t:"usage: ssh [-p port] [user@]hostname", err:1 }], code:255 };
@@ -1334,7 +1456,7 @@ function fusion3(o, a, b, nomB){
   return { texte: res.length ? res.join("\n") + "\n" : "", conflit };
 }
 function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
-const CMDS = new Set("su useradd usermod passwd groupadd userdel deluser visudo tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
+const CMDS = new Set("ip ping ss nc su useradd usermod passwd groupadd userdel deluser visudo tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
 const MANS = { ls:"lister le contenu d'un dossier (-l : détails, -a : fichiers cachés)", cd:"changer de dossier courant", pwd:"afficher le dossier courant", mkdir:"créer un dossier (-p : avec les parents)", touch:"créer un fichier vide", cat:"afficher le contenu d'un fichier", rm:"supprimer (-r : un dossier et son contenu)", mv:"déplacer ou renommer", cp:"copier (-r : un dossier)", chmod:"changer les permissions", chown:"changer le propriétaire", grep:"chercher un motif dans du texte", echo:"afficher du texte", sudo:"exécuter une commande en tant que root", ssh:"se connecter à une machine distante", git:"gestion de versions", ps:"lister les processus", kill:"envoyer un signal (arrêter) un processus", systemctl:"piloter les services systemd", wc:"compter lignes (-l), mots (-w), octets (-c)", head:"début d'un fichier (-n N)", tail:"fin d'un fichier (-n N)", sort:"trier les lignes", uniq:"fusionner les lignes identiques consécutives", export:"définir une variable d'environnement" };
 function appliquerChmod(mode, txt){
   if (/^[0-7]{3,4}$/.test(txt)) return parseInt(txt.slice(-3), 8);
@@ -1377,6 +1499,7 @@ function objectifAtteint(t, o){
   if (o.hote !== undefined) return t.m.nom === o.hote;
   if (o.utilisateur !== undefined) return t.m.util === o.utilisateur;
   if (o.processusAbsent !== undefined) return !m.processus.some(p => p.cmd.includes(o.processusAbsent));
+  if (o.nc !== undefined) return !!t.nc === !!o.nc;
   if (o.service !== undefined) { const s = m.services[o.service]; return !!s && (o.actif === undefined || !!s.actif === o.actif) && (o.enable === undefined || !!s.enable === o.enable); }
   if (o.git !== undefined) {
     const repos = Object.values(m.gitRepos || {}); const repo = o.dossier ? m.gitRepos?.[abs(o.dossier)] : (t.m === m ? t.repo() : null) || repos[0];
@@ -1437,11 +1560,11 @@ function terminalUI(spec, opts = {}){
   const hist = el.querySelector(".term-hist"), input = el.querySelector("input"), ecran = el.querySelector(".term-ecran");
   let posH = null, verrou = false;
   const inviteHTML = () => { const p = t.invite(); return `<span class="ti-u">${esc(p.util)}@${esc(p.hote)}</span>:<span class="ti-d">${esc(p.cwd)}</span>${p.signe} `; };
-  const majInvite = () => { el.querySelector(".term-invite-saisie").innerHTML = inviteHTML(); el.querySelector(".term-titre").textContent = `${t.m.util}@${t.m.nom}`; };
+  const majInvite = () => { el.querySelector(".term-invite-saisie").innerHTML = t.nc ? "" : inviteHTML(); el.querySelector(".term-titre").textContent = `${t.m.util}@${t.m.nom}${t.nc ? " — nc" : ""}`; };
   const majObjectifs = () => { let n = 0; objectifs.forEach((o, k) => { const fait = objectifAtteint(t, o); if (fait) n++; const li = el.querySelector(`[data-o="${k}"]`); if (li && fait && !li.classList.contains("fait")) li.classList.add("pop"); li?.classList.toggle("fait", fait); }); return n; };
   const majGit = () => { const g = el.querySelector(".git-graphe"); if (g) g.innerHTML = grapheGit(t.repo() || Object.values(t.m.gitRepos || {})[0]); };
   const afficher = (ligne, out) => {
-    if (ligne) hist.insertAdjacentHTML("beforeend", `<div class="tl"><span class="term-invite">${ligne.invite}</span>${esc(ligne.cmd)}</div>`);
+    if (ligne) hist.insertAdjacentHTML("beforeend", `<div class="tl"><span class="term-invite">${ligne.invite}</span>${esc(ligne.cmd) || (ligne.invite ? "" : "&nbsp;")}</div>`);
     for (const l of out) {
       if (l.clear) { hist.innerHTML = ""; continue; }
       if (l.noms) hist.insertAdjacentHTML("beforeend", `<div class="tl">${l.noms.map(([n, c]) => `<span class="${c}">${esc(n)}</span>`).join("  ")}</div>`);
@@ -1449,7 +1572,7 @@ function terminalUI(spec, opts = {}){
     }
   };
   const SYM = ["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"], SYM_ED = { nano:["^X", "^O", "^K", "^U"], vim:["Esc", ":", "i"] };
-  const majSym = () => { const l = t.ed ? SYM_ED[t.ed.prog] : SYM; el.querySelector(".term-sym").innerHTML = l.map(s => `<button type="button" data-sym="${esc(s)}">${esc(s)}</button>`).join(""); };
+  const majSym = () => { const l = t.ed ? SYM_ED[t.ed.prog] : t.nc ? ["^C"] : SYM; const bar = el.querySelector(".term-sym"); bar.classList.toggle("toujours", !!t.nc && !t.ed); bar.innerHTML = l.map(s => `<button type="button" data-sym="${esc(s)}"${s === "^C" ? ' aria-label="Ctrl-C : fermer la connexion"' : ""}>${esc(s)}</button>`).join(""); };
   /* ---- vue de l'éditeur (nano, Vim) ---- */
   const edEl = el.querySelector(".ed");
   let edVu = null;   // l'éditeur affiché
@@ -1528,12 +1651,13 @@ function terminalUI(spec, opts = {}){
   edEl.addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) { toucheEd(b.dataset.ed); return; } if (e.target === edEl) zone()?.focus(); });
   const afficherSorties = out => { afficher(null, out); };
   const lancer = cmd => {
-    const dansEditeur = !!t.ed;
-    const inv = inviteHTML();
+    const dansEditeur = !!t.ed, dansNc = !!t.nc;
+    const inv = dansNc ? "" : inviteHTML();
     const out = t.executer(cmd);
     if (dansEditeur) { if (!t.ed) fermerEditeur(out); else majEditeur(); return; }
     afficher({ invite:inv, cmd }, out);
     majInvite(); majGit(); majObjectifs();
+    if (dansNc !== !!t.nc) majSym();
     ecran.scrollTop = ecran.scrollHeight;
     if (t.ed) ouvrirEditeur();
     opts.onChange?.();
@@ -1553,10 +1677,12 @@ function terminalUI(spec, opts = {}){
     else if (e.key === "Tab") { e.preventDefault(); completer(); }
     else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const H = t.historique; if (!H.length) return; posH = posH === null ? H.length : posH; posH = Math.max(0, Math.min(H.length, posH + (e.key === "ArrowUp" ? -1 : 1))); input.value = H[posH] ?? ""; }
     else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); hist.innerHTML = ""; }
+    else if (e.key === "c" && e.ctrlKey && t.nc && !window.getSelection()?.toString()) { e.preventDefault(); if (!verrou) { input.value = ""; lancer("^C"); } }
   });
   el.addEventListener("click", e => {
     const s = e.target.closest("[data-sym]");
     if (s && t.ed) { toucheEd(s.dataset.sym); return; }
+    if (s && t.nc) { if (!verrou) lancer(s.dataset.sym); return; }
     if (s) { const v = s.dataset.sym; if (v === "Tab") completer(); else if (v === "↑") { const H = t.historique; posH = posH === null ? H.length - 1 : Math.max(0, posH - 1); input.value = H[posH] ?? ""; } else input.value += v; input.focus(); return; }
     const g = e.target.closest("[data-sug]"); if (g && !verrou && !t.ed) { lancer(g.dataset.sug); return; }
     if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
@@ -1580,7 +1706,7 @@ Q.terminal = (q, onChange) => {
     ready:() => ui.t.commandes.length > 0,
     essais:() => essais, indicesVus:() => ind ? ind.vus() : 0,
     reouvrir(){ ui.verrouiller(false); ui.focus(); },
-    resoudre(){ ui.rejouer(lignes(q.solution).split("\n").filter(Boolean)); onChange(); },
+    resoudre(){ ui.rejouer(Array.isArray(q.solution) ? q.solution : lignes(q.solution).split("\n").filter(Boolean)); onChange(); },   // tableau : les lignes vides comptent (requête HTTP tapée dans nc)
     check(){
       essais++; ui.verrouiller();
       const ouvert = ui.t.ed;   // un éditeur encore ouvert : il faut d'abord le quitter, comme sur un vrai terminal

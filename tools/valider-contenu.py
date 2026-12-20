@@ -29,7 +29,7 @@ TYPES = {
     "schema-completer": ["question", "schema"], "permissions": ["question", "attendu"], "binaire": ["question", "attendu"],
 }
 WIDGETS = {"permissions", "binaire"}
-OBJECTIFS = {"cwd", "existe", "absent", "contenu", "mode", "proprio", "commande", "sortie", "env", "hote", "utilisateur", "processusAbsent", "service", "git"}
+OBJECTIFS = {"cwd", "existe", "absent", "contenu", "mode", "proprio", "commande", "sortie", "env", "hote", "utilisateur", "processusAbsent", "service", "git", "nc"}
 
 def verifier_schema(sc, ou, etapes=True):
     if not isinstance(sc, dict) or not sc.get("noeuds"): E(f"{ou} : schéma sans nœuds"); return
