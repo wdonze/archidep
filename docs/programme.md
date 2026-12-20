@@ -90,7 +90,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : ssh, cle-publique, gestion-cles
 - Leçons : 1. Client, serveur : qui demande, qui répond 2. Le cloud à la carte : IaaS, PaaS, SaaS 3. Lancer ton serveur virtuel 4. Faire connaissance avec ton serveur 5. Sécurité : l'OWASP
 - Boss : « Run a virtual server » (404) + « Meet your server » (405) ; « Image gallery » (302)
-- État : à écrire
+- État : écrite
 
 ## u06 — Unix : fichiers, utilisateurs et permissions
 - Objectif : se repérer dans l'arborescence Unix, comprendre utilisateurs, groupes et root, utiliser sudo, lire et changer les permissions.

@@ -429,6 +429,8 @@ class Terminal {
       groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
       processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip };
     if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
+    const hn = noeudDe(fs, "/etc/hostname"); if (hn && hn.contenu === "machine\n") hn.contenu = nom + "\n";
+    m.swap = !!s.swap; m.sudoSansMotDePasse = s.sudoSansMotDePasse;
     if (s.git) this.initGitDepuisSpec(m, s.git);
     return m;
   }
@@ -619,8 +621,43 @@ class Terminal {
     switch (cmd) {
       case "pwd": return ok(m.cwd);
       case "whoami": return ok(m.util);
-      case "hostname": return ok(opts.includes("I") ? (m.ip || "10.0.0.5") : m.nom);
-      case "id": return ok(`uid=${m.util === "root" ? 0 : 1000}(${m.util}) gid=${m.util === "root" ? 0 : 1000}(${m.util}) groupes=${m.groupes.join(",")}`);
+      case "hostname": {
+        if (pos[0]) { if (m.util !== "root") return ko("hostname: you must be root to change the host name"); m.nom = pos[0]; return ok(); }
+        return ok(opts.includes("I") ? (m.ip || "10.0.0.5") : m.nom);
+      }
+      case "tee": {
+        const ajout = opts.includes("a") || a.includes("--append"); const txt = entree || ""; const errs = [];
+        for (const f of pos) { const e = this.ecrireRedir(f, txt, ajout); if (e) errs.push({ t: e.t.replace(/^bash: /, "tee: "), err:1 }); }
+        return { sortie:[...lignesDe(txt).filter((x, i, l) => txt !== "" || i < l.length - 1).map(t => ({ t })), ...errs], code: errs.length ? 1 : 0 };
+      }
+      case "reboot": {
+        if (m.util !== "root") return ko("Failed to set wall message, ignoring: Interactive authentication required.\nCall to Reboot failed: Interactive authentication required.");
+        const hn = noeudDe(m.fs, "/etc/hostname"); if (hn) m.nom = hn.contenu.trim().split("\n")[0] || m.nom;
+        const fst = noeudDe(m.fs, "/etc/fstab"); m.swap = !!fst && /^\/swapfile\s+none\s+swap\s/m.test(fst.contenu) && !!noeudDe(m.fs, "/swapfile");
+        m.processus = m.processus.filter(x => x.user === "root" && x.pid < 1000);
+        for (const sv of Object.values(m.services)) sv.actif = !!sv.enable;
+        const vers = this.pile.length ? this.pile[this.pile.length - 1].vers : null;
+        while (this.pile.length && this.m === m) { const p = this.pile.pop(); if (p.sudoShell) { p.m.util = p.util; p.m.groupes = p.groupes; continue; } this.m = p.m; }
+        return vers && this.m !== m ? { sortie:[{ t:`Connection to ${vers} closed by remote host.` }, { t:`Connection to ${vers} closed.` }], code:0 } : ok("Le système redémarre…");
+      }
+      case "fallocate": {
+        if (m.util !== "root") return ko(`fallocate: ${pos[pos.length - 1]}: Permission non accordée`);
+        const f = pos[pos.length - 1]; const e = this.ecrireRedir(f, "", false); if (e) return ko(e.t.replace(/^bash: /, "fallocate: ")); this.n(f).taille = a[a.indexOf("-l") + 1] || "0"; return ok();
+      }
+      case "mkswap": {
+        const n = this.n(pos[0]); if (!n) return ko(`mkswap: impossible d'ouvrir ${pos[0]}: Aucun fichier ou dossier de ce type`);
+        if (m.util !== "root") return ko(`mkswap: impossible d'ouvrir ${pos[0]}: Permission non accordée`);
+        n.swap = true; return ok("Setting up swapspace version 1, size = 2 GiB (2147479552 bytes)", "no label, UUID=3c263053-41cc-4757-0000-13de0644cf97");
+      }
+      case "swapon": case "swapoff": {
+        if (m.util !== "root") return ko(`${cmd}: Permission non accordée`);
+        const n = this.n(pos[0]); if (!n) return ko(`${cmd}: ${pos[0]}: Aucun fichier ou dossier de ce type`);
+        if (cmd === "swapoff") { if (!m.swap) return ko(`swapoff: ${pos[0]}: swapoff a échoué: Argument invalide`); m.swap = false; return ok(); }
+        if (!n.swap) return ko(`swapon: ${pos[0]}: lecture de la signature swap a échoué`);
+        if (n.mode & 0o077) { m.swap = true; return ok(`swapon: ${pos[0]}: permissions non sûres ${(n.mode & 0o777).toString(8).padStart(4, "0")}, 0600 conseillé.`); }
+        m.swap = true; return ok();
+      }
+      case "id": { const GID = { root:0, adm:4, cdrom:24, sudo:27, dip:30, users:100, lxd:105, "www-data":33, docker:999 }; const u = m.util === "root" ? 0 : 1000; const g = x => `${x === m.util ? u : GID[x] ?? 1001}(${x})`; return ok(`uid=${u}(${m.util}) gid=${u}(${m.util}) groupes=${m.groupes.map(g).join(",")}`); }
       case "groups": return ok(m.groupes.join(" "));
       case "date": return ok("ven. 18 déc. 2026 10:42:00 CET");
       case "uptime": return ok(" 10:42:00 up 12 days,  3:14,  1 user,  load average: 0.08, 0.03, 0.01");
@@ -752,6 +789,7 @@ class Terminal {
       case "sudo": {
         if (!a.length) return ko("usage: sudo commande");
         if (!m.sudo || !m.groupes.includes("sudo")) return ko(`${m.util} n'est pas dans le fichier sudoers. Cet incident sera signalé.`);
+        if (a[0] === "-l") return ok(`User ${m.util} may run the following commands on ${m.nom}:`, "    (ALL : ALL) ALL", ...(m.sudoSansMotDePasse !== false ? ["    (ALL) NOPASSWD: ALL"] : []));
         const avant = m.util, gr = m.groupes; m.util = "root"; m.groupes = ["root"];
         let r; try { r = a[0] === "su" || (a[0] === "-i") ? (() => { this.pile.push({ m, util:avant, groupes:gr, sudoShell:true }); return { sortie:[], code:0, garder:true }; })() : this.commande(a, entree, fond); } finally { if (!r?.garder) { m.util = avant; m.groupes = gr; } }
         return r;
@@ -817,7 +855,8 @@ class Terminal {
       case "sleep": { if (fond) { const pid = 2000 + m.processus.length; m.processus.push({ pid, user:m.util, cmd:"sleep " + (pos[0] || "1") }); return ok(`[1] ${pid}`); } return ok(); }
       case "systemctl": return this.systemctl(pos);
       case "git": return this.git(a);
-      case "curl": case "wget": case "dig": case "nslookup": case "host": case "ping": case "docker": case "nginx": case "certbot": case "npm": case "node": case "apt": case "apt-get": case "ip": case "ss": case "netstat": case "journalctl": case "sftp": case "scp": case "top": case "htop": case "free": case "df": case "du":
+      case "free": return ok("               total        used        free      shared  buff/cache   available", "Mem:           914Mi       404Mi       316Mi        31Mi       193Mi       331Mi", m.swap ? "Swap:          2.0Gi          0B       2.0Gi" : "Swap:             0B          0B          0B");
+      case "curl": case "wget": case "dig": case "nslookup": case "host": case "ping": case "docker": case "nginx": case "certbot": case "npm": case "node": case "apt": case "apt-get": case "ip": case "ss": case "netstat": case "journalctl": case "sftp": case "scp": case "top": case "htop": case "df": case "du":
         return ko(`${cmd} : cette commande n'est pas simulée dans cet exercice.`, 127);
       default:
         if (cmd.startsWith("./") || cmd.startsWith("/")) { const n = this.n(cmd); if (!n) return ko(`bash: ${cmd}: Aucun fichier ou dossier de ce type`, 127); if (n.type === "d") return ko(`bash: ${cmd}: est un dossier`, 126); if (!this.peut(n, "x")) return ko(`bash: ${cmd}: Permission non accordée`, 126); const echo = n.contenu.split("\n").filter(l => /^\s*echo /.test(l)).map(l => l.replace(/^\s*echo\s+/, "").replace(/^["']|["']$/g, "")); return ok(echo.length ? echo : []); }
@@ -835,7 +874,12 @@ class Terminal {
   }
   ssh(a){
     const cible = a.filter(x => !x.startsWith("-") && !/^\d+$/.test(x))[0]; if (!cible) return { sortie:[{ t:"usage: ssh [-p port] [user@]hostname", err:1 }], code:255 };
-    const [u, hte] = cible.includes("@") ? cible.split("@") : [this.m.util, cible];
+    let [u, hte] = cible.includes("@") ? cible.split("@") : [null, cible];
+    // ~/.ssh/config : « Host alias » puis « HostName » et « User »
+    const conf = noeudDe(this.m.fs, this.m.home + "/.ssh/config")?.contenu || "";
+    const cfg = conf && conf.split("\n").reduce((acc, l) => { const [k, ...v] = l.trim().split(/\s+/); if (/^host$/i.test(k)) acc.cur = v.includes(hte) ? (acc.res = {}) : null; else if (acc.cur && /^hostname$/i.test(k)) acc.cur.h = v[0]; else if (acc.cur && /^user$/i.test(k)) acc.cur.u = v[0]; return acc; }, { cur:null, res:null }).res;
+    if (cfg) { if (cfg.h) hte = cfg.h; if (!u && cfg.u) u = cfg.u; }
+    u = u || this.m.util;
     const dist = this.machines[hte] || Object.values(this.machines).find(x => x.ip === hte);
     if (!dist) return { sortie:[{ t:`ssh: Could not resolve hostname ${hte}: Name or service not known`, err:1 }], code:255 };
     if (u !== dist.util) return { sortie:[{ t:`${u}@${hte}: Permission denied (publickey).`, err:1 }], code:255 };
@@ -849,7 +893,7 @@ class Terminal {
     this.pile.push({ m:this.m, vers:hte });
     this.m = dist;
     if (a.length > a.indexOf(cible) + 1) { const reste = a.slice(a.indexOf(cible) + 1).join(" "); const out = this.executer(reste); const p = this.pile.pop(); this.m = p.m; return { sortie:[...lignesOut.map(t => ({ t })), ...out], code:0 }; }
-    lignesOut.push(`Welcome to Ubuntu 24.04 LTS (${hte})`, "");
+    lignesOut.push(`Welcome to Ubuntu 26.04 LTS (${dist.nom})`, "");
     return { sortie: lignesOut.map(t => ({ t })), code:0 };
   }
   systemctl(pos){
@@ -1157,7 +1201,7 @@ function fusion3(o, a, b, nomB){
   return { texte: res.length ? res.join("\n") + "\n" : "", conflit };
 }
 function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
-const CMDS = new Set("pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
+const CMDS = new Set("tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
 const MANS = { ls:"lister le contenu d'un dossier (-l : détails, -a : fichiers cachés)", cd:"changer de dossier courant", pwd:"afficher le dossier courant", mkdir:"créer un dossier (-p : avec les parents)", touch:"créer un fichier vide", cat:"afficher le contenu d'un fichier", rm:"supprimer (-r : un dossier et son contenu)", mv:"déplacer ou renommer", cp:"copier (-r : un dossier)", chmod:"changer les permissions", chown:"changer le propriétaire", grep:"chercher un motif dans du texte", echo:"afficher du texte", sudo:"exécuter une commande en tant que root", ssh:"se connecter à une machine distante", git:"gestion de versions", ps:"lister les processus", kill:"envoyer un signal (arrêter) un processus", systemctl:"piloter les services systemd", wc:"compter lignes (-l), mots (-w), octets (-c)", head:"début d'un fichier (-n N)", tail:"fin d'un fichier (-n N)", sort:"trier les lignes", uniq:"fusionner les lignes identiques consécutives", export:"définir une variable d'environnement" };
 function appliquerChmod(mode, txt){
   if (/^[0-7]{3,4}$/.test(txt)) return parseInt(txt.slice(-3), 8);
@@ -1191,7 +1235,7 @@ function objectifAtteint(t, o){
   if (o.cwd !== undefined) return t.m === m && m.cwd === abs(o.cwd);
   if (o.existe !== undefined) { const x = n(o.existe); return !!x && (!o.type || x.type === o.type); }
   if (o.absent !== undefined) return !n(o.absent);
-  if (o.contenu !== undefined) { const x = n(o.contenu); if (!x || x.type !== "f") return false; if (o.egal !== undefined) return x.contenu.replace(/\n$/, "") === lignes(o.egal); return new RegExp(o.contient).test(x.contenu); }
+  if (o.contenu !== undefined) { const x = n(o.contenu); if (!x || x.type !== "f") return false; if (o.egal !== undefined) return x.contenu.replace(/\n$/, "") === lignes(o.egal); return new RegExp(o.contient, "m").test(x.contenu); }
   if (o.mode !== undefined) { const x = n(o.mode); return !!x && x.mode.toString(8).padStart(3, "0") === String(o.valeur); }
   if (o.proprio !== undefined) { const x = n(o.proprio); return !!x && (!o.valeur || x.proprio === o.valeur) && (!o.groupe || x.groupe === o.groupe); }
   if (o.commande !== undefined) return t.commandes.some(c => new RegExp(o.commande).test(c));
