@@ -6,7 +6,7 @@
 
 Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
 
-**20 unités · 100 leçons · 488 questions · 118 fiches de théorie · 12 boss** (les exercices du cours).
+**20 unités · 100 leçons · 559 questions · 118 fiches de théorie · 14 boss** (les exercices du cours).
 
 ## Les unités
 
@@ -19,7 +19,7 @@ Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exer
 | 5 | **Le cloud et ton serveur**<br><sub>Cloud Computing · Run a virtual server · Meet your server · Security</sub> | Comprendre le modèle client-serveur et les modèles de service du cloud, lancer un serveur virtuel, faire connaissance avec lui, et garder la sécurité en tête (OWASP). | Exercices « Run your own virtual server on Microsoft Azure » (404) et « Meet your server » (405)<br>Démonstration « The Image Gallery » (302) : Get your public SSH key, Launch a virtual server, Set up the image gallery application |
 | 6 | **Unix : fichiers, utilisateurs et permissions**<br><sub>Unix Basics · Unix Permissions</sub> | Se repérer dans l'arborescence Unix, comprendre utilisateurs, groupes et root, utiliser sudo, lire et changer les permissions. | Exercice « Unix Permissions » (403) : Read and write your own file, Directories, Execute a script, Where you are “other”, Decide what others can read |
 | 7 | **Réseau Unix et TCP**<br><sub>Unix Networking · Make TCP connections</sub> | Lire une adresse IP, savoir quel programme écoute sur quel port, utiliser ip, ping, ss et nc, ouvrir une connexion TCP et parler HTTP à la main. | Exercice « Make TCP connections » (407) : Establish a bi-directional TCP connection, Talk HTTP to Google |
-| 8 | **Processus et tuyauterie Unix** |  | — |
+| 8 | **Processus et tuyauterie Unix**<br><sub>Unix Processes · Unix plumbing · Watch your processes</sub> | Distinguer programme et processus, remonter l'arbre des processus avec ps, lire un code de sortie, rediriger stdin, stdout et stderr, et enchaîner des commandes avec des tuyaux. | Exercice « Unix plumbing » (409) : Where does each line go?, Did it work?, Pipe the song, Pipe your server's users, Who is knocking at your door?, Discard the errors<br>Exercice « Watch your processes » (412) : Watch a process start and die, Climb the process tree, Two shells, two memories, Which computer runs this? |
 | 9 | **Comment marche un ordinateur** |  | — |
 | 10 | **Premiers déploiements : SFTP puis Git** |  | — |
 | 11 | **Configuration par l'environnement** |  | — |

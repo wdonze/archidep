@@ -85,7 +85,7 @@ function cheminLien(a, b, courbe){
 }
 
 /* ---------------- schéma animé, pas à pas ---------------- */
-/* étapes : [{ texte, de, a, paquet:"texte", couleur, actifs:[ids], montre:[ids | "zone:k"], sous:{id:"nouveau sous-titre"}, retour:true }] */
+/* étapes : [{ texte, de, a, paquet:"texte", couleur, actifs:[ids], montre:[ids | "zone:k"], cache:[ids] (de nouveau caché), sous:{id:"nouveau sous-titre"}, retour:true }] */
 function schemaAnime(def){
   const etapes = def.etapes || [];
   const visibles = new Set();
@@ -99,7 +99,7 @@ function schemaAnime(def){
     cible = Math.max(0, Math.min(etapes.length - 1, cible));
     visibles.clear();
     const sous = {};
-    for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); Object.assign(sous, etapes[i].sous || {}); }
+    for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); (etapes[i].cache || []).forEach(x => visibles.delete(x)); Object.assign(sous, etapes[i].sous || {}); }
     k = cible; dessiner();
     const e = etapes[k];
     for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); } }
@@ -260,7 +260,7 @@ let UMASK = 0o022;   // masque de la machine courante (Terminal.executer le règ
 function creerNoeud(type, opts = {}){ return { type, contenu: opts.contenu ?? "", mode: opts.mode ?? (type === "d" ? 0o777 & ~UMASK : 0o666 & ~UMASK), proprio: opts.proprio || "eleve", groupe: opts.groupe || opts.proprio || "eleve", enfants: type === "d" ? {} : null, cible: opts.cible, date: opts.date || "déc. 18 10:42" }; }
 /* "fichiers": { "chemin/fichier.txt": "contenu" | ["ligne", …] | { "contenu", "mode":"755", "proprio" }, "chemin/dossier/": {} } */
 /* ---- comptes : /etc/passwd et /etc/group font foi (créés s'ils manquent), /etc/shadow (root:shadow 640) ---- */
-const SYS_COMPTES = [["daemon", 1, "/usr/sbin", "/usr/sbin/nologin"], ["bin", 2, "/bin", "/usr/sbin/nologin"], ["www-data", 33, "/var/www", "/usr/sbin/nologin"], ["nobody", 65534, "/nonexistent", "/usr/sbin/nologin"], ["syslog", 102, "/nonexistent", "/usr/sbin/nologin"], ["sshd", 105, "/run/sshd", "/usr/sbin/nologin"]];
+const SYS_COMPTES = [["daemon", 1, "/usr/sbin", "/usr/sbin/nologin"], ["bin", 2, "/bin", "/usr/sbin/nologin"], ["www-data", 33, "/var/www", "/usr/sbin/nologin"], ["nobody", 65534, "/nonexistent", "/usr/sbin/nologin"], ["syslog", 102, "/nonexistent", "/usr/sbin/nologin"], ["sshd", 105, "/run/sshd", "/usr/sbin/nologin"], ["sync", 4, "/bin", "/bin/sync"], ["pollinate", 108, "/var/cache/pollinate", "/bin/false"]];
 const SYS_GROUPES = [["root", 0], ["daemon", 1], ["bin", 2], ["adm", 4], ["cdrom", 24], ["sudo", 27], ["dip", 30], ["www-data", 33], ["shadow", 42], ["users", 100], ["syslog", 102], ["lxd", 105], ["nogroup", 65534]];
 function comptesParDefaut(m, autres, s){
   const fs = m.fs, ex = p => noeudDe(fs, p);
@@ -320,6 +320,23 @@ function parentEtNom(fs, abs){ const segs = decouper(abs); const nom = segs.pop(
 function mkdirP(fs, abs, proprio){ let n = fs.racine; for (const s of decouper(abs)) { if (!n.enfants[s]) n.enfants[s] = creerNoeud("d", { proprio }); n = n.enfants[s]; } return n; }
 function ecrireFichier(fs, abs, contenu, proprio){ const [p, nom] = parentEtNom(fs, abs); if (!p) return null; if (p.enfants[nom] && p.enfants[nom].type === "f") { p.enfants[nom].contenu = contenu; return p.enfants[nom]; } return p.enfants[nom] = creerNoeud("f", { contenu, proprio }); }
 function cloner(o){ return structuredClone(o); }
+/* ---- processus : { pid, ppid, user, tty, cmd, stime } ; une session = sshd-session [priv] → sshd-session user@pts/N → -bash ---- */
+const PIDS_SESSION = [[6596, 6653, 6654], [8063, 8203, 8204], [9120, 9131, 9132]];
+function processusDeBase(m, s){
+  const P = (pid, ppid, user, cmd, tty = "?", stime = "09:12") => ({ pid, ppid, user, cmd, tty, stime });
+  const l = [P(1, 0, "root", "/sbin/init"), P(2, 0, "root", "[kthreadd]"), P(3, 2, "root", "[pool_workqueue_release]"), P(402, 1, "root", "/usr/lib/systemd/systemd-journald"),
+    P(603, 1, "systemd-resolve", "/usr/lib/systemd/systemd-resolved"), P(888, 1, "root", "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"), P(912, 1, "syslog", "/usr/sbin/rsyslogd -n"), P(1006, 1, "root", "/usr/sbin/cron -f")];
+  const local = s.local ?? m.nom === "laptop";
+  const n = Math.max(1, Math.min(3, s.terminaux || 1));
+  for (let k = 0; k < n; k++) {
+    const [priv, sess, bash] = PIDS_SESSION[k], h = ["18:17", "19:18", "19:40"][k];
+    if (!local) l.push(P(priv, 888, "root", `sshd-session: ${m.util} [priv]`, "?", h), P(sess, priv, m.util, `sshd-session: ${m.util}@pts/${k}`, "?", h));
+    l.push(P(bash, local ? 1 : sess, m.util, "-bash", "pts/" + k, h));
+  }
+  for (const x of cloner(s.processus || [])) l.push({ ppid: x.ppid === "shell" ? PIDS_SESSION[0][2] : (x.ppid ?? 1), user: x.user || "root", tty: x.ppid === "shell" ? "pts/0" : (x.tty || "?"), stime: x.stime || "09:12", ...x, ...(x.ppid === "shell" ? { ppid: PIDS_SESSION[0][2] } : {}) });
+  m.tty = "pts/0"; m.bashPid = PIDS_SESSION[0][2]; m.pidSuivant = 12400;
+  return l;
+}
 
 /* * et ? entre guillemets ou échappés : jamais développés par le shell */
 const LITT = { "*":"\u0001", "?":"\u0002" };
@@ -452,8 +469,27 @@ class Terminal {
     this.m = this.machines[hote]; this.depart = hote;
     this.historique = []; this.sorties = []; this.commandes = [];
     this.gitDistant = {};
-    this.ed = null; this.nc = null;
+    this.ed = null; this.nc = null; this.fg = null; this.heredoc = null; this.enCours = null;
+    // plusieurs terminaux sur la même machine ("terminaux": 2) : même disque et mêmes processus, mais chacun son shell (dossier, variables)
+    const base = this.m; this.sessions = []; this.session = 0;
+    for (let k = 0; k < Math.max(1, Math.min(3, s.terminaux || 1)); k++) {
+      let v = base;
+      if (k) { v = Object.create(base); Object.assign(v, { cwd: base.cwd, env: { ...base.env }, util: base.util, groupes: [...base.groupes], home: base.home, tty: "pts/" + k, bashPid: PIDS_SESSION[k][2] }); }
+      this.sessions.push({ m: v, pile: [], ed: null, nc: null, fg: null, heredoc: null, statut: 0, depart: v });
+    }
   }
+  /* "@2" : passer au terminal 2 ; un processus tué ailleurs en son absence s'y termine (« Terminated ») */
+  basculer(k){
+    if (k === this.session || !this.sessions[k]) return [];
+    const cle = ["m", "pile", "ed", "nc", "fg", "heredoc", "statut"];
+    const cur = this.sessions[this.session]; for (const c of cle) cur[c] = this[c];
+    this.session = k; const nv = this.sessions[k]; for (const c of cle) this[c] = nv[c];
+    if (this.fg && !this.fg.pids.some(pid => this.m.processus.some(p => p.pid === pid))) { this.fg = null; return [{ t:"Terminated" }]; }
+    return [];
+  }
+  /* l'invite : null = normale ; "" = un programme a la main (nc, sleep) ; "> " = here document en cours */
+  modeInvite(){ return this.nc || this.fg ? "" : this.heredoc ? "> " : null; }
+  nouveauPid(){ const m = this.m; return ++m.pidSuivant; }
   nouvelleMachine(nom, util, s){
     const home = util === "root" ? "/root" : "/home/" + util;
     const fs = construireFS(s.fichiers, util, home);
@@ -463,11 +499,12 @@ class Terminal {
     const m = { nom, util, home, fs, cwd: s.cwd ? (s.cwd.startsWith("/") ? s.cwd : home + "/" + s.cwd) : home,
       env: { HOME: home, USER: util, SHELL: "/bin/bash", PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "fr_CH.UTF-8", ...(s.env || {}) },
       groupes: s.groupes || [util, ...(s.sudo !== false ? ["sudo"] : [])], sudo: s.sudo !== false,
-      processus: cloner(s.processus || []), services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip, ipPrivee: s.ipPrivee || "10.0.0.4", ecoute: cloner(s.ecoute || []), ncEntrant: cloner(s.ncEntrant || {}) };
+      processus: [], services: cloner(s.services || {}), sorties: s.sorties || [], git: null, gitConfig: cloner(s.gitConfig || {}), motDePasse: s.motDePasse, ip: s.ip, ipPrivee: s.ipPrivee || "10.0.0.4", ecoute: cloner(s.ecoute || []), ncEntrant: cloner(s.ncEntrant || {}) };
     if (!noeudDe(fs, m.cwd)) mkdirP(fs, m.cwd, util);
     const hn = noeudDe(fs, "/etc/hostname"); if (hn && hn.contenu === "machine\n") hn.contenu = nom + "\n";
     m.swap = !!s.swap; m.sudoSansMotDePasse = s.sudoSansMotDePasse; m.umask = s.umask ? parseInt(s.umask, 8) : 0o022;
     comptesParDefaut(m, autres, s);
+    m.processus = processusDeBase(m, s);
     if (s.git) this.initGitDepuisSpec(m, s.git);
     return m;
   }
@@ -529,6 +566,18 @@ class Terminal {
 
   /* ---- exécution d'une ligne ---- */
   executer(ligne){
+    const bas = ligne.trim().match(/^@([1-9])$/); if (bas && this.sessions.length > 1) return this.basculer(+bas[1] - 1);
+    if (this.fg) {   // un programme au premier plan a le terminal : il lit ce qu'on tape ; Ctrl-C (ou sa touche pour quitter) l'arrête
+      this.commandes.push(ligne);
+      if (ligne.trim() === "^C" || (this.fg.quitter && ligne.trim() === this.fg.quitter)) { const pids = this.fg.pids; const m = this.m; for (let i = m.processus.length - 1; i >= 0; i--) if (pids.includes(m.processus[i].pid)) m.processus.splice(i, 1); this.fg = null; this.statut = 130; }
+      return [];
+    }
+    if (this.heredoc) {
+      this.commandes.push(ligne);
+      if (ligne.trim() !== this.heredoc.delim) { this.heredoc.lignes.push(ligne); return []; }
+      const h = this.heredoc; this.heredoc = null; this.heredocTexte = h.lignes.map(x => x + "\n").join("");
+      return this.executerLigne(h.ligne);
+    }
     if (this.nc) { this.commandes.push(ligne); const out = this.ncLigne(ligne.replace(/\r$/, "")); this.sorties.push(...out.map(l => l.t)); return out; }
     ligne = ligne.trim(); UMASK = this.m?.umask ?? 0o022;
     if (this.ed && !this.ed.ferme) {   // éditeur ouvert : la ligne est une touche (solutions, tests)
@@ -538,6 +587,11 @@ class Terminal {
     }
     if (!ligne) return [];
     this.historique.push(ligne); this.commandes.push(ligne);
+    const hd = ligne.replace(/'[^']*'|"[^"]*"/g, "").match(/<<-?\s*(['"]?)([\w.-]+)\1?/) || ligne.match(/<<-?\s*(['"])([\w.-]+)\1/);
+    if (hd) { this.heredoc = { ligne, delim: hd[2], lignes: [] }; return []; }
+    return this.executerLigne(ligne);
+  }
+  executerLigne(ligne){
     const out = [];
     for (const seq of this.decouperSequence(ligne)) {
       const r = this.pipeline(seq.cmd);
@@ -575,6 +629,13 @@ class Terminal {
       if (c === "'" || c === '"') { q = c; cur = cur ?? ""; continue; }
       if (/\s/.test(c)) { pousser(); continue; }
       if (c === "|") { pousser(); mots.push({ op:"|" }); continue; }
+      if (c === "&" && s[i + 1] === ">" && cur === null) { pousser(); if (s[i + 2] === ">") { mots.push({ op:"&>>" }); i += 2; } else { mots.push({ op:"&>" }); i += 1; } continue; }
+      if ((c === "1" && s[i + 1] === ">" && cur === null) || (c === ">" && s.slice(i + 1, i + 3) === "&2")) {
+        pousser(); const j = c === "1" ? i + 1 : i;
+        if (s.slice(j + 1, j + 3) === "&2") { mots.push({ op:"1>&2" }); i = j + 2; } else if (s[j + 1] === ">") { mots.push({ op:">>" }); i = j + 1; } else { mots.push({ op:">" }); i = j; }
+        continue;
+      }
+      if (c === "<" && s[i + 1] === "<") { pousser(); mots.push({ op:"<<" }); i += s[i + 2] === "-" ? 2 : 1; continue; }
       if (c === ">" || c === "<" || (c === "2" && s[i + 1] === ">" && cur === null)) {
         pousser();
         if (c === "2") { if (s[i + 2] === ">") { mots.push({ op:"2>>" }); i += 2; } else if (s.slice(i + 2, i + 4) === "&1") { mots.push({ op:"2>&1" }); i += 3; } else { mots.push({ op:"2>" }); i += 1; } continue; }
@@ -605,30 +666,55 @@ class Terminal {
     const mots = this.mots(s);
     const etapes = [[]];
     for (const m of mots) { if (m && m.op === "|") etapes.push([]); else etapes[etapes.length - 1].push(m); }
-    let entree = null, sortie = [], code = 0;
+    const m0 = this.m;
+    // les commandes du tuyau tournent en même temps : ps les voit (ps -ef | grep sshd montre aussi grep)
+    this.enCours = etapes.map(e => { const ws = e.filter(x => typeof x === "string"); return { pid: this.nouveauPid(), ppid: m0.bashPid, user: m0.util, tty: m0.tty, stime: "19:48", cmd: ws[0] === "grep" ? ["grep", "--color=auto", ...ws.slice(1)].join(" ") : ws.join(" ") }; });
+    let entree = null, sortie = [], code = 0; const errsTuyau = [];
+    try {
     for (let k = 0; k < etapes.length; k++) {
       const brut = etapes[k];
       const args = [], redir = [];
       let fond = false;
       for (let i = 0; i < brut.length; i++) {
         const m = brut[i];
-        if (m && m.op) { if (m.op === "&") { fond = true; continue; } if (m.op === "2>&1") { redir.push({ op:m.op }); continue; } redir.push({ op:m.op, cible:sansLitt(brut[++i] ?? "") }); continue; }
+        if (m && m.op) { if (m.op === "&") { fond = true; continue; } if (m.op === "2>&1" || m.op === "1>&2") { redir.push({ op:m.op }); continue; } redir.push({ op:m.op, cible:sansLitt(brut[++i] ?? "") }); continue; }
         args.push(...this.glob(m));
       }
-      for (const r of redir) if (r.op === "<") { const f = this.n(r.cible); if (!f) return { sortie:[{ t:`bash: ${r.cible}: Aucun fichier ou dossier de ce type`, err:1 }], code:1 }; entree = f.contenu; }
+      // les redirections, de gauche à droite : le shell ouvre (et vide) les fichiers AVANT de lancer la commande
+      const OUT = { t:"out" }, ERR = { t:"err" }; let fd1 = OUT, fd2 = ERR; const ouverts = {};
+      const ouvrir = (cible, ajout) => { if (cible === "/dev/null") return { t:"null" }; const cle = this.abs(cible); if (ouverts[cle]) return ouverts[cle]; const e = this.ecrireRedir(cible, "", ajout || false); if (e) throw { redirErr:e }; return (ouverts[cle] = { t:"file", cible, out:[], err:[] }); };
+      try {
+        for (const r of redir) {
+          if (r.op === "<") { const f = this.n(r.cible); if (!f) throw { redirErr:{ t:`bash: ${r.cible}: Aucun fichier ou dossier de ce type`, err:1 } }; if (!this.peut(f, "r")) throw { redirErr:{ t:`bash: ${r.cible}: Permission non accordée`, err:1 } }; entree = f.contenu; }
+          else if (r.op === "<<") entree = this.heredocTexte ?? "";
+          else if (r.op === ">" || r.op === ">>") fd1 = ouvrir(r.cible, r.op === ">>");
+          else if (r.op === "2>" || r.op === "2>>") fd2 = ouvrir(r.cible, r.op === "2>>");
+          else if (r.op === "&>" || r.op === "&>>") fd1 = fd2 = ouvrir(r.cible, r.op === "&>>");
+          else if (r.op === "2>&1") fd2 = fd1;
+          else if (r.op === "1>&2") fd1 = fd2;
+        }
+      } catch(e) { if (!e.redirErr) throw e; errsTuyau.push(e.redirErr); code = 1; entree = ""; sortie = k === etapes.length - 1 ? [...errsTuyau] : []; continue; }
       if (!args.length) { sortie = []; continue; }
       // VAR=valeur (affectation seule)
       if (/^\w+=/.test(args[0]) && args.length === 1) { const [n, ...v] = args[0].split("="); this.m.env[n] = v.join("="); sortie = []; continue; }
       const r = this.commande(args, entree, fond);
       code = r.code ?? 0;
-      let lignes = r.sortie || [];
-      const versFichier = redir.find(x => x.op === ">" || x.op === ">>"), errFichier = redir.find(x => x.op === "2>" || x.op === "2>>"), fusion = redir.some(x => x.op === "2>&1");
-      if (fusion) lignes = lignes.map(l => ({ ...l, err:0 }));
-      if (errFichier) { const txt = lignes.filter(l => l.err).map(l => l.t + "\n").join(""); const e = this.ecrireRedir(errFichier.cible, txt, errFichier.op === "2>>"); lignes = lignes.filter(l => !l.err); if (e) lignes.push(e); }
-      if (versFichier) { const txt = lignes.filter(l => !l.err).map(l => l.t + "\n").join(""); const e = this.ecrireRedir(versFichier.cible, txt, versFichier.op === ">>"); lignes = lignes.filter(l => l.err); if (e) lignes.push(e); }
-      if (k < etapes.length - 1) { entree = lignes.filter(l => !l.err).map(l => l.t + "\n").join(""); sortie = lignes.filter(l => l.err); }
-      else sortie = [...(k ? sortie : []), ...lignes];
+      const dernier = k === etapes.length - 1;
+      // ls affiche ses noms en colonnes au terminal, mais un par ligne dans un tuyau ou un fichier
+      const lignes = (r.sortie || []).flatMap(l => l.noms && (!dernier || fd1 !== OUT) ? l.noms.map(([n]) => ({ t:n })) : [l]);
+      const versTuyau = [], versTerm = [];
+      for (const l of lignes) {
+        const d = l.err ? fd2 : fd1;
+        if (d.t === "null") continue;
+        if (d.t === "file") { (l.err ? d.err : d.out).push(l.t); continue; }
+        if (d.t === "out") { if (dernier) versTerm.push({ ...l, err:0 }); else versTuyau.push(l); }
+        else versTerm.push({ ...l, err:1 });
+      }
+      for (const f of Object.values(ouverts)) { const txt = [...f.err, ...f.out].map(x => x + "\n").join(""); if (txt) { const e = this.ecrireRedir(f.cible, txt, true); if (e) versTerm.push(e); } }
+      if (!dernier) { entree = versTuyau.map(l => l.t + "\n").join(""); errsTuyau.push(...versTerm); sortie = []; }
+      else sortie = [...errsTuyau, ...versTerm];
     }
+    } finally { this.enCours = null; }
     return { sortie, code };
   }
   ecrireRedir(cible, txt, ajout){
@@ -653,8 +739,8 @@ class Terminal {
     const lignesDe = t => t.replace(/\n$/, "").split("\n");
     // sorties prévues par le contenu (dig, curl, docker…) : { "commande": "regex", "sortie": [...] }
     // "si": { "service": "postgresql", "actif": true } ou { "existe": "chemin" } / { "absent": "chemin" } : la sortie ne vaut que dans cet état
-    const vaut = c => !c || ((c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
-    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
+    const vaut = c => !c || ((c.utilisateur === undefined || (c.utilisateur === "root") === (this.m.util === "root")) && (c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
+    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); if (s.premierPlan) this.premierPlan(s.premierPlan, args.join(" ")); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
     const m = this.m;
     switch (cmd) {
       case "pwd": return ok(m.cwd);
@@ -672,7 +758,7 @@ class Terminal {
         if (m.util !== "root") return ko("Failed to set wall message, ignoring: Interactive authentication required.\nCall to Reboot failed: Interactive authentication required.");
         const hn = noeudDe(m.fs, "/etc/hostname"); if (hn) m.nom = hn.contenu.trim().split("\n")[0] || m.nom;
         const fst = noeudDe(m.fs, "/etc/fstab"); m.swap = !!fst && /^\/swapfile\s+none\s+swap\s/m.test(fst.contenu) && !!noeudDe(m.fs, "/swapfile");
-        m.processus = m.processus.filter(x => x.user === "root" && x.pid < 1000);
+        for (let i = m.processus.length - 1; i >= 0; i--) if (!(m.processus[i].user === "root" && m.processus[i].pid < 1000)) m.processus.splice(i, 1);
         for (const sv of Object.values(m.services)) sv.actif = !!sv.enable;
         const vers = this.pile.length ? this.pile[this.pile.length - 1].vers : null;
         while (this.pile.length && this.m === m) { const p = this.pile.pop(); if (p.sudoShell) { this.restaurer(p); continue; } this.m = p.m; }
@@ -719,7 +805,7 @@ class Terminal {
         m.ancien = m.cwd; m.cwd = abs; m.env.PWD = abs; return ok();
       }
       case "ls": {
-        const cibles = pos.length ? pos : ["."];
+        const pos1 = pos.filter(x => x !== "-1"), cibles = pos1.length ? pos1 : ["."], unParLigne = a.includes("-1");
         const res = [];
         for (const c of cibles) {
           const n = this.n(c);
@@ -731,6 +817,7 @@ class Terminal {
           if (cibles.length > 1 && n.type === "d") res.push({ t:`${c}:` });
           const ent = x => x === "." ? n : x === ".." ? noeudDe(m.fs, this.abs(c + "/..")) : n.type === "d" ? n.enfants[x] : n;
           if (opts.includes("l")) { if (n.type === "d") res.push({ t:`total ${noms.length * 4}` }); noms.forEach(x => { const e = ent(x); res.push({ t: ligneLs(e, x, opts.includes("h")), cls: e.type === "d" ? "dir" : (e.mode & 0o111) ? "exe" : "" }); }); }
+          else if (noms.length && unParLigne) noms.forEach(x => res.push({ t:x }));
           else if (noms.length) res.push({ t: noms.join("  "), noms: noms.map(x => [x, ent(x)?.type === "d" ? "dir" : (ent(x)?.mode & 0o111) && ent(x)?.type === "f" ? "exe" : ""]) });
         }
         return { sortie:res, code: res.some(r => r.err) ? 2 : 0 };
@@ -772,12 +859,74 @@ class Terminal {
       }
       case "grep": {
         const motif = pos[0]; if (motif === undefined) return ko("Utilisation : grep [OPTION]... MOTIFS [FICHIER]...", 2);
-        const fichiers = pos.slice(1); let src = [];
-        if (fichiers.length) { for (const f of fichiers) { const r = this.lire(f); if (r.err) return ko("grep: " + r.err, 2); src.push(...lignesDe(r.txt).map(t => [f, t])); } } else src = lignesDe(entree || "").map(t => ["", t]);
-        let re; try { re = new RegExp(motif, opts.includes("i") ? "i" : ""); } catch(e) { re = new RegExp(motif.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); }
-        const res = src.map((x, k) => [...x, k + 1]).filter(([, t]) => re.test(t) !== opts.includes("v"));
-        if (opts.includes("c")) return ok(String(res.length));
-        return { sortie: res.map(([f, t, k]) => ({ t: (fichiers.length > 1 ? f + ":" : "") + (opts.includes("n") ? k + ":" : "") + t })), code: res.length ? 0 : 1 };
+        const fichiers = pos.slice(1), rec = /r|R/.test(opts), plusieurs = fichiers.length > 1 || rec;
+        let re; try { re = new RegExp(motif, opts.includes("i") ? "i" : ""); } catch(e) { re = new RegExp(motif.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), opts.includes("i") ? "i" : ""); }
+        const out = []; let trouve = 0, erreur = false;
+        const garder = t => re.test(t) !== opts.includes("v");
+        const fouiller = (chemin, nom) => {
+          const n = noeudDe(m.fs, chemin);
+          if (!n) { out.push({ t:`grep: ${nom}: Aucun fichier ou dossier de ce type`, err:1 }); erreur = true; return; }
+          if (n.type === "d") {
+            if (!rec) { out.push({ t:`grep: ${nom}: est un dossier`, err:1 }); erreur = true; return; }
+            if (!this.peut(n, "r") || !this.peut(n, "x")) { out.push({ t:`grep: ${nom}: Permission non accordée`, err:1 }); erreur = true; return; }
+            for (const k of Object.keys(n.enfants).sort()) fouiller(chemin.replace(/\/$/, "") + "/" + k, nom.replace(/\/$/, "") + "/" + k);
+            return;
+          }
+          if (!this.peut(n, "r")) { out.push({ t:`grep: ${nom}: Permission non accordée`, err:1 }); erreur = true; return; }
+          lignesDe(n.contenu || "").forEach((t, i) => { if (garder(t)) { trouve++; if (!opts.includes("c")) out.push({ t:(plusieurs ? nom + ":" : "") + (opts.includes("n") ? (i + 1) + ":" : "") + t }); } });
+        };
+        if (fichiers.length) for (const f of fichiers) fouiller(this.abs(f), f);
+        else if (rec) fouiller(m.cwd, ".");
+        else lignesDe(entree || "").forEach((t, i) => { if (garder(t)) { trouve++; if (!opts.includes("c")) out.push({ t:(opts.includes("n") ? (i + 1) + ":" : "") + t }); } });
+        if (opts.includes("c")) out.push({ t:String(trouve) });
+        return { sortie:out, code: erreur ? 2 : trouve ? 0 : 1 };
+      }
+      case "cut": {
+        let d = "\t", f = "1", fic = null;
+        for (let i = 0; i < a.length; i++) { const x = a[i]; if (x === "-d") d = a[++i]; else if (x.startsWith("-d")) d = x.slice(2); else if (x === "-f") f = a[++i]; else if (x.startsWith("-f")) f = x.slice(2); else if (!x.startsWith("-")) fic = x; }
+        if (d === undefined || d.length !== 1) return ko("cut: le délimiteur doit être un seul caractère");
+        let txt = entree; if (fic) { const r = this.lire(fic); if (r.err) return ko("cut: " + r.err); txt = r.txt; }
+        const champs = new Set(); for (const p of String(f).split(",")) { const [x, y] = p.split("-"); if (y === undefined) champs.add(+x); else for (let k = +x || 1; k <= (y === "" ? 99 : +y); k++) champs.add(k); }
+        return ok(lignesDe(txt || "").map(l => l.includes(d) ? l.split(d).filter((_, k) => champs.has(k + 1)).join(d) : l));
+      }
+      case "fold": {
+        let w = 80; const i = a.indexOf("-w"); if (i >= 0) w = +a[i + 1]; else { const o = a.find(x => /^-w\d+$/.test(x)); if (o) w = +o.slice(2); }
+        const fic = a.filter((x, k) => !x.startsWith("-") && a[k - 1] !== "-w")[0];
+        let txt = entree; if (fic) { const r = this.lire(fic); if (r.err) return ko("fold: " + r.err); txt = r.txt; }
+        const res = []; for (const l of lignesDe(txt || "")) { if (!l) { res.push(""); continue; } const cs = [...l]; for (let k = 0; k < cs.length; k += w) res.push(cs.slice(k, k + w).join("")); }
+        return ok(res);
+      }
+      case "tr": {
+        const serre = opts.includes("s"), suppr = opts.includes("d"), ens = a.filter(x => !/^-[sd]+$/.test(x));
+        const classe = { upper:"A-ZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜ", lower:"a-zàâäçéèêëîïôöùûü", punct:"!-/:-@\\[-`{-~’«»…", space:" \\t\\n\\r", digit:"0-9", alpha:"A-Za-zÀ-ÿ" };
+        const versRe = e => "[" + e.replace(/^\[(.*)\]$/, (x, y) => /\[:/.test(y) ? y : x).replace(/\[:(\w+):\]/g, (x, c) => classe[c] || "").replace(/^\[|\]$/g, "").replace(/\\n/g, "\\n") + "]";
+        const deplie = e => { const cs = []; const t = e.replace(/\\n/g, "\n").replace(/\\t/g, "\t"); for (let k = 0; k < t.length; k++) { if (t[k + 1] === "-" && t[k + 2]) { for (let c = t.charCodeAt(k); c <= t.charCodeAt(k + 2); c++) cs.push(String.fromCharCode(c)); k += 2; } else cs.push(t[k]); } return cs; };
+        let txt = entree || "";
+        if (suppr) return { sortie: lignesDe(txt.replace(new RegExp(versRe(ens[0]), "g"), "")).map(t => ({ t })), code:0 };
+        const [e1, e2] = ens; if (!e1 || e2 === undefined) return ko("tr: opérande manquant");
+        if (/\[:upper:\]/.test(e1) && /\[:lower:\]/.test(e2)) txt = txt.toLowerCase();
+        else if (/\[:lower:\]/.test(e1) && /\[:upper:\]/.test(e2)) txt = txt.toUpperCase();
+        else if (/\[:/.test(e1)) { const rempl = e2.replace(/\\n/g, "\n"); txt = txt.replace(new RegExp(versRe(e1) + (serre ? "+" : ""), "g"), rempl[0] ?? ""); }
+        else { const d1 = deplie(e1), d2 = deplie(e2); txt = [...txt].map(c => { const k = d1.indexOf(c); return k < 0 ? c : (d2[Math.min(k, d2.length - 1)] ?? c); }).join(""); if (serre) for (const c of new Set(d2)) txt = txt.replace(new RegExp(c.replace(/[.*+?^${}()|[\]\\\n]/g, x => x === "\n" ? "\\n" : "\\" + x) + "+", "g"), c); }
+        return { sortie: lignesDe(txt).map(t => ({ t })), code:0 };
+      }
+      case "find": {
+        const dep = a[0] && !a[0].startsWith("-") ? a[0] : "."; let type = null, nomRe = null;
+        for (let i = 0; i < a.length; i++) { if (a[i] === "-type") type = a[++i]; else if (a[i] === "-name") { const g = a[++i]; nomRe = new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$"); } }
+        const n0 = this.n(dep); if (!n0) return ko(`find: '${dep}': Aucun fichier ou dossier de ce type`);
+        const out = [], errs = [];
+        const rec = (n, ch) => { const nom = ch.split("/").pop(); if ((!type || (type === "d") === (n.type === "d")) && (!nomRe || nomRe.test(nom))) out.push({ t:ch }); if (n.type === "d") { if (!this.peut(n, "r") || !this.peut(n, "x")) { out.push({ t:`find: '${ch}': Permission non accordée`, err:1 }); return; } for (const k of Object.keys(n.enfants).sort()) rec(n.enfants[k], ch.replace(/\/$/, "") + "/" + k); } };
+        rec(n0, dep);
+        return { sortie:out, code: out.some(l => l.err) ? 1 : 0 };
+      }
+      case "sed": {
+        const prog = a.find(x => /^s(.)/.test(x)); const fic = a.filter(x => x !== prog && !x.startsWith("-"))[0];
+        const mm = prog && prog.match(/^s(.)((?:\\.|(?!\1).)*)\1((?:\\.|(?!\1).)*)\1([gi]*)$/);
+        if (!mm) return ko("sed: -e expression #1, char 1: commande inconnue");
+        let txt = entree; if (fic) { const r = this.lire(fic); if (r.err) return ko("sed: impossible de lire " + r.err); txt = r.txt; }
+        const re = new RegExp(mm[2].replace(new RegExp("\\\\" + mm[1].replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), "g"), mm[1]), mm[4].includes("g") ? "g" : "" + (mm[4].includes("i") ? "i" : ""));
+        const rempl = mm[3].replace(/\\(\d)/g, "$$$1").replace(/&/g, "$$&");
+        return ok(lignesDe(txt || "").map(l => l.replace(re, rempl)));
       }
       case "sort": { let txt = entree; if (pos.length) { const r = this.lire(pos[0]); if (r.err) return ko("sort: " + r.err); txt = r.txt; } let l = lignesDe(txt || ""); l = opts.includes("n") ? l.sort((x, y) => parseFloat(x) - parseFloat(y)) : l.sort((x, y) => x.localeCompare(y)); if (opts.includes("r")) l.reverse(); return ok(l); }
       case "uniq": { let txt = entree; if (pos.length) { const r = this.lire(pos[0]); if (r.err) return ko("uniq: " + r.err); txt = r.txt; } const l = lignesDe(txt || ""), res = []; for (const x of l) { if (res.length && res[res.length - 1][0] === x) res[res.length - 1][1]++; else res.push([x, 1]); } return ok(res.map(([x, n]) => opts.includes("c") ? `${String(n).padStart(7)} ${x}` : x)); }
@@ -889,19 +1038,27 @@ class Terminal {
         if (!ak.contenu.includes(pubN[1].contenu.trim())) ak.contenu += pubN[1].contenu;
         return ok(`${u}@${hte}'s password: `, "", "Number of key(s) added: 1", "", `Now try logging into the machine, with:   "ssh '${u}@${hte}'"`);
       }
-      case "ps": {
-        const ps = m.processus;
-        if (opts.includes("a") || opts.includes("e")) return ok("USER         PID %CPU %MEM COMMAND", ...ps.map(p => `${(p.user || "root").padEnd(10)} ${String(p.pid).padStart(5)}  ${(p.cpu ?? 0.0).toFixed(1)}  ${(p.mem ?? 0.1).toFixed(1)} ${p.cmd}`));
-        return ok("    PID TTY          TIME CMD", "   1234 pts/0    00:00:00 bash", ...ps.filter(p => (p.user || "root") === m.util).map(p => `${String(p.pid).padStart(7)} pts/0    00:00:00 ${p.cmd.split(" ")[0]}`), "   1300 pts/0    00:00:00 ps");
-      }
+      case "ps": return this.ps(a);
       case "kill": case "pkill": {
-        const cible = pos[0]; if (!cible) return ko(`${cmd}: usage: ${cmd} [-s sigspec | -n signum | -sigspec] pid`);
-        const i = m.processus.findIndex(p => cmd === "kill" ? String(p.pid) === cible : p.cmd.includes(cible));
-        if (i < 0) return ko(cmd === "kill" ? `bash: kill: (${cible}) - Aucun processus de ce type` : "", 1);
-        if ((m.processus[i].user || "root") !== m.util && m.util !== "root") return ko(`bash: kill: (${cible}) - Opération non permise`);
-        m.processus.splice(i, 1); return ok();
+        const sig = a.find(x => /^-(\d+|[A-Z]+)$/.test(x)), cibles = a.filter(x => x !== sig && !x.startsWith("-"));
+        if (!cibles.length) return ko(`${cmd}: usage: ${cmd} [-s sigspec | -n signum | -sigspec] pid`);
+        const res = [];
+        for (const cible of cibles) {
+          const vises = m.processus.filter(p => cmd === "kill" ? String(p.pid) === cible : p.cmd.split(" ")[0].replace(/^-/, "").split("/").pop().includes(cible));
+          if (!vises.length) { if (cmd === "kill") res.push({ t:`bash: kill: (${cible}) - Aucun processus de ce type`, err:1 }); continue; }
+          for (const v of vises) {
+            if (v.user !== m.util && m.util !== "root") { res.push({ t:`bash: kill: (${v.pid}) - Opération non permise`, err:1 }); continue; }
+            m.processus.splice(m.processus.indexOf(v), 1);
+          }
+        }
+        return { sortie:res, code: res.length ? 1 : 0 };
       }
-      case "sleep": { if (fond) { const pid = 2000 + m.processus.length; m.processus.push({ pid, user:m.util, cmd:"sleep " + (pos[0] || "1") }); return ok(`[1] ${pid}`); } return ok(); }
+      case "sleep": {
+        const n = parseFloat(pos[0]); if (isNaN(n)) return ko("sleep: opérande manquant");
+        if (fond) { const pid = this.nouveauPid(); m.processus.push({ pid, ppid:m.bashPid, user:m.util, tty:m.tty, stime:"19:48", cmd:"sleep " + pos[0] }); this.jobs = (this.jobs || 0) + 1; return ok(`[${this.jobs}] ${pid}`); }
+        if (n >= 30) this.premierPlan({ processus:[{ cmd:"sleep " + pos[0] }] }, "sleep " + pos[0]);   // une longue attente garde le terminal (Ctrl-C l'arrête)
+        return ok();
+      }
       case "systemctl": return this.systemctl(pos);
       case "git": return this.git(a);
       case "free": return ok("               total        used        free      shared  buff/cache   available", "Mem:           914Mi       404Mi       316Mi        31Mi       193Mi       331Mi", m.swap ? "Swap:          2.0Gi          0B       2.0Gi" : "Swap:             0B          0B          0B");
@@ -1010,6 +1167,32 @@ class Terminal {
       return ok();
     }
     return ko(`${cmd} : option inconnue`);
+  }
+  /* un programme au premier plan : ses processus (une chaîne parent → enfant), le terminal lui appartient jusqu'à Ctrl-C */
+  premierPlan(pp, cmdLigne){
+    const m = this.m; let pere = m.bashPid; const pids = [];
+    for (const x of pp.processus || [{ cmd:cmdLigne }]) { const pid = this.nouveauPid(); m.processus.push({ pid, ppid:x.parent === "precedent" || x.parent === undefined ? pere : m.bashPid, user:x.user || m.util, tty:m.tty, stime:"19:48", cmd:x.cmd }); pids.push(pid); pere = pid; }
+    this.fg = { pids, quitter: pp.quitter };
+  }
+  /* ps, ps -f, ps -ef, ps -ef --forest, ps -f -u jde, ps aux */
+  ps(a){
+    const m = this.m, tous = [...m.processus, ...(this.enCours || [])];
+    const bsd = a.length > 0 && /^[a-z]+$/.test(a[0]) && /a|x/.test(a[0]);   // ps aux (pas l’argument de -u)
+    const opt = a.filter(x => /^-[a-zA-Z]+$/.test(x)).join("").replace(/-/g, "");
+    const iu = a.indexOf("-u"), user = iu >= 0 ? a[iu + 1] : null, foret = a.includes("--forest");
+    if (bsd) return { sortie:["USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND", ...tous.sort((x, y) => x.pid - y.pid).map(p => `${p.user.slice(0, 8).padEnd(8)} ${String(p.pid).padStart(7)}  0.0  ${(p.mem ?? 0.1).toFixed(1)}  ${String(p.vsz || 17000).padStart(5)} ${String(p.rss || 5000).padStart(5)} ${p.tty.padEnd(8)} ${p.tty === "?" ? "Ss  " : "S+  "} ${p.stime}   0:00 ${p.cmd}`)].map(t => ({ t, cls:"large" })), code:0 };
+    let sel = /[eA]/.test(opt) ? tous : user ? tous.filter(p => p.user === user) : tous.filter(p => p.tty === m.tty && p.user === m.util);
+    let ordre = [...sel].sort((x, y) => x.pid - y.pid), prefixes = new Map();
+    if (foret) {
+      const pids = new Set(sel.map(p => p.pid)), enfants = p => p.pid <= 1 ? [] : sel.filter(c => c.ppid === p.pid && c !== p).sort((x, y) => x.pid - y.pid);
+      const racines = sel.filter(p => !pids.has(p.ppid) || p.ppid <= 1).sort((x, y) => (x.pid === 2 ? -1 : y.pid === 2 ? 1 : 0) || x.pid - y.pid);
+      ordre = [];
+      const marche = (p, chemin) => { ordre.push(p); prefixes.set(p, chemin.length ? " " + chemin.slice(0, -1).map(d => d ? "|   " : "    ").join("") + "\\_ " : ""); const es = enfants(p); es.forEach((c, i) => marche(c, [...chemin, i < es.length - 1])); };
+      racines.forEach(r => marche(r, []));
+    }
+    const comm = c => c.split(" ")[0].replace(/^-/, "").split("/").pop().replace(/:$/, "");
+    if (/f/.test(opt)) return { sortie:["UID          PID    PPID  C STIME TTY          TIME CMD", ...ordre.map(p => `${(p.user.length > 8 ? p.user.slice(0, 7) + "+" : p.user).padEnd(8)}${String(p.pid).padStart(8)}${String(p.ppid).padStart(8)}  0 ${p.stime} ${p.tty.padEnd(9)}00:00:00 ${prefixes.get(p) || ""}${p.cmd}`)].map(t => ({ t, cls:"large" })), code:0 };
+    return { sortie:["    PID TTY          TIME CMD", ...ordre.map(p => `${String(p.pid).padStart(7)} ${p.tty.padEnd(9)}00:00:00 ${prefixes.get(p) || ""}${comm(p.cmd)}`)].map(t => ({ t, cls:"large" })), code:0 };
   }
   /* ---- réseau : "reseau": { "google.com": { "ip", "alias": [...], "ports": { "80": "http" | { "pair", "dit": [...], "premier" } | null }, "sites": { "www.google.com": html | { "/": html } }, "ping": false, "ms" } } ---- */
   hoteReseau(nom){
@@ -1456,7 +1639,7 @@ function fusion3(o, a, b, nomB){
   return { texte: res.length ? res.join("\n") + "\n" : "", conflit };
 }
 function diffLignes(a = "", b = ""){ const A = a.split("\n"), B = b.split("\n"); return [...A.filter(x => !B.includes(x) && x).map(x => ({ t:"-" + x, cls:"ko" })), ...B.filter(x => !A.includes(x) && x).map(x => ({ t:"+" + x, cls:"ok" }))]; }
-const CMDS = new Set("ip ping ss nc su useradd usermod passwd groupadd userdel deluser visudo tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
+const CMDS = new Set("cut fold tr find sed ip ping ss nc su useradd usermod passwd groupadd userdel deluser visudo tee reboot free fallocate mkswap swapon swapoff pwd whoami hostname id groups date cd ls tree mkdir touch cat head tail wc grep sort uniq rm rmdir mv cp chmod chown sudo export unset env printenv which man echo ssh ssh-keygen ssh-copy-id ps kill sleep systemctl git history clear exit".split(" "));
 const MANS = { ls:"lister le contenu d'un dossier (-l : détails, -a : fichiers cachés)", cd:"changer de dossier courant", pwd:"afficher le dossier courant", mkdir:"créer un dossier (-p : avec les parents)", touch:"créer un fichier vide", cat:"afficher le contenu d'un fichier", rm:"supprimer (-r : un dossier et son contenu)", mv:"déplacer ou renommer", cp:"copier (-r : un dossier)", chmod:"changer les permissions", chown:"changer le propriétaire", grep:"chercher un motif dans du texte", echo:"afficher du texte", sudo:"exécuter une commande en tant que root", ssh:"se connecter à une machine distante", git:"gestion de versions", ps:"lister les processus", kill:"envoyer un signal (arrêter) un processus", systemctl:"piloter les services systemd", wc:"compter lignes (-l), mots (-w), octets (-c)", head:"début d'un fichier (-n N)", tail:"fin d'un fichier (-n N)", sort:"trier les lignes", uniq:"fusionner les lignes identiques consécutives", export:"définir une variable d'environnement" };
 function appliquerChmod(mode, txt){
   if (/^[0-7]{3,4}$/.test(txt)) return parseInt(txt.slice(-3), 8);
@@ -1551,6 +1734,7 @@ function terminalUI(spec, opts = {}){
   const objectifs = opts.objectifs || [];
   const el = h(`<div class="term-zone">
     ${objectifs.length ? `<ul class="term-obj">${objectifs.map((o, k) => `<li data-o="${k}"><span class="tk" aria-hidden="true"></span><span class="rich">${richInline(o.texte)}</span></li>`).join("")}</ul>` : ""}
+    ${t.sessions.length > 1 ? `<div class="term-onglets" role="tablist">${t.sessions.map((_, k) => `<button type="button" role="tab" class="term-onglet${k ? "" : " actif"}" data-onglet="${k}" aria-selected="${!k}">Terminal ${k + 1}</button>`).join("")}</div>` : ""}
     <div class="term" role="group" aria-label="Terminal simulé"><div class="term-barre"><i></i><i></i><i></i><span class="term-titre"></span>${opts.reset !== false ? `<button type="button" class="term-reset" aria-label="Recommencer le terminal">⟲</button>` : ""}</div>
     <div class="term-ecran" tabindex="-1"><div class="term-hist"></div><label class="term-ligne"><span class="term-invite term-invite-saisie"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Commande"></label></div><div class="ed" hidden></div></div>
     <div class="term-sym"></div>
@@ -1560,7 +1744,7 @@ function terminalUI(spec, opts = {}){
   const hist = el.querySelector(".term-hist"), input = el.querySelector("input"), ecran = el.querySelector(".term-ecran");
   let posH = null, verrou = false;
   const inviteHTML = () => { const p = t.invite(); return `<span class="ti-u">${esc(p.util)}@${esc(p.hote)}</span>:<span class="ti-d">${esc(p.cwd)}</span>${p.signe} `; };
-  const majInvite = () => { el.querySelector(".term-invite-saisie").innerHTML = t.nc ? "" : inviteHTML(); el.querySelector(".term-titre").textContent = `${t.m.util}@${t.m.nom}${t.nc ? " — nc" : ""}`; };
+  const majInvite = () => { const mi = t.modeInvite(); el.querySelector(".term-invite-saisie").innerHTML = mi === null ? inviteHTML() : esc(mi); el.querySelector(".term-titre").textContent = `${t.m.util}@${t.m.nom}${t.nc ? " — nc" : t.fg ? " — " + (t.m.processus.find(p => p.pid === t.fg.pids[t.fg.pids.length - 1])?.cmd.split(" ")[0] || "") : ""}`; };
   const majObjectifs = () => { let n = 0; objectifs.forEach((o, k) => { const fait = objectifAtteint(t, o); if (fait) n++; const li = el.querySelector(`[data-o="${k}"]`); if (li && fait && !li.classList.contains("fait")) li.classList.add("pop"); li?.classList.toggle("fait", fait); }); return n; };
   const majGit = () => { const g = el.querySelector(".git-graphe"); if (g) g.innerHTML = grapheGit(t.repo() || Object.values(t.m.gitRepos || {})[0]); };
   const afficher = (ligne, out) => {
@@ -1572,7 +1756,7 @@ function terminalUI(spec, opts = {}){
     }
   };
   const SYM = ["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"], SYM_ED = { nano:["^X", "^O", "^K", "^U"], vim:["Esc", ":", "i"] };
-  const majSym = () => { const l = t.ed ? SYM_ED[t.ed.prog] : t.nc ? ["^C"] : SYM; const bar = el.querySelector(".term-sym"); bar.classList.toggle("toujours", !!t.nc && !t.ed); bar.innerHTML = l.map(s => `<button type="button" data-sym="${esc(s)}"${s === "^C" ? ' aria-label="Ctrl-C : fermer la connexion"' : ""}>${esc(s)}</button>`).join(""); };
+  const majSym = () => { const l = t.ed ? SYM_ED[t.ed.prog] : t.nc || t.fg ? (t.fg?.quitter ? ["^C", t.fg.quitter] : ["^C"]) : SYM; const bar = el.querySelector(".term-sym"); bar.classList.toggle("toujours", !!(t.nc || t.fg) && !t.ed); bar.innerHTML = l.map(s => `<button type="button" data-sym="${esc(s)}"${s === "^C" ? ' aria-label="Ctrl-C : fermer la connexion"' : ""}>${esc(s)}</button>`).join(""); };
   /* ---- vue de l'éditeur (nano, Vim) ---- */
   const edEl = el.querySelector(".ed");
   let edVu = null;   // l'éditeur affiché
@@ -1651,16 +1835,26 @@ function terminalUI(spec, opts = {}){
   edEl.addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) { toucheEd(b.dataset.ed); return; } if (e.target === edEl) zone()?.focus(); });
   const afficherSorties = out => { afficher(null, out); };
   const lancer = cmd => {
-    const dansEditeur = !!t.ed, dansNc = !!t.nc;
-    const inv = dansNc ? "" : inviteHTML();
+    const ong = cmd.trim().match(/^@([1-9])$/); if (ong && t.sessions.length > 1) { basculerUI(+ong[1] - 1); return; }
+    const dansEditeur = !!t.ed, dansNc = !!(t.nc || t.fg);
+    const mi = t.modeInvite(), inv = mi === null ? inviteHTML() : esc(mi);
     const out = t.executer(cmd);
     if (dansEditeur) { if (!t.ed) fermerEditeur(out); else majEditeur(); return; }
     afficher({ invite:inv, cmd }, out);
     majInvite(); majGit(); majObjectifs();
-    if (dansNc !== !!t.nc) majSym();
+    if (dansNc !== !!(t.nc || t.fg)) majSym();
     ecran.scrollTop = ecran.scrollHeight;
     if (t.ed) ouvrirEditeur();
     opts.onChange?.();
+  };
+  const ecrans = t.sessions.map(() => "");
+  const basculerUI = k => {
+    if (k === t.session) return;
+    ecrans[t.session] = hist.innerHTML;
+    const out = t.executer("@" + (k + 1));
+    hist.innerHTML = ecrans[k]; if (out.length) afficher(null, out);
+    el.querySelectorAll("[data-onglet]").forEach(b => { const a = +b.dataset.onglet === k; b.classList.toggle("actif", a); b.setAttribute("aria-selected", a); });
+    majInvite(); majSym(); majObjectifs(); ecran.scrollTop = ecran.scrollHeight; input.focus({ preventScroll:true }); opts.onChange?.();
   };
   const completer = () => {
     const v = input.value, m = v.match(/(\S*)$/), mot = m[1];
@@ -1677,21 +1871,22 @@ function terminalUI(spec, opts = {}){
     else if (e.key === "Tab") { e.preventDefault(); completer(); }
     else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const H = t.historique; if (!H.length) return; posH = posH === null ? H.length : posH; posH = Math.max(0, Math.min(H.length, posH + (e.key === "ArrowUp" ? -1 : 1))); input.value = H[posH] ?? ""; }
     else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); hist.innerHTML = ""; }
-    else if (e.key === "c" && e.ctrlKey && t.nc && !window.getSelection()?.toString()) { e.preventDefault(); if (!verrou) { input.value = ""; lancer("^C"); } }
+    else if (e.key === "c" && e.ctrlKey && (t.nc || t.fg) && !window.getSelection()?.toString()) { e.preventDefault(); if (!verrou) { input.value = ""; lancer("^C"); } }
   });
   el.addEventListener("click", e => {
     const s = e.target.closest("[data-sym]");
     if (s && t.ed) { toucheEd(s.dataset.sym); return; }
-    if (s && t.nc) { if (!verrou) lancer(s.dataset.sym); return; }
+    if (s && (t.nc || t.fg)) { if (!verrou) lancer(s.dataset.sym); return; }
+    const og = e.target.closest("[data-onglet]"); if (og) { if (!verrou && !t.ed) basculerUI(+og.dataset.onglet); return; }
     if (s) { const v = s.dataset.sym; if (v === "Tab") completer(); else if (v === "↑") { const H = t.historique; posH = posH === null ? H.length - 1 : Math.max(0, posH - 1); input.value = H[posH] ?? ""; } else input.value += v; input.focus(); return; }
     const g = e.target.closest("[data-sug]"); if (g && !verrou && !t.ed) { lancer(g.dataset.sug); return; }
-    if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
+    if (e.target.closest(".term-reset")) { if (verrou) return; t.reset(); ecrans.fill(""); el.querySelectorAll("[data-onglet]").forEach(b => { const a = b.dataset.onglet === "0"; b.classList.toggle("actif", a); b.setAttribute("aria-selected", a); }); majSym(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majGit(); majObjectifs(); opts.onChange?.(); return; }
     if (e.target.closest(".term-ecran") && !window.getSelection()?.toString()) input.focus({ preventScroll:true });
   });
   if (spec.accueil) hist.insertAdjacentHTML("beforeend", lignes(spec.accueil).split("\n").map(l => `<div class="tl muted">${esc(l)}</div>`).join(""));
   majInvite(); majGit(); majObjectifs(); majSym();
   return { el, t, lancer, majObjectifs, objectifsAtteints:() => objectifs.filter(o => objectifAtteint(t, o)).length, verrouiller(v = true){ verrou = v; input.disabled = v; majEditeur(); }, focus(){ if (t.ed) zone()?.focus({ preventScroll:true }); else input.focus({ preventScroll:true }); },
-    rejouer(cmds){ t.reset(); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); cmds.forEach(c => lancer(c)); } };
+    rejouer(cmds){ t.reset(); ecrans.fill(""); el.querySelectorAll("[data-onglet]").forEach(b => b.classList.toggle("actif", b.dataset.onglet === "0")); if (edVu) fermerEditeur(); hist.innerHTML = ""; majInvite(); majSym(); cmds.forEach(c => lancer(c)); } };
 }
 
 /* exercice « terminal » : "etat": { fichiers, cwd, utilisateur, machines, git, … }, "objectifs": [{ "texte", …vérif }], "solution": ["cmd", …], "indices" */

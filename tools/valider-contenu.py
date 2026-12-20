@@ -47,7 +47,7 @@ def verifier_schema(sc, ou, etapes=True):
         if not e.get("texte"): E(f"{ou} : étape {k+1} sans texte")
         for c in ("de", "a"):
             if e.get(c) and e[c] not in ids: E(f"{ou} : étape {k+1} : nœud inconnu {e[c]}")
-        for x in e.get("actifs", []) + [m for m in e.get("montre", []) if not str(m).startswith("zone:")]:
+        for x in e.get("actifs", []) + [m for m in e.get("montre", []) + e.get("cache", []) if not str(m).startswith("zone:")]:
             if x not in ids: E(f"{ou} : étape {k+1} : nœud inconnu {x}")
     return ids
 

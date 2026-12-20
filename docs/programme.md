@@ -117,7 +117,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : syntaxe-commande, manipuler-fichiers, permissions
 - Leçons : 1. Qu'est-ce qu'un processus ? 2. Parents, enfants et PID 3. Ça a marché ? Le code de sortie 4. Trois robinets : stdin, stdout, stderr 5. Les tuyaux
 - Boss : « Unix plumbing » (409) ; « Watch your processes » (412)
-- État : à écrire
+- État : écrite (les parties « Describe your server » et « Where does the time go? » du 412 vont au boss d'u09)
 
 ## u09 — Comment marche un ordinateur
 - Objectif : ce que fait physiquement une machine qui exécute un programme : binaire, mémoire, horloge, instructions, démarrage, système d'exploitation, processus ; et ce que sont les processus d'un déploiement.
@@ -125,7 +125,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Fiches : binaire (compter en binaire, bits et octets), octet-interpretations (le même octet lu comme nombre, caractère, couleur…), arithmetique-binaire (traiter des données = calculer ; addition binaire), memoire-horloge (mémoire adressée, horloge), processeur-instructions (le processeur exécute des instructions ; du programme aux instructions), os-processus (démarrage, programme vs processus, rôle du système d'exploitation, isolation et canaux de communication), deploiement-machine (ton déploiement, sur la machine)
 - Notions des unités précédentes à revoir : processus, flux-standard, ports
 - Leçons : 1. Tout est nombre 2. Calculer avec des interrupteurs 3. Mémoire et horloge 4. Le processeur obéit 5. Le système d'exploitation et tes processus
-- Boss : étude de cas « Ton déploiement, sur la machine » (section du 411)
+- Boss : étude de cas « Ton déploiement, sur la machine » (section du 411) ; reprendre aussi « Describe your server » et « Where does the time go? » (412 : lscpu, free -h, df -h, time), pas faits dans u08
 - État : à écrire
 
 ## u10 — Premiers déploiements : SFTP puis Git
