@@ -102,7 +102,7 @@ function schemaAnime(def){
     for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); (etapes[i].cache || []).forEach(x => visibles.delete(x)); Object.assign(sous, etapes[i].sous || {}); }
     k = cible; dessiner();
     const e = etapes[k];
-    for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - (def.rayon || 30) - 8 : n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); } }
+    for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) { const g = cadre.querySelector(`[data-n="${CSS.escape(id)}"]`); if (n.etiquette === "haut") g?.querySelector(".sch-nl")?.setAttribute("y", n.y - (def.rayon || 30) - 22); g?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - (def.rayon || 30) - 8 : n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); }; } }
     (e.actifs || [e.de, e.a].filter(Boolean)).forEach(id => cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.classList.add("sch-actif"));
     el.querySelector(".sch-recit").innerHTML = `<span class="sch-num">${k + 1}/${etapes.length}</span><div class="rich">${rich(e.texte || "")}</div>`;
     el.querySelectorAll(".sch-pt").forEach((b, i) => { b.classList.toggle("on", i === k); b.classList.toggle("vu", i < k); });

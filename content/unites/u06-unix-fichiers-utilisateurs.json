@@ -15,20 +15,21 @@
       "schema": {
         "titre": "Une seule racine",
         "largeur": 480,
-        "hauteur": 330,
+        "hauteur": 362,
         "noeuds": [
           {
             "id": "r",
             "x": 240,
-            "y": 45,
+            "y": 75,
             "icone": "/",
             "label": "la racine",
-            "couleur": "gold"
+            "couleur": "gold",
+            "etiquette": "haut"
           },
           {
             "id": "etc",
             "x": 60,
-            "y": 160,
+            "y": 175,
             "icone": "dossier",
             "label": "/etc",
             "sous": "config"
@@ -36,7 +37,7 @@
           {
             "id": "home",
             "x": 150,
-            "y": 160,
+            "y": 175,
             "icone": "dossier",
             "label": "/home",
             "sous": "habitants"
@@ -44,7 +45,7 @@
           {
             "id": "var",
             "x": 240,
-            "y": 160,
+            "y": 175,
             "icone": "dossier",
             "label": "/var",
             "sous": "logs, données"
@@ -52,7 +53,7 @@
           {
             "id": "tmp",
             "x": 330,
-            "y": 160,
+            "y": 175,
             "icone": "dossier",
             "label": "/tmp",
             "sous": "temporaire"
@@ -60,7 +61,7 @@
           {
             "id": "mnt",
             "x": 420,
-            "y": 160,
+            "y": 175,
             "icone": "disque",
             "label": "/mnt/photos",
             "couleur": "teal",
@@ -69,8 +70,8 @@
           },
           {
             "id": "lea",
-            "x": 150,
-            "y": 270,
+            "x": 80,
+            "y": 285,
             "icone": "utilisateur",
             "label": "/home/lea",
             "cache": true
@@ -150,7 +151,7 @@
               "mnt"
             ],
             "sous": {
-              "lea": "Notes.txt ≠ notes.txt"
+              "lea": "Notes ≠ notes"
             }
           }
         ]
@@ -313,7 +314,7 @@
       "schema": {
         "titre": "Quelle serrure s'applique ?",
         "largeur": 480,
-        "hauteur": 350,
+        "hauteur": 370,
         "noeuds": [
           {
             "id": "u",
@@ -454,33 +455,36 @@
       "schema": {
         "titre": "rwx en chiffres",
         "largeur": 480,
-        "hauteur": 280,
+        "hauteur": 275,
         "noeuds": [
           {
             "id": "u",
             "x": 90,
-            "y": 60,
+            "y": 85,
             "icone": "rwx",
-            "label": "Propriétaire"
+            "label": "Propriétaire",
+            "etiquette": "haut"
           },
           {
             "id": "g",
             "x": 240,
-            "y": 60,
+            "y": 85,
             "icone": "r-x",
-            "label": "Groupe"
+            "label": "Groupe",
+            "etiquette": "haut"
           },
           {
             "id": "o",
             "x": 390,
-            "y": 60,
+            "y": 85,
             "icone": "---",
-            "label": "Autres"
+            "label": "Autres",
+            "etiquette": "haut"
           },
           {
             "id": "bu",
             "x": 90,
-            "y": 190,
+            "y": 200,
             "icone": "111",
             "label": "4+2+1",
             "cache": true,
@@ -490,7 +494,7 @@
           {
             "id": "bg",
             "x": 240,
-            "y": 190,
+            "y": 200,
             "icone": "101",
             "label": "4+0+1",
             "cache": true,
@@ -500,7 +504,7 @@
           {
             "id": "bo",
             "x": 390,
-            "y": 190,
+            "y": 200,
             "icone": "000",
             "label": "0+0+0",
             "cache": true,
@@ -636,20 +640,21 @@
           "schema": {
             "titre": "Une seule racine",
             "largeur": 480,
-            "hauteur": 330,
+            "hauteur": 362,
             "noeuds": [
               {
                 "id": "r",
                 "x": 240,
-                "y": 45,
+                "y": 75,
                 "icone": "/",
                 "label": "la racine",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "etc",
                 "x": 60,
-                "y": 160,
+                "y": 175,
                 "icone": "dossier",
                 "label": "/etc",
                 "sous": "config"
@@ -657,7 +662,7 @@
               {
                 "id": "home",
                 "x": 150,
-                "y": 160,
+                "y": 175,
                 "icone": "dossier",
                 "label": "/home",
                 "sous": "habitants"
@@ -665,7 +670,7 @@
               {
                 "id": "var",
                 "x": 240,
-                "y": 160,
+                "y": 175,
                 "icone": "dossier",
                 "label": "/var",
                 "sous": "logs, données"
@@ -673,7 +678,7 @@
               {
                 "id": "tmp",
                 "x": 330,
-                "y": 160,
+                "y": 175,
                 "icone": "dossier",
                 "label": "/tmp",
                 "sous": "temporaire"
@@ -681,7 +686,7 @@
               {
                 "id": "mnt",
                 "x": 420,
-                "y": 160,
+                "y": 175,
                 "icone": "disque",
                 "label": "/mnt/photos",
                 "couleur": "teal",
@@ -690,8 +695,8 @@
               },
               {
                 "id": "lea",
-                "x": 150,
-                "y": 270,
+                "x": 80,
+                "y": 285,
                 "icone": "utilisateur",
                 "label": "/home/lea",
                 "cache": true
@@ -771,7 +776,7 @@
                   "mnt"
                 ],
                 "sous": {
-                  "lea": "Notes.txt ≠ notes.txt"
+                  "lea": "Notes ≠ notes"
                 }
               }
             ]
@@ -981,40 +986,41 @@
           "question": "Où chercherais-tu la configuration du serveur SSH, `sshd_config` ?",
           "schema": {
             "largeur": 480,
-            "hauteur": 180,
+            "hauteur": 215,
             "noeuds": [
               {
                 "id": "r",
                 "x": 240,
-                "y": 40,
+                "y": 70,
                 "icone": "/",
-                "label": "/"
+                "label": "la racine",
+                "etiquette": "haut"
               },
               {
                 "id": "etc",
                 "x": 70,
-                "y": 130,
+                "y": 160,
                 "icone": "dossier",
                 "label": "/etc"
               },
               {
                 "id": "home",
                 "x": 185,
-                "y": 130,
+                "y": 160,
                 "icone": "dossier",
                 "label": "/home"
               },
               {
                 "id": "var",
                 "x": 300,
-                "y": 130,
+                "y": 160,
                 "icone": "dossier",
                 "label": "/var"
               },
               {
                 "id": "tmp",
                 "x": 410,
-                "y": 130,
+                "y": 160,
                 "icone": "dossier",
                 "label": "/tmp"
               }
@@ -1306,7 +1312,7 @@
         {
           "id": "u06-l2-e3",
           "type": "terminal",
-          "question": "Crée un compte de **connexion** pour Nina : avec son dossier personnel et le shell `bash`, puis donne-lui un mot de passe et vérifie la dernière ligne de `/etc/passwd`",
+          "question": "Crée un compte de **connexion** pour Nina (identifiant `nina`) : avec son dossier personnel et le shell `bash`, puis donne-lui un mot de passe et vérifie la dernière ligne de `/etc/passwd`",
           "etat": {
             "utilisateur": "lea",
             "hote": "lea-srv",
@@ -1823,7 +1829,7 @@
         {
           "id": "u06-l3-e1",
           "type": "terminal",
-          "question": "Zoé dit qu'elle ne trouve pas son dossier `albums`. **Deviens Zoé** (shell de connexion), crée `albums` dans son dossier personnel, puis **reviens** à Léa",
+          "question": "Zoé (identifiant `zoe`) dit qu'elle ne trouve pas son dossier `albums`. **Deviens Zoé** (shell de connexion), crée `albums` dans son dossier personnel, puis **reviens** à Léa",
           "etat": {
             "utilisateur": "lea",
             "hote": "lea-srv",
@@ -2092,7 +2098,7 @@
           "schema": {
             "titre": "Quelle serrure s'applique ?",
             "largeur": 480,
-            "hauteur": 350,
+            "hauteur": 370,
             "noeuds": [
               {
                 "id": "u",
@@ -2636,33 +2642,36 @@
           "schema": {
             "titre": "rwx en chiffres",
             "largeur": 480,
-            "hauteur": 280,
+            "hauteur": 275,
             "noeuds": [
               {
                 "id": "u",
                 "x": 90,
-                "y": 60,
+                "y": 85,
                 "icone": "rwx",
-                "label": "Propriétaire"
+                "label": "Propriétaire",
+                "etiquette": "haut"
               },
               {
                 "id": "g",
                 "x": 240,
-                "y": 60,
+                "y": 85,
                 "icone": "r-x",
-                "label": "Groupe"
+                "label": "Groupe",
+                "etiquette": "haut"
               },
               {
                 "id": "o",
                 "x": 390,
-                "y": 60,
+                "y": 85,
                 "icone": "---",
-                "label": "Autres"
+                "label": "Autres",
+                "etiquette": "haut"
               },
               {
                 "id": "bu",
                 "x": 90,
-                "y": 190,
+                "y": 200,
                 "icone": "111",
                 "label": "4+2+1",
                 "cache": true,
@@ -2672,7 +2681,7 @@
               {
                 "id": "bg",
                 "x": 240,
-                "y": 190,
+                "y": 200,
                 "icone": "101",
                 "label": "4+0+1",
                 "cache": true,
@@ -2682,7 +2691,7 @@
               {
                 "id": "bo",
                 "x": 390,
-                "y": 190,
+                "y": 200,
                 "icone": "000",
                 "label": "0+0+0",
                 "cache": true,
@@ -3686,7 +3695,7 @@
       {
         "id": "u06-quiz-q7",
         "type": "terminal",
-        "question": "Deviens Zoé (shell de connexion), affiche où tu es, puis reviens",
+        "question": "Deviens Zoé (identifiant `zoe`, shell de connexion), affiche où tu es, puis reviens",
         "etat": {
           "utilisateur": "lea",
           "hote": "lea-srv",
@@ -4004,7 +4013,7 @@
           "schema": {
             "titre": "Quelle serrure s'applique ?",
             "largeur": 480,
-            "hauteur": 350,
+            "hauteur": 370,
             "noeuds": [
               {
                 "id": "u",
