@@ -12,6 +12,17 @@ const APP = {
   modules: [], couleurs: {}, textes: {},
 };
 let SAVE_KEY = "mon-cours-sauvegarde-v1";
+/* Mode dieu (?dieu dans l'adresse, ?dieu=0 pour en sortir ; retenu pour l'onglet) : tout est ouvert, pour essayer
+   n'importe quel exercice sans avancer. Rien n'est enregistré : la vraie sauvegarde reste intacte. */
+const MODE_DIEU = (() => {
+  const p = new URLSearchParams(location.search);
+  const v = p.has("dieu") ? p.get("dieu") : p.has("god") ? p.get("god") : null;
+  try {
+    if (v !== null) { if (v === "0" || v === "non") sessionStorage.removeItem("mode-dieu"); else sessionStorage.setItem("mode-dieu", "1"); }
+    return sessionStorage.getItem("mode-dieu") === "1";
+  } catch(e) { return v !== null && v !== "0" && v !== "non"; }
+})();
+function quitterModeDieu(){ try { sessionStorage.removeItem("mode-dieu"); } catch(e) {} const u = new URL(location.href); u.searchParams.delete("dieu"); u.searchParams.delete("god"); location.href = u.toString(); }
 const aModule = m => APP.modules.includes(m);
 function appliquerApp(cfg = {}){
   Object.assign(APP, cfg, { mascotte: { ...APP.mascotte, ...(cfg.mascotte || {}) }, textes: { ...APP.textes, ...(cfg.textes || {}) } });
@@ -235,7 +246,7 @@ function loadState(){
   try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return normaliser(JSON.parse(raw)); } catch(e) {}
   return freshState();
 }
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(e) {} }
+function save(){ if (MODE_DIEU) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(e) {} }
 
 /* ---------------- progression ---------------- */
 function rankOf(xp){ const r = D.config.rangs; let cur = r[0], next = null; for (let i = 0; i < r.length; i++) { if (xp >= r[i].xp) { cur = r[i]; next = r[i+1] || null; } } return {cur, next}; }
@@ -280,7 +291,7 @@ function checkBadges(){
 /* une unité s'ouvre quand le quiz de la précédente est validé ; une fois ouverte, elle le reste (même si une unité est insérée avant) */
 function uniteOuverte(u){
   const i = D.unites.indexOf(u);
-  if (i <= 0 || ST.ouvertes[u.id]) return true;
+  if (i <= 0 || ST.ouvertes[u.id] || MODE_DIEU) return true;
   const prev = D.unites[i - 1];
   if (ST.quiz[prev.id]?.passed) { ST.ouvertes[u.id] = todayStr(); save(); return true; }
   return false;

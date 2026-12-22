@@ -318,7 +318,8 @@ function shell(){
 function renderTop(){
   const s = streakNow(); const { cur } = rankOf(ST.xp);
   const el = document.getElementById("stats"); if (!el) return;
-  el.innerHTML = `<span class="rank-chip">${esc(cur.nom)}</span><button class="stat flame ${s ? "" : "off"}" data-go="profil" title="Série de jours" aria-label="Série : ${s} jour${s > 1 ? "s" : ""}">${I.flame}${s}</button><button class="stat xp" data-go="profil" title="Points d'expérience" aria-label="${fmt(ST.xp)} points d'expérience">${I.gem}${fmtCourt(ST.xp)}</button>`;
+  el.innerHTML = `${MODE_DIEU ? `<button class="dieu-chip" data-dieu title="Mode dieu : tout est ouvert, rien n'est enregistré. Toucher pour en sortir.">⚡ Dieu</button>` : ""}<span class="rank-chip">${esc(cur.nom)}</span><button class="stat flame ${s ? "" : "off"}" data-go="profil" title="Série de jours" aria-label="Série : ${s} jour${s > 1 ? "s" : ""}">${I.flame}${s}</button><button class="stat xp" data-go="profil" title="Points d'expérience" aria-label="${fmt(ST.xp)} points d'expérience">${I.gem}${fmtCourt(ST.xp)}</button>`;
+  el.querySelector("[data-dieu]")?.addEventListener("click", () => confirmBox("⚡ Mode dieu", "Toutes les unités et toutes les étapes sont ouvertes, pour essayer n'importe quel exercice. Rien n'est enregistré : en sortant (ou en fermant l'onglet), tu retrouves ta vraie progression.", "Quitter le mode dieu", quitterModeDieu, false));
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.go === VIEW ? "page" : "false"));
 }
 function render(){
@@ -348,7 +349,7 @@ function viewHome(){
   if (proposerInstall()) setTimeout(() => { if (proposerInstall() && VIEW === "home" && !document.querySelector("body > .session, body > .modal-bg, body > .drawer")) aideInstall(true); }, 900);
   // un boss ne bloque jamais la suite : une étape s'ouvre quand l'étape précédente qui n'est pas un boss est faite
   const estBoss = s => s.startsWith("boss:");
-  const precedentFait = (u, i) => { for (let j = i - 1; j >= 0; j--) if (!estBoss(u.parcours[j])) return noeudFait(u, u.parcours[j]); return true; };
+  const precedentFait = (u, i) => { if (MODE_DIEU) return true; for (let j = i - 1; j >= 0; j--) if (!estBoss(u.parcours[j])) return noeudFait(u, u.parcours[j]); return true; };
   // l'étape en cours (« Continuer », bouton « Reprendre ») : la première leçon, le premier jeu ou quiz à faire ;
   // un boss seulement s'il ne reste rien d'autre (un boss sauté ne retient pas l'élève en arrière)
   const ouvrables = D.unites.filter(uniteOuverte).flatMap(u => u.parcours.map((s, i) => ({ u, s, i }))).filter(({ u, s, i }) => !noeudFait(u, s) && precedentFait(u, i));
