@@ -558,13 +558,13 @@
         {
           "id": "u90-l2-e2",
           "type": "terminal",
-          "question": "Connecte-toi au serveur `archidep` avec une clé SSH",
+          "question": "Connecte-toi au serveur `serveur` avec une clé SSH",
           "notions": [
             "demo-git"
           ],
           "etat": {
             "machines": {
-              "archidep": {
+              "serveur": {
                 "utilisateur": "john",
                 "motDePasse": false,
                 "fichiers": {}
@@ -578,24 +578,24 @@
             },
             {
               "texte": "Ta clé est autorisée sur le serveur",
-              "machine": "archidep",
+              "machine": "serveur",
               "contenu": "/home/john/.ssh/authorized_keys",
               "contient": "ssh-ed25519"
             },
             {
-              "texte": "Tu es connecté·e sur `archidep`",
-              "hote": "archidep"
+              "texte": "Tu es connecté·e sur `serveur`",
+              "hote": "serveur"
             }
           ],
           "solution": [
             "ssh-keygen -t ed25519",
-            "ssh-copy-id john@archidep",
-            "ssh john@archidep"
+            "ssh-copy-id john@serveur",
+            "ssh john@serveur"
           ],
           "indices": [
             "ssh-keygen",
             "ssh-copy-id",
-            "ssh john@archidep"
+            "ssh john@serveur"
           ],
           "explication": "Clé publique sur le serveur."
         },
@@ -613,6 +613,515 @@
             "demo-git"
           ],
           "explication": "commit."
+        }
+      ]
+    },
+    {
+      "id": "u90-l3",
+      "titre": "Présentations adaptatives",
+      "duree": 4,
+      "notions": [
+        "demo-web"
+      ],
+      "cartes": [
+        {
+          "titre": "Un arbre",
+          "texte": "`schema.presentation` de type **arbre** : un dossier (ou un processus) surligné à chaque étape. **Suivant ▶** pour avancer.",
+          "schema": {
+            "titre": "Se déplacer dans les dossiers",
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "n0",
+                "x": 70,
+                "y": 90,
+                "label": "/"
+              },
+              {
+                "id": "n1",
+                "x": 240,
+                "y": 90,
+                "label": "home"
+              },
+              {
+                "id": "n2",
+                "x": 410,
+                "y": 90,
+                "label": "ana"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Version de repli (SVG).",
+                "actifs": [
+                  "n0"
+                ]
+              }
+            ],
+            "presentation": {
+              "type": "arbre",
+              "elements": [
+                {
+                  "id": "r",
+                  "label": "/",
+                  "sous": "la racine",
+                  "niveau": 0
+                },
+                {
+                  "id": "home",
+                  "label": "home",
+                  "niveau": 1
+                },
+                {
+                  "id": "ana",
+                  "label": "ana",
+                  "sous": "ton ~",
+                  "niveau": 2
+                },
+                {
+                  "id": "docs",
+                  "label": "docs",
+                  "niveau": 3
+                },
+                {
+                  "id": "tmp",
+                  "label": "tmp",
+                  "niveau": 1
+                }
+              ],
+              "etapes": [
+                {
+                  "actif": "ana",
+                  "commande": "pwd",
+                  "resultat": "/home/ana",
+                  "texte": "`pwd` affiche le **répertoire courant**."
+                },
+                {
+                  "actif": "docs",
+                  "commande": "cd docs",
+                  "resultat": "/home/ana/docs",
+                  "texte": "Un chemin **relatif** part de là où tu es."
+                },
+                {
+                  "actif": "tmp",
+                  "commande": "cd /tmp",
+                  "resultat": "/tmp",
+                  "texte": "Un chemin **absolu** commence par `/`."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Une séquence",
+          "texte": "Type **sequence** : qui envoie quoi à qui ; `de` = `a` pour une action locale. **Suivant ▶** pour avancer.",
+          "schema": {
+            "titre": "Une requête HTTP",
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "n0",
+                "x": 70,
+                "y": 90,
+                "label": "Navigateur"
+              },
+              {
+                "id": "n1",
+                "x": 410,
+                "y": 90,
+                "label": "Serveur"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Version de repli (SVG).",
+                "actifs": [
+                  "n0"
+                ]
+              }
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Navigateur",
+                  "sous": "le client"
+                },
+                {
+                  "label": "Serveur web",
+                  "sous": "192.0.2.10, port 80"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "GET /index.html",
+                  "texte": "Le navigateur **demande** une page."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "lit index.html sur le disque",
+                  "texte": "Le serveur prépare la réponse : une **action locale**."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "200 OK + la page",
+                  "texte": "Il répond, et le navigateur affiche la page."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Des états",
+          "texte": "Type **etats** : ce que contient chaque case après chaque commande. **Suivant ▶** pour avancer.",
+          "schema": {
+            "titre": "Trois cases",
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "n0",
+                "x": 70,
+                "y": 90,
+                "label": "Brouillon"
+              },
+              {
+                "id": "n1",
+                "x": 240,
+                "y": 90,
+                "label": "Prêt"
+              },
+              {
+                "id": "n2",
+                "x": 410,
+                "y": 90,
+                "label": "Publié"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Version de repli (SVG).",
+                "actifs": [
+                  "n0"
+                ]
+              }
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "Brouillon",
+                  "sous": "ce que tu écris"
+                },
+                {
+                  "label": "Prêt",
+                  "sous": "ce qui partira"
+                },
+                {
+                  "label": "Publié",
+                  "sous": "ce que tout le monde voit"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "modifier article.md",
+                  "valeurs": [
+                    "v2",
+                    "v1",
+                    "v1"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Tu modifies l'article : seul le **brouillon** change."
+                },
+                {
+                  "commande": "preparer article.md",
+                  "valeurs": [
+                    "v2",
+                    "v2",
+                    "v1"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Tu prépares la version 2."
+                },
+                {
+                  "commande": "publier",
+                  "valeurs": [
+                    "v2",
+                    "v2",
+                    "v2"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Tu publies : tout le monde voit la v2."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Un réseau",
+          "texte": "Type **reseau** : coche ou décoche les réglages et observe le résultat. **Suivant ▶** parcourt les quatre cas.",
+          "schema": {
+            "titre": "Pare-feu et écoute",
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "n0",
+                "x": 70,
+                "y": 90,
+                "label": "Client"
+              },
+              {
+                "id": "n1",
+                "x": 240,
+                "y": 90,
+                "label": "Pare-feu"
+              },
+              {
+                "id": "n2",
+                "x": 410,
+                "y": 90,
+                "label": "Serveur"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Version de repli (SVG).",
+                "actifs": [
+                  "n0"
+                ]
+              }
+            ],
+            "presentation": {
+              "type": "reseau",
+              "elements": [
+                {
+                  "label": "Client",
+                  "sous": "vise 192.0.2.10:8080"
+                },
+                {
+                  "label": "Pare-feu"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "port 8080"
+                }
+              ],
+              "interrupteurs": [
+                "Port 8080 ouvert au pare-feu",
+                "Application en écoute sur le port 8080"
+              ],
+              "etapes": [
+                {
+                  "reglages": [
+                    true,
+                    true
+                  ],
+                  "valeurs": [
+                    "Connexion",
+                    "Port ouvert",
+                    "En écoute"
+                  ],
+                  "liens": [
+                    "vers le serveur",
+                    "port 8080"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "succes": true,
+                  "resultat": "Connexion réussie",
+                  "texte": "Les deux conditions sont réunies."
+                },
+                {
+                  "reglages": [
+                    true,
+                    false
+                  ],
+                  "valeurs": [
+                    "Connexion",
+                    "Port ouvert",
+                    "Personne n'écoute"
+                  ],
+                  "liens": [
+                    "vers le serveur",
+                    "port 8080"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "succes": false,
+                  "resultat": "Connection refused",
+                  "texte": "Le serveur répond tout de suite : personne n'écoute."
+                },
+                {
+                  "reglages": [
+                    false,
+                    true
+                  ],
+                  "valeurs": [
+                    "Connexion",
+                    "Port bloqué",
+                    "En écoute (inaccessible)"
+                  ],
+                  "liens": [
+                    "vers le serveur",
+                    "bloqué ici"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "succes": false,
+                  "resultat": "Connection timed out",
+                  "texte": "Le pare-feu jette le paquet : le client attend, puis abandonne."
+                },
+                {
+                  "reglages": [
+                    false,
+                    false
+                  ],
+                  "valeurs": [
+                    "Connexion",
+                    "Port bloqué",
+                    "Personne n'écoute"
+                  ],
+                  "liens": [
+                    "vers le serveur",
+                    "bloqué ici"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "succes": false,
+                  "resultat": "Connection timed out",
+                  "texte": "Bloqué avant d'arriver : même résultat."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Un flux",
+          "texte": "Type **flux** : les données qui passent d'un processus à l'autre (`null` = en attente). **Suivant ▶** pour avancer.",
+          "schema": {
+            "titre": "Un tube",
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "n0",
+                "x": 70,
+                "y": 90,
+                "label": "cat"
+              },
+              {
+                "id": "n1",
+                "x": 240,
+                "y": 90,
+                "label": "sort"
+              },
+              {
+                "id": "n2",
+                "x": 410,
+                "y": 90,
+                "label": "Écran"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Version de repli (SVG).",
+                "actifs": [
+                  "n0"
+                ]
+              }
+            ],
+            "presentation": {
+              "type": "flux",
+              "commande": "$ cat fruits.txt | sort",
+              "elements": [
+                {
+                  "label": "cat fruits.txt",
+                  "sous": "stdout"
+                },
+                {
+                  "label": "sort",
+                  "sous": "stdin",
+                  "entree": "stdout → stdin : tube |"
+                },
+                {
+                  "label": "Écran",
+                  "entree": "stdout → écran"
+                }
+              ],
+              "etapes": [
+                {
+                  "valeurs": [
+                    null,
+                    null,
+                    null
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "Le shell lance les deux processus et branche le **tube**."
+                },
+                {
+                  "valeurs": [
+                    "poire\npomme\nabricot",
+                    "poire\npomme\nabricot",
+                    null
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "`cat` écrit les lignes dans le tube ; `sort` les reçoit."
+                },
+                {
+                  "valeurs": [
+                    "poire\npomme\nabricot",
+                    "poire\npomme\nabricot",
+                    "abricot\npoire\npomme"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`sort` écrit les lignes triées à l'écran."
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u90-l3-e1",
+          "type": "qcm",
+          "question": "Quelle famille de présentation montre **qui envoie quoi à qui** ?",
+          "choix": [
+            "sequence",
+            "etats",
+            "arbre"
+          ],
+          "bonne": 0,
+          "notions": [
+            "demo-web"
+          ],
+          "explication": "Une **séquence** aligne les messages entre acteurs ; `etats` montre le contenu de cases, `arbre` une hiérarchie."
         }
       ]
     }

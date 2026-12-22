@@ -41,3 +41,4 @@ jobs:
         run: |
           python3 tools/valider-contenu.py --exemple interactif
           python3 tools/tester-exercices.py --exemple interactif
+          python3 tools/tester-schemas.py --exemple interactif
