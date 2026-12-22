@@ -530,9 +530,12 @@ function blocExecutable(code, opts = {}){
 /* ---------------- texte enrichi ---------------- */
 /* **gras**, `code`, [[fiche]] ou [[fiche|texte]] (lien vers une fiche de théorie), \n\n paragraphe, \n retour à la ligne, « - » en début de ligne : liste */
 function richInline(txt){
-  return esc(txt)
-    .replace(/`([^`]+)`/g, (m, c) => `<code>${c}</code>`)
+  // `code` mis de côté : ni gras ni italique à l'intérieur, mais **`code`** reste en gras
+  const codes = [];
+  return esc(txt).replace(/`([^`]+)`/g, (m, c) => "\u0000" + (codes.push(c) - 1) + "\u0000")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^\p{L}\d*])\*(?=[\p{L}«(])([^*]+?)\*(?![\p{L}\d*])/gu, "$1<em>$2</em>")
+    .replace(/\u0000(\d+)\u0000/g, (m, k) => `<code>${codes[k]}</code>`)
     .replace(/\[\[([a-z][a-z0-9-]*)(?:\|([^\]]+))?\]\]/g, (m, id, t) => `<button type="button" class="fl" data-fiche="${id}">${t || (FICHES[id]?.titre ?? id)}</button>`);
 }
 function rich(txt){

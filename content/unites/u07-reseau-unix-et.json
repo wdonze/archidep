@@ -348,7 +348,60 @@
               "db"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Ton ordinateur",
+              "sous": "client"
+            },
+            {
+              "label": "Boîte 22",
+              "sous": "sshd"
+            },
+            {
+              "label": "Boîte 80",
+              "sous": "serveur web"
+            },
+            {
+              "label": "Boîte 5432",
+              "sous": "PostgreSQL, courrier interne"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "courrier pour 20.199.45.17",
+              "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "20.199.45.17, port 22",
+              "texte": "Une lettre adressée au **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "20.199.45.17, port 80",
+              "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme."
+            },
+            {
+              "de": 3,
+              "a": 3,
+              "message": "écoute seulement sur 127.0.0.1",
+              "texte": "La base de données relève la boîte **5432**, mais seulement pour le courrier **interne** (`127.0.0.1`) : de l'extérieur, cette boîte n'existe pas."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "listen : j'attends du courrier",
+              "texte": "Un programme qui attend du courrier sur un port **écoute** (*listen*). Un port où personne n'écoute ne reçoit rien."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -486,7 +539,52 @@
               "b"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Serveur d'Alice",
+              "sous": "nc 20.71.3.9 3000 (client)"
+            },
+            {
+              "label": "Serveur de Bob",
+              "sous": "nc -l 3000 (serveur)"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "nc -l 3000 : écoute et attend",
+              "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "connexion au port 3000",
+              "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "Hello",
+              "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion et s'affiche chez Alice."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "World",
+              "texte": "Une fois connectés, **les deux côtés** peuvent envoyer."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "morceaux numérotés, renvoyés si perdus",
+              "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -622,7 +720,89 @@
             "label": "Ta machine : 3 couches empilées",
             "couleur": "prim"
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "La couche en jeu",
+          "elements": [
+            {
+              "label": "HTTP",
+              "sous": "couche 7 : la langue"
+            },
+            {
+              "label": "TCP",
+              "sous": "couche 4 : la connexion"
+            },
+            {
+              "label": "IP",
+              "sous": "couche 3 : l'adresse"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "ping example.com",
+              "valeurs": [
+                "—",
+                "—",
+                "93.184.215.14"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "**IP** achemine des paquets jusqu'à une **adresse**. `ping` transforme le nom `example.com` en adresse."
+            },
+            {
+              "commande": "nc example.com 80",
+              "valeurs": [
+                "—",
+                "connecté au port 80",
+                "93.184.215.14"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "**TCP** ouvre une **connexion** vers le **port 80** de cette adresse. `nc` s'arrête là : il ne sait pas ce qu'est un site web."
+            },
+            {
+              "commande": "GET / HTTP/1.1 + Host: example.com",
+              "valeurs": [
+                "GET / HTTP/1.1",
+                "connecté au port 80",
+                "93.184.215.14"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "**HTTP** est la **langue** que le navigateur et le serveur parlent **sur** cette connexion : du texte."
+            },
+            {
+              "commande": "(réponse du serveur)",
+              "valeurs": [
+                "HTTP/1.1 200 OK + la page",
+                "connecté au port 80",
+                "93.184.215.14"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Le serveur répond dans la même langue : une ligne de statut, des en-têtes, une ligne vide, puis la page."
+            },
+            {
+              "commande": "en résumé",
+              "valeurs": [
+                "HTTP/1.1 200 OK + la page",
+                "connecté au port 80",
+                "93.184.215.14"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Chaque couche **s'appuie sur celle du dessous** : pas de HTTP sans connexion TCP, pas de TCP sans adresse IP."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -657,7 +837,7 @@
       "cartes": [
         {
           "titre": "La poste d'Internet",
-          "texte": "**Comment lire le schéma** : à gauche, ton ordinateur ; à droite, ton serveur, avec ses **boîtes aux lettres** numérotées (les ports). Appuie sur ▶ pour suivre le courrier.",
+          "texte": "Ton ordinateur, et les **boîtes aux lettres** numérotées (les ports) de ton serveur. **Suivant ▶** pour suivre le courrier.",
           "schema": {
             "titre": "Une adresse, des boîtes aux lettres",
             "largeur": 480,
@@ -764,7 +944,60 @@
                   "db"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton ordinateur",
+                  "sous": "client"
+                },
+                {
+                  "label": "Boîte 22",
+                  "sous": "sshd"
+                },
+                {
+                  "label": "Boîte 80",
+                  "sous": "serveur web"
+                },
+                {
+                  "label": "Boîte 5432",
+                  "sous": "PostgreSQL, courrier interne"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "courrier pour 20.199.45.17",
+                  "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "20.199.45.17, port 22",
+                  "texte": "Une lettre adressée au **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "20.199.45.17, port 80",
+                  "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme."
+                },
+                {
+                  "de": 3,
+                  "a": 3,
+                  "message": "écoute seulement sur 127.0.0.1",
+                  "texte": "La base de données relève la boîte **5432**, mais seulement pour le courrier **interne** (`127.0.0.1`) : de l'extérieur, cette boîte n'existe pas."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "listen : j'attends du courrier",
+                  "texte": "Un programme qui attend du courrier sur un port **écoute** (*listen*). Un port où personne n'écoute ne reçoit rien."
+                }
+              ]
+            }
           },
           "analogie": "L'**adresse IP** est l'adresse de l'immeuble ; le **port** est le numéro de la boîte aux lettres.",
           "fiche": "ports"
@@ -1998,7 +2231,7 @@
       "cartes": [
         {
           "titre": "Écouter, se connecter",
-          "texte": "**Comment lire le schéma** : à gauche, le serveur d'Alice ; à droite, celui de Bob ; entre les deux, Internet. Les paquets qui bougent sont les données. Appuie sur ▶.",
+          "texte": "Deux serveurs : celui d'Alice et celui de Bob. Chaque ligne, c'est ce qui passe sur la connexion. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une connexion TCP",
             "largeur": 480,
@@ -2091,7 +2324,52 @@
                   "b"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Serveur d'Alice",
+                  "sous": "nc 20.71.3.9 3000 (client)"
+                },
+                {
+                  "label": "Serveur de Bob",
+                  "sous": "nc -l 3000 (serveur)"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "nc -l 3000 : écoute et attend",
+                  "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "connexion au port 3000",
+                  "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "Hello",
+                  "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion et s'affiche chez Alice."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "World",
+                  "texte": "Une fois connectés, **les deux côtés** peuvent envoyer."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "morceaux numérotés, renvoyés si perdus",
+                  "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**."
+                }
+              ]
+            }
           },
           "analogie": "TCP est un **recommandé** : numéroté, suivi, renvoyé si perdu. Tout arrive, et dans l'ordre.",
           "fiche": "tcp"
@@ -2582,7 +2860,7 @@
       "cartes": [
         {
           "titre": "Trois couches",
-          "texte": "**Comment lire le schéma** : à gauche, les trois couches, de bas (IP) en haut (HTTP) ; à droite, le serveur web. Appuie sur ▶.",
+          "texte": "Les trois couches, de haut (HTTP) en bas (IP). À chaque commande, regarde quelle couche travaille. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Trois couches, une page",
             "largeur": 480,
@@ -2694,7 +2972,89 @@
                 "label": "Ta machine : 3 couches empilées",
                 "couleur": "prim"
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "La couche en jeu",
+              "elements": [
+                {
+                  "label": "HTTP",
+                  "sous": "couche 7 : la langue"
+                },
+                {
+                  "label": "TCP",
+                  "sous": "couche 4 : la connexion"
+                },
+                {
+                  "label": "IP",
+                  "sous": "couche 3 : l'adresse"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "ping example.com",
+                  "valeurs": [
+                    "—",
+                    "—",
+                    "93.184.215.14"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "**IP** achemine des paquets jusqu'à une **adresse**. `ping` transforme le nom `example.com` en adresse."
+                },
+                {
+                  "commande": "nc example.com 80",
+                  "valeurs": [
+                    "—",
+                    "connecté au port 80",
+                    "93.184.215.14"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "**TCP** ouvre une **connexion** vers le **port 80** de cette adresse. `nc` s'arrête là : il ne sait pas ce qu'est un site web."
+                },
+                {
+                  "commande": "GET / HTTP/1.1 + Host: example.com",
+                  "valeurs": [
+                    "GET / HTTP/1.1",
+                    "connecté au port 80",
+                    "93.184.215.14"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "**HTTP** est la **langue** que le navigateur et le serveur parlent **sur** cette connexion : du texte."
+                },
+                {
+                  "commande": "(réponse du serveur)",
+                  "valeurs": [
+                    "HTTP/1.1 200 OK + la page",
+                    "connecté au port 80",
+                    "93.184.215.14"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Le serveur répond dans la même langue : une ligne de statut, des en-têtes, une ligne vide, puis la page."
+                },
+                {
+                  "commande": "en résumé",
+                  "valeurs": [
+                    "HTTP/1.1 200 OK + la page",
+                    "connecté au port 80",
+                    "93.184.215.14"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Chaque couche **s'appuie sur celle du dessous** : pas de HTTP sans connexion TCP, pas de TCP sans adresse IP."
+                }
+              ]
+            }
           },
           "fiche": "http-brut"
         },
@@ -4754,7 +5114,7 @@
       "cartes": [
         {
           "titre": "Rappel",
-          "texte": "Appuie sur ▶ : qui écoute, qui se connecte.",
+          "texte": "Rappel : qui écoute, qui se connecte. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une connexion TCP",
             "largeur": 480,
@@ -4847,7 +5207,52 @@
                   "b"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Serveur d'Alice",
+                  "sous": "nc 20.71.3.9 3000 (client)"
+                },
+                {
+                  "label": "Serveur de Bob",
+                  "sous": "nc -l 3000 (serveur)"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "nc -l 3000 : écoute et attend",
+                  "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "connexion au port 3000",
+                  "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "Hello",
+                  "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion et s'affiche chez Alice."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "World",
+                  "texte": "Une fois connectés, **les deux côtés** peuvent envoyer."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "morceaux numérotés, renvoyés si perdus",
+                  "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**."
+                }
+              ]
+            }
           }
         },
         {

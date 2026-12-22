@@ -111,7 +111,88 @@
               "p1"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A changé",
+          "elements": [
+            {
+              "label": "/usr/bin/sleep",
+              "sous": "le programme, sur le disque"
+            },
+            {
+              "label": "Processus 1",
+              "sous": "en mémoire"
+            },
+            {
+              "label": "Processus 2",
+              "sous": "en mémoire"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "ls -l /usr/bin/sleep",
+              "valeurs": [
+                "la recette",
+                "—",
+                "—"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Un **programme** est un fichier : des instructions **inertes**, rangées sur le disque. Comme une **recette** dans un livre."
+            },
+            {
+              "commande": "sleep 60",
+              "valeurs": [
+                "la recette",
+                "PID 12102",
+                "—"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Le système **copie** le programme en mémoire et l'exécute : c'est un **processus**, avec son numéro, le **PID**."
+            },
+            {
+              "commande": "(60 secondes plus tard)",
+              "valeurs": [
+                "la recette",
+                "terminé",
+                "—"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Le processus se termine : le noyau libère sa mémoire. Il n'en reste **rien**… sauf le fichier du programme, prêt à resservir."
+            },
+            {
+              "commande": "sleep 60",
+              "valeurs": [
+                "la recette",
+                "terminé",
+                "PID 12140"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "Tu relances : c'est un **nouveau** processus, avec un **autre** PID. Pas le premier qui revient."
+            },
+            {
+              "commande": "sleep 60 & sleep 60",
+              "valeurs": [
+                "la recette",
+                "PID 12201",
+                "PID 12202"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Lancé deux fois **en même temps**, le même programme donne **deux processus** distincts, chacun avec sa propre mémoire. Deux cuisiniers, une même recette."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -274,7 +355,91 @@
               "clav"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "Ce tuyau",
+          "elements": [
+            {
+              "label": "stdin",
+              "sous": "n° 0, ce qui entre"
+            },
+            {
+              "label": "stdout",
+              "sous": "n° 1, les données"
+            },
+            {
+              "label": "stderr",
+              "sous": "n° 2, les erreurs"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "grep, cat, ls… au démarrage",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "écran"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Chaque processus naît avec **trois flux** déjà branchés : une **entrée** et **deux sorties**. Trois tuyaux."
+            },
+            {
+              "commande": "cat (tu tapes du texte)",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "écran"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "**stdin** : ce qui **entre**. Par défaut, ce que tu tapes au **clavier**."
+            },
+            {
+              "commande": "ls",
+              "valeurs": [
+                "clavier",
+                "notes.txt  photos",
+                "écran"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "**stdout** : les **données** produites. Par défaut, vers ton **écran**."
+            },
+            {
+              "commande": "ls /introuvable",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "No such file or directory"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "**stderr** : les **messages d'erreur**. Aussi vers l'écran… c'est pour ça qu'on ne voit pas la différence !"
+            },
+            {
+              "commande": "(lancé par ton shell)",
+              "valeurs": [
+                "comme le shell",
+                "comme le shell",
+                "comme le shell"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Un processus enfant **hérite** des flux de son parent : `ls` écrit sur l'écran de ton shell sans qu'on le lui dise."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -381,7 +546,99 @@
               "f"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A changé",
+          "elements": [
+            {
+              "label": "stdin",
+              "sous": "n° 0, ce qui entre"
+            },
+            {
+              "label": "stdout",
+              "sous": "n° 1, les données"
+            },
+            {
+              "label": "stderr",
+              "sous": "n° 2, les erreurs"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "grep -r PasswordAuthentication /etc/ssh",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "écran"
+              ],
+              "actifs": [],
+              "texte": "Sans redirection, les trois tuyaux de `grep` sont branchés comme d'habitude."
+            },
+            {
+              "commande": "… > found.txt",
+              "valeurs": [
+                "clavier",
+                "found.txt",
+                "écran"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Avec `> found.txt`, **avant** de lancer `grep`, le **shell** crée le fichier et y branche **stdout**. `grep` ne sait même pas que ses lignes ne vont plus à l'écran."
+            },
+            {
+              "commande": "… > found.txt",
+              "valeurs": [
+                "clavier",
+                "found.txt",
+                "écran : Permission non accordée"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "Les erreurs passent par **stderr** : elles arrivent toujours à l'**écran**."
+            },
+            {
+              "commande": "… 2> errors.txt",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "errors.txt"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Avec `2>`, c'est l'inverse : seules les erreurs vont dans le fichier."
+            },
+            {
+              "commande": "… &> all.txt",
+              "valeurs": [
+                "clavier",
+                "all.txt",
+                "all.txt"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Avec `&>`, les **deux** sorties vont dans le même fichier."
+            },
+            {
+              "commande": "… 2> /dev/null",
+              "valeurs": [
+                "clavier",
+                "écran",
+                "/dev/null (trou noir)"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "Avec `2> /dev/null`, les erreurs disparaissent dans le **trou noir**."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -614,7 +871,7 @@
       "cartes": [
         {
           "titre": "La recette et le cuisinier",
-          "texte": "**Comment lire le schéma** : à gauche, le **fichier** du programme sur le disque ; à droite, la **mémoire**, où vivent les processus. Appuie sur ▶.",
+          "texte": "Le **fichier** du programme sur le disque, et les **processus** qui vivent en mémoire. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Un programme, des processus",
             "largeur": 480,
@@ -714,7 +971,88 @@
                   "p1"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "/usr/bin/sleep",
+                  "sous": "le programme, sur le disque"
+                },
+                {
+                  "label": "Processus 1",
+                  "sous": "en mémoire"
+                },
+                {
+                  "label": "Processus 2",
+                  "sous": "en mémoire"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "ls -l /usr/bin/sleep",
+                  "valeurs": [
+                    "la recette",
+                    "—",
+                    "—"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Un **programme** est un fichier : des instructions **inertes**, rangées sur le disque. Comme une **recette** dans un livre."
+                },
+                {
+                  "commande": "sleep 60",
+                  "valeurs": [
+                    "la recette",
+                    "PID 12102",
+                    "—"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Le système **copie** le programme en mémoire et l'exécute : c'est un **processus**, avec son numéro, le **PID**."
+                },
+                {
+                  "commande": "(60 secondes plus tard)",
+                  "valeurs": [
+                    "la recette",
+                    "terminé",
+                    "—"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Le processus se termine : le noyau libère sa mémoire. Il n'en reste **rien**… sauf le fichier du programme, prêt à resservir."
+                },
+                {
+                  "commande": "sleep 60",
+                  "valeurs": [
+                    "la recette",
+                    "terminé",
+                    "PID 12140"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Tu relances : c'est un **nouveau** processus, avec un **autre** PID. Pas le premier qui revient."
+                },
+                {
+                  "commande": "sleep 60 & sleep 60",
+                  "valeurs": [
+                    "la recette",
+                    "PID 12201",
+                    "PID 12202"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Lancé deux fois **en même temps**, le même programme donne **deux processus** distincts, chacun avec sa propre mémoire. Deux cuisiniers, une même recette."
+                }
+              ]
+            }
           },
           "analogie": "Le programme est la **recette** ; le processus, le **cuisinier** qui la prépare. Deux cuisiniers peuvent suivre la même recette.",
           "fiche": "processus"
@@ -1007,7 +1345,7 @@
       "cartes": [
         {
           "titre": "Qui a lancé qui ?",
-          "texte": "**Comment lire le schéma** : en bas à droite, ta commande `ps` ; chaque flèche mène à son **parent**, jusqu'en haut. Appuie sur ▶.",
+          "texte": "L'arbre des processus, de `init` tout en haut jusqu'à ta commande `ps`. On le remonte de parent en parent. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Remonter l'arbre des processus",
             "largeur": 480,
@@ -1146,7 +1484,82 @@
                   "init"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "arbre",
+              "legende": "PID · PPID (son parent)",
+              "statut": "Ici",
+              "elements": [
+                {
+                  "id": "init",
+                  "label": "init (systemd)",
+                  "icone": "terminal",
+                  "niveau": 0
+                },
+                {
+                  "id": "sshd",
+                  "label": "sshd",
+                  "icone": "terminal",
+                  "niveau": 1
+                },
+                {
+                  "id": "priv",
+                  "label": "sshd-session [priv]",
+                  "icone": "terminal",
+                  "niveau": 2
+                },
+                {
+                  "id": "sess",
+                  "label": "sshd-session jde",
+                  "icone": "terminal",
+                  "niveau": 3
+                },
+                {
+                  "id": "bash",
+                  "label": "-bash",
+                  "icone": "terminal",
+                  "niveau": 4
+                },
+                {
+                  "id": "ps",
+                  "label": "ps -ef --forest",
+                  "icone": "terminal",
+                  "niveau": 5
+                }
+              ],
+              "etapes": [
+                {
+                  "actif": "ps",
+                  "commande": "ps -ef --forest",
+                  "resultat": "PID 6731 · PPID 6654",
+                  "texte": "Ta commande `ps` a un **PID** (6731) et un **PPID** (6654) : le PID de son **parent**, le processus qui l'a lancée."
+                },
+                {
+                  "actif": "bash",
+                  "commande": "ps -p 6654",
+                  "resultat": "PID 6654 · PPID 6653",
+                  "texte": "Le PID 6654, c'est ton **shell** (`-bash`). C'est lui qui lance tout ce que tu tapes."
+                },
+                {
+                  "actif": "sess",
+                  "commande": "ps -p 6653",
+                  "resultat": "PID 6653 · PPID 6596",
+                  "texte": "Son parent : ta **session SSH**. Elle a deux processus : un qui reste `root` pour les vérifications (`[priv]`, PID 6596), un qui tourne **en ton nom**."
+                },
+                {
+                  "actif": "sshd",
+                  "commande": "ps -p 888",
+                  "resultat": "PID 888 · PPID 1",
+                  "texte": "Plus haut : le **serveur SSH** `sshd` (PID 888), qui attend les connexions. Le `d` veut dire *daemon* : un service."
+                },
+                {
+                  "actif": "init",
+                  "commande": "ps -p 1",
+                  "resultat": "PID 1",
+                  "texte": "Tout en haut : **init**, **PID 1**, le premier processus lancé par le noyau au démarrage. Remonter l'arbre finit **toujours** là."
+                }
+              ]
+            }
           },
           "fiche": "processus"
         },
@@ -1744,7 +2157,7 @@
       "cartes": [
         {
           "titre": "Trois tuyaux branchés d'office",
-          "texte": "**Comment lire le schéma** : au milieu, un processus ; à gauche, ce qui **entre** ; à droite, les **deux** sorties. Appuie sur ▶.",
+          "texte": "Les trois tuyaux d'un processus, et où chacun est branché. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Trois robinets par processus",
             "largeur": 480,
@@ -1835,14 +2248,98 @@
                   "clav"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "Ce tuyau",
+              "elements": [
+                {
+                  "label": "stdin",
+                  "sous": "n° 0, ce qui entre"
+                },
+                {
+                  "label": "stdout",
+                  "sous": "n° 1, les données"
+                },
+                {
+                  "label": "stderr",
+                  "sous": "n° 2, les erreurs"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "grep, cat, ls… au démarrage",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "écran"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Chaque processus naît avec **trois flux** déjà branchés : une **entrée** et **deux sorties**. Trois tuyaux."
+                },
+                {
+                  "commande": "cat (tu tapes du texte)",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "écran"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "**stdin** : ce qui **entre**. Par défaut, ce que tu tapes au **clavier**."
+                },
+                {
+                  "commande": "ls",
+                  "valeurs": [
+                    "clavier",
+                    "notes.txt  photos",
+                    "écran"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "**stdout** : les **données** produites. Par défaut, vers ton **écran**."
+                },
+                {
+                  "commande": "ls /introuvable",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "No such file or directory"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "**stderr** : les **messages d'erreur**. Aussi vers l'écran… c'est pour ça qu'on ne voit pas la différence !"
+                },
+                {
+                  "commande": "(lancé par ton shell)",
+                  "valeurs": [
+                    "comme le shell",
+                    "comme le shell",
+                    "comme le shell"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Un processus enfant **hérite** des flux de son parent : `ls` écrit sur l'écran de ton shell sans qu'on le lui dise."
+                }
+              ]
+            }
           },
           "analogie": "La **tuyauterie** : un tuyau d'arrivée, deux d'évacuation (les données, les erreurs).",
           "fiche": "flux-standard"
         },
         {
           "titre": "Détourner un tuyau",
-          "texte": "**Comment lire le schéma** : à gauche, `grep` ; en haut, un fichier ; en bas, l'écran. Appuie sur ▶.",
+          "texte": "Les trois tuyaux de `grep`. À chaque redirection, regarde lequel le shell détourne. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Détourner un tuyau",
             "largeur": 480,
@@ -1926,7 +2423,99 @@
                   "f"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "stdin",
+                  "sous": "n° 0, ce qui entre"
+                },
+                {
+                  "label": "stdout",
+                  "sous": "n° 1, les données"
+                },
+                {
+                  "label": "stderr",
+                  "sous": "n° 2, les erreurs"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "grep -r PasswordAuthentication /etc/ssh",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "écran"
+                  ],
+                  "actifs": [],
+                  "texte": "Sans redirection, les trois tuyaux de `grep` sont branchés comme d'habitude."
+                },
+                {
+                  "commande": "… > found.txt",
+                  "valeurs": [
+                    "clavier",
+                    "found.txt",
+                    "écran"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Avec `> found.txt`, **avant** de lancer `grep`, le **shell** crée le fichier et y branche **stdout**. `grep` ne sait même pas que ses lignes ne vont plus à l'écran."
+                },
+                {
+                  "commande": "… > found.txt",
+                  "valeurs": [
+                    "clavier",
+                    "found.txt",
+                    "écran : Permission non accordée"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Les erreurs passent par **stderr** : elles arrivent toujours à l'**écran**."
+                },
+                {
+                  "commande": "… 2> errors.txt",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "errors.txt"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Avec `2>`, c'est l'inverse : seules les erreurs vont dans le fichier."
+                },
+                {
+                  "commande": "… &> all.txt",
+                  "valeurs": [
+                    "clavier",
+                    "all.txt",
+                    "all.txt"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Avec `&>`, les **deux** sorties vont dans le même fichier."
+                },
+                {
+                  "commande": "… 2> /dev/null",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "/dev/null (trou noir)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Avec `2> /dev/null`, les erreurs disparaissent dans le **trou noir**."
+                }
+              ]
+            }
           },
           "fiche": "redirections"
         },
@@ -3661,7 +4250,7 @@
       "cartes": [
         {
           "titre": "Rappel",
-          "texte": "Appuie sur ▶ : où va chaque flux.",
+          "texte": "Rappel : où va chaque flux. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Détourner un tuyau",
             "largeur": 480,
@@ -3745,7 +4334,99 @@
                   "f"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "stdin",
+                  "sous": "n° 0, ce qui entre"
+                },
+                {
+                  "label": "stdout",
+                  "sous": "n° 1, les données"
+                },
+                {
+                  "label": "stderr",
+                  "sous": "n° 2, les erreurs"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "grep -r PasswordAuthentication /etc/ssh",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "écran"
+                  ],
+                  "actifs": [],
+                  "texte": "Sans redirection, les trois tuyaux de `grep` sont branchés comme d'habitude."
+                },
+                {
+                  "commande": "… > found.txt",
+                  "valeurs": [
+                    "clavier",
+                    "found.txt",
+                    "écran"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Avec `> found.txt`, **avant** de lancer `grep`, le **shell** crée le fichier et y branche **stdout**. `grep` ne sait même pas que ses lignes ne vont plus à l'écran."
+                },
+                {
+                  "commande": "… > found.txt",
+                  "valeurs": [
+                    "clavier",
+                    "found.txt",
+                    "écran : Permission non accordée"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Les erreurs passent par **stderr** : elles arrivent toujours à l'**écran**."
+                },
+                {
+                  "commande": "… 2> errors.txt",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "errors.txt"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Avec `2>`, c'est l'inverse : seules les erreurs vont dans le fichier."
+                },
+                {
+                  "commande": "… &> all.txt",
+                  "valeurs": [
+                    "clavier",
+                    "all.txt",
+                    "all.txt"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Avec `&>`, les **deux** sorties vont dans le même fichier."
+                },
+                {
+                  "commande": "… 2> /dev/null",
+                  "valeurs": [
+                    "clavier",
+                    "écran",
+                    "/dev/null (trou noir)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Avec `2> /dev/null`, les erreurs disparaissent dans le **trou noir**."
+                }
+              ]
+            }
           }
         },
         {
@@ -5842,7 +6523,7 @@
       "cartes": [
         {
           "titre": "Rappel",
-          "texte": "Appuie sur ▶ : de ta commande jusqu'à init.",
+          "texte": "Rappel : de ta commande jusqu'à init. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Remonter l'arbre des processus",
             "largeur": 480,
@@ -5981,7 +6662,82 @@
                   "init"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "arbre",
+              "legende": "PID · PPID (son parent)",
+              "statut": "Ici",
+              "elements": [
+                {
+                  "id": "init",
+                  "label": "init (systemd)",
+                  "icone": "terminal",
+                  "niveau": 0
+                },
+                {
+                  "id": "sshd",
+                  "label": "sshd",
+                  "icone": "terminal",
+                  "niveau": 1
+                },
+                {
+                  "id": "priv",
+                  "label": "sshd-session [priv]",
+                  "icone": "terminal",
+                  "niveau": 2
+                },
+                {
+                  "id": "sess",
+                  "label": "sshd-session jde",
+                  "icone": "terminal",
+                  "niveau": 3
+                },
+                {
+                  "id": "bash",
+                  "label": "-bash",
+                  "icone": "terminal",
+                  "niveau": 4
+                },
+                {
+                  "id": "ps",
+                  "label": "ps -ef --forest",
+                  "icone": "terminal",
+                  "niveau": 5
+                }
+              ],
+              "etapes": [
+                {
+                  "actif": "ps",
+                  "commande": "ps -ef --forest",
+                  "resultat": "PID 6731 · PPID 6654",
+                  "texte": "Ta commande `ps` a un **PID** (6731) et un **PPID** (6654) : le PID de son **parent**, le processus qui l'a lancée."
+                },
+                {
+                  "actif": "bash",
+                  "commande": "ps -p 6654",
+                  "resultat": "PID 6654 · PPID 6653",
+                  "texte": "Le PID 6654, c'est ton **shell** (`-bash`). C'est lui qui lance tout ce que tu tapes."
+                },
+                {
+                  "actif": "sess",
+                  "commande": "ps -p 6653",
+                  "resultat": "PID 6653 · PPID 6596",
+                  "texte": "Son parent : ta **session SSH**. Elle a deux processus : un qui reste `root` pour les vérifications (`[priv]`, PID 6596), un qui tourne **en ton nom**."
+                },
+                {
+                  "actif": "sshd",
+                  "commande": "ps -p 888",
+                  "resultat": "PID 888 · PPID 1",
+                  "texte": "Plus haut : le **serveur SSH** `sshd` (PID 888), qui attend les connexions. Le `d` veut dire *daemon* : un service."
+                },
+                {
+                  "actif": "init",
+                  "commande": "ps -p 1",
+                  "resultat": "PID 1",
+                  "texte": "Tout en haut : **init**, **PID 1**, le premier processus lancé par le noyau au démarrage. Remonter l'arbre finit **toujours** là."
+                }
+              ]
+            }
           }
         },
         {
