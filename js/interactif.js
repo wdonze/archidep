@@ -50,7 +50,9 @@ const coul = c => SCH_COUL[c] || SCH_COUL.prim;
 /* ---------------- schéma : dessin ---------------- */
 /* def : { largeur, hauteur, noeuds:[{id,x,y,icone,label,sous,couleur,cache,trou,etiquette:"haut" (texte au-dessus du rond)}], liens:[{de,a,label,style:"pointille",couleur,courbe}], zones:[{x,y,l,h,label,couleur}] }
    opts : { cliquable, etiquettes:{id→texte} (schéma à compléter), visibles:Set } */
+let schCompteur = 0;
 function schemaSVG(def, opts = {}){
+  const marker = "sch-fl-" + (++schCompteur);
   const W = def.largeur || 480, H = def.hauteur || 240;
   const N = Object.fromEntries((def.noeuds || []).map(n => [n.id, n]));
   const vis = n => !n.cache || opts.visibles?.has(n.id);
@@ -59,9 +61,9 @@ function schemaSVG(def, opts = {}){
   const liens = (def.liens || []).map((l, k) => {
     const a = N[l.de], b = N[l.a]; if (!a || !b) return "";
     const off = !(vis(a) && vis(b)) ? "sch-off" : "";
-    const d = cheminLien(a, b, l.courbe || 0);
+    const d = cheminLien(a, b, l.courbe || 0, l.fleche ? r : 0);
     const mx = (a.x + b.x) / 2 + (l.courbe ? -(b.y - a.y) * l.courbe * .5 : 0), my = (a.y + b.y) / 2 + (l.courbe ? (b.x - a.x) * l.courbe * .5 : 0);
-    return `<g class="sch-lien ${off}" data-lien="${k}"><path d="${d}" fill="none" stroke="${coul(l.couleur || "muted")}" stroke-width="2.5" ${l.style === "pointille" ? `stroke-dasharray="6 6"` : ""} ${l.fleche ? `marker-end="url(#sch-fl)"` : ""} opacity=".55"/>${l.label ? `<text x="${mx}" y="${my - 6}" class="sch-ll">${esc(l.label)}</text>` : ""}</g>`;
+    return `<g class="sch-lien ${off}" data-lien="${k}"><path d="${d}" fill="none" stroke="${coul(l.couleur || "muted")}" stroke-width="2.5" ${l.style === "pointille" ? `stroke-dasharray="6 6"` : ""} ${l.fleche ? `marker-end="url(#${marker})"` : ""} opacity=".55"/>${l.label ? `<text x="${mx}" y="${my - 6}" class="sch-ll">${esc(l.label)}</text>` : ""}</g>`;
   }).join("");
   const noeuds = (def.noeuds || []).map(n => {
     const c = coul(n.couleur || "prim");
@@ -76,9 +78,18 @@ function schemaSVG(def, opts = {}){
       ${n.sous && !trou ? `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - r - 8 : n.y + r + 33}" class="sch-ns" data-sous="${esc(n.id)}">${esc(n.sous)}</text>` : ""}
     </g>`;
   }).join("");
-  return `<svg class="sch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(def.titre || "Schéma")}"><defs><marker id="sch-fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="var(--muted)"/></marker></defs>${zones}${liens}${noeuds}<g class="sch-paquets"></g></svg>`;
+  return `<svg class="sch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(def.titre || "Schéma")}"><defs><marker id="${marker}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="var(--muted)"/></marker></defs>${zones}${liens}${noeuds}<g class="sch-paquets"></g></svg>`;
 }
-function cheminLien(a, b, courbe){
+function cheminLien(a, b, courbe, retrait = 0){
+  if (retrait) {
+    // L'extrémité doit rester visible à l'extérieur de l'icône.
+    const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx,dy);
+    const d = Math.min(retrait + 5, distance / 3);
+    if (distance) {
+      a = {...a, x:a.x + dx / distance * d, y:a.y + dy / distance * d};
+      b = {...b, x:b.x - dx / distance * d, y:b.y - dy / distance * d};
+    }
+  }
   if (!courbe) return `M${a.x} ${a.y}L${b.x} ${b.y}`;
   const cx = (a.x + b.x) / 2 - (b.y - a.y) * courbe, cy = (a.y + b.y) / 2 + (b.x - a.x) * courbe;
   return `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
@@ -86,7 +97,91 @@ function cheminLien(a, b, courbe){
 
 /* ---------------- schéma animé, pas à pas ---------------- */
 /* étapes : [{ texte, de, a, paquet:"texte", couleur, actifs:[ids], montre:[ids | "zone:k"], cache:[ids] (de nouveau caché), sous:{id:"nouveau sous-titre"}, retour:true }] */
+/* ---------------- présentations pédagogiques (HTML adaptatif) ----------------
+   Optionnelles, sur les fiches/cartes uniquement : le SVG historique reste disponible
+   pour les exercices et pour les contenus non migrés. Voir docs/schemas-pilotes.md. */
+const PRESENTATIONS_SCHEMA = new Set(["arbre", "sequence", "etats", "reseau", "flux"]);
+const schTexte = t => esc(t ?? "");
+const schCode = t => '<code>' + schTexte(t) + '</code>';
+const schBloc = (titre, sous, contenu, actif = false) =>
+  '<div class="schp-bloc' + (actif ? ' schp-actif' : '') + '"><strong>' + schTexte(titre) +
+  '</strong>' + (sous ? '<small>' + schTexte(sous) + '</small>' : '') + contenu + '</div>';
+const schFleche = (texte, inverse = false) =>
+  '<div class="schp-fleche"><span aria-hidden="true">' + (inverse ? '←' : '→') +
+  '</span> ' + schTexte(texte) + '</div>';
+
+function schemaPresentationCorps(p, k){
+  const e = p.etapes[k], elements = p.elements;
+  if (p.type === "arbre"){
+    return '<ul class="schp-arbre" aria-label="Arborescence des fichiers">' + elements.map(n =>
+      '<li data-actif="' + (n.id === e.actif) + '" style="--niveau:' + Math.min(5, Math.max(0, Number(n.niveau) || 0)) + '">' +
+      (icoSVG("dossier", 19) || '') + '<span>' + schTexte(n.label) + '</span>' +
+      (n.id === e.actif ? '<strong class="schp-statut">Tu es ici</strong>' : '') + '</li>').join('') +
+      '</ul><div class="schp-terminal"><code>$ ' + schTexte(e.commande) + '</code><small>Répertoire courant</small><code>' +
+      schTexte(e.resultat) + '</code></div>';
+  }
+  if (p.type === "sequence"){
+    return '<div class="schp-acteurs">' + elements.map(n => schBloc(n.label, n.sous, '')).join('') + '</div>' +
+      '<ol class="schp-sequence" aria-label="Échanges dans le temps">' + p.etapes.slice(0, k + 1).map((s, i) =>
+        '<li' + (i === k ? ' aria-current="step"' : '') + '><span class="schp-num">' + (i + 1) + '</span><div><strong>' +
+        schTexte(elements[s.de].label) + (s.de === s.a ? ' · action locale' : ' → ' + schTexte(elements[s.a].label)) +
+        '</strong><span>' + schTexte(s.message) + '</span></div></li>').join('') + '</ol>';
+  }
+  if (p.type === "etats"){
+    return '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div><div class="schp-etats">' +
+      elements.map((n, i) => schBloc(n.label, n.sous, '<code class="schp-valeur">' + schTexte(e.valeurs[i]) + '</code>' +
+      (e.actifs.includes(i) ? '<span class="schp-statut">Modifié à cette étape</span>' : ''), e.actifs.includes(i))).join('') + '</div>';
+  }
+  if (p.type === "reseau"){
+    return '<div class="schp-reseau">' + elements.map((n, i) =>
+      (i ? schFleche(e.liens[i - 1]) : '') + schBloc(n.label, n.sous, '<strong class="schp-etat-texte">' +
+      schTexte(e.valeurs[i]) + '</strong>', e.actifs.includes(i))).join('') + '</div>' +
+      '<div class="schp-resultat" data-succes="' + e.succes + '"><strong>' + schTexte(e.resultat) + '</strong></div>';
+  }
+  if (p.type === "flux"){
+    return '<div class="schp-terminal"><code>' + schTexte(p.commande) + '</code></div><div class="schp-flux">' +
+      elements.map((n, i) => (i ? schFleche(n.entree) : '') + schBloc(n.label, n.sous,
+        e.valeurs[i] == null ? '<span class="schp-attente">En attente</span>' :
+        '<pre class="schp-donnees">' + schTexte(e.valeurs[i]) + '</pre>', e.actifs.includes(i))).join('') + '</div>' +
+      (e.erreur ? '<div class="schp-resultat" data-succes="false"><strong>stderr → écran (hors du tube)</strong><pre class="schp-donnees">' +
+        schTexte(e.erreur) + '</pre></div>' : '');
+  }
+  return "";
+}
+function schemaPresentation(def){
+  const p = def.presentation, etapes = p.etapes;
+  const interactif = p.type === "reseau" && Array.isArray(p.interrupteurs);
+  const el = h('<section class="schema schp" data-presentation="' + esc(p.type) + '" data-n-etapes="' + etapes.length + '">' +
+    '<h4 class="sch-titre">' + esc(def.titre || "Schéma") + '</h4>' +
+    (interactif ? '<fieldset class="schp-interrupteurs"><legend>Teste les réglages</legend>' + p.interrupteurs.map((label,i) =>
+      '<label><input type="checkbox" data-interrupteur="' + i + '"> ' + esc(label) + '</label>').join('') + '</fieldset>' : '') +
+    '<div class="schp-corps"></div><div class="sch-recit" role="status" aria-live="polite"><span class="sch-num"></span><div class="rich"></div></div>' +
+    '<div class="schp-nav"><button type="button" class="btn small ghost" data-p>Précédent</button><button type="button" class="btn small ghost" data-rejouer>Recommencer</button><button type="button" class="btn small" data-s>Suivant</button></div></section>');
+  let k = 0;
+  const aller = indice => {
+    k = Math.max(0, Math.min(etapes.length - 1, indice));
+    el.dataset.etape = String(k);
+    el.querySelector(".schp-corps").innerHTML = schemaPresentationCorps(p, k);
+    el.querySelector(".sch-num").textContent = (k + 1) + "/" + etapes.length;
+    el.querySelector(".sch-recit .rich").innerHTML = rich(etapes[k].texte);
+    el.querySelector("[data-p]").disabled = k === 0;
+    el.querySelector("[data-s]").disabled = k === etapes.length - 1;
+    if (interactif) el.querySelectorAll("[data-interrupteur]").forEach((input,i) => { input.checked = etapes[k].reglages[i]; });
+  };
+  el.querySelector("[data-p]").addEventListener("click", () => aller(k - 1));
+  el.querySelector("[data-s]").addEventListener("click", () => aller(k + 1));
+  el.querySelector("[data-rejouer]").addEventListener("click", () => aller(0));
+  if (interactif) el.querySelectorAll("[data-interrupteur]").forEach(input => input.addEventListener("change", () => {
+    const reg = Array.from(el.querySelectorAll("[data-interrupteur]"), c => c.checked);
+    const cible = etapes.findIndex(s => s.reglages.every((v,i) => v === reg[i]));
+    aller(cible < 0 ? k : cible);
+  }));
+  aller(0);
+  return el;
+}
+
 function schemaAnime(def){
+  if (def.presentation && PRESENTATIONS_SCHEMA.has(def.presentation.type) && def.presentation.etapes?.length) return schemaPresentation(def);
   const etapes = def.etapes || [];
   const visibles = new Set();
   const el = h(`<div class="schema" data-n-etapes="${etapes.length}">${def.titre ? `<div class="sch-titre">${icoSVG("eclair", 18)}${esc(def.titre)}</div>` : ""}<div class="sch-cadre"></div>${etapes.length ? `<div class="sch-recit" aria-live="polite"></div><div class="sch-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><div class="sch-points">${etapes.map((_, k) => `<button type="button" class="sch-pt" data-k="${k}" aria-label="Étape ${k + 1}"></button>`).join("")}</div><button type="button" class="btn small" data-s aria-label="Étape suivante">▶</button><button type="button" class="btn small ghost" data-auto aria-label="Lecture automatique">⏵ Auto</button></div>` : ""}</div>`);
@@ -102,6 +197,13 @@ function schemaAnime(def){
     for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); (etapes[i].cache || []).forEach(x => visibles.delete(x)); Object.assign(sous, etapes[i].sous || {}); }
     k = cible; dessiner();
     const e = etapes[k];
+    cancelAnimationFrame(anim);
+    if (e.de && e.a && N[e.de] && N[e.a]) {
+      const svg = cadre.querySelector("svg.sch-svg");
+      const marque = svg.querySelector("marker").id;
+      svg.querySelector(".sch-paquets").insertAdjacentHTML("beforebegin",
+        `<path class="sch-trajet-actif" d="${cheminLien(N[e.de],N[e.a],e.courbe || 0,def.rayon || 30)}" fill="none" stroke="${coul(e.couleur || "prim")}" stroke-width="3" marker-end="url(#${marque})" />`);
+    }
     for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) { const g = cadre.querySelector(`[data-n="${CSS.escape(id)}"]`); if (n.etiquette === "haut") g?.querySelector(".sch-nl")?.setAttribute("y", n.y - (def.rayon || 30) - 22); g?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - (def.rayon || 30) - 8 : n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); }; } }
     (e.actifs || [e.de, e.a].filter(Boolean)).forEach(id => cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.classList.add("sch-actif"));
     el.querySelector(".sch-recit").innerHTML = `<span class="sch-num">${k + 1}/${etapes.length}</span><div class="rich">${rich(e.texte || "")}</div>`;
@@ -126,7 +228,7 @@ function schemaAnime(def){
     const pas = now => { const t = Math.min(1, (now - t0) / D), ease = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; const [x, y] = pos(ease); p.setAttribute("transform", `translate(${x} ${y - (t === 1 ? 30 : 0) * 1})`); if (t < 1) anim = requestAnimationFrame(pas); else cadre.querySelector(`[data-n="${CSS.escape(e.a)}"]`)?.classList.add("sch-recoit"); };
     anim = requestAnimationFrame(pas);
   };
-  const stopAuto = () => { clearInterval(auto); auto = null; const b = el.querySelector("[data-auto]"); if (b) b.textContent = "⏵ Auto"; };
+  const stopAuto = () => { clearTimeout(auto); auto = null; const b = el.querySelector("[data-auto]"); if (b) b.textContent = "⏵ Auto"; };
   el.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.p !== undefined) { stopAuto(); aller(k - 1); }
@@ -136,7 +238,12 @@ function schemaAnime(def){
       if (auto) return stopAuto();
       if (k >= etapes.length - 1) aller(0);
       b.textContent = "⏸ Pause";
-      auto = setInterval(() => { if (!el.isConnected || k >= etapes.length - 1) return stopAuto(); aller(k + 1); }, 2600);
+      const avancer = () => {
+        const e = etapes[k];
+        auto = setTimeout(() => { if (!el.isConnected || k >= etapes.length - 1) return stopAuto(); aller(k + 1); avancer(); },
+          Math.max(4200, Math.min(12000, (e.texte || "").length * 45), (e.duree || 1100) + 1200));
+      };
+      avancer();
     }
   });
   dessiner();

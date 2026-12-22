@@ -31,8 +31,53 @@ TYPES = {
 WIDGETS = {"permissions", "binaire", "portes", "machine"}
 OBJECTIFS = {"cwd", "existe", "absent", "contenu", "mode", "proprio", "commande", "sortie", "env", "hote", "utilisateur", "processusAbsent", "service", "git", "nc"}
 
+def verifier_presentation(p, ou):
+    """Le rendu HTML reçoit uniquement des données structurées, jamais du HTML libre."""
+    def texte(v): return isinstance(v, str) and bool(v.strip())
+    def entier(v): return type(v) is int
+    if not isinstance(p, dict) or p.get("type") not in {"arbre", "sequence", "etats", "reseau", "flux"}:
+        E(f"{ou} : type de présentation inconnu"); return
+    t, ns, es = p["type"], p.get("elements"), p.get("etapes")
+    if not isinstance(ns, list) or not ns or not all(isinstance(n, dict) and texte(n.get("label")) for n in ns):
+        E(f"{ou} : présentation sans éléments valides"); return
+    if not isinstance(es, list) or not es or not all(isinstance(e, dict) and texte(e.get("texte")) for e in es):
+        E(f"{ou} : présentation sans étapes valides"); return
+    if t == "arbre":
+        ids = [n.get("id") for n in ns]
+        if not all(texte(x) for x in ids) or len(set(ids)) != len(ids) or not all(entier(n.get("niveau")) and 0 <= n["niveau"] <= 5 for n in ns):
+            E(f"{ou} : arbre, identifiants ou niveaux invalides"); return
+    if t == "flux" and not texte(p.get("commande")): E(f"{ou} : flux sans commande")
+    for e in es:
+        if t == "arbre":
+            ok = e.get("actif") in ids and texte(e.get("commande")) and texte(e.get("resultat"))
+        elif t == "sequence":
+            ok = all(entier(e.get(x)) and 0 <= e[x] < len(ns) for x in ("de", "a")) and texte(e.get("message"))
+        else:
+            vs, actifs = e.get("valeurs"), e.get("actifs")
+            ok = (isinstance(vs, list) and len(vs) == len(ns) and all(isinstance(v,str) or (t == "flux" and v is None) for v in vs)
+                  and isinstance(actifs,list) and all(entier(x) and 0 <= x < len(ns) for x in actifs))
+            if t == "etats": ok = ok and texte(e.get("commande"))
+            if t == "reseau":
+                ls = e.get("liens")
+                ok = ok and isinstance(ls,list) and len(ls) == len(ns)-1 and all(texte(x) for x in ls) and type(e.get("succes")) is bool and texte(e.get("resultat"))
+        if not ok: E(f"{ou} : étape de présentation {t} invalide")
+    if t == "reseau" and "interrupteurs" in p:
+        labels = p["interrupteurs"]
+        if not isinstance(labels,list) or not 1 <= len(labels) <= 4 or not all(texte(x) for x in labels):
+            E(f"{ou} : interrupteurs invalides"); return
+        combinaisons = []
+        for e in es:
+            r = e.get("reglages")
+            if not isinstance(r,list) or len(r) != len(labels) or not all(type(x) is bool for x in r):
+                E(f"{ou} : réglages réseau invalides"); return
+            combinaisons.append(tuple(r))
+        if len(combinaisons) != 2 ** len(labels) or len(set(combinaisons)) != len(combinaisons):
+            E(f"{ou} : chaque combinaison des interrupteurs doit avoir exactement une étape")
+
+
 def verifier_schema(sc, ou, etapes=True):
     if not isinstance(sc, dict) or not sc.get("noeuds"): E(f"{ou} : schéma sans nœuds"); return
+    if "presentation" in sc: verifier_presentation(sc["presentation"], ou)
     ids = set()
     for n in sc["noeuds"]:
         if not n.get("id"): E(f"{ou} : nœud de schéma sans id")

@@ -3066,7 +3066,7 @@
       "cartes": [
         {
           "titre": "Public, privé, pare-feu",
-          "texte": "**Comment lire le schéma** : à gauche, Alice chez elle ; au milieu, le pare-feu d'Azure avec l'adresse **publique** ; à droite, le serveur avec son adresse **privée**. Appuie sur ▶.",
+          "texte": "Active ou désactive les deux réglages et observe le résultat. Ce modèle suppose une route et une configuration réseau correctes par ailleurs, et un pare-feu qui ignore les paquets bloqués.",
           "schema": {
             "titre": "Adresse publique, adresse privée",
             "largeur": 480,
@@ -3164,7 +3164,114 @@
                   "app"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "reseau",
+              "elements": [
+                {
+                  "label": "Client",
+                  "sous": "Adresse publique : 20.199.45.17:3000"
+                },
+                {
+                  "label": "Azure",
+                  "sous": "Filtrage réseau et traduction d'adresse"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "Adresse privée : 10.0.0.4:3000"
+                }
+              ],
+              "interrupteurs": [
+                "Autoriser le port 3000 dans le pare-feu Azure",
+                "Application en écoute sur 0.0.0.0:3000"
+              ],
+              "etapes": [
+                {
+                  "texte": "Les deux conditions sont réunies : Azure achemine la connexion vers l'application.",
+                  "reglages": [
+                    true,
+                    true
+                  ],
+                  "valeurs": [
+                    "Connexion TCP",
+                    "Port autorisé",
+                    "Application en écoute"
+                  ],
+                  "liens": [
+                    "Vers l'IP publique",
+                    "Vers l'IP privée"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "succes": true,
+                  "resultat": "Connexion réussie"
+                },
+                {
+                  "texte": "Le pare-feu laisse passer, mais aucun processus n'écoute : le serveur refuse la connexion.",
+                  "reglages": [
+                    true,
+                    false
+                  ],
+                  "valeurs": [
+                    "Connexion TCP",
+                    "Port autorisé",
+                    "Aucun processus en écoute"
+                  ],
+                  "liens": [
+                    "Vers l'IP publique",
+                    "Vers l'IP privée"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "succes": false,
+                  "resultat": "Connection refused"
+                },
+                {
+                  "texte": "Le pare-feu Azure ignore le trafic avant qu'il n'atteigne le serveur. Le client attend puis abandonne.",
+                  "reglages": [
+                    false,
+                    true
+                  ],
+                  "valeurs": [
+                    "Connexion TCP",
+                    "Port bloqué",
+                    "Application en écoute (inaccessible)"
+                  ],
+                  "liens": [
+                    "Vers l'IP publique",
+                    "Trafic bloqué ici"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "succes": false,
+                  "resultat": "Connection timed out"
+                },
+                {
+                  "texte": "Le pare-feu bloque déjà le trafic ; l'état du processus ne change pas le résultat côté client.",
+                  "reglages": [
+                    false,
+                    false
+                  ],
+                  "valeurs": [
+                    "Connexion TCP",
+                    "Port bloqué",
+                    "Aucun processus en écoute"
+                  ],
+                  "liens": [
+                    "Vers l'IP publique",
+                    "Trafic bloqué ici"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "succes": false,
+                  "resultat": "Connection timed out"
+                }
+              ]
+            }
           },
           "fiche": "adresse-ip"
         },
