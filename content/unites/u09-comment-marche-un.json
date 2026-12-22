@@ -97,7 +97,7 @@
           },
           {
             "id": "bl",
-            "x": 210,
+            "x": 235,
             "y": 80,
             "icone": "fichier",
             "label": "Bootloader",
@@ -249,15 +249,15 @@
           {
             "x": 10,
             "y": 15,
-            "l": 150,
+            "l": 140,
             "h": 300,
             "label": "Ton ordinateur",
             "couleur": "prim"
           },
           {
-            "x": 185,
+            "x": 205,
             "y": 15,
-            "l": 285,
+            "l": 265,
             "h": 300,
             "label": "Ton serveur",
             "couleur": "teal"
@@ -266,15 +266,16 @@
         "noeuds": [
           {
             "id": "nav",
-            "x": 85,
-            "y": 90,
+            "x": 80,
+            "y": 110,
             "icone": "navigateur",
             "label": "Navigateur",
-            "sous": "Firefox, Chrome…"
+            "sous": "Firefox, Chrome…",
+            "etiquette": "haut"
           },
           {
             "id": "term",
-            "x": 85,
+            "x": 80,
             "y": 240,
             "icone": "terminal",
             "label": "Terminal",
@@ -282,24 +283,26 @@
           },
           {
             "id": "gi",
-            "x": 265,
-            "y": 90,
+            "x": 285,
+            "y": 110,
             "icone": "app",
             "label": "Guess It",
             "sous": "node, :3000",
-            "couleur": "gold"
+            "couleur": "gold",
+            "etiquette": "haut"
           },
           {
             "id": "pg",
-            "x": 400,
-            "y": 90,
+            "x": 408,
+            "y": 110,
             "icone": "bdd",
             "label": "PostgreSQL",
-            "sous": ":5432"
+            "sous": ":5432",
+            "etiquette": "haut"
           },
           {
             "id": "sh",
-            "x": 265,
+            "x": 285,
             "y": 240,
             "icone": "terminal",
             "label": "Shell",
@@ -1207,7 +1210,7 @@
               },
               {
                 "id": "bl",
-                "x": 210,
+                "x": 235,
                 "y": 80,
                 "icone": "fichier",
                 "label": "Bootloader",
@@ -1360,15 +1363,15 @@
               {
                 "x": 10,
                 "y": 15,
-                "l": 150,
+                "l": 140,
                 "h": 300,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 185,
+                "x": 205,
                 "y": 15,
-                "l": 285,
+                "l": 265,
                 "h": 300,
                 "label": "Ton serveur",
                 "couleur": "teal"
@@ -1377,15 +1380,16 @@
             "noeuds": [
               {
                 "id": "nav",
-                "x": 85,
-                "y": 90,
+                "x": 80,
+                "y": 110,
                 "icone": "navigateur",
                 "label": "Navigateur",
-                "sous": "Firefox, Chrome…"
+                "sous": "Firefox, Chrome…",
+                "etiquette": "haut"
               },
               {
                 "id": "term",
-                "x": 85,
+                "x": 80,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -1393,24 +1397,26 @@
               },
               {
                 "id": "gi",
-                "x": 265,
-                "y": 90,
+                "x": 285,
+                "y": 110,
                 "icone": "app",
                 "label": "Guess It",
                 "sous": "node, :3000",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "pg",
-                "x": 400,
-                "y": 90,
+                "x": 408,
+                "y": 110,
                 "icone": "bdd",
                 "label": "PostgreSQL",
-                "sous": ":5432"
+                "sous": ":5432",
+                "etiquette": "haut"
               },
               {
                 "id": "sh",
-                "x": 265,
+                "x": 285,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Shell",
@@ -1650,15 +1656,15 @@
               {
                 "x": 10,
                 "y": 15,
-                "l": 150,
+                "l": 140,
                 "h": 300,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 185,
+                "x": 205,
                 "y": 15,
-                "l": 285,
+                "l": 265,
                 "h": 300,
                 "label": "Ton serveur",
                 "couleur": "teal"
@@ -1667,15 +1673,16 @@
             "noeuds": [
               {
                 "id": "nav",
-                "x": 85,
-                "y": 90,
+                "x": 80,
+                "y": 110,
                 "icone": "navigateur",
                 "label": "Navigateur",
-                "sous": "Firefox, Chrome…"
+                "sous": "Firefox, Chrome…",
+                "etiquette": "haut"
               },
               {
                 "id": "term",
-                "x": 85,
+                "x": 80,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -1683,24 +1690,26 @@
               },
               {
                 "id": "gi",
-                "x": 265,
-                "y": 90,
+                "x": 285,
+                "y": 110,
                 "icone": "app",
                 "label": "Guess It",
                 "sous": "node, :3000",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "pg",
-                "x": 400,
-                "y": 90,
+                "x": 408,
+                "y": 110,
                 "icone": "bdd",
                 "label": "PostgreSQL",
-                "sous": ":5432"
+                "sous": ":5432",
+                "etiquette": "haut"
               },
               {
                 "id": "sh",
-                "x": 265,
+                "x": 285,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Shell",
@@ -2453,15 +2462,15 @@
               {
                 "x": 10,
                 "y": 15,
-                "l": 150,
+                "l": 140,
                 "h": 300,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 185,
+                "x": 205,
                 "y": 15,
-                "l": 285,
+                "l": 265,
                 "h": 300,
                 "label": "Ton serveur",
                 "couleur": "teal"
@@ -2470,15 +2479,16 @@
             "noeuds": [
               {
                 "id": "nav",
-                "x": 85,
-                "y": 90,
+                "x": 80,
+                "y": 110,
                 "icone": "navigateur",
                 "label": "Navigateur",
-                "sous": "Firefox, Chrome…"
+                "sous": "Firefox, Chrome…",
+                "etiquette": "haut"
               },
               {
                 "id": "term",
-                "x": 85,
+                "x": 80,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -2486,24 +2496,26 @@
               },
               {
                 "id": "gi",
-                "x": 265,
-                "y": 90,
+                "x": 285,
+                "y": 110,
                 "icone": "app",
                 "label": "Guess It",
                 "sous": "node, :3000",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "pg",
-                "x": 400,
-                "y": 90,
+                "x": 408,
+                "y": 110,
                 "icone": "bdd",
                 "label": "PostgreSQL",
-                "sous": ":5432"
+                "sous": ":5432",
+                "etiquette": "haut"
               },
               {
                 "id": "sh",
-                "x": 265,
+                "x": 285,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Shell",
@@ -2780,15 +2792,15 @@
               {
                 "x": 10,
                 "y": 15,
-                "l": 150,
+                "l": 140,
                 "h": 300,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 185,
+                "x": 205,
                 "y": 15,
-                "l": 285,
+                "l": 265,
                 "h": 300,
                 "label": "Ton serveur",
                 "couleur": "teal"
@@ -2797,16 +2809,17 @@
             "noeuds": [
               {
                 "id": "nav",
-                "x": 85,
-                "y": 90,
+                "x": 80,
+                "y": 110,
                 "icone": "navigateur",
                 "label": "Navigateur",
                 "sous": "Firefox, Chrome…",
-                "trou": true
+                "trou": true,
+                "etiquette": "haut"
               },
               {
                 "id": "term",
-                "x": 85,
+                "x": 80,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -2814,26 +2827,28 @@
               },
               {
                 "id": "gi",
-                "x": 265,
-                "y": 90,
+                "x": 285,
+                "y": 110,
                 "icone": "app",
                 "label": "Guess It",
                 "sous": "node, :3000",
                 "couleur": "gold",
-                "trou": true
+                "trou": true,
+                "etiquette": "haut"
               },
               {
                 "id": "pg",
-                "x": 400,
-                "y": 90,
+                "x": 408,
+                "y": 110,
                 "icone": "bdd",
                 "label": "PostgreSQL",
                 "sous": ":5432",
-                "trou": true
+                "trou": true,
+                "etiquette": "haut"
               },
               {
                 "id": "sh",
-                "x": 265,
+                "x": 285,
                 "y": 240,
                 "icone": "terminal",
                 "label": "Shell",

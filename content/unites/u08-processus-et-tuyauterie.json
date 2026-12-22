@@ -945,7 +945,7 @@
             "noeuds": [
               {
                 "id": "ps",
-                "x": 408,
+                "x": 402,
                 "y": 215,
                 "icone": "terminal",
                 "label": "ps -ef --forest",
@@ -962,7 +962,7 @@
               },
               {
                 "id": "sess",
-                "x": 72,
+                "x": 76,
                 "y": 215,
                 "icone": "cadenas",
                 "label": "sshd-session jde",
@@ -971,7 +971,7 @@
               },
               {
                 "id": "priv",
-                "x": 72,
+                "x": 76,
                 "y": 100,
                 "icone": "cadenas",
                 "label": "sshd-session [priv]",
@@ -991,7 +991,7 @@
               },
               {
                 "id": "init",
-                "x": 408,
+                "x": 402,
                 "y": 100,
                 "icone": "engrenage",
                 "label": "init (systemd)",
@@ -5710,7 +5710,7 @@
             "noeuds": [
               {
                 "id": "ps",
-                "x": 408,
+                "x": 402,
                 "y": 215,
                 "icone": "terminal",
                 "label": "ps -ef --forest",
@@ -5727,7 +5727,7 @@
               },
               {
                 "id": "sess",
-                "x": 72,
+                "x": 76,
                 "y": 215,
                 "icone": "cadenas",
                 "label": "sshd-session jde",
@@ -5736,7 +5736,7 @@
               },
               {
                 "id": "priv",
-                "x": 72,
+                "x": 76,
                 "y": 100,
                 "icone": "cadenas",
                 "label": "sshd-session [priv]",
@@ -5756,7 +5756,7 @@
               },
               {
                 "id": "init",
-                "x": 408,
+                "x": 402,
                 "y": 100,
                 "icone": "engrenage",
                 "label": "init (systemd)",
