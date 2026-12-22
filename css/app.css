@@ -788,7 +788,7 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp-arbre li svg{flex:none;color:var(--muted)}
 .schp-arbre li[data-actif=true]{background:var(--prim-soft);color:var(--prim-ink);font-weight:800}
 .schp-arbre .schp-statut{margin-inline-start:auto;text-align:end}
-.schp-terminal{display:grid;gap:6px;background:var(--term-bg);color:var(--term-ink);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.schp-terminal{display:grid;gap:6px;background:var(--term-bg);color:var(--term-ink);border-radius:12px;padding:12px;border:1px solid var(--line);overflow-wrap:anywhere}
 .schp-terminal code,.schp-donnees,.schp-valeur{font:600 14px/1.5 var(--f-code);white-space:pre-wrap;overflow-wrap:anywhere}
 .schp-terminal small{color:var(--term-dim)}
 .schp-acteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:6px}

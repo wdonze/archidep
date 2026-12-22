@@ -168,7 +168,76 @@
               "disk"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Terminal",
+              "sous": "ta session ssh, ouverte"
+            },
+            {
+              "label": "Client SFTP",
+              "sous": "Cyberduck, WinSCP"
+            },
+            {
+              "label": "sshd",
+              "sous": "serveur SSH, port 22"
+            },
+            {
+              "label": "sftp-server",
+              "sous": "sur le serveur"
+            },
+            {
+              "label": "Disque",
+              "sous": "~/recettes-app"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "ouvre le client SFTP",
+              "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "connexion au port 22 (ta clé)",
+              "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+            },
+            {
+              "de": 2,
+              "a": 3,
+              "message": "nouvelle session : lance sftp-server",
+              "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+            },
+            {
+              "de": 1,
+              "a": 3,
+              "message": "server.js, schema.sql…",
+              "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
+            },
+            {
+              "de": 1,
+              "a": 3,
+              "message": "node_modules (des centaines de fichiers)",
+              "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+            },
+            {
+              "de": 3,
+              "a": 4,
+              "message": "écrit les fichiers",
+              "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "fin de session",
+              "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+            }
+          ]
+        }
       },
       "pieges": [
         "Un mot de passe différent dans `schema.sql` et `server.js` : `password authentication failed for user`.",
@@ -295,7 +364,89 @@
               "f2": "arrivé"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A changé",
+          "elements": [
+            {
+              "label": "server.js",
+              "sous": "sur le serveur"
+            },
+            {
+              "label": "db.js",
+              "sous": "sur le serveur"
+            },
+            {
+              "label": "L'appli",
+              "sous": "npm run dev → node --watch"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "npm run dev",
+              "valeurs": [
+                "version 1",
+                "version 1",
+                "tourne (v1)"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "L'appli tourne avec `npm run dev`, donc `node --watch` : il **redémarre l'appli dès qu'un fichier change**. Pratique en développement…"
+            },
+            {
+              "commande": "téléversement : server.js",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "tourne (v1)"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Tu téléverses une nouvelle version. `server.js` arrive en premier."
+            },
+            {
+              "commande": "node --watch voit le changement",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "redémarre…"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "`node --watch` **redémarre** l'appli, à un moment que personne n'a choisi : une **coupure** imprévue."
+            },
+            {
+              "commande": "(db.js pas encore arrivé)",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "plantée : v2 + v1 mélangées"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Le nouveau `server.js` a besoin du nouveau `db.js`… qui n'est **pas encore arrivé** : l'appli tourne sur une version **à moitié** mise à jour, et plante."
+            },
+            {
+              "commande": "téléversement : db.js",
+              "valeurs": [
+                "version 2",
+                "version 2",
+                "redémarre (v2)"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "`db.js` arrive enfin : nouveau redémarrage. En développement, ça va ; sur un serveur que d'autres utilisent, non."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire qu'un déploiement qui marche est fini : il doit aussi survivre aux mises à jour, aux redémarrages et aux attaques."
@@ -410,7 +561,60 @@
               "srv": "server.js modifié"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "GitHub",
+              "sous": "le dépôt : l'album"
+            },
+            {
+              "label": "Ton ordinateur",
+              "sous": "un déploiement"
+            },
+            {
+              "label": "Serveur",
+              "sous": "/srv/recettes : un autre"
+            },
+            {
+              "label": "Registre npm",
+              "sous": "les dépendances"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "un clone du dépôt",
+              "texte": "**Une seule base de code** : le dépôt sur GitHub. Ton ordinateur en a un **clone** : c'est un déploiement de ce dépôt."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "git push",
+              "texte": "Tu y pousses tes commits, comme d'habitude."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "git clone → un commit précis",
+              "texte": "Sur le serveur, `git clone` récupère **un commit précis** du dépôt, dans `/srv/recettes`. Un deuxième tirage du même album."
+            },
+            {
+              "de": 3,
+              "a": 2,
+              "message": "npm ci (versions de package-lock.json)",
+              "texte": "`node_modules` n'est **pas** dans le dépôt (`.gitignore`) : `npm ci` télécharge **sur le serveur** exactement les versions de `package-lock.json`."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "server.js modifié (mot de passe)",
+              "texte": "Le mot de passe de la base, modifié dans `server.js` sur le serveur, **reste sur le serveur** : jamais commité, jamais poussé."
+            }
+          ]
+        }
       },
       "pieges": [
         "`/srv/guessit/.git: Permission denied` : le dossier appartient encore à root (`sudo chown`).",
@@ -537,7 +741,89 @@
               "f2": "arrivé"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A changé",
+          "elements": [
+            {
+              "label": "server.js",
+              "sous": "sur le serveur"
+            },
+            {
+              "label": "db.js",
+              "sous": "sur le serveur"
+            },
+            {
+              "label": "L'appli",
+              "sous": "npm run dev → node --watch"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "npm run dev",
+              "valeurs": [
+                "version 1",
+                "version 1",
+                "tourne (v1)"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "L'appli tourne avec `npm run dev`, donc `node --watch` : il **redémarre l'appli dès qu'un fichier change**. Pratique en développement…"
+            },
+            {
+              "commande": "téléversement : server.js",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "tourne (v1)"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Tu téléverses une nouvelle version. `server.js` arrive en premier."
+            },
+            {
+              "commande": "node --watch voit le changement",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "redémarre…"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "`node --watch` **redémarre** l'appli, à un moment que personne n'a choisi : une **coupure** imprévue."
+            },
+            {
+              "commande": "(db.js pas encore arrivé)",
+              "valeurs": [
+                "version 2",
+                "version 1",
+                "plantée : v2 + v1 mélangées"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Le nouveau `server.js` a besoin du nouveau `db.js`… qui n'est **pas encore arrivé** : l'appli tourne sur une version **à moitié** mise à jour, et plante."
+            },
+            {
+              "commande": "téléversement : db.js",
+              "valeurs": [
+                "version 2",
+                "version 2",
+                "redémarre (v2)"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "`db.js` arrive enfin : nouveau redémarrage. En développement, ça va ; sur un serveur que d'autres utilisent, non."
+            }
+          ]
+        }
       },
       "pieges": [
         "Lancer le serveur de production avec la même commande que sur ton ordinateur."
@@ -560,7 +846,7 @@
         },
         {
           "titre": "Installer, ce n'est pas lancer",
-          "texte": "**Comment lire le schéma** : à gauche ton ordinateur, à droite ton serveur. Appuie sur ▶ et regarde **qui reste en marche** à la fin.",
+          "texte": "Trois programmes du serveur. À chaque commande, regarde **qui reste en marche**. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Qu'est-ce qui tourne ?",
             "largeur": 480,
@@ -711,7 +997,85 @@
                   "node"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "apt",
+                  "sous": "gestionnaire de paquets"
+                },
+                {
+                  "label": "PostgreSQL"
+                },
+                {
+                  "label": "Node.js"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "ssh lea@20.71.12.34",
+                  "valeurs": [
+                    "pas installé… c'est un programme du système",
+                    "pas installé",
+                    "pas installé"
+                  ],
+                  "actifs": [],
+                  "texte": "Tu es connecté au serveur en SSH : ton terminal parle au **shell** du serveur."
+                },
+                {
+                  "commande": "sudo apt install postgresql",
+                  "valeurs": [
+                    "en marche : télécharge, installe",
+                    "installé",
+                    "pas installé"
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "Le shell lance **apt**, le gestionnaire de paquets d'Ubuntu, qui télécharge et installe PostgreSQL."
+                },
+                {
+                  "commande": "(apt a fini)",
+                  "valeurs": [
+                    "arrêté",
+                    "en marche : port 5432 + socket Unix",
+                    "pas installé"
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "En l'installant, apt **démarre** PostgreSQL, puis s'arrête : son travail est fini. PostgreSQL écoute sur le port **5432** et sur un **socket Unix**, un fichier pour les programmes **du même serveur**."
+                },
+                {
+                  "commande": "sudo apt-get install nodejs",
+                  "valeurs": [
+                    "arrêté",
+                    "en marche : port 5432 + socket Unix",
+                    "installé : des fichiers, rien ne tourne"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Node.js s'installe aussi… mais **rien ne tourne** : installer met seulement des **fichiers** sur le disque."
+                },
+                {
+                  "commande": "node -v",
+                  "valeurs": [
+                    "arrêté",
+                    "en marche : port 5432 + socket Unix",
+                    "v22.… puis arrêté"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`node -v` lance Node.js, qui affiche sa version **et s'arrête aussitôt**. Seul PostgreSQL reste en marche."
+                }
+              ]
+            }
           },
           "fiche": "deploiement-sftp"
         },
@@ -1142,7 +1506,7 @@
         },
         {
           "titre": "Téléverser par SFTP",
-          "texte": "**Comment lire le schéma** : ton **client SFTP** (Cyberduck, WinSCP) se connecte au même serveur SSH que ton terminal. Appuie sur ▶.\n\nDans le client : **hôte** = l'IP publique du serveur, **utilisateur** = ton nom Unix, et ta **clé privée**, comme pour `ssh`. À la première connexion, vérifie l'empreinte, comme dans l'unité SSH.",
+          "texte": "Ton **client SFTP** (Cyberduck, WinSCP) se connecte au même serveur SSH que ton terminal. **Suivant ▶** pour avancer.\n\nDans le client : **hôte** = l'IP publique du serveur, **utilisateur** = ton nom Unix, et ta **clé privée**, comme pour `ssh`. À la première connexion, vérifie l'empreinte, comme dans l'unité SSH.",
           "schema": {
             "titre": "Comment les fichiers sont arrivés",
             "largeur": 480,
@@ -1299,7 +1663,76 @@
                   "disk"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Terminal",
+                  "sous": "ta session ssh, ouverte"
+                },
+                {
+                  "label": "Client SFTP",
+                  "sous": "Cyberduck, WinSCP"
+                },
+                {
+                  "label": "sshd",
+                  "sous": "serveur SSH, port 22"
+                },
+                {
+                  "label": "sftp-server",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "Disque",
+                  "sous": "~/recettes-app"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "ouvre le client SFTP",
+                  "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "connexion au port 22 (ta clé)",
+                  "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "nouvelle session : lance sftp-server",
+                  "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "server.js, schema.sql…",
+                  "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "node_modules (des centaines de fichiers)",
+                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                },
+                {
+                  "de": 3,
+                  "a": 4,
+                  "message": "écrit les fichiers",
+                  "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "fin de session",
+                  "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+                }
+              ]
+            }
           },
           "fiche": "deploiement-sftp"
         },
@@ -5553,7 +5986,7 @@
         },
         {
           "titre": "Le mode développement",
-          "texte": "**Comment lire le schéma** : à gauche, le client SFTP qui envoie une nouvelle version ; à droite, l'appli lancée avec `npm run dev`. Appuie sur ▶.",
+          "texte": "Les fichiers de la nouvelle version arrivent un par un, pendant que l'appli tourne avec `npm run dev`. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Mise à jour pendant que ça tourne",
             "largeur": 480,
@@ -5667,7 +6100,89 @@
                   "f2": "arrivé"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "server.js",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "db.js",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "L'appli",
+                  "sous": "npm run dev → node --watch"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "npm run dev",
+                  "valeurs": [
+                    "version 1",
+                    "version 1",
+                    "tourne (v1)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "L'appli tourne avec `npm run dev`, donc `node --watch` : il **redémarre l'appli dès qu'un fichier change**. Pratique en développement…"
+                },
+                {
+                  "commande": "téléversement : server.js",
+                  "valeurs": [
+                    "version 2",
+                    "version 1",
+                    "tourne (v1)"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Tu téléverses une nouvelle version. `server.js` arrive en premier."
+                },
+                {
+                  "commande": "node --watch voit le changement",
+                  "valeurs": [
+                    "version 2",
+                    "version 1",
+                    "redémarre…"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`node --watch` **redémarre** l'appli, à un moment que personne n'a choisi : une **coupure** imprévue."
+                },
+                {
+                  "commande": "(db.js pas encore arrivé)",
+                  "valeurs": [
+                    "version 2",
+                    "version 1",
+                    "plantée : v2 + v1 mélangées"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Le nouveau `server.js` a besoin du nouveau `db.js`… qui n'est **pas encore arrivé** : l'appli tourne sur une version **à moitié** mise à jour, et plante."
+                },
+                {
+                  "commande": "téléversement : db.js",
+                  "valeurs": [
+                    "version 2",
+                    "version 2",
+                    "redémarre (v2)"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "`db.js` arrive enfin : nouveau redémarrage. En développement, ça va ; sur un serveur que d'autres utilisent, non."
+                }
+              ]
+            }
           },
           "fiche": "mode-dev-vs-prod"
         },
@@ -6659,7 +7174,7 @@
       "cartes": [
         {
           "titre": "Un album, plusieurs tirages",
-          "texte": "**Comment lire le schéma** : en haut, le dépôt sur GitHub ; en bas, ton ordinateur et le serveur. Appuie sur ▶.\n\n**Une base de code, plusieurs déploiements** (*The Twelve-Factor App*) : ce qui tourne sur le serveur n'est plus « ce qu'il y avait dans un dossier », mais **une photo précise de l'album** : un commit, que Git sait nommer et comparer.",
+          "texte": "Le dépôt sur GitHub, ton ordinateur et le serveur : chaque ligne, c'est ce qui voyage. **Suivant ▶** pour avancer.\n\n**Une base de code, plusieurs déploiements** (*The Twelve-Factor App*) : ce qui tourne sur le serveur n'est plus « ce qu'il y avait dans un dossier », mais **une photo précise de l'album** : un commit, que Git sait nommer et comparer.",
           "schema": {
             "titre": "Un dépôt, plusieurs déploiements",
             "largeur": 480,
@@ -6763,7 +7278,60 @@
                   "srv": "server.js modifié"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "GitHub",
+                  "sous": "le dépôt : l'album"
+                },
+                {
+                  "label": "Ton ordinateur",
+                  "sous": "un déploiement"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "/srv/recettes : un autre"
+                },
+                {
+                  "label": "Registre npm",
+                  "sous": "les dépendances"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "un clone du dépôt",
+                  "texte": "**Une seule base de code** : le dépôt sur GitHub. Ton ordinateur en a un **clone** : c'est un déploiement de ce dépôt."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "git push",
+                  "texte": "Tu y pousses tes commits, comme d'habitude."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "git clone → un commit précis",
+                  "texte": "Sur le serveur, `git clone` récupère **un commit précis** du dépôt, dans `/srv/recettes`. Un deuxième tirage du même album."
+                },
+                {
+                  "de": 3,
+                  "a": 2,
+                  "message": "npm ci (versions de package-lock.json)",
+                  "texte": "`node_modules` n'est **pas** dans le dépôt (`.gitignore`) : `npm ci` télécharge **sur le serveur** exactement les versions de `package-lock.json`."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "server.js modifié (mot de passe)",
+                  "texte": "Le mot de passe de la base, modifié dans `server.js` sur le serveur, **reste sur le serveur** : jamais commité, jamais poussé."
+                }
+              ]
+            }
           },
           "fiche": "deploiement-git-clone"
         },
@@ -12762,7 +13330,7 @@
         },
         {
           "titre": "Le fichier modifié qui gêne",
-          "texte": "**Comment lire le schéma** : à gauche le dépôt GitHub ; à droite deux fichiers du déploiement. Appuie sur ▶.",
+          "texte": "Deux fichiers du déploiement, et ce que fait `git pull` selon le commit de Léa. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "git pull et le fichier modifié",
             "largeur": 480,
@@ -12878,7 +13446,76 @@
                   "srv": "sans mot de passe"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "README.md",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "server.js",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "Résultat du git pull"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "git status",
+                  "valeurs": [
+                    "comme le dernier commit",
+                    "modifié (mot de passe)",
+                    "—"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Sur le serveur, `server.js` est **modifié** (le mot de passe), pas commité. `README.md` est tel que dans le dernier commit."
+                },
+                {
+                  "commande": "git pull (Léa a changé le README)",
+                  "valeurs": [
+                    "nouvelle version",
+                    "modifié (mot de passe)",
+                    "mis à jour"
+                  ],
+                  "actifs": [
+                    0,
+                    2
+                  ],
+                  "texte": "Git remplace `README.md` : il n'avait pas de modification. `server.js`, que le commit ne touche pas, **garde** la tienne."
+                },
+                {
+                  "commande": "git pull (Léa a changé server.js)",
+                  "valeurs": [
+                    "nouvelle version",
+                    "modifié (mot de passe)",
+                    "refusé : would be overwritten"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Remplacer `server.js` effacerait ta modification, et Git ne jette **jamais** un changement non commité sans que tu le demandes. **Rien** n'est mis à jour."
+                },
+                {
+                  "commande": "(unité suivante)",
+                  "valeurs": [
+                    "nouvelle version",
+                    "exactement le commit",
+                    "plus de blocage"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Le vrai remède : sortir la **configuration** du code, avec les variables d'environnement. Le serveur sera alors **exactement** un commit, sans modification."
+                }
+              ]
+            }
           },
           "fiche": "deploiement-git-clone"
         },
@@ -17149,7 +17786,7 @@
       "cartes": [
         {
           "titre": "Deux modes",
-          "texte": "**Comment lire le schéma** : à gauche, un fichier de l'appli qui change ; à droite, la même appli lancée de deux façons. Appuie sur ▶.",
+          "texte": "Un fichier de l'appli, et la même appli lancée de deux façons. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Développement ou production",
             "largeur": 480,
@@ -17247,7 +17884,77 @@
                   "prod": "nouvelle version"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "server.js",
+                  "sous": "le fichier"
+                },
+                {
+                  "label": "npm run dev",
+                  "sous": "développement (node --watch)"
+                },
+                {
+                  "label": "node server.js",
+                  "sous": "production"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "deux façons de lancer",
+                  "valeurs": [
+                    "version 1",
+                    "tourne (v1)",
+                    "tourne (v1)"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Deux façons de lancer la même appli : en **développement** avec `npm run dev`, en **production** avec `node server.js`."
+                },
+                {
+                  "commande": "un fichier change",
+                  "valeurs": [
+                    "version 2",
+                    "redémarre → v2",
+                    "tourne (v1)"
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "En développement, `node --watch` voit le changement et **redémarre** l'appli aussitôt : idéal quand tu codes."
+                },
+                {
+                  "commande": "un fichier change",
+                  "valeurs": [
+                    "version 2",
+                    "tourne (v2)",
+                    "tourne (v1)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "En production, rien ne se passe : l'appli continue avec la version **qu'elle a chargée**."
+                },
+                {
+                  "commande": "tu redémarres, quand c'est prêt",
+                  "valeurs": [
+                    "version 2",
+                    "tourne (v2)",
+                    "tourne (v2)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "C'est **toi** qui la redémarres, quand la nouvelle version est **complète**, au moment que tu choisis. Plus tard, un gestionnaire de processus le fera pour toi."
+                }
+              ]
+            }
           },
           "fiche": "mode-dev-vs-prod"
         },
@@ -20711,7 +21418,7 @@
       "cartes": [
         {
           "titre": "Rappel : comment les fichiers arrivent",
-          "texte": "Appuie sur ▶.",
+          "texte": "**Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Comment les fichiers sont arrivés",
             "largeur": 480,
@@ -20868,7 +21575,76 @@
                   "disk"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Terminal",
+                  "sous": "ta session ssh, ouverte"
+                },
+                {
+                  "label": "Client SFTP",
+                  "sous": "Cyberduck, WinSCP"
+                },
+                {
+                  "label": "sshd",
+                  "sous": "serveur SSH, port 22"
+                },
+                {
+                  "label": "sftp-server",
+                  "sous": "sur le serveur"
+                },
+                {
+                  "label": "Disque",
+                  "sous": "~/recettes-app"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "ouvre le client SFTP",
+                  "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "connexion au port 22 (ta clé)",
+                  "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "nouvelle session : lance sftp-server",
+                  "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "server.js, schema.sql…",
+                  "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "node_modules (des centaines de fichiers)",
+                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                },
+                {
+                  "de": 3,
+                  "a": 4,
+                  "message": "écrit les fichiers",
+                  "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "fin de session",
+                  "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+                }
+              ]
+            }
           }
         },
         {
@@ -25045,7 +25821,7 @@
       "cartes": [
         {
           "titre": "Rappel : une base de code, plusieurs déploiements",
-          "texte": "Appuie sur ▶.",
+          "texte": "**Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Un dépôt, plusieurs déploiements",
             "largeur": 480,
@@ -25149,7 +25925,60 @@
                   "srv": "server.js modifié"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "GitHub",
+                  "sous": "le dépôt : l'album"
+                },
+                {
+                  "label": "Ton ordinateur",
+                  "sous": "un déploiement"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "/srv/recettes : un autre"
+                },
+                {
+                  "label": "Registre npm",
+                  "sous": "les dépendances"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "un clone du dépôt",
+                  "texte": "**Une seule base de code** : le dépôt sur GitHub. Ton ordinateur en a un **clone** : c'est un déploiement de ce dépôt."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "git push",
+                  "texte": "Tu y pousses tes commits, comme d'habitude."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "git clone → un commit précis",
+                  "texte": "Sur le serveur, `git clone` récupère **un commit précis** du dépôt, dans `/srv/recettes`. Un deuxième tirage du même album."
+                },
+                {
+                  "de": 3,
+                  "a": 2,
+                  "message": "npm ci (versions de package-lock.json)",
+                  "texte": "`node_modules` n'est **pas** dans le dépôt (`.gitignore`) : `npm ci` télécharge **sur le serveur** exactement les versions de `package-lock.json`."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "server.js modifié (mot de passe)",
+                  "texte": "Le mot de passe de la base, modifié dans `server.js` sur le serveur, **reste sur le serveur** : jamais commité, jamais poussé."
+                }
+              ]
+            }
           }
         }
       ],

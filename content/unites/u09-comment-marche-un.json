@@ -229,7 +229,128 @@
               "svc"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A changé",
+          "elements": [
+            {
+              "label": "Stockage",
+              "sous": "disque, SSD : persistant"
+            },
+            {
+              "label": "Mémoire",
+              "sous": "volatile : vide sans courant"
+            },
+            {
+              "label": "Le processeur exécute",
+              "sous": "qui a la main ?"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "(on allume)",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "vide",
+                "—"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "On allume : la **mémoire est vide**. Elle perd tout sans courant (elle est *volatile*). Les programmes dorment sur le **stockage**."
+            },
+            {
+              "commande": "firmware (UEFI)",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "vide",
+                "firmware (puce de la carte mère)"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "Le processeur commence par le **firmware**, sur une puce de la carte mère."
+            },
+            {
+              "commande": "copie du bootloader",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "bootloader (GRUB)",
+                "bootloader"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Le firmware fait **copier** le bootloader du stockage vers la mémoire, puis saute à sa première instruction."
+            },
+            {
+              "commande": "copie du noyau",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "bootloader + noyau Linux",
+                "noyau"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Le bootloader fait copier le **noyau** (le cœur du système d'exploitation), puis lui passe la main."
+            },
+            {
+              "commande": "le noyau prépare la machine",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "noyau Linux",
+                "noyau"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Le noyau prépare la machine, puis **libère** la mémoire du bootloader : il ne sert plus."
+            },
+            {
+              "commande": "copie d'init",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "noyau + init (PID 1)",
+                "init"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Le noyau fait copier **init** et le lance : le **premier processus**, PID 1."
+            },
+            {
+              "commande": "init démarre les services",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "noyau + init + sshd, nginx, ton appli",
+                "init, puis chaque service"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "init démarre **tout le reste** : le serveur SSH, le serveur web, ton application."
+            },
+            {
+              "commande": "en résumé",
+              "valeurs": [
+                "bootloader, noyau, init, services",
+                "noyau + init + sshd, nginx, ton appli",
+                "—"
+              ],
+              "actifs": [
+                0,
+                1
+              ],
+              "texte": "Pas de magie : une **chaîne** de programmes ordinaires, chacun copiant le suivant en mémoire avant de lui passer la main."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire que deux processus du même programme partagent leur mémoire : chacun a la sienne."
@@ -381,7 +502,78 @@
               "nav"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Navigateur",
+              "sous": "sur ton ordinateur"
+            },
+            {
+              "label": "Shell",
+              "sous": "-bash, sur le serveur"
+            },
+            {
+              "label": "Guess It",
+              "sous": "node, port 3000, sur le serveur"
+            },
+            {
+              "label": "PostgreSQL",
+              "sous": "port 5432, sur le serveur"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 2,
+              "message": "npm run dev",
+              "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "GET / (port 3000 de l'IP publique)",
+              "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "exécute Node.js : processeur du serveur",
+              "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
+            },
+            {
+              "de": 2,
+              "a": 3,
+              "message": "SELECT … (le classement)",
+              "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
+            },
+            {
+              "de": 3,
+              "a": 3,
+              "message": "cherche les lignes ; Guess It attend",
+              "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
+            },
+            {
+              "de": 3,
+              "a": 2,
+              "message": "les lignes du classement",
+              "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "la page HTML",
+              "texte": "La page repart par la connexion vers ton navigateur."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "affiche : processeur de ton ordinateur",
+              "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire que le navigateur « est sur le serveur » : il tourne sur ton ordinateur, et parle au serveur par le réseau."
@@ -1175,7 +1367,7 @@
       "cartes": [
         {
           "titre": "Démarrer, c'est copier",
-          "texte": "**Comment lire le schéma** : à gauche, le **stockage** (persistant) et le firmware ; à droite, la **mémoire** (volatile). Appuie sur ▶.",
+          "texte": "Trois cases : le **stockage** (persistant), la **mémoire** (volatile), et le programme que le processeur exécute. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Le démarrage : une chaîne de programmes",
             "largeur": 480,
@@ -1342,7 +1534,128 @@
                   "svc"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A changé",
+              "elements": [
+                {
+                  "label": "Stockage",
+                  "sous": "disque, SSD : persistant"
+                },
+                {
+                  "label": "Mémoire",
+                  "sous": "volatile : vide sans courant"
+                },
+                {
+                  "label": "Le processeur exécute",
+                  "sous": "qui a la main ?"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "(on allume)",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "vide",
+                    "—"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "On allume : la **mémoire est vide**. Elle perd tout sans courant (elle est *volatile*). Les programmes dorment sur le **stockage**."
+                },
+                {
+                  "commande": "firmware (UEFI)",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "vide",
+                    "firmware (puce de la carte mère)"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Le processeur commence par le **firmware**, sur une puce de la carte mère."
+                },
+                {
+                  "commande": "copie du bootloader",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "bootloader (GRUB)",
+                    "bootloader"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Le firmware fait **copier** le bootloader du stockage vers la mémoire, puis saute à sa première instruction."
+                },
+                {
+                  "commande": "copie du noyau",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "bootloader + noyau Linux",
+                    "noyau"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Le bootloader fait copier le **noyau** (le cœur du système d'exploitation), puis lui passe la main."
+                },
+                {
+                  "commande": "le noyau prépare la machine",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "noyau Linux",
+                    "noyau"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Le noyau prépare la machine, puis **libère** la mémoire du bootloader : il ne sert plus."
+                },
+                {
+                  "commande": "copie d'init",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "noyau + init (PID 1)",
+                    "init"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Le noyau fait copier **init** et le lance : le **premier processus**, PID 1."
+                },
+                {
+                  "commande": "init démarre les services",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "noyau + init + sshd, nginx, ton appli",
+                    "init, puis chaque service"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "init démarre **tout le reste** : le serveur SSH, le serveur web, ton application."
+                },
+                {
+                  "commande": "en résumé",
+                  "valeurs": [
+                    "bootloader, noyau, init, services",
+                    "noyau + init + sshd, nginx, ton appli",
+                    "—"
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "Pas de magie : une **chaîne** de programmes ordinaires, chacun copiant le suivant en mémoire avant de lui passer la main."
+                }
+              ]
+            }
           },
           "fiche": "os-processus"
         },
@@ -1354,7 +1667,7 @@
         },
         {
           "titre": "Ton déploiement, sur la machine",
-          "texte": "**Comment lire le schéma** : à gauche, **ton ordinateur** ; à droite, **ton serveur**. Chaque boîte est un **processus**. Appuie sur ▶ et demande-toi, à chaque étape : **quel** ordinateur travaille ?",
+          "texte": "Chaque case est un **processus** ; le petit texte dit sur quelle machine il tourne. À chaque étape, demande-toi : **quel** ordinateur travaille ? **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ton déploiement, sur la machine",
             "largeur": 480,
@@ -1495,7 +1808,78 @@
                   "nav"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Navigateur",
+                  "sous": "sur ton ordinateur"
+                },
+                {
+                  "label": "Shell",
+                  "sous": "-bash, sur le serveur"
+                },
+                {
+                  "label": "Guess It",
+                  "sous": "node, port 3000, sur le serveur"
+                },
+                {
+                  "label": "PostgreSQL",
+                  "sous": "port 5432, sur le serveur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "npm run dev",
+                  "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "GET / (port 3000 de l'IP publique)",
+                  "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "exécute Node.js : processeur du serveur",
+                  "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "SELECT … (le classement)",
+                  "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
+                },
+                {
+                  "de": 3,
+                  "a": 3,
+                  "message": "cherche les lignes ; Guess It attend",
+                  "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
+                },
+                {
+                  "de": 3,
+                  "a": 2,
+                  "message": "les lignes du classement",
+                  "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "la page HTML",
+                  "texte": "La page repart par la connexion vers ton navigateur."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "affiche : processeur de ton ordinateur",
+                  "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
+                }
+              ]
+            }
           },
           "fiche": "deploiement-machine"
         },
@@ -2453,7 +2837,7 @@
         },
         {
           "titre": "Rappel : le déploiement",
-          "texte": "Appuie sur ▶.",
+          "texte": "Rappel : le déploiement. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ton déploiement, sur la machine",
             "largeur": 480,
@@ -2594,7 +2978,78 @@
                   "nav"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Navigateur",
+                  "sous": "sur ton ordinateur"
+                },
+                {
+                  "label": "Shell",
+                  "sous": "-bash, sur le serveur"
+                },
+                {
+                  "label": "Guess It",
+                  "sous": "node, port 3000, sur le serveur"
+                },
+                {
+                  "label": "PostgreSQL",
+                  "sous": "port 5432, sur le serveur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "npm run dev",
+                  "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "GET / (port 3000 de l'IP publique)",
+                  "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "exécute Node.js : processeur du serveur",
+                  "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "SELECT … (le classement)",
+                  "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
+                },
+                {
+                  "de": 3,
+                  "a": 3,
+                  "message": "cherche les lignes ; Guess It attend",
+                  "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
+                },
+                {
+                  "de": 3,
+                  "a": 2,
+                  "message": "les lignes du classement",
+                  "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "la page HTML",
+                  "texte": "La page repart par la connexion vers ton navigateur."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "affiche : processeur de ton ordinateur",
+                  "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
+                }
+              ]
+            }
           }
         }
       ],
