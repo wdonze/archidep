@@ -504,72 +504,138 @@
           }
         ],
         "presentation": {
-          "type": "sequence",
-          "elements": [
+          "type": "architecture",
+          "machines": [
             {
-              "label": "Navigateur",
-              "sous": "sur ton ordinateur"
+              "label": "Ton ordinateur",
+              "icone": "pc",
+              "processus": [
+                {
+                  "id": "nav",
+                  "label": "Navigateur"
+                }
+              ]
             },
             {
-              "label": "Shell",
-              "sous": "-bash, sur le serveur"
+              "label": "Le serveur",
+              "sous": "la machine virtuelle",
+              "icone": "serveur",
+              "processus": [
+                {
+                  "id": "sh",
+                  "label": "Shell",
+                  "sous": "-bash"
+                },
+                {
+                  "id": "app",
+                  "label": "Guess It",
+                  "sous": "node, port 3000"
+                },
+                {
+                  "id": "pg",
+                  "label": "PostgreSQL",
+                  "sous": "port 5432"
+                }
+              ]
+            }
+          ],
+          "connexions": [
+            {
+              "de": "sh",
+              "a": "app",
+              "label": "npm run dev : démarre"
             },
             {
-              "label": "Guess It",
-              "sous": "node, port 3000, sur le serveur"
+              "de": "nav",
+              "a": "app",
+              "label": "GET / (port 3000 de l'IP publique)"
             },
             {
-              "label": "PostgreSQL",
-              "sous": "port 5432, sur le serveur"
+              "de": "app",
+              "a": "pg",
+              "label": "SELECT … (port 5432)"
+            },
+            {
+              "de": "pg",
+              "a": "app",
+              "label": "les lignes du classement"
+            },
+            {
+              "de": "app",
+              "a": "nav",
+              "label": "la page HTML"
             }
           ],
           "etapes": [
             {
-              "de": 1,
-              "a": 2,
-              "message": "npm run dev",
+              "connexion": 0,
+              "actifs": [
+                "sh",
+                "app"
+              ],
+              "statuts": {
+                "app": "démarre, écoute sur le port 3000"
+              },
               "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
             },
             {
-              "de": 0,
-              "a": 2,
-              "message": "GET / (port 3000 de l'IP publique)",
+              "connexion": 1,
+              "actifs": [
+                "nav",
+                "app"
+              ],
               "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
             },
             {
-              "de": 2,
-              "a": 2,
-              "message": "exécute Node.js : processeur du serveur",
+              "actifs": [
+                "app"
+              ],
+              "statuts": {
+                "app": "travaille : processeur du serveur"
+              },
               "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
             },
             {
-              "de": 2,
-              "a": 3,
-              "message": "SELECT … (le classement)",
+              "connexion": 2,
+              "actifs": [
+                "app",
+                "pg"
+              ],
               "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
             },
             {
-              "de": 3,
-              "a": 3,
-              "message": "cherche les lignes ; Guess It attend",
+              "actifs": [
+                "pg"
+              ],
+              "statuts": {
+                "pg": "travaille",
+                "app": "attend"
+              },
               "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
             },
             {
-              "de": 3,
-              "a": 2,
-              "message": "les lignes du classement",
+              "connexion": 3,
+              "actifs": [
+                "pg",
+                "app"
+              ],
               "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
             },
             {
-              "de": 2,
-              "a": 0,
-              "message": "la page HTML",
+              "connexion": 4,
+              "actifs": [
+                "app",
+                "nav"
+              ],
               "texte": "La page repart par la connexion vers ton navigateur."
             },
             {
-              "de": 0,
-              "a": 0,
-              "message": "affiche : processeur de ton ordinateur",
+              "actifs": [
+                "nav"
+              ],
+              "statuts": {
+                "nav": "affiche : processeur de ton ordinateur"
+              },
               "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
             }
           ]
@@ -1667,7 +1733,7 @@
         },
         {
           "titre": "Ton déploiement, sur la machine",
-          "texte": "Chaque case est un **processus** ; le petit texte dit sur quelle machine il tourne. À chaque étape, demande-toi : **quel** ordinateur travaille ? **Suivant ▶** pour avancer.",
+          "texte": "Deux machines, quatre **processus**, et les connexions entre eux. À chaque étape, demande-toi : **quel** ordinateur travaille ? **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ton déploiement, sur la machine",
             "largeur": 480,
@@ -1810,72 +1876,138 @@
               }
             ],
             "presentation": {
-              "type": "sequence",
-              "elements": [
+              "type": "architecture",
+              "machines": [
                 {
-                  "label": "Navigateur",
-                  "sous": "sur ton ordinateur"
+                  "label": "Ton ordinateur",
+                  "icone": "pc",
+                  "processus": [
+                    {
+                      "id": "nav",
+                      "label": "Navigateur"
+                    }
+                  ]
                 },
                 {
-                  "label": "Shell",
-                  "sous": "-bash, sur le serveur"
+                  "label": "Le serveur",
+                  "sous": "la machine virtuelle",
+                  "icone": "serveur",
+                  "processus": [
+                    {
+                      "id": "sh",
+                      "label": "Shell",
+                      "sous": "-bash"
+                    },
+                    {
+                      "id": "app",
+                      "label": "Guess It",
+                      "sous": "node, port 3000"
+                    },
+                    {
+                      "id": "pg",
+                      "label": "PostgreSQL",
+                      "sous": "port 5432"
+                    }
+                  ]
+                }
+              ],
+              "connexions": [
+                {
+                  "de": "sh",
+                  "a": "app",
+                  "label": "npm run dev : démarre"
                 },
                 {
-                  "label": "Guess It",
-                  "sous": "node, port 3000, sur le serveur"
+                  "de": "nav",
+                  "a": "app",
+                  "label": "GET / (port 3000 de l'IP publique)"
                 },
                 {
-                  "label": "PostgreSQL",
-                  "sous": "port 5432, sur le serveur"
+                  "de": "app",
+                  "a": "pg",
+                  "label": "SELECT … (port 5432)"
+                },
+                {
+                  "de": "pg",
+                  "a": "app",
+                  "label": "les lignes du classement"
+                },
+                {
+                  "de": "app",
+                  "a": "nav",
+                  "label": "la page HTML"
                 }
               ],
               "etapes": [
                 {
-                  "de": 1,
-                  "a": 2,
-                  "message": "npm run dev",
+                  "connexion": 0,
+                  "actifs": [
+                    "sh",
+                    "app"
+                  ],
+                  "statuts": {
+                    "app": "démarre, écoute sur le port 3000"
+                  },
                   "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
                 },
                 {
-                  "de": 0,
-                  "a": 2,
-                  "message": "GET / (port 3000 de l'IP publique)",
+                  "connexion": 1,
+                  "actifs": [
+                    "nav",
+                    "app"
+                  ],
                   "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
                 },
                 {
-                  "de": 2,
-                  "a": 2,
-                  "message": "exécute Node.js : processeur du serveur",
+                  "actifs": [
+                    "app"
+                  ],
+                  "statuts": {
+                    "app": "travaille : processeur du serveur"
+                  },
                   "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
                 },
                 {
-                  "de": 2,
-                  "a": 3,
-                  "message": "SELECT … (le classement)",
+                  "connexion": 2,
+                  "actifs": [
+                    "app",
+                    "pg"
+                  ],
                   "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
                 },
                 {
-                  "de": 3,
-                  "a": 3,
-                  "message": "cherche les lignes ; Guess It attend",
+                  "actifs": [
+                    "pg"
+                  ],
+                  "statuts": {
+                    "pg": "travaille",
+                    "app": "attend"
+                  },
                   "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
                 },
                 {
-                  "de": 3,
-                  "a": 2,
-                  "message": "les lignes du classement",
+                  "connexion": 3,
+                  "actifs": [
+                    "pg",
+                    "app"
+                  ],
                   "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
                 },
                 {
-                  "de": 2,
-                  "a": 0,
-                  "message": "la page HTML",
+                  "connexion": 4,
+                  "actifs": [
+                    "app",
+                    "nav"
+                  ],
                   "texte": "La page repart par la connexion vers ton navigateur."
                 },
                 {
-                  "de": 0,
-                  "a": 0,
-                  "message": "affiche : processeur de ton ordinateur",
+                  "actifs": [
+                    "nav"
+                  ],
+                  "statuts": {
+                    "nav": "affiche : processeur de ton ordinateur"
+                  },
                   "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
                 }
               ]
@@ -2980,72 +3112,138 @@
               }
             ],
             "presentation": {
-              "type": "sequence",
-              "elements": [
+              "type": "architecture",
+              "machines": [
                 {
-                  "label": "Navigateur",
-                  "sous": "sur ton ordinateur"
+                  "label": "Ton ordinateur",
+                  "icone": "pc",
+                  "processus": [
+                    {
+                      "id": "nav",
+                      "label": "Navigateur"
+                    }
+                  ]
                 },
                 {
-                  "label": "Shell",
-                  "sous": "-bash, sur le serveur"
+                  "label": "Le serveur",
+                  "sous": "la machine virtuelle",
+                  "icone": "serveur",
+                  "processus": [
+                    {
+                      "id": "sh",
+                      "label": "Shell",
+                      "sous": "-bash"
+                    },
+                    {
+                      "id": "app",
+                      "label": "Guess It",
+                      "sous": "node, port 3000"
+                    },
+                    {
+                      "id": "pg",
+                      "label": "PostgreSQL",
+                      "sous": "port 5432"
+                    }
+                  ]
+                }
+              ],
+              "connexions": [
+                {
+                  "de": "sh",
+                  "a": "app",
+                  "label": "npm run dev : démarre"
                 },
                 {
-                  "label": "Guess It",
-                  "sous": "node, port 3000, sur le serveur"
+                  "de": "nav",
+                  "a": "app",
+                  "label": "GET / (port 3000 de l'IP publique)"
                 },
                 {
-                  "label": "PostgreSQL",
-                  "sous": "port 5432, sur le serveur"
+                  "de": "app",
+                  "a": "pg",
+                  "label": "SELECT … (port 5432)"
+                },
+                {
+                  "de": "pg",
+                  "a": "app",
+                  "label": "les lignes du classement"
+                },
+                {
+                  "de": "app",
+                  "a": "nav",
+                  "label": "la page HTML"
                 }
               ],
               "etapes": [
                 {
-                  "de": 1,
-                  "a": 2,
-                  "message": "npm run dev",
+                  "connexion": 0,
+                  "actifs": [
+                    "sh",
+                    "app"
+                  ],
+                  "statuts": {
+                    "app": "démarre, écoute sur le port 3000"
+                  },
                   "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000."
                 },
                 {
-                  "de": 0,
-                  "a": 2,
-                  "message": "GET / (port 3000 de l'IP publique)",
+                  "connexion": 1,
+                  "actifs": [
+                    "nav",
+                    "app"
+                  ],
                   "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 du serveur et envoie une requête HTTP."
                 },
                 {
-                  "de": 2,
-                  "a": 2,
-                  "message": "exécute Node.js : processeur du serveur",
+                  "actifs": [
+                    "app"
+                  ],
+                  "statuts": {
+                    "app": "travaille : processeur du serveur"
+                  },
                   "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur."
                 },
                 {
-                  "de": 2,
-                  "a": 3,
-                  "message": "SELECT … (le classement)",
+                  "connexion": 2,
+                  "actifs": [
+                    "app",
+                    "pg"
+                  ],
                   "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête."
                 },
                 {
-                  "de": 3,
-                  "a": 3,
-                  "message": "cherche les lignes ; Guess It attend",
+                  "actifs": [
+                    "pg"
+                  ],
+                  "statuts": {
+                    "pg": "travaille",
+                    "app": "attend"
+                  },
                   "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur."
                 },
                 {
-                  "de": 3,
-                  "a": 2,
-                  "message": "les lignes du classement",
+                  "connexion": 3,
+                  "actifs": [
+                    "pg",
+                    "app"
+                  ],
                   "texte": "Les lignes reviennent à Guess It, qui construit la page HTML."
                 },
                 {
-                  "de": 2,
-                  "a": 0,
-                  "message": "la page HTML",
+                  "connexion": 4,
+                  "actifs": [
+                    "app",
+                    "nav"
+                  ],
                   "texte": "La page repart par la connexion vers ton navigateur."
                 },
                 {
-                  "de": 0,
-                  "a": 0,
-                  "message": "affiche : processeur de ton ordinateur",
+                  "actifs": [
+                    "nav"
+                  ],
+                  "statuts": {
+                    "nav": "affiche : processeur de ton ordinateur"
+                  },
                   "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire."
                 }
               ]

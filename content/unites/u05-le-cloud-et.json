@@ -330,106 +330,88 @@
           }
         ],
         "presentation": {
-          "type": "etats",
-          "statut": "La formule expliquée",
-          "elements": [
+          "type": "matrice",
+          "coin": "Qui gère quoi ?",
+          "colonnes": [
             {
               "label": "IaaS",
-              "sous": "Infrastructure"
+              "sous": "Azure, AWS"
             },
             {
               "label": "PaaS",
-              "sous": "Platform"
+              "sous": "Heroku, Render"
             },
             {
               "label": "FaaS",
-              "sous": "Function"
+              "sous": "AWS Lambda"
             },
             {
               "label": "SaaS",
-              "sous": "Software"
+              "sous": "Gmail, Slack"
             }
           ],
+          "lignes": [
+            {
+              "label": "Machines virtuelles, stockage, réseau",
+              "valeurs": [
+                "F",
+                "F",
+                "F",
+                "F"
+              ]
+            },
+            {
+              "label": "Système, exécution, base, serveur web",
+              "valeurs": [
+                "T",
+                "F",
+                "F",
+                "F"
+              ]
+            },
+            {
+              "label": "Ton code (appli ou fonctions)",
+              "valeurs": [
+                "T",
+                "T",
+                "T",
+                "F"
+              ]
+            }
+          ],
+          "cles": {
+            "T": {
+              "label": "Toi",
+              "court": "Toi"
+            },
+            "F": {
+              "label": "Le fournisseur",
+              "court": "Fourn."
+            }
+          },
           "etapes": [
             {
-              "commande": "Qui gère quoi ?",
-              "valeurs": [
-                "toi : presque tout",
-                "toi : ton code",
-                "toi : des fonctions",
-                "toi : rien"
-              ],
-              "actifs": [
-                0,
-                1,
-                2,
-                3
-              ],
+              "colonne": null,
               "texte": "Les fournisseurs de cloud louent à **différents niveaux**. De IaaS à SaaS, le fournisseur en gère de plus en plus, et toi de moins en moins."
             },
             {
-              "commande": "IaaS : Azure, AWS, Google Cloud",
-              "valeurs": [
-                "toi : presque tout",
-                "toi : ton code",
-                "toi : des fonctions",
-                "toi : rien"
-              ],
-              "actifs": [
-                0
-              ],
+              "colonne": 0,
               "texte": "**IaaS** : machines virtuelles, stockage, réseau. Tu loues une **cuisine équipée** : tu installes tout et tu cuisines."
             },
             {
-              "commande": "PaaS : Heroku, Render",
-              "valeurs": [
-                "toi : presque tout",
-                "toi : ton code",
-                "toi : des fonctions",
-                "toi : rien"
-              ],
-              "actifs": [
-                1
-              ],
+              "colonne": 1,
               "texte": "**PaaS** : exécution, base, serveur web tout prêts. Tu apportes **ta recette** (ton code), la cuisine tourne toute seule."
             },
             {
-              "commande": "FaaS : AWS Lambda",
-              "valeurs": [
-                "toi : presque tout",
-                "toi : ton code",
-                "toi : des fonctions",
-                "toi : rien"
-              ],
-              "actifs": [
-                2
-              ],
+              "colonne": 2,
               "texte": "**FaaS** : tu ne déposes que des **fonctions**, lancées à chaque événement. Un plat à la commande, rien de plus."
             },
             {
-              "commande": "SaaS : Gmail, Dropbox, Slack",
-              "valeurs": [
-                "toi : presque tout",
-                "toi : ton code",
-                "toi : des fonctions",
-                "toi : rien"
-              ],
-              "actifs": [
-                3
-              ],
+              "colonne": 3,
               "texte": "**SaaS** : une application finie, que tu utilises. Tu **manges au restaurant**."
             },
             {
-              "commande": "Ce cours",
-              "valeurs": [
-                "Linux, nginx, ton appli : toi",
-                "—",
-                "—",
-                "—"
-              ],
-              "actifs": [
-                0
-              ],
+              "colonne": 0,
               "texte": "Dans ce cours, ton serveur est de l'**IaaS** : Azure te loue une machine virtuelle, et tout le reste (Linux, nginx, ton appli), c'est toi."
             }
           ]
@@ -1682,106 +1664,88 @@
               }
             ],
             "presentation": {
-              "type": "etats",
-              "statut": "La formule expliquée",
-              "elements": [
+              "type": "matrice",
+              "coin": "Qui gère quoi ?",
+              "colonnes": [
                 {
                   "label": "IaaS",
-                  "sous": "Infrastructure"
+                  "sous": "Azure, AWS"
                 },
                 {
                   "label": "PaaS",
-                  "sous": "Platform"
+                  "sous": "Heroku, Render"
                 },
                 {
                   "label": "FaaS",
-                  "sous": "Function"
+                  "sous": "AWS Lambda"
                 },
                 {
                   "label": "SaaS",
-                  "sous": "Software"
+                  "sous": "Gmail, Slack"
                 }
               ],
+              "lignes": [
+                {
+                  "label": "Machines virtuelles, stockage, réseau",
+                  "valeurs": [
+                    "F",
+                    "F",
+                    "F",
+                    "F"
+                  ]
+                },
+                {
+                  "label": "Système, exécution, base, serveur web",
+                  "valeurs": [
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ]
+                },
+                {
+                  "label": "Ton code (appli ou fonctions)",
+                  "valeurs": [
+                    "T",
+                    "T",
+                    "T",
+                    "F"
+                  ]
+                }
+              ],
+              "cles": {
+                "T": {
+                  "label": "Toi",
+                  "court": "Toi"
+                },
+                "F": {
+                  "label": "Le fournisseur",
+                  "court": "Fourn."
+                }
+              },
               "etapes": [
                 {
-                  "commande": "Qui gère quoi ?",
-                  "valeurs": [
-                    "toi : presque tout",
-                    "toi : ton code",
-                    "toi : des fonctions",
-                    "toi : rien"
-                  ],
-                  "actifs": [
-                    0,
-                    1,
-                    2,
-                    3
-                  ],
+                  "colonne": null,
                   "texte": "Les fournisseurs de cloud louent à **différents niveaux**. De IaaS à SaaS, le fournisseur en gère de plus en plus, et toi de moins en moins."
                 },
                 {
-                  "commande": "IaaS : Azure, AWS, Google Cloud",
-                  "valeurs": [
-                    "toi : presque tout",
-                    "toi : ton code",
-                    "toi : des fonctions",
-                    "toi : rien"
-                  ],
-                  "actifs": [
-                    0
-                  ],
+                  "colonne": 0,
                   "texte": "**IaaS** : machines virtuelles, stockage, réseau. Tu loues une **cuisine équipée** : tu installes tout et tu cuisines."
                 },
                 {
-                  "commande": "PaaS : Heroku, Render",
-                  "valeurs": [
-                    "toi : presque tout",
-                    "toi : ton code",
-                    "toi : des fonctions",
-                    "toi : rien"
-                  ],
-                  "actifs": [
-                    1
-                  ],
+                  "colonne": 1,
                   "texte": "**PaaS** : exécution, base, serveur web tout prêts. Tu apportes **ta recette** (ton code), la cuisine tourne toute seule."
                 },
                 {
-                  "commande": "FaaS : AWS Lambda",
-                  "valeurs": [
-                    "toi : presque tout",
-                    "toi : ton code",
-                    "toi : des fonctions",
-                    "toi : rien"
-                  ],
-                  "actifs": [
-                    2
-                  ],
+                  "colonne": 2,
                   "texte": "**FaaS** : tu ne déposes que des **fonctions**, lancées à chaque événement. Un plat à la commande, rien de plus."
                 },
                 {
-                  "commande": "SaaS : Gmail, Dropbox, Slack",
-                  "valeurs": [
-                    "toi : presque tout",
-                    "toi : ton code",
-                    "toi : des fonctions",
-                    "toi : rien"
-                  ],
-                  "actifs": [
-                    3
-                  ],
+                  "colonne": 3,
                   "texte": "**SaaS** : une application finie, que tu utilises. Tu **manges au restaurant**."
                 },
                 {
-                  "commande": "Ce cours",
-                  "valeurs": [
-                    "Linux, nginx, ton appli : toi",
-                    "—",
-                    "—",
-                    "—"
-                  ],
-                  "actifs": [
-                    0
-                  ],
+                  "colonne": 0,
                   "texte": "Dans ce cours, ton serveur est de l'**IaaS** : Azure te loue une machine virtuelle, et tout le reste (Linux, nginx, ton appli), c'est toi."
                 }
               ]

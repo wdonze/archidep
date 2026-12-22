@@ -31,37 +31,73 @@ TYPES = {
 WIDGETS = {"permissions", "binaire", "portes", "machine"}
 OBJECTIFS = {"cwd", "existe", "absent", "contenu", "mode", "proprio", "commande", "sortie", "env", "hote", "utilisateur", "processusAbsent", "service", "git", "nc"}
 
+TYPES_PRESENTATION = {"arbre", "sequence", "etats", "reseau", "flux", "anatomie", "matrice", "decision", "couches", "architecture"}
 def verifier_presentation(p, ou):
     """Le rendu HTML reçoit uniquement des données structurées, jamais du HTML libre."""
     def texte(v): return isinstance(v, str) and bool(v.strip())
     def entier(v): return type(v) is int
-    if not isinstance(p, dict) or p.get("type") not in {"arbre", "sequence", "etats", "reseau", "flux"}:
+    def liste(v): return isinstance(v, list) and bool(v)
+    if not isinstance(p, dict) or p.get("type") not in TYPES_PRESENTATION:
         E(f"{ou} : type de présentation inconnu"); return
     t, ns, es = p["type"], p.get("elements"), p.get("etapes")
-    if not isinstance(ns, list) or not ns or not all(isinstance(n, dict) and texte(n.get("label")) for n in ns):
+    avec_elements = t in {"arbre", "sequence", "etats", "reseau", "flux", "couches"}
+    if avec_elements and (not liste(ns) or not all(isinstance(n, dict) and texte(n.get("label")) for n in ns)):
         E(f"{ou} : présentation sans éléments valides"); return
-    if not isinstance(es, list) or not es or not all(isinstance(e, dict) and texte(e.get("texte")) for e in es):
+    if not liste(es) or not all(isinstance(e, dict) and texte(e.get("texte")) for e in es):
         E(f"{ou} : présentation sans étapes valides"); return
     if t == "arbre":
         ids = [n.get("id") for n in ns]
         if not all(texte(x) for x in ids) or len(set(ids)) != len(ids) or not all(entier(n.get("niveau")) and 0 <= n["niveau"] <= 5 for n in ns):
             E(f"{ou} : arbre, identifiants ou niveaux invalides"); return
     if t == "flux" and not texte(p.get("commande")): E(f"{ou} : flux sans commande")
+    if t == "anatomie" and not (liste(p.get("segments")) and all(isinstance(x, dict) and texte(x.get("texte")) and texte(x.get("role")) for x in p["segments"])):
+        E(f"{ou} : anatomie sans segments (texte, role)"); return
+    if t == "matrice":
+        cols, ligs, cles = p.get("colonnes"), p.get("lignes"), p.get("cles")
+        if not (liste(cols) and all(texte(c.get("label")) for c in cols) and isinstance(cles, dict) and cles and all(texte(v.get("label")) for v in cles.values())
+                and liste(ligs) and all(texte(l.get("label")) and isinstance(l.get("valeurs"), list) and len(l["valeurs"]) == len(cols) and all(v in cles for v in l["valeurs"]) for l in ligs)):
+            E(f"{ou} : matrice invalide (colonnes, lignes.valeurs, cles)"); return
+    if t == "decision":
+        nds = p.get("noeuds")
+        if not isinstance(nds, dict) or p.get("racine") not in nds:
+            E(f"{ou} : décision sans racine ou sans nœuds"); return
+        for k2, nd in nds.items():
+            if nd.get("question"):
+                if not liste(nd.get("choix")) or not all(texte(c.get("label")) and c.get("vers") in nds for c in nd["choix"]): E(f"{ou} : décision, choix invalides au nœud {k2}")
+            elif not texte(nd.get("resultat")): E(f"{ou} : décision, le nœud {k2} n'a ni question ni résultat")
+    if t == "architecture":
+        ms, cs = p.get("machines"), p.get("connexions")
+        if not (liste(ms) and all(texte(m.get("label")) and liste(m.get("processus")) for m in ms)): E(f"{ou} : architecture sans machines ni processus"); return
+        pids = [x.get("id") for m in ms for x in m["processus"]]
+        if not all(texte(x) for x in pids) or len(set(pids)) != len(pids): E(f"{ou} : architecture, identifiants de processus invalides"); return
+        if not isinstance(cs, list) or not all(c.get("de") in pids and c.get("a") in pids and texte(c.get("label")) for c in cs): E(f"{ou} : architecture, connexions invalides"); return
     for e in es:
         if t == "arbre":
             ok = e.get("actif") in ids and texte(e.get("commande")) and texte(e.get("resultat"))
         elif t == "sequence":
-            ok = all(entier(e.get(x)) and 0 <= e[x] < len(ns) for x in ("de", "a")) and texte(e.get("message"))
+            ok = all(entier(e.get(x)) and 0 <= e[x] < len(ns) for x in ("de", "a")) and texte(e.get("message")) and ("phase" not in e or texte(e["phase"]))
+        elif t == "anatomie":
+            ok = isinstance(e.get("actifs"), list) and all(entier(x) and 0 <= x < len(p["segments"]) for x in e["actifs"])
+        elif t == "matrice":
+            ok = all(e.get(c) is None or (entier(e[c]) and 0 <= e[c] < len(p["colonnes" if c == "colonne" else "lignes"])) for c in ("colonne", "ligne"))
+        elif t == "decision":
+            ok = e.get("noeud") in p["noeuds"]
+        elif t == "architecture":
+            ok = (e.get("connexion") is None or (entier(e["connexion"]) and 0 <= e["connexion"] < len(p["connexions"]))) and all(x in pids for x in e.get("actifs", []) + list((e.get("statuts") or {}).keys()))
         else:
             vs, actifs = e.get("valeurs"), e.get("actifs")
-            ok = (isinstance(vs, list) and len(vs) == len(ns) and all(isinstance(v,str) or (t == "flux" and v is None) for v in vs)
+            ok = (isinstance(vs, list) and len(vs) == len(ns) and all(isinstance(v,str) or (t in ("flux", "couches") and v is None) for v in vs)
                   and isinstance(actifs,list) and all(entier(x) and 0 <= x < len(ns) for x in actifs))
-            if t == "etats": ok = ok and texte(e.get("commande"))
+            if t == "etats": ok = ok and ("commande" not in e or isinstance(e["commande"], str))
             if t == "reseau":
                 ls = e.get("liens")
                 ok = ok and isinstance(ls,list) and len(ls) == len(ns)-1 and all(texte(x) for x in ls) and type(e.get("succes")) is bool and texte(e.get("resultat"))
+                ok = ok and (e.get("bloque") is None or (entier(e["bloque"]) and 0 <= e["bloque"] < len(ns) - 1))
+            if t == "flux": ok = ok and (e.get("erreurDe") is None or (entier(e["erreurDe"]) and 0 <= e["erreurDe"] < len(ns)))
         if not ok: E(f"{ou} : étape de présentation {t} invalide")
-    if t == "reseau" and "interrupteurs" in p:
+    for r in p.get("raccourcis", []):
+        if not (texte(r.get("label")) and entier(r.get("etape")) and 0 <= r["etape"] < len(es)): E(f"{ou} : raccourci invalide")
+    if "interrupteurs" in p:
         labels = p["interrupteurs"]
         if not isinstance(labels,list) or not 1 <= len(labels) <= 4 or not all(texte(x) for x in labels):
             E(f"{ou} : interrupteurs invalides"); return
@@ -69,15 +105,18 @@ def verifier_presentation(p, ou):
         for e in es:
             r = e.get("reglages")
             if not isinstance(r,list) or len(r) != len(labels) or not all(type(x) is bool for x in r):
-                E(f"{ou} : réglages réseau invalides"); return
+                E(f"{ou} : réglages des interrupteurs invalides"); return
             combinaisons.append(tuple(r))
         if len(combinaisons) != 2 ** len(labels) or len(set(combinaisons)) != len(combinaisons):
             E(f"{ou} : chaque combinaison des interrupteurs doit avoir exactement une étape")
 
 
-def verifier_schema(sc, ou, etapes=True):
+def verifier_schema(sc, ou, etapes=True, svg=True):
+    """svg=False (carte, fiche) : un schéma qui a une présentation n'a pas besoin de nœuds SVG ;
+    les exercices schema-pointer / schema-completer, eux, les exigent toujours."""
+    if isinstance(sc, dict) and "presentation" in sc: verifier_presentation(sc["presentation"], ou)
+    if not svg and isinstance(sc, dict) and sc.get("presentation") and not sc.get("noeuds"): return set()
     if not isinstance(sc, dict) or not sc.get("noeuds"): E(f"{ou} : schéma sans nœuds"); return
-    if "presentation" in sc: verifier_presentation(sc["presentation"], ou)
     ids = set()
     for n in sc["noeuds"]:
         if not n.get("id"): E(f"{ou} : nœud de schéma sans id")
@@ -168,7 +207,7 @@ for chemin in config.get("unites", []):
         if f2["id"] in ids_fiche: E(f"fiche en double : {f2['id']} ({chemin} et {ids_fiche[f2['id']]})")
         ids_fiche[f2["id"]] = chemin
         if not re.fullmatch(r"[a-z][a-z0-9-]*", f2["id"]): E(f"fiche {f2['id']} : id invalide (minuscules, chiffres, tirets)")
-        if f2.get("schema"): verifier_schema(f2["schema"], f"fiche {f2['id']}")
+        if f2.get("schema"): verifier_schema(f2["schema"], f"fiche {f2['id']}", svg=False)
 
 def verifier_question(q, ou):
     t = q.get("type")
@@ -253,7 +292,7 @@ for chemin, u in unites:
         for k, c in enumerate(l.get("cartes", [])):
             if c.get("fiche") and c["fiche"] not in ids_fiche: E(f"{nom} · {l['id']} carte {k+1} : fiche inconnue {c['fiche']}")
             if c.get("illu") and c["illu"] not in ("boite", "porte", "cuisinier", "variables", "types", "fleche", "portee", "spread"): E(f"{nom} · {l['id']} carte {k+1} : illustration inconnue {c['illu']}")
-            if c.get("schema"): verifier_schema(c["schema"], f"{nom} · {l['id']} carte {k+1}")
+            if c.get("schema"): verifier_schema(c["schema"], f"{nom} · {l['id']} carte {k+1}", svg=False)
             if c.get("terminal"): verifier_terminal(c["terminal"], f"{nom} · {l['id']} carte {k+1}")
             if c.get("widget") and c["widget"] not in WIDGETS: E(f"{nom} · {l['id']} carte {k+1} : widget inconnu {c['widget']}")
         if len(l.get("exercices", [])) < 3: W(f"{nom} · {l['id']} : moins de 3 exercices")

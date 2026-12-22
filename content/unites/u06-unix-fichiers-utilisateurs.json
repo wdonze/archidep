@@ -574,60 +574,78 @@
           }
         ],
         "presentation": {
-          "type": "sequence",
-          "elements": [
-            {
-              "label": "zoe",
-              "sous": "groupe photo, veut lire"
+          "type": "decision",
+          "racine": "u",
+          "contexte": "-rw-r----- 1 lea photo … album.txt",
+          "noeuds": {
+            "u": {
+              "question": "Es-tu le propriétaire, lea ?",
+              "choix": [
+                {
+                  "label": "Oui",
+                  "vers": "ru"
+                },
+                {
+                  "label": "Non",
+                  "vers": "g"
+                }
+              ]
             },
-            {
-              "label": "Propriétaire",
-              "sous": "u : rw- (lea)"
+            "g": {
+              "question": "Es-tu dans le groupe photo ?",
+              "choix": [
+                {
+                  "label": "Oui",
+                  "vers": "rg"
+                },
+                {
+                  "label": "Non",
+                  "vers": "ro"
+                }
+              ],
+              "texte": "Pas le propriétaire : Unix passe à la question suivante."
             },
-            {
-              "label": "Groupe",
-              "sous": "g : r-- (photo)"
+            "ru": {
+              "resultat": "Serrure du propriétaire (u), et elle seule",
+              "sous": "Unix s'arrête à la première catégorie qui te concerne : ni le groupe ni les autres ne sont regardés.",
+              "texte": "C'est le propriétaire : Unix applique la serrure `u`, et s'arrête là."
             },
-            {
-              "label": "Autres",
-              "sous": "o : ---"
+            "rg": {
+              "resultat": "Serrure du groupe (g) : r--",
+              "sous": "Lire ✓, écrire ✗. La serrure des autres n'est même pas regardée.",
+              "texte": "Dans le groupe : Unix applique la serrure `g` et s'arrête là."
+            },
+            "ro": {
+              "resultat": "Serrure des autres (o) : ---",
+              "sous": "Ni lire ni écrire.",
+              "succes": false,
+              "texte": "Ni propriétaire ni dans le groupe : il ne reste que la serrure des **autres**, `---`."
             }
-          ],
+          },
           "etapes": [
             {
-              "de": 0,
-              "a": 0,
-              "message": "-rw-r----- 1 lea photo … album.txt",
+              "noeud": "u",
               "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
             },
             {
-              "de": 0,
-              "a": 1,
-              "message": "es-tu lea ?",
+              "noeud": "u",
               "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
             },
             {
-              "de": 1,
-              "a": 0,
-              "message": "non",
+              "noeud": "g",
               "texte": "Non, c'est Léa. Question suivante."
             },
             {
-              "de": 0,
-              "a": 2,
-              "message": "es-tu dans le groupe photo ?",
+              "noeud": "g",
               "texte": "« Es-tu dans le **groupe** `photo` ? »"
             },
             {
-              "de": 2,
-              "a": 0,
-              "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+              "noeud": "rg",
               "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
             },
             {
-              "de": 1,
-              "a": 1,
-              "message": "si u : -w-, lea ne peut plus lire",
+              "noeud": "ru",
+              "contexte": "--w-r----- 1 lea photo … album.txt",
               "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
             }
           ]
@@ -2531,7 +2549,7 @@
         },
         {
           "titre": "Une seule serrure essayée",
-          "texte": "Zoé veut lire `album.txt`. Unix essaie les trois catégories **dans l'ordre**, et s'arrête à la première qui la concerne. **Suivant ▶** pour avancer.",
+          "texte": "Zoé (groupe `photo`) veut lire `album.txt`. Unix pose les questions **dans l'ordre** et s'arrête à la première catégorie qui la concerne. **Suivant ▶** pour suivre Zoé, ou réponds toi-même aux questions pour un autre utilisateur.",
           "schema": {
             "titre": "Quelle serrure s'applique ?",
             "largeur": 480,
@@ -2650,60 +2668,78 @@
               }
             ],
             "presentation": {
-              "type": "sequence",
-              "elements": [
-                {
-                  "label": "zoe",
-                  "sous": "groupe photo, veut lire"
+              "type": "decision",
+              "racine": "u",
+              "contexte": "-rw-r----- 1 lea photo … album.txt",
+              "noeuds": {
+                "u": {
+                  "question": "Es-tu le propriétaire, lea ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "ru"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "g"
+                    }
+                  ]
                 },
-                {
-                  "label": "Propriétaire",
-                  "sous": "u : rw- (lea)"
+                "g": {
+                  "question": "Es-tu dans le groupe photo ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "rg"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "ro"
+                    }
+                  ],
+                  "texte": "Pas le propriétaire : Unix passe à la question suivante."
                 },
-                {
-                  "label": "Groupe",
-                  "sous": "g : r-- (photo)"
+                "ru": {
+                  "resultat": "Serrure du propriétaire (u), et elle seule",
+                  "sous": "Unix s'arrête à la première catégorie qui te concerne : ni le groupe ni les autres ne sont regardés.",
+                  "texte": "C'est le propriétaire : Unix applique la serrure `u`, et s'arrête là."
                 },
-                {
-                  "label": "Autres",
-                  "sous": "o : ---"
+                "rg": {
+                  "resultat": "Serrure du groupe (g) : r--",
+                  "sous": "Lire ✓, écrire ✗. La serrure des autres n'est même pas regardée.",
+                  "texte": "Dans le groupe : Unix applique la serrure `g` et s'arrête là."
+                },
+                "ro": {
+                  "resultat": "Serrure des autres (o) : ---",
+                  "sous": "Ni lire ni écrire.",
+                  "succes": false,
+                  "texte": "Ni propriétaire ni dans le groupe : il ne reste que la serrure des **autres**, `---`."
                 }
-              ],
+              },
               "etapes": [
                 {
-                  "de": 0,
-                  "a": 0,
-                  "message": "-rw-r----- 1 lea photo … album.txt",
+                  "noeud": "u",
                   "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
                 },
                 {
-                  "de": 0,
-                  "a": 1,
-                  "message": "es-tu lea ?",
+                  "noeud": "u",
                   "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
                 },
                 {
-                  "de": 1,
-                  "a": 0,
-                  "message": "non",
+                  "noeud": "g",
                   "texte": "Non, c'est Léa. Question suivante."
                 },
                 {
-                  "de": 0,
-                  "a": 2,
-                  "message": "es-tu dans le groupe photo ?",
+                  "noeud": "g",
                   "texte": "« Es-tu dans le **groupe** `photo` ? »"
                 },
                 {
-                  "de": 2,
-                  "a": 0,
-                  "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+                  "noeud": "rg",
                   "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
                 },
                 {
-                  "de": 1,
-                  "a": 1,
-                  "message": "si u : -w-, lea ne peut plus lire",
+                  "noeud": "ru",
+                  "contexte": "--w-r----- 1 lea photo … album.txt",
                   "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
                 }
               ]
@@ -4712,60 +4748,78 @@
               }
             ],
             "presentation": {
-              "type": "sequence",
-              "elements": [
-                {
-                  "label": "zoe",
-                  "sous": "groupe photo, veut lire"
+              "type": "decision",
+              "racine": "u",
+              "contexte": "-rw-r----- 1 lea photo … album.txt",
+              "noeuds": {
+                "u": {
+                  "question": "Es-tu le propriétaire, lea ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "ru"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "g"
+                    }
+                  ]
                 },
-                {
-                  "label": "Propriétaire",
-                  "sous": "u : rw- (lea)"
+                "g": {
+                  "question": "Es-tu dans le groupe photo ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "rg"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "ro"
+                    }
+                  ],
+                  "texte": "Pas le propriétaire : Unix passe à la question suivante."
                 },
-                {
-                  "label": "Groupe",
-                  "sous": "g : r-- (photo)"
+                "ru": {
+                  "resultat": "Serrure du propriétaire (u), et elle seule",
+                  "sous": "Unix s'arrête à la première catégorie qui te concerne : ni le groupe ni les autres ne sont regardés.",
+                  "texte": "C'est le propriétaire : Unix applique la serrure `u`, et s'arrête là."
                 },
-                {
-                  "label": "Autres",
-                  "sous": "o : ---"
+                "rg": {
+                  "resultat": "Serrure du groupe (g) : r--",
+                  "sous": "Lire ✓, écrire ✗. La serrure des autres n'est même pas regardée.",
+                  "texte": "Dans le groupe : Unix applique la serrure `g` et s'arrête là."
+                },
+                "ro": {
+                  "resultat": "Serrure des autres (o) : ---",
+                  "sous": "Ni lire ni écrire.",
+                  "succes": false,
+                  "texte": "Ni propriétaire ni dans le groupe : il ne reste que la serrure des **autres**, `---`."
                 }
-              ],
+              },
               "etapes": [
                 {
-                  "de": 0,
-                  "a": 0,
-                  "message": "-rw-r----- 1 lea photo … album.txt",
+                  "noeud": "u",
                   "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
                 },
                 {
-                  "de": 0,
-                  "a": 1,
-                  "message": "es-tu lea ?",
+                  "noeud": "u",
                   "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
                 },
                 {
-                  "de": 1,
-                  "a": 0,
-                  "message": "non",
+                  "noeud": "g",
                   "texte": "Non, c'est Léa. Question suivante."
                 },
                 {
-                  "de": 0,
-                  "a": 2,
-                  "message": "es-tu dans le groupe photo ?",
+                  "noeud": "g",
                   "texte": "« Es-tu dans le **groupe** `photo` ? »"
                 },
                 {
-                  "de": 2,
-                  "a": 0,
-                  "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+                  "noeud": "rg",
                   "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
                 },
                 {
-                  "de": 1,
-                  "a": 1,
-                  "message": "si u : -w-, lea ne peut plus lire",
+                  "noeud": "ru",
+                  "contexte": "--w-r----- 1 lea photo … album.txt",
                   "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
                 }
               ]

@@ -150,7 +150,8 @@
                 2
               ],
               "succes": true,
-              "resultat": "Connexion réussie"
+              "resultat": "Connexion réussie",
+              "reponse": "L'application répond."
             },
             {
               "texte": "Le pare-feu laisse passer, mais **personne n'écoute** sur le port 3000 : le serveur répond tout de suite « pas de boîte ici » : `Connection refused`.",
@@ -171,7 +172,8 @@
                 2
               ],
               "succes": false,
-              "resultat": "Connection refused"
+              "resultat": "Connection refused",
+              "reponse": "Le serveur répond aussitôt : personne n'écoute sur ce port."
             },
             {
               "texte": "Le pare-feu d'Azure **jette** le paquet sans répondre. Le client attend une réponse qui ne vient jamais, puis abandonne : `Connection timed out`.",
@@ -182,7 +184,7 @@
               "valeurs": [
                 "Connexion TCP",
                 "Port bloqué",
-                "Application en écoute (inaccessible)"
+                "Application en écoute"
               ],
               "liens": [
                 "Vers l'IP publique",
@@ -192,7 +194,9 @@
                 1
               ],
               "succes": false,
-              "resultat": "Connection timed out"
+              "resultat": "Connection timed out",
+              "bloque": 1,
+              "reponse": "Aucune réponse : le paquet a été jeté au pare-feu."
             },
             {
               "texte": "Pare-feu fermé **et** appli arrêtée : le paquet est jeté avant même d'atteindre le serveur. Le client voit le même `timed out` : il ne peut pas savoir que l'appli est arrêtée.",
@@ -213,7 +217,9 @@
                 1
               ],
               "succes": false,
-              "resultat": "Connection timed out"
+              "resultat": "Connection timed out",
+              "bloque": 1,
+              "reponse": "Aucune réponse : le paquet a été jeté au pare-feu."
             }
           ]
         }
@@ -722,7 +728,7 @@
           }
         ],
         "presentation": {
-          "type": "etats",
+          "type": "couches",
           "statut": "La couche en jeu",
           "elements": [
             {
@@ -742,8 +748,8 @@
             {
               "commande": "ping example.com",
               "valeurs": [
-                "—",
-                "—",
+                null,
+                null,
                 "93.184.215.14"
               ],
               "actifs": [
@@ -754,7 +760,7 @@
             {
               "commande": "nc example.com 80",
               "valeurs": [
-                "—",
+                null,
                 "connecté au port 80",
                 "93.184.215.14"
               ],
@@ -2860,7 +2866,7 @@
       "cartes": [
         {
           "titre": "Trois couches",
-          "texte": "Les trois couches, de haut (HTTP) en bas (IP). À chaque commande, regarde quelle couche travaille. **Suivant ▶** pour avancer.",
+          "texte": "Les trois couches s'emboîtent : le message HTTP voyage **dans** une connexion TCP, qui voyage **dans** des paquets IP. À chaque commande, regarde quelle couche travaille. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Trois couches, une page",
             "largeur": 480,
@@ -2974,7 +2980,7 @@
               }
             ],
             "presentation": {
-              "type": "etats",
+              "type": "couches",
               "statut": "La couche en jeu",
               "elements": [
                 {
@@ -2994,8 +3000,8 @@
                 {
                   "commande": "ping example.com",
                   "valeurs": [
-                    "—",
-                    "—",
+                    null,
+                    null,
                     "93.184.215.14"
                   ],
                   "actifs": [
@@ -3006,7 +3012,7 @@
                 {
                   "commande": "nc example.com 80",
                   "valeurs": [
-                    "—",
+                    null,
                     "connecté au port 80",
                     "93.184.215.14"
                   ],
@@ -3672,7 +3678,8 @@
                     2
                   ],
                   "succes": true,
-                  "resultat": "Connexion réussie"
+                  "resultat": "Connexion réussie",
+                  "reponse": "L'application répond."
                 },
                 {
                   "texte": "Le pare-feu laisse passer, mais **personne n'écoute** sur le port 3000 : le serveur répond tout de suite « pas de boîte ici » : `Connection refused`.",
@@ -3693,7 +3700,8 @@
                     2
                   ],
                   "succes": false,
-                  "resultat": "Connection refused"
+                  "resultat": "Connection refused",
+                  "reponse": "Le serveur répond aussitôt : personne n'écoute sur ce port."
                 },
                 {
                   "texte": "Le pare-feu d'Azure **jette** le paquet sans répondre. Le client attend une réponse qui ne vient jamais, puis abandonne : `Connection timed out`.",
@@ -3704,7 +3712,7 @@
                   "valeurs": [
                     "Connexion TCP",
                     "Port bloqué",
-                    "Application en écoute (inaccessible)"
+                    "Application en écoute"
                   ],
                   "liens": [
                     "Vers l'IP publique",
@@ -3714,7 +3722,9 @@
                     1
                   ],
                   "succes": false,
-                  "resultat": "Connection timed out"
+                  "resultat": "Connection timed out",
+                  "bloque": 1,
+                  "reponse": "Aucune réponse : le paquet a été jeté au pare-feu."
                 },
                 {
                   "texte": "Pare-feu fermé **et** appli arrêtée : le paquet est jeté avant même d'atteindre le serveur. Le client voit le même `timed out` : il ne peut pas savoir que l'appli est arrêtée.",
@@ -3735,7 +3745,9 @@
                     1
                   ],
                   "succes": false,
-                  "resultat": "Connection timed out"
+                  "resultat": "Connection timed out",
+                  "bloque": 1,
+                  "reponse": "Aucune réponse : le paquet a été jeté au pare-feu."
                 }
               ]
             }

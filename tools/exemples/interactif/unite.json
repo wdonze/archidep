@@ -709,7 +709,8 @@
                   "resultat": "/tmp",
                   "texte": "Un chemin **absolu** commence par `/`."
                 }
-              ]
+              ],
+              "libre": true
             }
           }
         },
@@ -759,19 +760,22 @@
                   "de": 0,
                   "a": 1,
                   "message": "GET /index.html",
-                  "texte": "Le navigateur **demande** une page."
+                  "texte": "Le navigateur **demande** une page.",
+                  "phase": "Aller"
                 },
                 {
                   "de": 1,
                   "a": 1,
                   "message": "lit index.html sur le disque",
-                  "texte": "Le serveur prépare la réponse : une **action locale**."
+                  "texte": "Le serveur prépare la réponse : une **action locale**.",
+                  "phase": "Aller"
                 },
                 {
                   "de": 1,
                   "a": 0,
                   "message": "200 OK + la page",
-                  "texte": "Il répond, et le navigateur affiche la page."
+                  "texte": "Il répond, et le navigateur affiche la page.",
+                  "phase": "Retour"
                 }
               ]
             }
@@ -1101,6 +1105,291 @@
                     2
                   ],
                   "texte": "`sort` écrit les lignes triées à l'écran."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Anatomie d'une commande",
+          "texte": "Chaque morceau a un rôle. **Suivant ▶** pour les éclairer.",
+          "schema": {
+            "titre": "Anatomie d'une commande",
+            "presentation": {
+              "type": "anatomie",
+              "invite": "$",
+              "segments": [
+                {
+                  "texte": "sort",
+                  "role": "programme"
+                },
+                {
+                  "texte": "-r",
+                  "role": "option"
+                },
+                {
+                  "texte": "fruits.txt",
+                  "role": "argument"
+                }
+              ],
+              "etapes": [
+                {
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Le premier mot est le programme."
+                },
+                {
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "`-r` règle **comment** trier : à l'envers."
+                },
+                {
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`fruits.txt` dit **sur quoi** travailler."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Qui fait quoi ?",
+          "texte": "Une matrice : une colonne par formule.",
+          "schema": {
+            "titre": "Qui fait quoi ?",
+            "presentation": {
+              "type": "matrice",
+              "colonnes": [
+                {
+                  "label": "Location"
+                },
+                {
+                  "label": "Livraison"
+                }
+              ],
+              "lignes": [
+                {
+                  "label": "Cuisiner",
+                  "valeurs": [
+                    "T",
+                    "F"
+                  ]
+                },
+                {
+                  "label": "Faire la vaisselle",
+                  "valeurs": [
+                    "T",
+                    "F"
+                  ]
+                }
+              ],
+              "cles": {
+                "T": {
+                  "label": "Toi",
+                  "court": "Toi"
+                },
+                "F": {
+                  "label": "Le restaurant",
+                  "court": "Resto"
+                }
+              },
+              "etapes": [
+                {
+                  "texte": "Vue d'ensemble."
+                },
+                {
+                  "colonne": 0,
+                  "texte": "En location, tu fais tout."
+                },
+                {
+                  "colonne": 1,
+                  "texte": "En livraison, le restaurant fait tout."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Quelle porte ?",
+          "texte": "Réponds aux questions ou suis l'exemple.",
+          "schema": {
+            "titre": "Quelle porte ?",
+            "presentation": {
+              "type": "decision",
+              "racine": "a",
+              "contexte": "badge : visiteur",
+              "noeuds": {
+                "a": {
+                  "question": "As-tu un badge d'employé ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "ok"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "question": "As-tu un rendez-vous ?",
+                  "choix": [
+                    {
+                      "label": "Oui",
+                      "vers": "acc"
+                    },
+                    {
+                      "label": "Non",
+                      "vers": "non"
+                    }
+                  ]
+                },
+                "ok": {
+                  "resultat": "Porte du personnel"
+                },
+                "acc": {
+                  "resultat": "Accueil"
+                },
+                "non": {
+                  "resultat": "Entrée refusée",
+                  "succes": false
+                }
+              },
+              "etapes": [
+                {
+                  "noeud": "a",
+                  "texte": "Première question."
+                },
+                {
+                  "noeud": "b",
+                  "texte": "Pas employé : deuxième question."
+                },
+                {
+                  "noeud": "acc",
+                  "texte": "Avec un rendez-vous : l'accueil."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Une lettre dans une enveloppe",
+          "texte": "La couche du dessous transporte celle du dessus.",
+          "schema": {
+            "titre": "Une lettre dans une enveloppe",
+            "presentation": {
+              "type": "couches",
+              "elements": [
+                {
+                  "label": "Lettre",
+                  "sous": "le message"
+                },
+                {
+                  "label": "Enveloppe",
+                  "sous": "l'adresse"
+                }
+              ],
+              "etapes": [
+                {
+                  "valeurs": [
+                    null,
+                    "Rue des Fleurs 3"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "L'enveloppe porte l'adresse."
+                },
+                {
+                  "valeurs": [
+                    "Bonjour !",
+                    "Rue des Fleurs 3"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "La lettre voyage dedans."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "titre": "Deux machines",
+          "texte": "Les processus et leurs connexions.",
+          "schema": {
+            "titre": "Deux machines",
+            "presentation": {
+              "type": "architecture",
+              "machines": [
+                {
+                  "label": "Portable",
+                  "icone": "pc",
+                  "processus": [
+                    {
+                      "id": "nav",
+                      "label": "Navigateur"
+                    }
+                  ]
+                },
+                {
+                  "label": "Serveur",
+                  "icone": "serveur",
+                  "processus": [
+                    {
+                      "id": "web",
+                      "label": "Site",
+                      "sous": "port 8080"
+                    },
+                    {
+                      "id": "bd",
+                      "label": "Base",
+                      "sous": "port 5432"
+                    }
+                  ]
+                }
+              ],
+              "connexions": [
+                {
+                  "de": "nav",
+                  "a": "web",
+                  "label": "requête HTTP"
+                },
+                {
+                  "de": "web",
+                  "a": "bd",
+                  "label": "requête SQL"
+                }
+              ],
+              "etapes": [
+                {
+                  "connexion": 0,
+                  "actifs": [
+                    "nav",
+                    "web"
+                  ],
+                  "texte": "Le navigateur demande la page."
+                },
+                {
+                  "connexion": 1,
+                  "actifs": [
+                    "web",
+                    "bd"
+                  ],
+                  "texte": "Le site interroge sa base."
+                },
+                {
+                  "actifs": [
+                    "web"
+                  ],
+                  "statuts": {
+                    "web": "construit la page"
+                  },
+                  "texte": "Le site construit la page."
                 }
               ]
             }

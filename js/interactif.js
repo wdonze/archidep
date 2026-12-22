@@ -100,79 +100,233 @@ function cheminLien(a, b, courbe, retrait = 0){
 /* ---------------- présentations pédagogiques (HTML adaptatif) ----------------
    Optionnelles, sur les fiches/cartes uniquement : le SVG historique reste disponible
    pour les exercices et pour les contenus non migrés. Voir docs/schemas-pilotes.md. */
-const PRESENTATIONS_SCHEMA = new Set(["arbre", "sequence", "etats", "reseau", "flux"]);
+const PRESENTATIONS_SCHEMA = new Set(["arbre", "sequence", "etats", "reseau", "flux", "anatomie", "matrice", "decision", "couches", "architecture"]);
 const schTexte = t => esc(t ?? "");
 const schCode = t => '<code>' + schTexte(t) + '</code>';
-const schBloc = (titre, sous, contenu, actif = false) =>
-  '<div class="schp-bloc' + (actif ? ' schp-actif' : '') + '"><strong>' + schTexte(titre) +
+const schBloc = (titre, sous, contenu, actif = false, attrs = '') =>
+  '<div class="schp-bloc' + (actif ? ' schp-actif' : '') + '"' + attrs + '><strong>' + schTexte(titre) +
   '</strong>' + (sous ? '<small>' + schTexte(sous) + '</small>' : '') + contenu + '</div>';
 const schFleche = (texte, inverse = false) =>
   '<div class="schp-fleche"><span aria-hidden="true">' + (inverse ? '←' : '→') +
   '</span> ' + schTexte(texte) + '</div>';
+const schStatut = t => '<span class="schp-statut">' + schTexte(t) + '</span>';
 
-function schemaPresentationCorps(p, k){
-  const e = p.etapes[k], elements = p.elements;
+/* arbre : chemins des dossiers, pour l'exploration libre (cd vers le dossier touché) */
+function schArbreChemins(elements){
+  const pile = [], parents = {};
+  for (const n of elements) { const niv = Number(n.niveau) || 0; pile.length = niv; parents[n.id] = pile.slice(); pile[niv] = n; }
+  const chaine = id => [...parents[id], elements.find(n => n.id === id)];
+  const absolu = id => { const c = chaine(id).filter(n => n.label !== "/"); return "/" + c.map(n => n.label).join("/"); };
+  const relatif = (de, a) => {
+    const A = chaine(de).map(n => n.id), B = chaine(a).map(n => n.id);
+    let i = 0; while (i < A.length && i < B.length && A[i] === B[i]) i++;
+    const morceaux = [...Array(A.length - i).fill(".."), ...chaine(a).slice(i).map(n => n.label)];
+    return morceaux.join("/") || ".";
+  };
+  return { absolu, relatif };
+}
+
+/* décision : chemin de la racine au nœud (parcours en profondeur) */
+function schDecisionChemin(p, cible){
+  const vus = new Set();
+  const cherche = (id, chemin) => {
+    if (id === cible) return chemin;
+    if (vus.has(id)) return null; vus.add(id);
+    for (const c of p.noeuds[id]?.choix || []) { const r = cherche(c.vers, [...chemin, { id, choix:c }]); if (r) return r; }
+    return null;
+  };
+  return cherche(p.racine, []) || [];
+}
+
+/* e : l'étape affichée ; libre : { noeud } en exploration (arbre, décision), sinon null */
+function schemaPresentationCorps(p, k, libre = null, titre = ""){
+  const e = p.etapes[k], elements = p.elements || [];
   if (p.type === "arbre"){
-    return '<ul class="schp-arbre" aria-label="Arborescence des fichiers">' + elements.map(n =>
-      '<li data-actif="' + (n.id === e.actif) + '" style="--niveau:' + Math.min(5, Math.max(0, Number(n.niveau) || 0)) + '">' +
+    const actif = libre?.noeud || e.actif, ch = p.libre ? schArbreChemins(elements) : null;
+    const dossier = n => !n.icone || n.icone === "dossier";
+    return '<ul class="schp-arbre" aria-label="' + schTexte(p.aria || titre || "Arborescence") + '">' + elements.map(n =>
+      '<li data-actif="' + (n.id === actif) + '" style="--niveau:' + Math.min(5, Math.max(0, Number(n.niveau) || 0)) + '">' +
+      (p.libre && dossier(n) ? '<button type="button" class="schp-noeud" data-noeud="' + schTexte(n.id) + '" aria-label="Aller dans ' + schTexte(n.label) + '">' : '') +
       (icoSVG(n.icone || "dossier", 19) || '') + '<span>' + schTexte(n.label) + (n.sous ? ' <small>' + schTexte(n.sous) + '</small>' : '') + '</span>' +
-      (n.id === e.actif ? '<strong class="schp-statut">' + schTexte(e.statut || p.statut || "Tu es ici") + '</strong>' : '') + '</li>').join('') +
-      '</ul><div class="schp-terminal"><code>$ ' + schTexte(e.commande) + '</code><small>' + schTexte(p.legende || "Répertoire courant") + '</small><code>' +
-      schTexte(e.resultat) + '</code></div>';
+      (p.libre && dossier(n) ? '</button>' : '') +
+      (n.id === actif ? '<strong class="schp-statut">' + schTexte(e.statut || p.statut || "Tu es ici") + '</strong>' : '') + '</li>').join('') +
+      '</ul><div class="schp-terminal"><code>$ ' + schTexte(libre ? libre.commande : e.commande) + '</code><small>' + schTexte(p.legende || "Répertoire courant") + '</small><code>' +
+      schTexte(libre ? ch.absolu(actif) : e.resultat) + '</code></div>';
   }
   if (p.type === "sequence"){
-    return '<div class="schp-acteurs">' + elements.map(n => schBloc(n.label, n.sous, '')).join('') + '</div>' +
-      '<ol class="schp-sequence" aria-label="Échanges dans le temps">' + p.etapes.slice(0, k + 1).map((s, i) =>
-        '<li' + (i === k ? ' aria-current="step"' : '') + '><span class="schp-num">' + (i + 1) + '</span><div><strong>' +
-        schTexte(elements[s.de].label) + (s.de === s.a ? ' · action locale' : ' → ' + schTexte(elements[s.a].label)) +
-        '</strong><span>' + schTexte(s.message) + '</span></div></li>').join('') + '</ol>';
+    // lignes de vie stables : une colonne par acteur ; toutes les lignes de la phase sont réservées (hauteur fixe),
+    // les suivantes restent invisibles ; un message réseau est une flèche, une action locale un cadre pointillé
+    const n = elements.length, phases = p.etapes.some(s => s.phase);
+    const idx = p.etapes.map((s, i) => i).filter(i => !phases || p.etapes[i].phase === e.phase);
+    const impliques = new Set([e.de, e.a]);
+    const col = i => ((i + .5) / n * 100).toFixed(3) + '%';
+    const lignes = idx.map(i => {
+      const s = p.etapes[i], etat = i < k ? 'passe' : i === k ? 'courant' : 'futur', local = s.de === s.a;
+      const g = Math.min(s.de, s.a), d = Math.max(s.de, s.a);
+      const trait = local ? '<span class="schp-seq-local" style="left:' + col(s.de) + '" aria-hidden="true">↻</span>'
+        : '<span class="schp-seq-fleche" data-sens="' + (s.a > s.de ? 'droite' : 'gauche') + '" style="left:' + col(g) + ';width:' + ((d - g) / n * 100).toFixed(3) + '%" aria-hidden="true"></span>';
+      return '<li class="schp-seq-ligne" data-etat="' + etat + '"' + (i === k ? ' aria-current="step"' : '') + (etat === 'futur' ? ' aria-hidden="true"' : '') + '>' +
+        '<div class="schp-seq-trait">' + trait + '</div><div class="schp-seq-msg"><span class="schp-num">' + (i + 1) + '</span><span><strong>' +
+        schTexte(elements[s.de].label) + (local ? ' <em>· ' + schTexte(p.local || "sur place") + '</em></strong>' : ' → ' + schTexte(elements[s.a].label) + '</strong>') +
+        '<span>' + schTexte(s.message) + '</span></span></div></li>';
+    }).join('');
+    let etat = null; for (let i = 0; i <= k; i++) if (p.etapes[i].etat != null) etat = p.etapes[i].etat;
+    return (phases ? '<div class="schp-phases" role="group" aria-label="Phases">' + [...new Set(p.etapes.map(s => s.phase))].map(ph =>
+        '<button type="button" class="schp-chip" data-phase="' + schTexte(ph) + '" aria-pressed="' + (ph === e.phase) + '">' + schTexte(ph) + '</button>').join('') + '</div>' : '') +
+      '<div class="schp-seq" style="--n:' + n + '"><div class="schp-seq-acteurs">' + elements.map((a, i) =>
+        '<div class="schp-seq-acteur" data-actif="' + impliques.has(i) + '" title="' + schTexte(a.label + (a.sous ? " — " + a.sous : "")) + '">' +
+        (a.icone ? icoSVG(a.icone, 18) : '') + '<strong>' + (a.court && a.court !== a.label ? '<span class="schp-court">' + schTexte(a.court) + '</span><span class="schp-long">' + schTexte(a.label) + '</span>' : schTexte(a.label)) + '</strong>' + (a.sous ? '<small>' + schTexte(a.sous) + '</small>' : '') + '</div>').join('') +
+      '</div><ol class="schp-seq-lignes" aria-label="Échanges dans le temps">' + lignes + '</ol></div>' +
+      (etat != null ? '<div class="schp-terminal"><small>' + schTexte(p.legende || "État") + '</small><code>' + schTexte(etat) + '</code></div>' : '');
   }
   if (p.type === "etats"){
-    return '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div><div class="schp-etats">' +
-      elements.map((n, i) => schBloc(n.label, n.sous, '<code class="schp-valeur' +
-      (p.etapes.some(x => /\n/.test(x.valeurs[i] || "") || String(x.valeurs[i] || "").length > 12) ? ' schp-valeur-longue' : '') +
-      '">' + schTexte(e.valeurs[i]) + '</code>' +
-      (e.actifs.includes(i) ? '<span class="schp-statut">' + schTexte(p.statut || "Modifié à cette étape") + '</span>' : ''), e.actifs.includes(i))).join('') + '</div>';
+    const prec = k > 0 ? p.etapes[k - 1].valeurs : null;
+    return (e.commande ? '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div>' : '') + '<div class="schp-etats" style="--n:' + elements.length + '">' +
+      elements.map((n, i) => {
+        const longue = p.etapes.some(x => /\n/.test(x.valeurs[i] || "") || String(x.valeurs[i] || "").length > 12);
+        const avant = prec && prec[i] !== e.valeurs[i] && String(prec[i] ?? "").length <= 24 && !/\n/.test(prec[i] || "") ? prec[i] : null;
+        return schBloc(n.label, n.sous, '<code class="schp-valeur' + (longue ? ' schp-valeur-longue' : '') + '">' + schTexte(e.valeurs[i]) + '</code>' +
+          (avant != null ? '<small class="schp-avant">avant : <s>' + schTexte(avant) + '</s></small>' : '') +
+          (e.actifs.includes(i) ? schStatut(p.statut || "Modifié à cette étape") : ''), e.actifs.includes(i));
+      }).join('') + '</div>';
   }
   if (p.type === "reseau"){
-    return '<div class="schp-reseau">' + elements.map((n, i) =>
-      (i ? schFleche(e.liens[i - 1]) : '') + schBloc(n.label, n.sous, '<strong class="schp-etat-texte">' +
-      schTexte(e.valeurs[i]) + '</strong>', e.actifs.includes(i))).join('') + '</div>' +
-      '<div class="schp-resultat" data-succes="' + e.succes + '"><strong>' + schTexte(e.resultat) + '</strong></div>';
+    // "bloque": i → le trafic s'arrête à l'élément i : symbole d'arrêt, la suite est atténuée et marquée inaccessible
+    const b = Number.isInteger(e.bloque) ? e.bloque : null;
+    return '<div class="schp-resultat" data-succes="' + e.succes + '"><strong>' + schTexte(e.resultat) + '</strong>' + (e.reponse ? '<span>' + schTexte(e.reponse) + '</span>' : '') + '</div>' +
+      '<div class="schp-reseau">' + elements.map((n, i) =>
+      (i ? (b !== null && i === b + 1 ? '<div class="schp-fleche schp-arret"><span aria-hidden="true">⛔</span> ' + schTexte(e.liens[i - 1]) + '</div>' : schFleche(e.liens[i - 1])) : '') +
+      schBloc(n.label, n.sous, '<strong class="schp-etat-texte">' + schTexte(e.valeurs[i]) + '</strong>' + (b !== null && i > b ? schStatut("Inaccessible : rien n'arrive ici") : ''),
+        e.actifs.includes(i), b !== null && i > b ? ' data-inaccessible="true"' : '')).join('') + '</div>';
   }
   if (p.type === "flux"){
-    return '<div class="schp-terminal"><code>' + schTexte(p.commande) + '</code></div><div class="schp-flux">' +
+    // "erreur" : stderr bifurque à la source ("erreurDe", 0 par défaut), vers l'écran, hors du tube
+    const src = Number.isInteger(e.erreurDe) ? e.erreurDe : 0;
+    return '<div class="schp-terminal"><code>' + schTexte(e.commande || p.commande) + '</code></div><div class="schp-flux">' +
       elements.map((n, i) => (i ? schFleche(n.entree) : '') + schBloc(n.label, n.sous,
         e.valeurs[i] == null ? '<span class="schp-attente">En attente</span>' :
-        '<pre class="schp-donnees">' + schTexte(e.valeurs[i]) + '</pre>', e.actifs.includes(i))).join('') + '</div>' +
-      (e.erreur ? '<div class="schp-resultat" data-succes="false"><strong>stderr → écran (hors du tube)</strong><pre class="schp-donnees">' +
-        schTexte(e.erreur) + '</pre></div>' : '');
+        '<pre class="schp-donnees">' + schTexte(e.valeurs[i]) + '</pre>', e.actifs.includes(i)) +
+        (e.erreur && i === src ? '<div class="schp-bifurcation"><span class="schp-bif-fleche" aria-hidden="true">↳</span><div class="schp-resultat" data-succes="false"><strong>' +
+          schTexte(p.erreurTitre || "stderr → écran (hors du tube)") + '</strong><pre class="schp-donnees">' + schTexte(e.erreur) + '</pre></div></div>' : '')).join('') + '</div>';
+  }
+  if (p.type === "anatomie"){
+    return '<div class="schp-terminal schp-anatomie" role="list" aria-label="' + schTexte(titre || "Commande") + '">' + (p.invite ? '<span class="schp-invite">' + schTexte(p.invite) + '</span>' : '') +
+      p.segments.map((s, i) => '<span class="schp-seg" role="listitem" data-actif="' + e.actifs.includes(i) + '" style="--c:' + coul(s.couleur || ["prim", "teal", "gold", "ok"][i % 4]) + '">' +
+        '<code>' + schTexte(s.texte) + '</code><small>' + schTexte(s.role) + '</small></span>').join('') + '</div>' +
+      (e.resultat ? '<div class="schp-terminal"><small>' + schTexte(p.legende || "Résultat") + '</small><code>' + schTexte(e.resultat) + '</code></div>' : '');
+  }
+  if (p.type === "matrice"){
+    const col = Number.isInteger(e.colonne) ? e.colonne : null, lig = Number.isInteger(e.ligne) ? e.ligne : null;
+    return '<div class="schp-matrice-cadre"><table class="schp-matrice" style="--cols:' + p.colonnes.length + '"><thead><tr><th scope="col"><span class="sr">' + schTexte(p.coin || "") + '</span></th>' +
+      p.colonnes.map((c, j) => '<th scope="col" data-actif="' + (col === j) + '">' + schTexte(c.label) + (c.sous ? '<small>' + schTexte(c.sous) + '</small>' : '') + '</th>').join('') +
+      '</tr></thead><tbody>' + p.lignes.map((l, i) => '<tr data-actif="' + (lig === i) + '"><th scope="row">' + schTexte(l.label) + '</th>' + l.valeurs.map((v, j) =>
+        '<td data-cle="' + schTexte(v) + '" data-actif="' + (col === j || lig === i) + '"><span>' + schTexte(p.cles[v]?.court || p.cles[v]?.label || v) + '</span></td>').join('') + '</tr>').join('') +
+      '</tbody></table></div><ul class="schp-legende">' + Object.entries(p.cles).map(([c, v]) => '<li><span data-cle="' + schTexte(c) + '">' + schTexte(v.court || v.label) + '</span> ' + schTexte(v.label) + '</li>').join('') + '</ul>';
+  }
+  if (p.type === "decision"){
+    const id = libre?.noeud || e.noeud, nd = p.noeuds[id] || {};
+    const chemin = schDecisionChemin(p, id);
+    return (p.contexte || e.contexte ? '<div class="schp-terminal"><code>' + schTexte(e.contexte || p.contexte) + '</code></div>' : '') +
+      '<ol class="schp-decision" aria-label="' + schTexte(titre || "Décision") + '">' + chemin.map(c =>
+        '<li class="schp-dec-passe"><span>' + schTexte(p.noeuds[c.id].question) + '</span><strong>' + schTexte(c.choix.label) + '</strong></li>').join('') +
+      '<li class="schp-dec-courant" aria-current="step">' + (nd.question ? '<strong>' + schTexte(nd.question) + '</strong><div class="schp-dec-choix">' +
+        nd.choix.map(c => '<button type="button" class="schp-chip" data-vers="' + schTexte(c.vers) + '">' + schTexte(c.label) + '</button>').join('') + '</div>'
+        : '<div class="schp-resultat" data-succes="' + (nd.succes !== false) + '"><strong>' + schTexte(nd.resultat) + '</strong>' + (nd.sous ? '<span>' + schTexte(nd.sous) + '</span>' : '') + '</div>') +
+      '</li></ol>';
+  }
+  if (p.type === "couches"){
+    // encapsulation : la couche du dessous contient celle du dessus ; null = couche pas utilisée à cette étape
+    let html = '';
+    for (let i = 0; i < elements.length; i++) {
+      const n = elements[i], v = e.valeurs[i];
+      html = '<div class="schp-couche' + (e.actifs.includes(i) ? ' schp-actif' : '') + '"' + (v == null ? ' data-absente="true"' : '') + '><div class="schp-couche-tete"><strong>' + schTexte(n.label) + '</strong>' +
+        (n.sous ? '<small>' + schTexte(n.sous) + '</small>' : '') + '<code class="schp-valeur">' + schTexte(v == null ? (p.absente || "pas utilisée") : v) + '</code>' +
+        (e.actifs.includes(i) ? schStatut(p.statut || "La couche en jeu") : '') + '</div>' + html + '</div>';
+    }
+    return (e.commande ? '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div>' : '') + '<div class="schp-couches">' + html + '</div>';
+  }
+  if (p.type === "architecture"){
+    const procs = Object.fromEntries(p.machines.flatMap((m, mi) => m.processus.map(x => [x.id, { ...x, machine:mi }])));
+    const c = Number.isInteger(e.connexion) ? p.connexions[e.connexion] : null;
+    const statut = id => e.statuts?.[id] || (c && c.de === id ? "envoie" : c && c.a === id ? "reçoit" : "");
+    return '<div class="schp-archi">' + p.machines.map(m => '<div class="schp-machine"><div class="schp-machine-tete">' + (icoSVG(m.icone || "serveur", 20) || '') +
+        '<strong>' + schTexte(m.label) + '</strong>' + (m.sous ? '<small>' + schTexte(m.sous) + '</small>' : '') + '</div><ul>' + m.processus.map(x =>
+        '<li class="schp-processus" data-actif="' + (e.actifs || []).includes(x.id) + '"><strong>' + schTexte(x.label) + '</strong>' + (x.sous ? '<small>' + schTexte(x.sous) + '</small>' : '') +
+        (statut(x.id) ? schStatut(statut(x.id)) : '') + '</li>').join('') + '</ul></div>').join('') + '</div>' +
+      '<ul class="schp-connexions" aria-label="Connexions">' + p.connexions.map((x, i) =>
+        '<li' + (e.connexion === i ? ' aria-current="true"' : '') + '><strong>' + schTexte(procs[x.de]?.label) + ' → ' + schTexte(procs[x.a]?.label) + '</strong> <span>' + schTexte(x.label) + '</span>' +
+        '<small>' + (procs[x.de]?.machine === procs[x.a]?.machine ? schTexte(p.interne || "dans la même machine") : schTexte(p.externe || "par le réseau, entre deux machines")) + '</small></li>').join('') + '</ul>';
   }
   return "";
 }
-function schemaPresentation(def){
+function schemaPresentation(def, opts = {}){
   const p = def.presentation, etapes = p.etapes;
-  const interactif = p.type === "reseau" && Array.isArray(p.interrupteurs);
-  const el = h('<section class="schema schp" data-presentation="' + esc(p.type) + '" data-n-etapes="' + etapes.length + '">' +
-    '<h4 class="sch-titre">' + icoSVG("eclair", 18) + esc(def.titre || "Schéma") + '</h4>' +
-    (interactif ? '<fieldset class="schp-interrupteurs"><legend>Teste les réglages</legend>' + p.interrupteurs.map((label,i) =>
+  // interrupteurs : chaque combinaison de réglages a son étape (tout type) ; raccourcis : sauter à un cas
+  const interactif = Array.isArray(p.interrupteurs) && etapes.every(s => Array.isArray(s.reglages));
+  const titre = def.titre || "Schéma";
+  const doublon = opts.titreCarte && opts.titreCarte.trim().toLowerCase() === titre.trim().toLowerCase();
+  const el = h('<section class="schema schp" data-presentation="' + esc(p.type) + '" data-n-etapes="' + etapes.length + '" aria-label="' + esc(titre) + '">' +
+    (doublon ? '' : '<h4 class="sch-titre">' + icoSVG("eclair", 18) + esc(titre) + '</h4>') +
+    (interactif ? '<fieldset class="schp-interrupteurs"><legend>' + esc(p.consigne || "Teste les réglages") + '</legend>' + p.interrupteurs.map((label,i) =>
       '<label><input type="checkbox" data-interrupteur="' + i + '"> ' + esc(label) + '</label>').join('') + '</fieldset>' : '') +
+    (Array.isArray(p.raccourcis) && p.raccourcis.length ? '<div class="schp-raccourcis" role="group" aria-label="Essaie un cas"><span>' + esc(p.consigne || "Essaie :") + '</span>' +
+      p.raccourcis.map(r => '<button type="button" class="schp-chip" data-aller="' + r.etape + '">' + esc(r.label) + '</button>').join('') + '</div>' : '') +
     '<div class="schp-corps"></div><div class="sch-recit" role="status" aria-live="polite"><span class="sch-num"></span><div class="rich"></div></div>' +
-    '<div class="schp-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><button type="button" class="btn small ghost" data-rejouer aria-label="Revenir à la première étape">↺ Début</button><button type="button" class="btn small" data-s aria-label="Étape suivante">Suivant ▶</button></div></section>');
+    '<div class="schp-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><button type="button" class="btn small ghost" data-rejouer aria-label="Revenir à la première étape">↺ Début</button><button type="button" class="btn small ghost schp-suivant" data-s aria-label="Étape suivante du schéma">Suivant ▶</button></div></section>');
   let k = 0;
-  const aller = indice => {
-    k = Math.max(0, Math.min(etapes.length - 1, indice));
-    el.dataset.etape = String(k);
-    el.querySelector(".schp-corps").innerHTML = schemaPresentationCorps(p, k);
-    el.querySelector(".sch-num").textContent = (k + 1) + "/" + etapes.length;
-    el.querySelector(".sch-recit .rich").innerHTML = rich(etapes[k].texte);
-    el.querySelector("[data-p]").disabled = k === 0;
-    el.querySelector("[data-s]").disabled = k === etapes.length - 1;
-    if (interactif) el.querySelectorAll("[data-interrupteur]").forEach((input,i) => { input.checked = etapes[k].reglages[i]; });
+  const corps = el.querySelector(".schp-corps"), recit = el.querySelector(".sch-recit .rich"), num = el.querySelector(".sch-num");
+  const brancher = () => {
+    corps.querySelectorAll("[data-phase]").forEach(b => b.addEventListener("click", () => aller(etapes.findIndex(s => s.phase === b.dataset.phase))));
+    corps.querySelectorAll("[data-noeud]").forEach(b => b.addEventListener("click", () => explorer(b.dataset.noeud)));
+    corps.querySelectorAll("[data-vers]").forEach(b => b.addEventListener("click", () => explorer(b.dataset.vers)));
   };
-  el.querySelector("[data-p]").addEventListener("click", () => aller(k - 1));
-  el.querySelector("[data-s]").addEventListener("click", () => aller(k + 1));
+  const majBoutons = libre => {
+    el.querySelector("[data-p]").disabled = !libre && k === 0;
+    el.querySelector("[data-s]").disabled = !libre && k === etapes.length - 1;
+    el.querySelectorAll("[data-aller]").forEach(b => b.setAttribute("aria-pressed", String(!libre && +b.dataset.aller === k)));
+  };
+  const aller = (indice, focus = false) => {
+    k = Math.max(0, Math.min(etapes.length - 1, indice));
+    el.dataset.etape = String(k); delete el.dataset.libre;
+    corps.innerHTML = schemaPresentationCorps(p, k, null, titre);
+    num.textContent = (k + 1) + "/" + etapes.length;
+    recit.innerHTML = rich(etapes[k].texte);
+    majBoutons(false);
+    if (interactif) el.querySelectorAll("[data-interrupteur]").forEach((input,i) => { input.checked = etapes[k].reglages[i]; });
+    brancher();
+    if (focus) corps.querySelector('[aria-current], .schp-actif')?.scrollIntoView?.({ block:"nearest" });
+  };
+  // exploration libre (arbre « libre », décision) : l'élève choisit ; ◀ ▶ ramènent au parcours guidé
+  const explorer = id => {
+    let libre = { noeud:id }, texte;
+    if (p.type === "arbre") {
+      const ch = schArbreChemins(p.elements), de = el.dataset.libre || etapes[k].actif;
+      const rel = ch.relatif(de, id);
+      libre.commande = rel === "." ? "pwd" : "cd " + rel;
+      texte = rel === "." ? "Tu y es déjà : `pwd` le confirme." : "Depuis `" + ch.absolu(de) + "`, `cd " + rel + "` t'amène dans `" + ch.absolu(id) + "`" +
+        (rel.includes("..") || rel.split("/").length > 1 ? " ; le chemin absolu `cd " + ch.absolu(id) + "` marche aussi, d'où que tu partes." : ".");
+    } else {
+      const nd = p.noeuds[id] || {};
+      texte = nd.texte || (nd.question ? "Question suivante." : "");
+    }
+    el.dataset.libre = id;
+    corps.innerHTML = schemaPresentationCorps(p, k, libre, titre);
+    num.textContent = p.libreTitre || "Exploration";
+    recit.innerHTML = rich(texte || "");
+    majBoutons(true);
+    brancher();
+    corps.querySelector(`[data-noeud="${CSS.escape(id)}"], [data-vers]`)?.focus({ preventScroll:true });
+  };
+  el.querySelector("[data-p]").addEventListener("click", () => aller(el.dataset.libre ? k : k - 1));
+  el.querySelector("[data-s]").addEventListener("click", () => aller(el.dataset.libre ? k : k + 1));
   el.querySelector("[data-rejouer]").addEventListener("click", () => aller(0));
+  el.querySelectorAll("[data-aller]").forEach(b => b.addEventListener("click", () => aller(+b.dataset.aller)));
+  // clavier : flèches gauche / droite dans le schéma
+  el.addEventListener("keydown", ev => {
+    if (ev.target.closest("input, textarea")) return;
+    if (ev.key === "ArrowRight" && !el.querySelector("[data-s]").disabled) { ev.preventDefault(); el.querySelector("[data-s]").click(); }
+    if (ev.key === "ArrowLeft" && !el.querySelector("[data-p]").disabled) { ev.preventDefault(); el.querySelector("[data-p]").click(); }
+  });
   if (interactif) el.querySelectorAll("[data-interrupteur]").forEach(input => input.addEventListener("change", () => {
     const reg = Array.from(el.querySelectorAll("[data-interrupteur]"), c => c.checked);
     const cible = etapes.findIndex(s => s.reglages.every((v,i) => v === reg[i]));
@@ -182,8 +336,8 @@ function schemaPresentation(def){
   return el;
 }
 
-function schemaAnime(def){
-  if (def.presentation && PRESENTATIONS_SCHEMA.has(def.presentation.type) && def.presentation.etapes?.length) return schemaPresentation(def);
+function schemaAnime(def, opts = {}){
+  if (def.presentation && PRESENTATIONS_SCHEMA.has(def.presentation.type) && def.presentation.etapes?.length) return schemaPresentation(def, opts);
   const etapes = def.etapes || [];
   const visibles = new Set();
   const el = h(`<div class="schema" data-n-etapes="${etapes.length}">${def.titre ? `<div class="sch-titre">${icoSVG("eclair", 18)}${esc(def.titre)}</div>` : ""}<div class="sch-cadre"></div>${etapes.length ? `<div class="sch-recit" aria-live="polite"></div><div class="sch-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><div class="sch-points">${etapes.map((_, k) => `<button type="button" class="sch-pt" data-k="${k}" aria-label="Étape ${k + 1}"></button>`).join("")}</div><button type="button" class="btn small" data-s aria-label="Étape suivante">▶</button><button type="button" class="btn small ghost" data-auto aria-label="Lecture automatique">⏵ Auto</button></div>` : ""}</div>`);
@@ -2158,7 +2312,7 @@ Q.terminal = (q, onChange) => {
 
 /* ---------------- branchement dans les cartes et les fiches ---------------- */
 function enrichirCarte(art, c){
-  if (c.schema) art.appendChild(schemaAnime(c.schema));
+  if (c.schema) art.appendChild(schemaAnime(c.schema, { titreCarte:c.titre }));
   if (c.widget) { const w = widgetHTML(c); if (w) art.appendChild(w); }
   if (c.terminal) { const ui = terminalUI(c.terminal, { objectifs:c.terminal.objectifs, suggestions:c.terminal.suggestions }); art.appendChild(ui.el); }
 }

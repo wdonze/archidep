@@ -297,47 +297,34 @@
           }
         ],
         "presentation": {
-          "type": "etats",
-          "elements": [
+          "type": "anatomie",
+          "invite": "$",
+          "segments": [
             {
-              "label": "Programme",
-              "sous": "le 1er mot"
+              "texte": "head",
+              "role": "programme"
             },
             {
-              "label": "Option",
-              "sous": "commence par -"
+              "texte": "-n",
+              "role": "option"
             },
             {
-              "label": "Réglage de l'option",
-              "sous": "juste après elle"
+              "texte": "5",
+              "role": "réglage de -n"
             },
             {
-              "label": "Argument",
-              "sous": "sur quoi travailler"
+              "texte": "notes.txt",
+              "role": "argument"
             }
           ],
           "etapes": [
             {
-              "commande": "head -n 5 notes.txt",
-              "valeurs": [
-                "head",
-                "?",
-                "?",
-                "?"
-              ],
               "actifs": [
                 0
               ],
               "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer."
             },
             {
-              "commande": "head -n 5 notes.txt",
-              "valeurs": [
-                "head",
-                "-n",
-                "5",
-                "notes.txt"
-              ],
               "actifs": [
                 1,
                 2,
@@ -346,46 +333,24 @@
               "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : les **arguments**."
             },
             {
-              "commande": "head -n 5 notes.txt",
-              "valeurs": [
-                "head",
-                "-n",
-                "5",
-                "notes.txt"
-              ],
               "actifs": [
                 1
               ],
               "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher."
             },
             {
-              "commande": "head -n 5 notes.txt",
-              "valeurs": [
-                "head",
-                "-n",
-                "5",
-                "notes.txt"
-              ],
               "actifs": [
                 2
               ],
               "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes."
             },
             {
-              "commande": "head -n 5 notes.txt",
-              "valeurs": [
-                "head",
-                "-n",
-                "5",
-                "notes.txt"
-              ],
               "actifs": [
                 3
               ],
               "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire. Résultat : les 5 premières lignes de `notes.txt`."
             }
-          ],
-          "statut": "Le morceau expliqué"
+          ]
         }
       },
       "exemples": [
@@ -645,7 +610,8 @@
               "commande": "cd",
               "resultat": "/home/eleve"
             }
-          ]
+          ],
+          "libre": true
         }
       },
       "exemples": [
@@ -1803,7 +1769,7 @@
       "cartes": [
         {
           "titre": "Anatomie d'une commande",
-          "texte": "La même commande, `head -n 5 notes.txt`, découpée en morceaux. À chaque étape, la case surlignée dit le rôle d'un morceau. **Suivant ▶** pour avancer.",
+          "texte": "La même commande, `head -n 5 notes.txt`, découpée en morceaux : chacun porte son rôle. **Suivant ▶** pour les éclairer un par un.",
           "schema": {
             "titre": "Anatomie d'une commande",
             "largeur": 480,
@@ -1903,47 +1869,34 @@
               }
             ],
             "presentation": {
-              "type": "etats",
-              "elements": [
+              "type": "anatomie",
+              "invite": "$",
+              "segments": [
                 {
-                  "label": "Programme",
-                  "sous": "le 1er mot"
+                  "texte": "head",
+                  "role": "programme"
                 },
                 {
-                  "label": "Option",
-                  "sous": "commence par -"
+                  "texte": "-n",
+                  "role": "option"
                 },
                 {
-                  "label": "Réglage de l'option",
-                  "sous": "juste après elle"
+                  "texte": "5",
+                  "role": "réglage de -n"
                 },
                 {
-                  "label": "Argument",
-                  "sous": "sur quoi travailler"
+                  "texte": "notes.txt",
+                  "role": "argument"
                 }
               ],
               "etapes": [
                 {
-                  "commande": "head -n 5 notes.txt",
-                  "valeurs": [
-                    "head",
-                    "?",
-                    "?",
-                    "?"
-                  ],
                   "actifs": [
                     0
                   ],
                   "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer."
                 },
                 {
-                  "commande": "head -n 5 notes.txt",
-                  "valeurs": [
-                    "head",
-                    "-n",
-                    "5",
-                    "notes.txt"
-                  ],
                   "actifs": [
                     1,
                     2,
@@ -1952,46 +1905,24 @@
                   "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : les **arguments**."
                 },
                 {
-                  "commande": "head -n 5 notes.txt",
-                  "valeurs": [
-                    "head",
-                    "-n",
-                    "5",
-                    "notes.txt"
-                  ],
                   "actifs": [
                     1
                   ],
                   "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher."
                 },
                 {
-                  "commande": "head -n 5 notes.txt",
-                  "valeurs": [
-                    "head",
-                    "-n",
-                    "5",
-                    "notes.txt"
-                  ],
                   "actifs": [
                     2
                   ],
                   "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes."
                 },
                 {
-                  "commande": "head -n 5 notes.txt",
-                  "valeurs": [
-                    "head",
-                    "-n",
-                    "5",
-                    "notes.txt"
-                  ],
                   "actifs": [
                     3
                   ],
                   "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire. Résultat : les 5 premières lignes de `notes.txt`."
                 }
-              ],
-              "statut": "Le morceau expliqué"
+              ]
             }
           },
           "fiche": "syntaxe-commande"
@@ -2232,7 +2163,7 @@
       "cartes": [
         {
           "titre": "L'immeuble des fichiers",
-          "texte": "Avance commande par commande. Le dossier surligné est toujours le répertoire courant ; sa position dans l'arbre te montre d'où part chaque chemin relatif.",
+          "texte": "Avance commande par commande avec **Suivant ▶**, ou **touche un dossier** : le terminal te montre la commande `cd` qui t'y amène depuis là où tu es. Le dossier surligné est toujours le répertoire courant.",
           "schema": {
             "titre": "L'immeuble des fichiers",
             "largeur": 480,
@@ -2449,7 +2380,8 @@
                   "commande": "cd",
                   "resultat": "/home/eleve"
                 }
-              ]
+              ],
+              "libre": true
             }
           },
           "fiche": "chemins"

@@ -560,7 +560,7 @@ function ficheHTML(f){
   const el = h(`<article class="fiche"><div class="eyebrow">Unité ${f.unite.numero} · ${esc(f.unite.titre)}</div><h2 style="font-size:26px;margin:4px 0 6px">${esc(f.titre)}</h2>${f.resume ? `<p class="resume">${richInline(f.resume)}</p>` : ""}</article>`);
   if (f.analogie) el.appendChild(h(`<div class="aside analogie">${I.egg.replace("<svg", '<svg style="color:var(--gold-deep)"')}<div><b class="t">Pour s'en souvenir</b><div class="rich">${rich(f.analogie)}</div></div></div>`));
   if (f.texte) el.appendChild(h(`<div class="rich" style="margin-top:14px">${rich(f.texte)}</div>`));
-  if (f.schema) el.appendChild(schemaAnime(f.schema));
+  if (f.schema) el.appendChild(schemaAnime(f.schema, { titreCarte:f.titre }));
   if (f.widget) { const w = widgetHTML(f); if (w) el.appendChild(w); }
   for (const ex of f.exemples || []) {
     if (ex.titre) el.appendChild(h(`<h3>${richInline(ex.titre)}</h3>`));

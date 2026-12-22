@@ -540,11 +540,15 @@
           "elements": [
             {
               "label": "Ton ordinateur",
-              "sous": "Clé privée : ~/.ssh/id_ed25519"
+              "sous": "Clé privée : ~/.ssh/id_ed25519",
+              "icone": "pc",
+              "court": "Ton ordi"
             },
             {
               "label": "Serveur SSH",
-              "sous": "Clé publique : ~/.ssh/authorized_keys"
+              "sous": "Clé publique : ~/.ssh/authorized_keys",
+              "icone": "serveur",
+              "court": "Serveur"
             }
           ],
           "etapes": [
@@ -2126,11 +2130,15 @@
               "elements": [
                 {
                   "label": "Ton ordinateur",
-                  "sous": "Clé privée : ~/.ssh/id_ed25519"
+                  "sous": "Clé privée : ~/.ssh/id_ed25519",
+                  "icone": "pc",
+                  "court": "Ton ordi"
                 },
                 {
                   "label": "Serveur SSH",
-                  "sous": "Clé publique : ~/.ssh/authorized_keys"
+                  "sous": "Clé publique : ~/.ssh/authorized_keys",
+                  "icone": "serveur",
+                  "court": "Serveur"
                 }
               ],
               "etapes": [

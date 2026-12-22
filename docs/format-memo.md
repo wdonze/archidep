@@ -122,7 +122,15 @@ Dans une carte ou une fiche, ajouter à `schema` une `presentation` : rendu HTML
 | `etats` | ce que contient chaque case après chaque commande (zones Git, flux, droits) | zones `label`, `sous` | `commande`, `valeurs` (une par zone, `\n` possible), `actifs` (indices) |
 | `arbre` | dossiers, processus parents | `id`, `label`, `niveau` 0–5, `sous`, `icone` | `actif` (id), `commande`, `resultat` |
 | `reseau` | une chaîne avec réglages (pare-feu, écoute) | composants ; `interrupteurs` | `valeurs`, `liens`, `actifs`, `succes`, `resultat`, `reglages` (chaque combinaison une fois) |
-| `flux` | un pipeline | processus, `entree` ; `commande` globale | `valeurs` (null = en attente), `actifs`, `erreur` |
+| `sequence` (suite) | — | `court` (en-tête étroit), `icone` | `phase` (regroupe les étapes, onglets de phase), `etat` (zone « État » sous le schéma, `legende` pour son titre) |
+| `flux` | un pipeline | processus, `entree` ; `commande` globale | `valeurs` (null = en attente), `actifs`, `erreur` (bifurque à la source, `erreurDe` sinon 0), `commande` (remplace la globale) |
+| `anatomie` | les morceaux d'une commande | `segments` : `texte`, `role` ; `invite` | `actifs` (indices des segments), `resultat` |
+| `matrice` | qui fait quoi, comparer des formules, des droits | `colonnes` (`label`, `sous`), `lignes` (`label`, `valeurs` : clés), `cles` (`label`, `court`) | `colonne` ou `ligne` à éclairer (ou rien) |
+| `decision` | un diagnostic, l'ordre des questions | `racine`, `noeuds` : `{ question, choix:[{label, vers}] }` ou `{ resultat, sous, succes }` ; `contexte` | `noeud` (le chemin depuis la racine est montré), `contexte` |
+| `couches` | encapsulation (HTTP dans TCP dans IP) | couches du haut vers le bas | `valeurs` (null = couche pas utilisée), `actifs`, `commande` |
+| `architecture` | machines, processus, connexions | `machines` : `label`, `icone`, `processus` (`id`, `label`, `sous`) ; `connexions` : `de`, `a`, `label` | `connexion` (indice), `actifs` (ids), `statuts` ({id: texte}) |
+
+Interactions (tout type, sans exercice obligatoire en plus) : `raccourcis: [{label, etape}]` (boutons « Essaie : » qui sautent à un cas), `interrupteurs` + `reglages` sur chaque étape (une étape par combinaison), arbre `"libre": true` (toucher un dossier montre le `cd` qui y mène), décision (l'élève répond aux questions). ◀ ▶ ramènent au parcours guidé ; flèches ← → au clavier. Réseau : `bloque` (indice de l'élément où le trafic s'arrête : ⛔, la suite est marquée inaccessible) et `reponse` (ce que voit le client). Un schéma de carte ou de fiche qui a une présentation n'a plus besoin de `noeuds` SVG ; le titre du schéma est masqué s'il répète celui de la carte. Exemple de chaque type : leçon `u90-l3` de `tools/exemples/interactif/unite.json`.
 
 Facultatif dans la présentation : `statut` (badge de la case active, « Modifié à cette étape » par défaut ; arbre : « Tu es ici »), `legende` (arbre : titre de la zone résultat). Une même présentation sert la carte et la fiche de même titre. Le texte de la carte dit quoi regarder (« **Suivant ▶** pour avancer »), sans décrire de positions (« à gauche », « en haut »). Les graphes de commits et les cartes de lieux restent en SVG.
 

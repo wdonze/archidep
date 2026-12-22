@@ -841,6 +841,16 @@
               ],
               "erreur": "ls: impossible de lire le répertoire : Permission non accordée"
             }
+          ],
+          "raccourcis": [
+            {
+              "label": "Dossier lisible",
+              "etape": 2
+            },
+            {
+              "label": "Dossier interdit",
+              "etape": 3
+            }
           ]
         }
       },
@@ -3412,6 +3422,16 @@
                     2
                   ],
                   "erreur": "ls: impossible de lire le répertoire : Permission non accordée"
+                }
+              ],
+              "raccourcis": [
+                {
+                  "label": "Dossier lisible",
+                  "etape": 2
+                },
+                {
+                  "label": "Dossier interdit",
+                  "etape": 3
                 }
               ]
             }
