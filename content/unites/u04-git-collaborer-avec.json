@@ -94,7 +94,62 @@
             "paquet": "git fetch",
             "couleur": "teal"
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Léa",
+              "sous": "album complet"
+            },
+            {
+              "label": "GitHub",
+              "sous": "lea/recettes-app"
+            },
+            {
+              "label": "Max",
+              "sous": "album complet"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "a tous les commits",
+              "texte": "Léa, Max et GitHub ont chacun une copie **complète** du dépôt : tous les commits, pas seulement la dernière version. Git est **distribué**."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "remote origin = git@github.com:lea/recettes-app.git",
+              "texte": "Pour Léa, la copie sur GitHub est un **remote** : un autre album, chez un ami, connu sous un **nom**, `origin`, et une **adresse** (URL)."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "git push : ses nouvelles photos",
+              "texte": "Léa **pousse** (*push*) ses nouvelles photos vers GitHub."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "n'a rien vu",
+              "texte": "Rien n'arrive chez Max tout seul : Git ne synchronise **jamais** rien sans qu'on le lui demande."
+            },
+            {
+              "de": 2,
+              "a": 1,
+              "message": "git fetch : quoi de neuf ?",
+              "texte": "Max va **chercher** (*fetch*) ce qui est nouveau sur GitHub…"
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "les photos de Léa",
+              "texte": "… et les reçoit. Les deux albums se ressemblent de nouveau."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -217,7 +272,62 @@
               "max": "fetch + merge, puis push"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Léa",
+              "sous": "photo L, après 5d6e7f8"
+            },
+            {
+              "label": "GitHub",
+              "sous": "main → 5d6e7f8"
+            },
+            {
+              "label": "Max",
+              "sous": "photo M, après 5d6e7f8"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "main → 5d6e7f8",
+              "texte": "Sur GitHub, le marque-page `main` est sur la photo `5d6e7f8`. Léa et Max ajoutent **chacun** une photo par-dessus, chez eux."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "git push (photo L)",
+              "texte": "Léa pousse en premier. Sa photo est **juste après** `5d6e7f8`…"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "accepté : main → photo L",
+              "texte": "… GitHub n'a qu'à **avancer** son marque-page : **avance rapide** (*fast-forward*), acceptée."
+            },
+            {
+              "de": 2,
+              "a": 1,
+              "message": "git push (photo M)",
+              "texte": "Max pousse ensuite. Pour avancer jusqu'à sa photo, GitHub devrait **jeter** celle de Léa…"
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "! [rejected] (fetch first)",
+              "texte": "… il **refuse**. Un push refusé **ne change rien**, ni chez Max ni sur GitHub."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "git fetch + git merge, puis git push",
+              "texte": "Max doit d'abord **récupérer et fusionner** le travail de Léa, puis repousser."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -351,7 +461,94 @@
             "couleur": "ok",
             "courbe": 0.3
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "elements": [
+            {
+              "label": "main sur GitHub"
+            },
+            {
+              "label": "origin/main",
+              "sous": "ton relevé de GitHub"
+            },
+            {
+              "label": "main",
+              "sous": "ta branche"
+            },
+            {
+              "label": "Tes fichiers"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "(Léa a poussé B)",
+              "valeurs": [
+                "B",
+                "A",
+                "A",
+                "version A"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "`origin/main` est ton **relevé** de `main` sur GitHub, la dernière fois que ton Git lui a parlé. Ce n'est **pas** une vue en direct : Léa vient de pousser B."
+            },
+            {
+              "commande": "git fetch",
+              "valeurs": [
+                "B",
+                "B",
+                "A",
+                "version A"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "`git fetch` télécharge les commits que tu n'as pas et **déplace seulement** `origin/main`."
+            },
+            {
+              "commande": "git log origin/main",
+              "valeurs": [
+                "B",
+                "B",
+                "A",
+                "version A"
+              ],
+              "actifs": [],
+              "texte": "Ta branche `main` et tes fichiers n'ont **pas** bougé : tu peux regarder ce que les autres ont fait avant de décider."
+            },
+            {
+              "commande": "git merge origin/main",
+              "valeurs": [
+                "B",
+                "B",
+                "B",
+                "version B"
+              ],
+              "actifs": [
+                2,
+                3
+              ],
+              "texte": "`git merge origin/main` amène ce travail dans ta branche, comme n'importe quelle fusion. Tes fichiers changent."
+            },
+            {
+              "commande": "git pull (Léa a poussé C)",
+              "valeurs": [
+                "C",
+                "C",
+                "C",
+                "version C"
+              ],
+              "actifs": [
+                1,
+                2,
+                3
+              ],
+              "texte": "`git pull`, c'est les deux d'un coup : `git fetch` **puis** `git merge`. Pratique, une fois que tu sais à quoi t'attendre."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -507,7 +704,95 @@
               "r": "COULEUR = 'bleu' ✓"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "elements": [
+            {
+              "label": "Ancêtre commun",
+              "sous": "le dernier commit en commun"
+            },
+            {
+              "label": "Toi (HEAD)"
+            },
+            {
+              "label": "Léa"
+            },
+            {
+              "label": "Fichier après la fusion"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "git merge lea",
+              "valeurs": [
+                "COULEUR = 'orange'",
+                "COULEUR = 'orange'",
+                "COULEUR = 'orange'",
+                "—"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Git fusionne en comparant chaque côté avec leur **ancêtre commun**, le dernier commit que vous aviez tous les deux."
+            },
+            {
+              "commande": "git merge lea",
+              "valeurs": [
+                "TAILLE = 2",
+                "TAILLE = 3",
+                "TAILLE = 2",
+                "TAILLE = 3"
+              ],
+              "actifs": [
+                1,
+                3
+              ],
+              "texte": "Une ligne changée d'**un seul** côté ? Git prend ce changement, tout seul. Des lignes **différentes** d'un même fichier ? Pareil."
+            },
+            {
+              "commande": "git merge lea",
+              "valeurs": [
+                "COULEUR = 'orange'",
+                "COULEUR = 'vert'",
+                "COULEUR = 'rouge'",
+                "?"
+              ],
+              "actifs": [
+                1,
+                2
+              ],
+              "texte": "Mais la **même ligne** a changé des deux côtés, différemment : Git ne peut pas choisir à ta place."
+            },
+            {
+              "commande": "CONFLICT (content)",
+              "valeurs": [
+                "COULEUR = 'orange'",
+                "COULEUR = 'vert'",
+                "COULEUR = 'rouge'",
+                "<<<<<<< HEAD\nCOULEUR = 'vert'\n=======\nCOULEUR = 'rouge'\n>>>>>>> lea"
+              ],
+              "actifs": [
+                3
+              ],
+              "texte": "Il s'arrête au milieu de la fusion : c'est un **conflit**. Il écrit les **deux versions** dans le fichier, entre des **marqueurs**."
+            },
+            {
+              "commande": "git add + git commit",
+              "valeurs": [
+                "COULEUR = 'orange'",
+                "COULEUR = 'vert'",
+                "COULEUR = 'rouge'",
+                "COULEUR = 'bleu'"
+              ],
+              "actifs": [
+                3
+              ],
+              "texte": "À toi de choisir : une version, l'autre, ou une troisième. **Efface les marqueurs**, puis `git add` et `git commit`."
+            }
+          ],
+          "statut": "À regarder"
+        }
       },
       "exemples": [
         {
@@ -644,7 +929,60 @@
               "max"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Original",
+              "sous": "ecole/recettes-app"
+            },
+            {
+              "label": "Fork",
+              "sous": "lea/recettes-app"
+            },
+            {
+              "label": "Léa",
+              "sous": "propriétaire du fork"
+            },
+            {
+              "label": "Max",
+              "sous": "collaborateur"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 2,
+              "a": 0,
+              "message": "git push ?",
+              "texte": "Le dépôt d'origine appartient à `ecole`. Léa ne peut pas y pousser."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "Fork (copie sur GitHub)",
+              "texte": "Sur GitHub, Léa clique **Fork** : une **copie sur GitHub**, sous son nom à elle. C'est le dépôt de l'équipe."
+            },
+            {
+              "de": 2,
+              "a": 3,
+              "message": "invitation : collaborateur",
+              "texte": "Seule la **propriétaire** peut pousser. Léa ajoute Max comme **collaborateur** (*Settings → Collaborators*) ; Max **accepte l'invitation** reçue par e-mail."
+            },
+            {
+              "de": 1,
+              "a": 3,
+              "message": "git clone git@github.com:lea/recettes-app.git",
+              "texte": "Chacun **clone le fork** (pas l'original !), avec son URL **SSH**. Le clone retient cette adresse sous le nom `origin`."
+            },
+            {
+              "de": 3,
+              "a": 1,
+              "message": "git push (signé avec sa clé SSH)",
+              "texte": "GitHub sait **qui pousse** grâce à la **clé SSH** du compte, et accepte si Max est dans la liste des collaborateurs."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -751,7 +1089,56 @@
             "couleur": "ok",
             "courbe": 0.3
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Navigateur",
+              "sous": "client"
+            },
+            {
+              "label": "Node.js",
+              "sous": "server.js, port 3000"
+            },
+            {
+              "label": "PostgreSQL",
+              "sous": "port 5432"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "node server.js (après npm ci)",
+              "texte": "Le code (`server.js`) ne suffit pas : il faut un **runtime**, **Node.js**, et les **dépendances** (`npm ci`)."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "GET / sur localhost:3000",
+              "texte": "Ton navigateur demande une page à l'application, qui **écoute** sur le port **3000**."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "SELECT … (via postgresql://…)",
+              "texte": "Pour le classement, l'application est à son tour **cliente** de **PostgreSQL** (port **5432**). Elle s'y connecte avec une **URL de connexion** : qui, où, quelle base."
+            },
+            {
+              "de": 2,
+              "a": 1,
+              "message": "les lignes du classement",
+              "texte": "PostgreSQL répond…"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "la page avec le classement",
+              "texte": "… et la réponse remonte jusqu'à ta page. Si PostgreSQL ne tourne pas : `ECONNREFUSED`, connexion refusée."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -781,7 +1168,7 @@
       "cartes": [
         {
           "titre": "Un dépôt, plusieurs copies",
-          "texte": "**Comment lire le schéma** : chaque rond est une **copie complète** du dépôt (Léa, Max, GitHub). La bulle qui se déplace, c'est ce qui voyage d'une copie à l'autre. Appuie sur ▶.",
+          "texte": "Trois **copies complètes** du dépôt : Léa, GitHub, Max. Chaque ligne dit ce qui voyage d'une copie à l'autre. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Un dépôt, plusieurs copies",
             "largeur": 480,
@@ -864,7 +1251,62 @@
                 "paquet": "git fetch",
                 "couleur": "teal"
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Léa",
+                  "sous": "album complet"
+                },
+                {
+                  "label": "GitHub",
+                  "sous": "lea/recettes-app"
+                },
+                {
+                  "label": "Max",
+                  "sous": "album complet"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "a tous les commits",
+                  "texte": "Léa, Max et GitHub ont chacun une copie **complète** du dépôt : tous les commits, pas seulement la dernière version. Git est **distribué**."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "remote origin = git@github.com:lea/recettes-app.git",
+                  "texte": "Pour Léa, la copie sur GitHub est un **remote** : un autre album, chez un ami, connu sous un **nom**, `origin`, et une **adresse** (URL)."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "git push : ses nouvelles photos",
+                  "texte": "Léa **pousse** (*push*) ses nouvelles photos vers GitHub."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "n'a rien vu",
+                  "texte": "Rien n'arrive chez Max tout seul : Git ne synchronise **jamais** rien sans qu'on le lui demande."
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "git fetch : quoi de neuf ?",
+                  "texte": "Max va **chercher** (*fetch*) ce qui est nouveau sur GitHub…"
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "les photos de Léa",
+                  "texte": "… et les reçoit. Les deux albums se ressemblent de nouveau."
+                }
+              ]
+            }
           },
           "analogie": "Ton dépôt est ton album photo ; un remote, l'**album d'un ami** que tu synchronises quand tu le décides.",
           "fiche": "git-remote"
@@ -1216,7 +1658,7 @@
       "cartes": [
         {
           "titre": "fetch, merge, pull",
-          "texte": "**Comment lire le schéma** : en haut, `origin/main`, ton **relevé** de GitHub ; en bas, ta branche `main` et tes fichiers. La bulle montre ce que chaque commande déplace. Appuie sur ▶.",
+          "texte": "Quatre cases : `main` sur GitHub, ton **relevé** `origin/main`, ta branche `main` et tes fichiers. Regarde lesquelles chaque commande change. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "fetch, merge, pull",
             "largeur": 480,
@@ -1319,7 +1761,94 @@
                 "couleur": "ok",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "main sur GitHub"
+                },
+                {
+                  "label": "origin/main",
+                  "sous": "ton relevé de GitHub"
+                },
+                {
+                  "label": "main",
+                  "sous": "ta branche"
+                },
+                {
+                  "label": "Tes fichiers"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "(Léa a poussé B)",
+                  "valeurs": [
+                    "B",
+                    "A",
+                    "A",
+                    "version A"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "`origin/main` est ton **relevé** de `main` sur GitHub, la dernière fois que ton Git lui a parlé. Ce n'est **pas** une vue en direct : Léa vient de pousser B."
+                },
+                {
+                  "commande": "git fetch",
+                  "valeurs": [
+                    "B",
+                    "B",
+                    "A",
+                    "version A"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "`git fetch` télécharge les commits que tu n'as pas et **déplace seulement** `origin/main`."
+                },
+                {
+                  "commande": "git log origin/main",
+                  "valeurs": [
+                    "B",
+                    "B",
+                    "A",
+                    "version A"
+                  ],
+                  "actifs": [],
+                  "texte": "Ta branche `main` et tes fichiers n'ont **pas** bougé : tu peux regarder ce que les autres ont fait avant de décider."
+                },
+                {
+                  "commande": "git merge origin/main",
+                  "valeurs": [
+                    "B",
+                    "B",
+                    "B",
+                    "version B"
+                  ],
+                  "actifs": [
+                    2,
+                    3
+                  ],
+                  "texte": "`git merge origin/main` amène ce travail dans ta branche, comme n'importe quelle fusion. Tes fichiers changent."
+                },
+                {
+                  "commande": "git pull (Léa a poussé C)",
+                  "valeurs": [
+                    "C",
+                    "C",
+                    "C",
+                    "version C"
+                  ],
+                  "actifs": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "texte": "`git pull`, c'est les deux d'un coup : `git fetch` **puis** `git merge`. Pratique, une fois que tu sais à quoi t'attendre."
+                }
+              ]
+            }
           },
           "analogie": "`origin/main` est un **post-it** : « chez mon amie, le marque-page était ici ». Il ne bouge que quand tu retournes voir.",
           "fiche": "git-fetch-pull"
@@ -1770,7 +2299,7 @@
       "cartes": [
         {
           "titre": "Push accepté, push refusé",
-          "texte": "**Comment lire le schéma** : chaque **photo** est un commit ; le nuage, c'est GitHub et son marque-page `main`. Suis qui pousse en premier. Appuie sur ▶.",
+          "texte": "Chaque **photo** est un commit ; GitHub tient le marque-page `main`. Suis qui pousse en premier. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Un push accepté, un push refusé",
             "largeur": 480,
@@ -1869,7 +2398,62 @@
                   "max": "fetch + merge, puis push"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Léa",
+                  "sous": "photo L, après 5d6e7f8"
+                },
+                {
+                  "label": "GitHub",
+                  "sous": "main → 5d6e7f8"
+                },
+                {
+                  "label": "Max",
+                  "sous": "photo M, après 5d6e7f8"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "main → 5d6e7f8",
+                  "texte": "Sur GitHub, le marque-page `main` est sur la photo `5d6e7f8`. Léa et Max ajoutent **chacun** une photo par-dessus, chez eux."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "git push (photo L)",
+                  "texte": "Léa pousse en premier. Sa photo est **juste après** `5d6e7f8`…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "accepté : main → photo L",
+                  "texte": "… GitHub n'a qu'à **avancer** son marque-page : **avance rapide** (*fast-forward*), acceptée."
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "git push (photo M)",
+                  "texte": "Max pousse ensuite. Pour avancer jusqu'à sa photo, GitHub devrait **jeter** celle de Léa…"
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "! [rejected] (fetch first)",
+                  "texte": "… il **refuse**. Un push refusé **ne change rien**, ni chez Max ni sur GitHub."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "git fetch + git merge, puis git push",
+                  "texte": "Max doit d'abord **récupérer et fusionner** le travail de Léa, puis repousser."
+                }
+              ]
+            }
           },
           "fiche": "git-push"
         },
@@ -1881,7 +2465,7 @@
         },
         {
           "titre": "Le conflit, ligne par ligne",
-          "texte": "**Comment lire le schéma** : en haut, le fichier tel qu'il était chez vous deux (l'**ancêtre**) ; à gauche ta version, à droite celle de Léa ; en bas, ce que Git produit. Appuie sur ▶.",
+          "texte": "La même ligne vue quatre fois : chez l'**ancêtre** commun, chez toi, chez Léa, et dans le fichier fusionné. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Un conflit, ligne par ligne",
             "largeur": 480,
@@ -1991,7 +2575,95 @@
                   "r": "COULEUR = 'bleu' ✓"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "Ancêtre commun",
+                  "sous": "le dernier commit en commun"
+                },
+                {
+                  "label": "Toi (HEAD)"
+                },
+                {
+                  "label": "Léa"
+                },
+                {
+                  "label": "Fichier après la fusion"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "git merge lea",
+                  "valeurs": [
+                    "COULEUR = 'orange'",
+                    "COULEUR = 'orange'",
+                    "COULEUR = 'orange'",
+                    "—"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Git fusionne en comparant chaque côté avec leur **ancêtre commun**, le dernier commit que vous aviez tous les deux."
+                },
+                {
+                  "commande": "git merge lea",
+                  "valeurs": [
+                    "TAILLE = 2",
+                    "TAILLE = 3",
+                    "TAILLE = 2",
+                    "TAILLE = 3"
+                  ],
+                  "actifs": [
+                    1,
+                    3
+                  ],
+                  "texte": "Une ligne changée d'**un seul** côté ? Git prend ce changement, tout seul. Des lignes **différentes** d'un même fichier ? Pareil."
+                },
+                {
+                  "commande": "git merge lea",
+                  "valeurs": [
+                    "COULEUR = 'orange'",
+                    "COULEUR = 'vert'",
+                    "COULEUR = 'rouge'",
+                    "?"
+                  ],
+                  "actifs": [
+                    1,
+                    2
+                  ],
+                  "texte": "Mais la **même ligne** a changé des deux côtés, différemment : Git ne peut pas choisir à ta place."
+                },
+                {
+                  "commande": "CONFLICT (content)",
+                  "valeurs": [
+                    "COULEUR = 'orange'",
+                    "COULEUR = 'vert'",
+                    "COULEUR = 'rouge'",
+                    "<<<<<<< HEAD\nCOULEUR = 'vert'\n=======\nCOULEUR = 'rouge'\n>>>>>>> lea"
+                  ],
+                  "actifs": [
+                    3
+                  ],
+                  "texte": "Il s'arrête au milieu de la fusion : c'est un **conflit**. Il écrit les **deux versions** dans le fichier, entre des **marqueurs**."
+                },
+                {
+                  "commande": "git add + git commit",
+                  "valeurs": [
+                    "COULEUR = 'orange'",
+                    "COULEUR = 'vert'",
+                    "COULEUR = 'rouge'",
+                    "COULEUR = 'bleu'"
+                  ],
+                  "actifs": [
+                    3
+                  ],
+                  "texte": "À toi de choisir : une version, l'autre, ou une troisième. **Efface les marqueurs**, puis `git add` et `git commit`."
+                }
+              ],
+              "statut": "À regarder"
+            }
           },
           "fiche": "conflit-fusion"
         },
@@ -2424,7 +3096,7 @@
       "cartes": [
         {
           "titre": "Fork, collaborateurs, clones",
-          "texte": "**Comment lire le schéma** : en haut, deux dépôts **sur GitHub** : l'original et sa copie (le *fork*). En bas, les ordinateurs de Léa et Max. Appuie sur ▶.",
+          "texte": "Deux dépôts **sur GitHub** (l'original et sa copie, le *fork*), et les ordinateurs de Léa et Max. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Fork, collaborateurs, clones",
             "largeur": 480,
@@ -2535,7 +3207,60 @@
                   "max"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Original",
+                  "sous": "ecole/recettes-app"
+                },
+                {
+                  "label": "Fork",
+                  "sous": "lea/recettes-app"
+                },
+                {
+                  "label": "Léa",
+                  "sous": "propriétaire du fork"
+                },
+                {
+                  "label": "Max",
+                  "sous": "collaborateur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "git push ?",
+                  "texte": "Le dépôt d'origine appartient à `ecole`. Léa ne peut pas y pousser."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "Fork (copie sur GitHub)",
+                  "texte": "Sur GitHub, Léa clique **Fork** : une **copie sur GitHub**, sous son nom à elle. C'est le dépôt de l'équipe."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "invitation : collaborateur",
+                  "texte": "Seule la **propriétaire** peut pousser. Léa ajoute Max comme **collaborateur** (*Settings → Collaborators*) ; Max **accepte l'invitation** reçue par e-mail."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "git clone git@github.com:lea/recettes-app.git",
+                  "texte": "Chacun **clone le fork** (pas l'original !), avec son URL **SSH**. Le clone retient cette adresse sous le nom `origin`."
+                },
+                {
+                  "de": 3,
+                  "a": 1,
+                  "message": "git push (signé avec sa clé SSH)",
+                  "texte": "GitHub sait **qui pousse** grâce à la **clé SSH** du compte, et accepte si Max est dans la liste des collaborateurs."
+                }
+              ]
+            }
           },
           "analogie": "Le fork est un **double de l'album** rangé sous ton nom ; les collaborateurs ont la **clé de l'armoire**.",
           "fiche": "github-collaboration"
@@ -2866,7 +3591,7 @@
       "cartes": [
         {
           "titre": "Plus que du code",
-          "texte": "**Comment lire le schéma** : chaque rond est un **programme qui tourne** ; la bulle, une requête qui passe de l'un à l'autre. Appuie sur ▶.",
+          "texte": "Trois **programmes qui tournent** ; chaque ligne est une requête ou une réponse qui passe de l'un à l'autre. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ce qu'il faut pour faire tourner l'appli",
             "largeur": 480,
@@ -2949,7 +3674,56 @@
                 "couleur": "ok",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Navigateur",
+                  "sous": "client"
+                },
+                {
+                  "label": "Node.js",
+                  "sous": "server.js, port 3000"
+                },
+                {
+                  "label": "PostgreSQL",
+                  "sous": "port 5432"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "node server.js (après npm ci)",
+                  "texte": "Le code (`server.js`) ne suffit pas : il faut un **runtime**, **Node.js**, et les **dépendances** (`npm ci`)."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "GET / sur localhost:3000",
+                  "texte": "Ton navigateur demande une page à l'application, qui **écoute** sur le port **3000**."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "SELECT … (via postgresql://…)",
+                  "texte": "Pour le classement, l'application est à son tour **cliente** de **PostgreSQL** (port **5432**). Elle s'y connecte avec une **URL de connexion** : qui, où, quelle base."
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "les lignes du classement",
+                  "texte": "PostgreSQL répond…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "la page avec le classement",
+                  "texte": "… et la réponse remonte jusqu'à ta page. Si PostgreSQL ne tourne pas : `ECONNREFUSED`, connexion refusée."
+                }
+              ]
+            }
           },
           "analogie": "La recette ne suffit pas : il faut la **cuisine** (Node.js), les **ingrédients** (les dépendances) et le **frigo** (PostgreSQL), qui vit sa propre vie.",
           "fiche": "projet-local"
@@ -4150,7 +4924,7 @@
         },
         {
           "titre": "Le plan",
-          "texte": "Le fork, les clones, puis qui pousse quoi. Appuie sur ▶.",
+          "texte": "Le fork, les clones, puis qui pousse quoi. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Fork, collaborateurs, clones",
             "largeur": 480,
@@ -4247,7 +5021,60 @@
                   "max"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Original",
+                  "sous": "ecole/recettes-app"
+                },
+                {
+                  "label": "Fork",
+                  "sous": "lea/recettes-app"
+                },
+                {
+                  "label": "Léa",
+                  "sous": "propriétaire du fork"
+                },
+                {
+                  "label": "Max",
+                  "sous": "collaborateur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "git push ?",
+                  "texte": "Le dépôt d'origine appartient à `ecole`. Léa ne peut pas y pousser."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "Fork (copie sur GitHub)",
+                  "texte": "Sur GitHub, Léa clique **Fork** : une **copie sur GitHub**, sous son nom à elle. C'est le dépôt de l'équipe."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "invitation : collaborateur",
+                  "texte": "Seule la **propriétaire** peut pousser. Léa ajoute Max comme **collaborateur** (*Settings → Collaborators*) ; Max **accepte l'invitation** reçue par e-mail."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "git clone git@github.com:lea/recettes-app.git",
+                  "texte": "Chacun **clone le fork** (pas l'original !), avec son URL **SSH**. Le clone retient cette adresse sous le nom `origin`."
+                },
+                {
+                  "de": 3,
+                  "a": 1,
+                  "message": "git push (signé avec sa clé SSH)",
+                  "texte": "GitHub sait **qui pousse** grâce à la **clé SSH** du compte, et accepte si Max est dans la liste des collaborateurs."
+                }
+              ]
+            }
           }
         }
       ],
@@ -4889,7 +5716,7 @@
       "cartes": [
         {
           "titre": "L'architecture",
-          "texte": "Le navigateur est client de l'appli (port 3000), qui est cliente de PostgreSQL (port 5432). Appuie sur ▶.",
+          "texte": "Le navigateur est client de l'appli (port 3000), qui est cliente de PostgreSQL (port 5432). **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ce qu'il faut pour faire tourner l'appli",
             "largeur": 480,
@@ -4972,7 +5799,56 @@
                 "couleur": "ok",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Navigateur",
+                  "sous": "client"
+                },
+                {
+                  "label": "Node.js",
+                  "sous": "server.js, port 3000"
+                },
+                {
+                  "label": "PostgreSQL",
+                  "sous": "port 5432"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "node server.js (après npm ci)",
+                  "texte": "Le code (`server.js`) ne suffit pas : il faut un **runtime**, **Node.js**, et les **dépendances** (`npm ci`)."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "GET / sur localhost:3000",
+                  "texte": "Ton navigateur demande une page à l'application, qui **écoute** sur le port **3000**."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "SELECT … (via postgresql://…)",
+                  "texte": "Pour le classement, l'application est à son tour **cliente** de **PostgreSQL** (port **5432**). Elle s'y connecte avec une **URL de connexion** : qui, où, quelle base."
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "les lignes du classement",
+                  "texte": "PostgreSQL répond…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "la page avec le classement",
+                  "texte": "… et la réponse remonte jusqu'à ta page. Si PostgreSQL ne tourne pas : `ECONNREFUSED`, connexion refusée."
+                }
+              ]
+            }
           }
         },
         {

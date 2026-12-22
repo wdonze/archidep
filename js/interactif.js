@@ -129,7 +129,9 @@ function schemaPresentationCorps(p, k){
   }
   if (p.type === "etats"){
     return '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div><div class="schp-etats">' +
-      elements.map((n, i) => schBloc(n.label, n.sous, '<code class="schp-valeur">' + schTexte(e.valeurs[i]) + '</code>' +
+      elements.map((n, i) => schBloc(n.label, n.sous, '<code class="schp-valeur' +
+      (p.etapes.some(x => /\n/.test(x.valeurs[i] || "") || String(x.valeurs[i] || "").length > 12) ? ' schp-valeur-longue' : '') +
+      '">' + schTexte(e.valeurs[i]) + '</code>' +
       (e.actifs.includes(i) ? '<span class="schp-statut">' + schTexte(p.statut || "Modifié à cette étape") + '</span>' : ''), e.actifs.includes(i))).join('') + '</div>';
   }
   if (p.type === "reseau"){

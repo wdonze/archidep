@@ -820,3 +820,4 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp .sch-recit{margin-top:12px;min-height:0}
 .sch-trajet-actif{pointer-events:none}
 .schp-arbre li small{color:var(--muted);font-size:12px;font-family:var(--f-code);margin-inline-start:4px}
+.schp-etats .schp-valeur.schp-valeur-longue{grid-column:1/-1;grid-row:auto;text-align:start;justify-self:stretch;white-space:pre-wrap}

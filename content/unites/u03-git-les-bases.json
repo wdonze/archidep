@@ -133,7 +133,86 @@
               "c"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "Là où vit l'historique",
+          "elements": [
+            {
+              "label": "Ton ordinateur"
+            },
+            {
+              "label": "Serveur central"
+            },
+            {
+              "label": "Ordinateur d'un collègue"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "Années 80 : RCS",
+              "valeurs": [
+                "copies locales",
+                "—",
+                "ses propres copies"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Années 80 : des **copies locales** de tes fichiers. Facile de modifier la mauvaise, difficile de collaborer."
+            },
+            {
+              "commande": "Années 90 : CVS, SVN",
+              "valeurs": [
+                "dernière version seulement",
+                "tout l'historique",
+                "dernière version seulement"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Un **serveur central** garde tout l'album. Lent (le réseau partout), et s'il tombe, tout s'arrête : point unique de panne."
+            },
+            {
+              "commande": "2005 : Git",
+              "valeurs": [
+                "album complet",
+                "album complet (GitHub)",
+                "album complet"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Git est **distribué** : chacun a une copie **complète** de l'album photo, tout l'historique."
+            },
+            {
+              "commande": "git commit, git log, git diff",
+              "valeurs": [
+                "album complet + ta photo",
+                "album complet (GitHub)",
+                "album complet"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Commit, historique, comparaison : tout se fait **sur ta machine**, presque instantanément, même sans réseau."
+            },
+            {
+              "commande": "git push",
+              "valeurs": [
+                "album complet + ta photo",
+                "album complet + ta photo",
+                "album complet"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "On échange quand on veut, avec qui on veut, souvent via un dépôt partagé comme GitHub."
+            }
+          ]
+        }
       },
       "pieges": [
         "Un Dropbox partagé n'est pas un gestionnaire de versions : pas d'outils pour consulter l'historique ni collaborer proprement."
@@ -475,7 +554,96 @@
               "bye": ""
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "A bougé",
+          "elements": [
+            {
+              "label": "main",
+              "sous": "marque-page"
+            },
+            {
+              "label": "bye",
+              "sous": "marque-page"
+            },
+            {
+              "label": "HEAD",
+              "sous": "« vous êtes ici »"
+            },
+            {
+              "label": "Tes fichiers",
+              "sous": "copie de travail"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "git log --oneline",
+              "valeurs": [
+                "C2",
+                "—",
+                "main",
+                "photo C2"
+              ],
+              "actifs": [],
+              "texte": "Historique : C1, puis C2. `main` est un **marque-page** posé sur C2. `HEAD` dit « **vous êtes ici** » : sur `main`."
+            },
+            {
+              "commande": "git branch bye",
+              "valeurs": [
+                "C2",
+                "C2",
+                "main",
+                "photo C2"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Un nouveau marque-page sur **le même** commit. Attention : tu es **toujours** sur `main` !"
+            },
+            {
+              "commande": "git switch bye",
+              "valeurs": [
+                "C2",
+                "C2",
+                "bye",
+                "photo C2"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "`HEAD` passe sur `bye`. Tes fichiers ne changent pas : même photo."
+            },
+            {
+              "commande": "git commit -m \"C3\"",
+              "valeurs": [
+                "C2",
+                "C3",
+                "bye",
+                "photo C3"
+              ],
+              "actifs": [
+                1,
+                3
+              ],
+              "texte": "Nouvelle photo C3 : le marque-page **courant** (`bye`) avance avec elle. `main` ne bouge pas."
+            },
+            {
+              "commande": "git switch main",
+              "valeurs": [
+                "C2",
+                "C3",
+                "main",
+                "photo C2"
+              ],
+              "actifs": [
+                2,
+                3
+              ],
+              "texte": "`HEAD` revient sur `main`, et ta copie de travail redevient la photo C2. C3 n'est pas perdue : `bye` la garde."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire que `git branch bye` t'emmène sur `bye`.",
@@ -670,7 +838,7 @@
         },
         {
           "titre": "Trois générations",
-          "texte": "Pourquoi Git est **distribué**. Appuie sur ▶.",
+          "texte": "Pourquoi Git est **distribué** : regarde où vit l'historique à chaque époque. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Trois générations",
             "largeur": 480,
@@ -792,7 +960,86 @@
                   "c"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "Là où vit l'historique",
+              "elements": [
+                {
+                  "label": "Ton ordinateur"
+                },
+                {
+                  "label": "Serveur central"
+                },
+                {
+                  "label": "Ordinateur d'un collègue"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "Années 80 : RCS",
+                  "valeurs": [
+                    "copies locales",
+                    "—",
+                    "ses propres copies"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Années 80 : des **copies locales** de tes fichiers. Facile de modifier la mauvaise, difficile de collaborer."
+                },
+                {
+                  "commande": "Années 90 : CVS, SVN",
+                  "valeurs": [
+                    "dernière version seulement",
+                    "tout l'historique",
+                    "dernière version seulement"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Un **serveur central** garde tout l'album. Lent (le réseau partout), et s'il tombe, tout s'arrête : point unique de panne."
+                },
+                {
+                  "commande": "2005 : Git",
+                  "valeurs": [
+                    "album complet",
+                    "album complet (GitHub)",
+                    "album complet"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Git est **distribué** : chacun a une copie **complète** de l'album photo, tout l'historique."
+                },
+                {
+                  "commande": "git commit, git log, git diff",
+                  "valeurs": [
+                    "album complet + ta photo",
+                    "album complet (GitHub)",
+                    "album complet"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Commit, historique, comparaison : tout se fait **sur ta machine**, presque instantanément, même sans réseau."
+                },
+                {
+                  "commande": "git push",
+                  "valeurs": [
+                    "album complet + ta photo",
+                    "album complet + ta photo",
+                    "album complet"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "On échange quand on veut, avec qui on veut, souvent via un dépôt partagé comme GitHub."
+                }
+              ]
+            }
           },
           "fiche": "versionnement"
         },
@@ -2094,7 +2341,7 @@
       "cartes": [
         {
           "titre": "Un marque-page qui avance",
-          "texte": "Une branche n'est qu'un **pointeur** vers un commit : la créer est instantané. Appuie sur ▶.",
+          "texte": "Une branche n'est qu'un **pointeur** vers un commit : la créer est instantané. Suis les marque-pages et `HEAD`. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une branche, un marque-page",
             "largeur": 480,
@@ -2206,7 +2453,96 @@
                   "bye": ""
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "A bougé",
+              "elements": [
+                {
+                  "label": "main",
+                  "sous": "marque-page"
+                },
+                {
+                  "label": "bye",
+                  "sous": "marque-page"
+                },
+                {
+                  "label": "HEAD",
+                  "sous": "« vous êtes ici »"
+                },
+                {
+                  "label": "Tes fichiers",
+                  "sous": "copie de travail"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "git log --oneline",
+                  "valeurs": [
+                    "C2",
+                    "—",
+                    "main",
+                    "photo C2"
+                  ],
+                  "actifs": [],
+                  "texte": "Historique : C1, puis C2. `main` est un **marque-page** posé sur C2. `HEAD` dit « **vous êtes ici** » : sur `main`."
+                },
+                {
+                  "commande": "git branch bye",
+                  "valeurs": [
+                    "C2",
+                    "C2",
+                    "main",
+                    "photo C2"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Un nouveau marque-page sur **le même** commit. Attention : tu es **toujours** sur `main` !"
+                },
+                {
+                  "commande": "git switch bye",
+                  "valeurs": [
+                    "C2",
+                    "C2",
+                    "bye",
+                    "photo C2"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`HEAD` passe sur `bye`. Tes fichiers ne changent pas : même photo."
+                },
+                {
+                  "commande": "git commit -m \"C3\"",
+                  "valeurs": [
+                    "C2",
+                    "C3",
+                    "bye",
+                    "photo C3"
+                  ],
+                  "actifs": [
+                    1,
+                    3
+                  ],
+                  "texte": "Nouvelle photo C3 : le marque-page **courant** (`bye`) avance avec elle. `main` ne bouge pas."
+                },
+                {
+                  "commande": "git switch main",
+                  "valeurs": [
+                    "C2",
+                    "C3",
+                    "main",
+                    "photo C2"
+                  ],
+                  "actifs": [
+                    2,
+                    3
+                  ],
+                  "texte": "`HEAD` revient sur `main`, et ta copie de travail redevient la photo C2. C3 n'est pas perdue : `bye` la garde."
+                }
+              ]
+            }
           },
           "fiche": "git-branches"
         },
@@ -3978,7 +4314,7 @@
         },
         {
           "titre": "Les trois zones",
-          "texte": "Garde ce trajet en tête. Appuie sur ▶.",
+          "texte": "Garde ce trajet en tête : copie de travail, index, dernier commit. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Les trois zones",
             "largeur": 480,
