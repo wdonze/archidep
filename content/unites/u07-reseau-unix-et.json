@@ -54,7 +54,7 @@
           {
             "id": "app",
             "x": 400,
-            "y": 275,
+            "y": 262,
             "icone": "app",
             "label": "port 4000",
             "sous": "pas ouvert",
@@ -138,13 +138,13 @@
       "schema": {
         "titre": "Une adresse, des boîtes aux lettres",
         "largeur": 480,
-        "hauteur": 370,
+        "hauteur": 385,
         "zones": [
           {
             "x": 250,
             "y": 20,
             "l": 215,
-            "h": 335,
+            "h": 350,
             "label": "Serveur 20.199.45.17",
             "couleur": "ok"
           }
@@ -407,12 +407,12 @@
       "schema": {
         "titre": "Trois couches, une page",
         "largeur": 480,
-        "hauteur": 370,
+        "hauteur": 395,
         "noeuds": [
           {
             "id": "http",
-            "x": 120,
-            "y": 60,
+            "x": 128,
+            "y": 82,
             "icone": "navigateur",
             "label": "HTTP (7)",
             "sous": "GET / + Host",
@@ -420,8 +420,8 @@
           },
           {
             "id": "tcp",
-            "x": 120,
-            "y": 180,
+            "x": 128,
+            "y": 192,
             "icone": "tuyau",
             "label": "TCP (4)",
             "sous": "connexion au port 80",
@@ -429,7 +429,7 @@
           },
           {
             "id": "ip",
-            "x": 120,
+            "x": 128,
             "y": 300,
             "icone": "courrier",
             "label": "IP (3)",
@@ -437,23 +437,14 @@
           },
           {
             "id": "srv",
-            "x": 380,
-            "y": 180,
+            "x": 385,
+            "y": 195,
             "icone": "serveur",
             "label": "example.com",
             "sous": "serveur web"
           }
         ],
-        "liens": [
-          {
-            "de": "http",
-            "a": "tcp"
-          },
-          {
-            "de": "tcp",
-            "a": "ip"
-          }
-        ],
+        "liens": [],
         "etapes": [
           {
             "texte": "**IP** (couche 3) achemine des paquets jusqu'à une **adresse**. D'où le `ping` : il transforme le nom `example.com` en adresse.",
@@ -514,6 +505,16 @@
               "http"
             ]
           }
+        ],
+        "zones": [
+          {
+            "x": 15,
+            "y": 15,
+            "l": 225,
+            "h": 368,
+            "label": "Ta machine : 3 couches empilées",
+            "couleur": "prim"
+          }
         ]
       },
       "exemples": [
@@ -553,13 +554,13 @@
           "schema": {
             "titre": "Une adresse, des boîtes aux lettres",
             "largeur": 480,
-            "hauteur": 370,
+            "hauteur": 385,
             "zones": [
               {
                 "x": 250,
                 "y": 20,
                 "l": 215,
-                "h": 335,
+                "h": 350,
                 "label": "Serveur 20.199.45.17",
                 "couleur": "ok"
               }
@@ -1013,13 +1014,13 @@
           "schema": {
             "titre": "Une adresse, des boîtes aux lettres",
             "largeur": 480,
-            "hauteur": 370,
+            "hauteur": 385,
             "zones": [
               {
                 "x": 250,
                 "y": 20,
                 "l": 215,
-                "h": 335,
+                "h": 350,
                 "label": "Serveur 20.199.45.17",
                 "couleur": "ok"
               }
@@ -2478,12 +2479,12 @@
           "schema": {
             "titre": "Trois couches, une page",
             "largeur": 480,
-            "hauteur": 370,
+            "hauteur": 395,
             "noeuds": [
               {
                 "id": "http",
-                "x": 120,
-                "y": 60,
+                "x": 128,
+                "y": 82,
                 "icone": "navigateur",
                 "label": "HTTP (7)",
                 "sous": "GET / + Host",
@@ -2491,8 +2492,8 @@
               },
               {
                 "id": "tcp",
-                "x": 120,
-                "y": 180,
+                "x": 128,
+                "y": 192,
                 "icone": "tuyau",
                 "label": "TCP (4)",
                 "sous": "connexion au port 80",
@@ -2500,7 +2501,7 @@
               },
               {
                 "id": "ip",
-                "x": 120,
+                "x": 128,
                 "y": 300,
                 "icone": "courrier",
                 "label": "IP (3)",
@@ -2508,23 +2509,14 @@
               },
               {
                 "id": "srv",
-                "x": 380,
-                "y": 180,
+                "x": 385,
+                "y": 195,
                 "icone": "serveur",
                 "label": "example.com",
                 "sous": "serveur web"
               }
             ],
-            "liens": [
-              {
-                "de": "http",
-                "a": "tcp"
-              },
-              {
-                "de": "tcp",
-                "a": "ip"
-              }
-            ],
+            "liens": [],
             "etapes": [
               {
                 "texte": "**IP** (couche 3) achemine des paquets jusqu'à une **adresse**. D'où le `ping` : il transforme le nom `example.com` en adresse.",
@@ -2584,6 +2576,16 @@
                   "tcp",
                   "http"
                 ]
+              }
+            ],
+            "zones": [
+              {
+                "x": 15,
+                "y": 15,
+                "l": 225,
+                "h": 368,
+                "label": "Ta machine : 3 couches empilées",
+                "couleur": "prim"
               }
             ]
           },
@@ -3107,7 +3109,7 @@
               {
                 "id": "app",
                 "x": 400,
-                "y": 275,
+                "y": 262,
                 "icone": "app",
                 "label": "port 4000",
                 "sous": "pas ouvert",
@@ -3619,7 +3621,7 @@
               {
                 "id": "app",
                 "x": 400,
-                "y": 275,
+                "y": 262,
                 "icone": "app",
                 "label": "port 4000",
                 "sous": "pas ouvert",
