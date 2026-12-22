@@ -1,0 +1,4966 @@
+{
+  "id": "u07",
+  "titre": "Réseau Unix et TCP",
+  "sousTitre": "Unix Networking · Make TCP connections",
+  "objectif": "Lire une adresse IP, savoir quel programme écoute sur quel port, utiliser ip, ping, ss et nc, ouvrir une connexion TCP et parler HTTP à la main.",
+  "icone": "🔌",
+  "fiches": [
+    {
+      "id": "adresse-ip",
+      "titre": "Adresses IP",
+      "icone": "courrier",
+      "resume": "Une adresse IP identifie une machine sur un réseau : IPv4 (`20.199.45.17`) ou IPv6 (`fe80::…`) ; `127.0.0.1` est la machine elle-même ; une adresse privée ne sert que dans son réseau local.",
+      "analogie": "La **poste** : l'adresse IP est l'adresse de l'**immeuble**. Sans elle, le facteur ne sait pas où livrer.",
+      "texte": "**IPv4** : 4 nombres de 0 à 255 séparés par des points (`20.199.45.17`), soit 4 octets. **IPv6** : 8 groupes hexadécimaux séparés par `:` (`fe80::45f:44ff:fe85:3692`, `::` remplace une suite de zéros).\n\n**Adresses à connaître** :\n- `127.0.0.1` (IPv6 : `::1`) : l'**interface de bouclage** `lo` (*loopback*), la machine elle-même, sans passer par le réseau ; on l'appelle aussi `localhost` ;\n- **privées** : `10.x.x.x`, `172.16.x.x` à `172.31.x.x`, `192.168.x.x` : valables seulement dans un réseau local (ta maison, le réseau d'Azure) ;\n- **publiques** : toutes les autres, joignables depuis Internet.\n\n**Ton serveur Azure** a deux adresses. `ip address` montre l'adresse **privée** de son interface `eth0` (par ex. `10.0.0.4`). L'adresse **publique** (celle que tu donnes à `ssh`) appartient à Azure, qui fait suivre le courrier au serveur : elle n'apparaît **pas** dans `ip address`.\n\nUn nom de domaine (`google.com`) est traduit en adresse IP par le **DNS**, l'annuaire d'Internet (unité 13).",
+      "schema": {
+        "titre": "Adresse publique, adresse privée",
+        "largeur": 480,
+        "hauteur": 350,
+        "zones": [
+          {
+            "x": 180,
+            "y": 20,
+            "l": 285,
+            "h": 315,
+            "label": "Azure",
+            "couleur": "gold"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "pc",
+            "x": 65,
+            "y": 150,
+            "icone": "pc",
+            "label": "Alice",
+            "sous": "chez elle"
+          },
+          {
+            "id": "fw",
+            "x": 245,
+            "y": 150,
+            "icone": "bouclier",
+            "label": "Pare-feu",
+            "sous": "20.199.45.17"
+          },
+          {
+            "id": "vm",
+            "x": 400,
+            "y": 150,
+            "icone": "serveur",
+            "label": "alice-srv",
+            "sous": "10.0.0.4"
+          },
+          {
+            "id": "app",
+            "x": 400,
+            "y": 275,
+            "icone": "app",
+            "label": "port 4000",
+            "sous": "pas ouvert",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "pc",
+            "a": "fw"
+          },
+          {
+            "de": "fw",
+            "a": "vm"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Sur le serveur, `ip address` montre **`10.0.0.4`** : une adresse **privée**, valable seulement dans le réseau d'Azure.",
+            "actifs": [
+              "vm"
+            ]
+          },
+          {
+            "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `20.199.45.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
+            "actifs": [
+              "fw"
+            ],
+            "de": "pc",
+            "a": "fw",
+            "paquet": "20.199.45.17:22"
+          },
+          {
+            "texte": "Azure fait suivre ce courrier à l'adresse privée du serveur. Comme le **concierge** qui distribue le courrier de l'immeuble.",
+            "de": "fw",
+            "a": "vm",
+            "paquet": "10.0.0.4:22"
+          },
+          {
+            "texte": "Le **pare-feu** d'Azure ne laisse passer que les ports **ouverts** quand tu as créé le serveur (22, 80, 443, 3000, 3001).",
+            "actifs": [
+              "fw"
+            ]
+          },
+          {
+            "texte": "Un port **fermé** au pare-feu : le paquet est jeté sans réponse. Le client attend… puis abandonne (`timed out`).",
+            "de": "pc",
+            "a": "fw",
+            "paquet": ":4000 ✗",
+            "couleur": "ko",
+            "montre": [
+              "app"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> ip address",
+            "1: lo: <LOOPBACK,UP,LOWER_UP> …",
+            "    inet 127.0.0.1/8 scope host lo",
+            "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> …",
+            "    inet 10.0.0.4/24 … scope global eth0"
+          ],
+          "note": "Deux interfaces : `lo` (la machine elle-même) et `eth0` (le réseau, adresse privée)."
+        }
+      ],
+      "pieges": [
+        "Donner l'adresse **privée** (`10.0.0.4`) à quelqu'un d'extérieur : elle n'est pas joignable depuis Internet.",
+        "`256.1.1.1` n'est pas une adresse IPv4 : chaque nombre va de 0 à 255."
+      ]
+    },
+    {
+      "id": "ports",
+      "titre": "Les ports",
+      "icone": "app",
+      "resume": "Un port (0 à 65535) désigne un programme sur une machine : un processus écoute sur un port, un client s'y connecte. 22 SSH, 80 HTTP, 443 HTTPS.",
+      "analogie": "Les **boîtes aux lettres** de l'immeuble : même adresse, mais chaque habitant (programme) relève sa propre boîte.",
+      "texte": "L'adresse IP choisit la **machine**, le **port** choisit le **programme**. Un programme serveur **écoute** (*listen*) sur un port ; un seul à la fois sur une même adresse et un même port (sinon : `Address already in use`).\n\n**Ports bien connus** :\n\n| Port | Service |\n|---|---|\n| 22 | SSH |\n| 53 | DNS |\n| 80 | HTTP |\n| 443 | HTTPS |\n| 3306 | MySQL |\n| 5432 | PostgreSQL |\n\nLes ports **sous 1024** sont réservés à root. Tes applications utiliseront des ports comme 3000.\n\n**Écouter sur quelle adresse ?** `0.0.0.0:22` (ou `[::]:22`) : sur **toutes** les interfaces, donc joignable de l'extérieur. `127.0.0.1:5432` : seulement depuis la machine elle-même.\n\n**Le pare-feu** d'Azure ne laisse entrer que les ports ouverts à la création du serveur (22, 80, 443, 3000, 3001).",
+      "schema": {
+        "titre": "Une adresse, des boîtes aux lettres",
+        "largeur": 480,
+        "hauteur": 370,
+        "zones": [
+          {
+            "x": 250,
+            "y": 20,
+            "l": 215,
+            "h": 335,
+            "label": "Serveur 20.199.45.17",
+            "couleur": "ok"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "pc",
+            "x": 70,
+            "y": 180,
+            "icone": "pc",
+            "label": "Ton ordinateur",
+            "sous": "client"
+          },
+          {
+            "id": "ssh",
+            "x": 360,
+            "y": 75,
+            "icone": "terminal",
+            "label": "port 22",
+            "sous": "sshd"
+          },
+          {
+            "id": "web",
+            "x": 360,
+            "y": 185,
+            "icone": "navigateur",
+            "label": "port 80",
+            "sous": "serveur web",
+            "cache": true
+          },
+          {
+            "id": "db",
+            "x": 360,
+            "y": 295,
+            "icone": "bdd",
+            "label": "port 5432",
+            "sous": "PostgreSQL",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "pc",
+            "a": "ssh",
+            "style": "pointille"
+          },
+          {
+            "de": "pc",
+            "a": "web",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste.",
+            "actifs": [
+              "pc"
+            ]
+          },
+          {
+            "texte": "Une lettre adressée à `20.199.45.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
+            "de": "pc",
+            "a": "ssh",
+            "paquet": ":22"
+          },
+          {
+            "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme.",
+            "de": "pc",
+            "a": "web",
+            "paquet": ":80",
+            "montre": [
+              "web"
+            ]
+          },
+          {
+            "texte": "La base de données relève la boîte **5432**, mais seulement pour le courrier **interne** (`127.0.0.1`) : de l'extérieur, cette boîte n'existe pas.",
+            "actifs": [
+              "db"
+            ],
+            "montre": [
+              "web",
+              "db"
+            ]
+          },
+          {
+            "texte": "Un programme qui attend du courrier sur un port **écoute** (*listen*). Un port où personne n'écoute ne reçoit rien.",
+            "actifs": [
+              "ssh",
+              "web",
+              "db"
+            ],
+            "montre": [
+              "web",
+              "db"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> sudo ss -tlpn",
+            "LISTEN 0 128   127.0.0.1:5432  0.0.0.0:*  users:((\"postgres\",…))",
+            "LISTEN 0 128     0.0.0.0:22    0.0.0.0:*  users:((\"sshd\",…))"
+          ],
+          "note": "PostgreSQL n'écoute qu'en local ; SSH écoute partout."
+        }
+      ],
+      "pieges": [
+        "Croire qu'un port ouvert au pare-feu suffit : il faut aussi un programme qui **écoute** derrière.",
+        "Un serveur qui écoute sur `127.0.0.1` n'est pas joignable de l'extérieur."
+      ]
+    },
+    {
+      "id": "commandes-reseau",
+      "titre": "Les commandes réseau",
+      "icone": "terminal",
+      "resume": "`ip address` (interfaces et adresses), `ping` (la machine répond-elle ?), `ss -tlpn` (qui écoute sur quel port), `nc` (ouvrir une connexion TCP, tester un port).",
+      "analogie": "Les outils du **facteur** : l'annuaire de l'immeuble (`ip`), la sonnette (`ping`), la liste des boîtes aux lettres relevées (`ss`), et le téléphone direct (`nc`).",
+      "texte": "**`ip address`** (ou `ip a`) : les interfaces réseau et leurs adresses (`lo`, `eth0`).\n\n**`ping -c 1 google.com`** : envoie un message (protocole **ICMP**, couche 3) et mesure le temps d'aller-retour (`rtt`, *round-trip time*). Montre aussi l'adresse IP du nom. Le nom vient du **sonar**. `-c 1` (*count*) : un seul envoi ; sans `-c`, ping continue jusqu'à `Ctrl-C`.\n\n**`ss -tlpn`** (*socket statistics*) : les **sockets** ouverts, c'est-à-dire les bouts de connexions (adresse + port). `-t` TCP, `-l` seulement ceux qui écoutent (*listening*), `-p` le processus (avec `sudo` pour tous les voir), `-n` numéros de ports au lieu de noms (`22` au lieu de `ssh`). L'ancienne commande est `netstat`.\n\n**`nc`** (*netcat*) lit et écrit sur des connexions TCP :\n- `nc -zv -w 2 google.com 80` : le port répond-il ? (`-z` ferme tout de suite, `-v` bavard, `-w 2` attend 2 s au plus) ;\n- `nc -l 3000` : **écoute** sur le port 3000 (serveur) ;\n- `nc 20.71.3.9 3000` : **se connecte** (client). `Ctrl-C` ferme.",
+      "exemples": [
+        {
+          "code": [
+            "$> nc -zv -w 2 google.com 80",
+            "Connection to google.com 80 port [tcp/http] succeeded!",
+            "$> nc -zv -w 2 google.com 81",
+            "nc: connect to google.com port 81 (tcp) timed out: Operation now in progress"
+          ]
+        }
+      ],
+      "pieges": [
+        "Lancer `ss -tlpn` sans `sudo` : la colonne *Process* reste vide pour les processus des autres.",
+        "Oublier `-c` : ping ne s'arrête pas (`Ctrl-C`)."
+      ]
+    },
+    {
+      "id": "tcp",
+      "titre": "TCP : la connexion",
+      "icone": "tuyau",
+      "resume": "Une connexion TCP commence toujours pareil : un processus écoute sur un port, un autre se connecte à une adresse et ce port. Ensuite, les données circulent dans les deux sens, toutes, dans l'ordre.",
+      "analogie": "Le **recommandé** : chaque lettre est numérotée et suivie ; ce qui se perd est renvoyé, et tout arrive dans l'ordre.",
+      "texte": "**Serveur** : le processus qui **écoute** (`nc -l 3000`). **Client** : celui qui **se connecte** (`nc 20.71.3.9 3000`). La flèche part de celui qui a ouvert la connexion.\n\nUne fois la connexion ouverte, elle est **bidirectionnelle** : les deux côtés peuvent envoyer. Elle est **fiable** : TCP numérote les données, redemande ce qui manque et les remet dans l'ordre.\n\n**Pour que ça marche, trois conditions** :\n1. la bonne **adresse** : la **publique** du serveur, pas la privée de `ip address` ;\n2. le **pare-feu** laisse passer le port (sinon : `timed out`) ;\n3. un processus **écoute** sur ce port (sinon : `Connection refused`).\n\n**Couches** : IP (3) amène les paquets à une adresse, TCP (4) fournit la connexion vers un port, HTTP (7) est ce qu'on se dit dessus.",
+      "schema": {
+        "titre": "Une connexion TCP",
+        "largeur": 480,
+        "hauteur": 260,
+        "noeuds": [
+          {
+            "id": "a",
+            "x": 70,
+            "y": 120,
+            "icone": "serveur",
+            "label": "Serveur d'Alice",
+            "sous": "nc 20.71.3.9 3000"
+          },
+          {
+            "id": "net",
+            "x": 240,
+            "y": 120,
+            "icone": "globe",
+            "label": "Internet"
+          },
+          {
+            "id": "b",
+            "x": 410,
+            "y": 120,
+            "icone": "serveur",
+            "label": "Serveur de Bob",
+            "sous": "nc -l 3000",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "a",
+            "a": "net",
+            "style": "pointille"
+          },
+          {
+            "de": "net",
+            "a": "b",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**.",
+            "actifs": [
+              "b"
+            ],
+            "montre": [
+              "b"
+            ]
+          },
+          {
+            "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+            "de": "a",
+            "a": "b",
+            "paquet": "connexion",
+            "montre": [
+              "b"
+            ]
+          },
+          {
+            "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion…",
+            "de": "b",
+            "a": "a",
+            "paquet": "Hello",
+            "couleur": "teal",
+            "courbe": 0.3,
+            "montre": [
+              "b"
+            ]
+          },
+          {
+            "texte": "…et s'affiche chez Alice. Une fois connectés, **les deux côtés** peuvent envoyer.",
+            "de": "a",
+            "a": "b",
+            "paquet": "World",
+            "couleur": "gold",
+            "montre": [
+              "b"
+            ]
+          },
+          {
+            "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**.",
+            "actifs": [
+              "a",
+              "b"
+            ],
+            "montre": [
+              "b"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "bob$>   nc -l 3000",
+            "alice$> nc 20.71.3.9 3000",
+            "bob$>   Hello        (s'affiche chez Alice)",
+            "alice$> World        (s'affiche chez Bob)"
+          ],
+          "note": "`Ctrl-C` ferme la connexion."
+        }
+      ],
+      "pieges": [
+        "Croire que seul le serveur parle : une fois connectés, les deux côtés envoient.",
+        "Confondre `timed out` (rien ne répond : pare-feu, mauvaise adresse) et `Connection refused` (la machine répond, mais personne n'écoute)."
+      ]
+    },
+    {
+      "id": "http-brut",
+      "titre": "HTTP à la main",
+      "icone": "navigateur",
+      "resume": "Une requête HTTP/1.1 est du texte envoyé sur une connexion TCP : `GET /chemin HTTP/1.1`, l'en-tête `Host:`, puis une ligne vide. La réponse : statut, en-têtes, ligne vide, page.",
+      "analogie": "Une **lettre** au format imposé : si l'en-tête est mal écrit, le guichet la renvoie (`400 Bad Request`).",
+      "texte": "**La requête** :\n```\nGET / HTTP/1.1\nHost: www.google.com\n\n```\n- `GET` : la **méthode** (récupérer) ;\n- `/` : le **chemin** de la ressource ;\n- `HTTP/1.1` : la **version** du protocole ;\n- `Host:` : le **site** voulu. Une même adresse peut servir **plusieurs sites** : la requête doit dire lequel ;\n- la **ligne vide** (le deuxième Entrée) : la requête est finie.\n\n**La réponse** a la même forme : une **ligne de statut** (`HTTP/1.1 200 OK`, `400 Bad Request`, `404 Not Found`), des **en-têtes** (`Content-Type`, `Date`…), une ligne vide, puis le **corps** (le HTML de la page).\n\nOn peut taper HTTP/1.1 à la main parce que c'est du **texte sur TCP**. HTTP/2 encode les mêmes requêtes en **binaire**, et HTTP/3 n'utilise même pas TCP ; le sens d'une requête, lui, n'a pas changé.",
+      "schema": {
+        "titre": "Trois couches, une page",
+        "largeur": 480,
+        "hauteur": 370,
+        "noeuds": [
+          {
+            "id": "http",
+            "x": 120,
+            "y": 60,
+            "icone": "navigateur",
+            "label": "HTTP (7)",
+            "sous": "GET / + Host",
+            "cache": true
+          },
+          {
+            "id": "tcp",
+            "x": 120,
+            "y": 180,
+            "icone": "tuyau",
+            "label": "TCP (4)",
+            "sous": "connexion au port 80",
+            "cache": true
+          },
+          {
+            "id": "ip",
+            "x": 120,
+            "y": 300,
+            "icone": "courrier",
+            "label": "IP (3)",
+            "sous": "93.184.215.14"
+          },
+          {
+            "id": "srv",
+            "x": 380,
+            "y": 180,
+            "icone": "serveur",
+            "label": "example.com",
+            "sous": "serveur web"
+          }
+        ],
+        "liens": [
+          {
+            "de": "http",
+            "a": "tcp"
+          },
+          {
+            "de": "tcp",
+            "a": "ip"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "**IP** (couche 3) achemine des paquets jusqu'à une **adresse**. D'où le `ping` : il transforme le nom `example.com` en adresse.",
+            "actifs": [
+              "ip"
+            ],
+            "de": "ip",
+            "a": "srv",
+            "paquet": "93.184.215.14"
+          },
+          {
+            "texte": "**TCP** (couche 4) ouvre une **connexion** vers le **port 80** de cette adresse. `nc` s'arrête là : il ne sait pas ce qu'est un site web.",
+            "actifs": [
+              "tcp"
+            ],
+            "montre": [
+              "tcp"
+            ],
+            "de": "tcp",
+            "a": "srv",
+            "paquet": ":80"
+          },
+          {
+            "texte": "**HTTP** (couche 7) est la **langue** que le navigateur et le serveur parlent **sur** cette connexion : du texte.",
+            "actifs": [
+              "http"
+            ],
+            "montre": [
+              "tcp",
+              "http"
+            ],
+            "de": "http",
+            "a": "srv",
+            "paquet": "GET / HTTP/1.1",
+            "couleur": "teal"
+          },
+          {
+            "texte": "Le serveur répond dans la même langue : une ligne de statut, des en-têtes, une ligne vide, puis la page.",
+            "montre": [
+              "tcp",
+              "http"
+            ],
+            "de": "srv",
+            "a": "http",
+            "paquet": "200 OK",
+            "couleur": "ok",
+            "courbe": 0.3
+          },
+          {
+            "texte": "Chaque couche **s'appuie sur celle du dessous** : pas de HTTP sans connexion TCP, pas de TCP sans adresse IP.",
+            "actifs": [
+              "http",
+              "tcp",
+              "ip"
+            ],
+            "montre": [
+              "tcp",
+              "http"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> nc 93.184.215.14 80",
+            "GET / HTTP/1.1",
+            "Host: example.com",
+            "",
+            "HTTP/1.1 200 OK",
+            "Content-Type: text/html; charset=UTF-8",
+            "",
+            "<!doctype html>…"
+          ]
+        }
+      ],
+      "pieges": [
+        "Oublier le deuxième Entrée : le serveur attend la fin de la requête.",
+        "Une faute de frappe (`HTTP1.1`, `Host www…`) donne `400 Bad Request`.",
+        "Trop lent à taper : le serveur abandonne (pas de réponse). Recommence plus vite."
+      ]
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u07-l1",
+      "titre": "Adresses et boîtes aux lettres",
+      "duree": 8,
+      "notions": [
+        "adresse-ip",
+        "ports"
+      ],
+      "cartes": [
+        {
+          "titre": "La poste d'Internet",
+          "texte": "**Comment lire le schéma** : à gauche, ton ordinateur ; à droite, ton serveur, avec ses **boîtes aux lettres** numérotées (les ports). Appuie sur ▶ pour suivre le courrier.",
+          "schema": {
+            "titre": "Une adresse, des boîtes aux lettres",
+            "largeur": 480,
+            "hauteur": 370,
+            "zones": [
+              {
+                "x": 250,
+                "y": 20,
+                "l": 215,
+                "h": 335,
+                "label": "Serveur 20.199.45.17",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 70,
+                "y": 180,
+                "icone": "pc",
+                "label": "Ton ordinateur",
+                "sous": "client"
+              },
+              {
+                "id": "ssh",
+                "x": 360,
+                "y": 75,
+                "icone": "terminal",
+                "label": "port 22",
+                "sous": "sshd"
+              },
+              {
+                "id": "web",
+                "x": 360,
+                "y": 185,
+                "icone": "navigateur",
+                "label": "port 80",
+                "sous": "serveur web",
+                "cache": true
+              },
+              {
+                "id": "db",
+                "x": 360,
+                "y": 295,
+                "icone": "bdd",
+                "label": "port 5432",
+                "sous": "PostgreSQL",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "ssh",
+                "style": "pointille"
+              },
+              {
+                "de": "pc",
+                "a": "web",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste.",
+                "actifs": [
+                  "pc"
+                ]
+              },
+              {
+                "texte": "Une lettre adressée à `20.199.45.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
+                "de": "pc",
+                "a": "ssh",
+                "paquet": ":22"
+              },
+              {
+                "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme.",
+                "de": "pc",
+                "a": "web",
+                "paquet": ":80",
+                "montre": [
+                  "web"
+                ]
+              },
+              {
+                "texte": "La base de données relève la boîte **5432**, mais seulement pour le courrier **interne** (`127.0.0.1`) : de l'extérieur, cette boîte n'existe pas.",
+                "actifs": [
+                  "db"
+                ],
+                "montre": [
+                  "web",
+                  "db"
+                ]
+              },
+              {
+                "texte": "Un programme qui attend du courrier sur un port **écoute** (*listen*). Un port où personne n'écoute ne reçoit rien.",
+                "actifs": [
+                  "ssh",
+                  "web",
+                  "db"
+                ],
+                "montre": [
+                  "web",
+                  "db"
+                ]
+              }
+            ]
+          },
+          "analogie": "L'**adresse IP** est l'adresse de l'immeuble ; le **port** est le numéro de la boîte aux lettres.",
+          "fiche": "ports"
+        },
+        {
+          "titre": "Lire une adresse IP",
+          "texte": "**IPv4** : 4 nombres de **0 à 255** (`20.199.45.17`). **IPv6** : 8 groupes hexadécimaux (`fe80::45f:44ff:fe85:3692`).\n\n- `127.0.0.1` (`::1`) : **la machine elle-même** (*localhost*) ;\n- `10.…`, `172.16.…` à `172.31.…`, `192.168.…` : **privées**, valables dans un réseau local ;\n- les autres : **publiques**.",
+          "astuce": "Chez toi, ton ordinateur a sûrement une adresse en `192.168.…` : c'est ta box qui a l'adresse publique.",
+          "fiche": "adresse-ip"
+        },
+        {
+          "titre": "Les boîtes les plus connues",
+          "texte": "Un port va de **0 à 65535**. Un programme **écoute** sur un port, et un seul programme par port.\n\n| Port | Qui écoute |\n|---|---|\n| 22 | SSH |\n| 80 | HTTP (le web) |\n| 443 | HTTPS (le web chiffré) |\n| 5432 | PostgreSQL |",
+          "astuce": "Sous 1024 : réservé à root. Tes applications prendront 3000 ou 3001.",
+          "fiche": "ports"
+        },
+        {
+          "titre": "Les adresses de ton serveur",
+          "texte": "Regarde les **interfaces** : `lo` (la machine elle-même) et `eth0` (le réseau). L'adresse d'`eth0` est-elle publique ou privée ?",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "ip address",
+              "hostname -I"
+            ]
+          },
+          "fiche": "adresse-ip"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u07-l1-e1",
+          "type": "assoc",
+          "question": "Associe chaque port à son service",
+          "paires": [
+            [
+              "22",
+              "SSH"
+            ],
+            [
+              "80",
+              "HTTP"
+            ],
+            [
+              "443",
+              "HTTPS"
+            ],
+            [
+              "5432",
+              "PostgreSQL"
+            ],
+            [
+              "53",
+              "DNS"
+            ]
+          ],
+          "notions": [
+            "ports"
+          ],
+          "explication": "22 SSH, 80 HTTP, 443 HTTPS, 5432 PostgreSQL, 53 DNS : à connaître par cœur."
+        },
+        {
+          "id": "u07-l1-e2",
+          "type": "tri",
+          "question": "Range ces adresses",
+          "categories": [
+            "La machine elle-même",
+            "Privée",
+            "Publique"
+          ],
+          "items": [
+            [
+              "`127.0.0.1`",
+              0
+            ],
+            [
+              "`::1`",
+              0
+            ],
+            [
+              "`10.0.0.4`",
+              1
+            ],
+            [
+              "`192.168.1.23`",
+              1
+            ],
+            [
+              "`172.20.5.9`",
+              1
+            ],
+            [
+              "`20.199.45.17`",
+              2
+            ],
+            [
+              "`93.184.215.14`",
+              2
+            ]
+          ],
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "`127.0.0.1` est la machine elle-même ; `10.…`, `172.16–31.…` et `192.168.…` sont privées ; les autres, publiques."
+        },
+        {
+          "id": "u07-l1-e3",
+          "type": "qcm",
+          "question": "Laquelle **n'est pas** une adresse IPv4 valide ?",
+          "choix": [
+            "`192.168.1.256`",
+            "`10.0.0.1`",
+            "`8.8.8.8`",
+            "`172.31.39.219`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "Chaque nombre d'une IPv4 tient sur un octet : de 0 à **255**. `256` est trop grand."
+        },
+        {
+          "id": "u07-l1-e4",
+          "type": "terminal",
+          "question": "Trouve l'adresse IP de l'interface `eth0` de ce serveur",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as affiché les interfaces",
+              "sortie": "^2: eth0"
+            }
+          ],
+          "solution": [
+            "ip address"
+          ],
+          "indices": [
+            "Une commande `ip`, suivie de l'objet à afficher.",
+            "L'objet, ce sont les adresses : `address` (ou `a`).",
+            "ip a______"
+          ],
+          "notions": [
+            "adresse-ip",
+            "commandes-reseau"
+          ],
+          "explication": "`eth0` a `10.0.0.4` : une adresse **privée**. L'adresse publique du serveur (celle de `ssh`) n'apparaît pas ici : elle appartient à Azure."
+        },
+        {
+          "id": "u07-l1-e5",
+          "type": "qcm",
+          "question": "Sur ton serveur, `ip address` montre `inet 10.0.0.4` sur `eth0`. Ton camarade, chez lui, peut-il se connecter à `10.0.0.4` ?",
+          "choix": [
+            "Non : c'est une adresse privée",
+            "Oui : c'est l'adresse du serveur",
+            "Oui, mais seulement en SSH"
+          ],
+          "bonne": 0,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "Non : `10.0.0.4` est **privée**, valable seulement dans le réseau d'Azure. Depuis Internet, il faut l'adresse **publique**, celle que tu donnes à `ssh`."
+        },
+        {
+          "id": "u07-l1-e6",
+          "type": "schema-pointer",
+          "question": "Un navigateur demande une page web à ce serveur. **Quelle boîte** reçoit la demande ?",
+          "schema": {
+            "titre": "Une adresse, des boîtes aux lettres",
+            "largeur": 480,
+            "hauteur": 370,
+            "zones": [
+              {
+                "x": 250,
+                "y": 20,
+                "l": 215,
+                "h": 335,
+                "label": "Serveur 20.199.45.17",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 70,
+                "y": 180,
+                "icone": "pc",
+                "label": "Ton ordinateur",
+                "sous": "client",
+                "cache": false
+              },
+              {
+                "id": "ssh",
+                "x": 360,
+                "y": 75,
+                "icone": "terminal",
+                "label": "port 22",
+                "sous": "sshd",
+                "cache": false
+              },
+              {
+                "id": "web",
+                "x": 360,
+                "y": 185,
+                "icone": "navigateur",
+                "label": "port 80",
+                "sous": "serveur web",
+                "cache": false
+              },
+              {
+                "id": "db",
+                "x": 360,
+                "y": 295,
+                "icone": "bdd",
+                "label": "port 5432",
+                "sous": "PostgreSQL",
+                "cache": false
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "ssh",
+                "style": "pointille"
+              },
+              {
+                "de": "pc",
+                "a": "web",
+                "style": "pointille"
+              }
+            ]
+          },
+          "bonnes": [
+            "web"
+          ],
+          "notions": [
+            "ports"
+          ],
+          "explication": "Le web en clair, c'est le **port 80** (443 en HTTPS)."
+        },
+        {
+          "id": "u07-l1-e7",
+          "type": "vf",
+          "question": "Deux programmes peuvent écouter en même temps sur le port 80 de la même adresse.",
+          "bonne": false,
+          "notions": [
+            "ports"
+          ],
+          "explication": "Faux : une boîte, un habitant. Le second reçoit `Address already in use`."
+        },
+        {
+          "id": "u07-l1-e8",
+          "type": "vf",
+          "question": "`127.0.0.1` désigne toujours la machine sur laquelle tu tapes la commande.",
+          "bonne": true,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "Vrai : c'est l'interface de bouclage `lo`. Sur ton serveur, c'est le serveur ; sur ton ordinateur, ton ordinateur."
+        }
+      ]
+    },
+    {
+      "id": "u07-l2",
+      "titre": "Les outils réseau du serveur",
+      "duree": 9,
+      "notions": [
+        "commandes-reseau"
+      ],
+      "cartes": [
+        {
+          "titre": "ping, le sonar",
+          "texte": "`ping` envoie un petit message et attend l'**écho**, comme un sonar. Il affiche l'**adresse IP** du nom et le temps d'aller-retour (`time=`, `rtt`).\n\n`-c 1` (*count*) : un seul envoi. Sans lui, ping continue chaque seconde jusqu'à `Ctrl-C`.",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "ping -c 1 example.com",
+              "ping -c 3 meteo.example.ch",
+              "ping -c 1 localhost"
+            ]
+          },
+          "fiche": "commandes-reseau"
+        },
+        {
+          "titre": "ss : qui relève quelle boîte ?",
+          "texte": "`ss -tlpn` liste les programmes qui **écoutent** : `-t` TCP, `-l` *listening*, `-p` processus, `-n` numéros.\n\nLa colonne **Local Address:Port** dit où : `0.0.0.0:22` = partout ; `127.0.0.1:5432` = seulement en interne.",
+          "astuce": "Avec `sudo`, la colonne *Process* montre aussi les processus des autres utilisateurs.",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "ss -tlpn",
+              "sudo ss -tlpn",
+              "ss -tl"
+            ]
+          },
+          "fiche": "commandes-reseau"
+        },
+        {
+          "titre": "nc -zv : frapper à la porte",
+          "texte": "`nc -zv -w 2 example.com 80` ouvre une connexion TCP et la referme aussitôt (`-z`), en le disant (`-v`), sans attendre plus de 2 s (`-w 2`).\n\n- `succeeded!` : quelqu'un écoute ;\n- `Connection refused` : la machine répond, personne n'écoute ;\n- `timed out` : rien ne répond (pare-feu, adresse injoignable).",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "nc -zv -w 2 example.com 80",
+              "nc -zv -w 2 example.com 443",
+              "nc -zv -w 2 example.com 8080"
+            ]
+          },
+          "fiche": "commandes-reseau"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u07-l2-e1",
+          "type": "terminal",
+          "question": "Quelle est l'adresse IP de `meteo.example.ch` ? Envoie **2** pings pour le savoir",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as envoyé exactement 2 pings",
+              "sortie": "^2 packets transmitted"
+            },
+            {
+              "texte": "Le serveur a répondu",
+              "sortie": "^64 bytes from meteo\\.example\\.ch \\(185\\.15\\.59\\.40\\)"
+            }
+          ],
+          "solution": [
+            "ping -c 2 meteo.example.ch"
+          ],
+          "indices": [
+            "`ping` suivi du nom.",
+            "L'option `-c` donne le nombre d'envois.",
+            "ping -c _ meteo.example.ch"
+          ],
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "Le nom a été traduit en `185.15.59.40`. Sans `-c`, ping aurait continué jusqu'à `Ctrl-C`."
+        },
+        {
+          "id": "u07-l2-e2",
+          "type": "assoc",
+          "question": "Associe chaque option à son sens",
+          "paires": [
+            [
+              "`-t`",
+              "TCP seulement"
+            ],
+            [
+              "`-l`",
+              "ceux qui écoutent"
+            ],
+            [
+              "`-p`",
+              "montrer le processus"
+            ],
+            [
+              "`-n`",
+              "ports en chiffres"
+            ],
+            [
+              "`-c 1` (ping)",
+              "un seul envoi"
+            ]
+          ],
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "`ss -tlpn` : TCP, listening, processus, numérique. `ping -c` : count. `nc -z` : zéro octet envoyé."
+        },
+        {
+          "id": "u07-l2-e3",
+          "type": "pointer-code",
+          "question": "Touche le **port** sur lequel MySQL écoute",
+          "code": "State   Recv-Q  Send-Q  Local Address:Port  Peer Address:Port  Process\nLISTEN  0       80          127.0.0.1:⟦3306⟧       0.0.0.0:*     mysqld\nLISTEN  0       128           0.0.0.0:22         0.0.0.0:*     sshd",
+          "notions": [
+            "commandes-reseau",
+            "ports"
+          ],
+          "explication": "Colonne *Local Address:Port* : `127.0.0.1:3306`. Le port vient après les deux-points."
+        },
+        {
+          "id": "u07-l2-e4",
+          "type": "terminal",
+          "question": "Un programme écoute sur le port **8000** de ce serveur. Trouve **lequel**",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "0.0.0.0",
+                "port": 8000,
+                "processus": "carnet",
+                "pid": 1532,
+                "user": "root"
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as vu le processus du port 8000",
+              "sortie": "0\\.0\\.0\\.0:8000 .*users:\\(\\(\"carnet\""
+            }
+          ],
+          "solution": [
+            "sudo ss -tlpn"
+          ],
+          "indices": [
+            "`ss` avec les options TCP, écoute, processus, numérique.",
+            "Le processus appartient à root : il faut `sudo` pour le voir.",
+            "sudo ss -____"
+          ],
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "Sans `sudo`, la ligne `0.0.0.0:8000` apparaît mais la colonne *Process* reste vide : le processus n'est pas à toi."
+        },
+        {
+          "id": "u07-l2-e5",
+          "type": "terminal",
+          "question": "Teste si `example.com` répond sur les ports **443** et **8080** (2 secondes d'attente au plus)",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "443 : succès",
+              "sortie": "^Connection to example\\.com 443 port \\[tcp/https\\] succeeded!"
+            },
+            {
+              "texte": "8080 testé",
+              "sortie": "port 8080 \\(tcp\\)"
+            }
+          ],
+          "solution": [
+            "nc -zv -w 2 example.com 443",
+            "nc -zv -w 2 example.com 8080"
+          ],
+          "indices": [
+            "`nc` avec `-z`, `-v` et `-w 2`.",
+            "Une commande par port : `nc -zv -w 2 example.com 443`.",
+            "nc -zv -w 2 example.com ____"
+          ],
+          "notions": [
+            "commandes-reseau",
+            "ports"
+          ],
+          "explication": "443 répond ; 8080 ne répond pas du tout (`timed out`) : le port est filtré, rien n'arrive."
+        },
+        {
+          "id": "u07-l2-e6",
+          "type": "qcm",
+          "question": "`ss -tln` affiche `LISTEN … 127.0.0.1:5432`. De ton ordinateur, peux-tu joindre ce port ?",
+          "choix": [
+            "Non : il n'écoute qu'en local",
+            "Oui : le port est ouvert",
+            "Oui, si le pare-feu l'autorise"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ports",
+            "commandes-reseau"
+          ],
+          "explication": "Non : `127.0.0.1` veut dire que PostgreSQL n'accepte que les connexions venant **du serveur lui-même**. C'est voulu : une base de données n'a pas à être exposée."
+        },
+        {
+          "id": "u07-l2-e7",
+          "type": "predire",
+          "question": "Le serveur **existe**, mais personne n'écoute sur le port 3001. **Prédis**",
+          "code": [
+            "$> nc -zv -w 2 20.71.3.9 3001"
+          ],
+          "choix": [
+            "nc: connect to 20.71.3.9 port 3001 (tcp) failed: Connection refused",
+            "Connection to 20.71.3.9 3001 port [tcp/*] succeeded!"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "La machine répond « personne ici » immédiatement : `Connection refused`. Un `timed out`, lui, voudrait dire que rien ne répond du tout."
+        }
+      ]
+    },
+    {
+      "id": "u07-l3",
+      "titre": "TCP, le recommandé",
+      "duree": 9,
+      "notions": [
+        "tcp"
+      ],
+      "cartes": [
+        {
+          "titre": "Écouter, se connecter",
+          "texte": "**Comment lire le schéma** : à gauche, le serveur d'Alice ; à droite, celui de Bob ; entre les deux, Internet. Les paquets qui bougent sont les données. Appuie sur ▶.",
+          "schema": {
+            "titre": "Une connexion TCP",
+            "largeur": 480,
+            "hauteur": 260,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 70,
+                "y": 120,
+                "icone": "serveur",
+                "label": "Serveur d'Alice",
+                "sous": "nc 20.71.3.9 3000"
+              },
+              {
+                "id": "net",
+                "x": 240,
+                "y": 120,
+                "icone": "globe",
+                "label": "Internet"
+              },
+              {
+                "id": "b",
+                "x": 410,
+                "y": 120,
+                "icone": "serveur",
+                "label": "Serveur de Bob",
+                "sous": "nc -l 3000",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "net",
+                "style": "pointille"
+              },
+              {
+                "de": "net",
+                "a": "b",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**.",
+                "actifs": [
+                  "b"
+                ],
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+                "de": "a",
+                "a": "b",
+                "paquet": "connexion",
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion…",
+                "de": "b",
+                "a": "a",
+                "paquet": "Hello",
+                "couleur": "teal",
+                "courbe": 0.3,
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "…et s'affiche chez Alice. Une fois connectés, **les deux côtés** peuvent envoyer.",
+                "de": "a",
+                "a": "b",
+                "paquet": "World",
+                "couleur": "gold",
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**.",
+                "actifs": [
+                  "a",
+                  "b"
+                ],
+                "montre": [
+                  "b"
+                ]
+              }
+            ]
+          },
+          "analogie": "TCP est un **recommandé** : numéroté, suivi, renvoyé si perdu. Tout arrive, et dans l'ordre.",
+          "fiche": "tcp"
+        },
+        {
+          "titre": "Client ou serveur ?",
+          "texte": "Ce n'est pas une question de machine, mais de **rôle** :\n- le **serveur** **écoute** sur un port et attend (`nc -l 3000`) ;\n- le **client** **se connecte** à une adresse et à ce port (`nc 20.71.3.9 3000`).\n\nEnsuite, la connexion est **bidirectionnelle** : chacun tape, l'autre reçoit. `Ctrl-C` la ferme.",
+          "astuce": "Dans le terminal simulé, le bouton **^C** fait `Ctrl-C`.",
+          "fiche": "tcp"
+        },
+        {
+          "titre": "Sois Bob",
+          "texte": "Lance `nc -l 3000`. Alice va se connecter : tape un message et Entrée, attends sa réponse, puis `Ctrl-C`.",
+          "terminal": {
+            "utilisateur": "bob",
+            "hote": "bob-srv",
+            "ipPrivee": "10.1.0.7",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ncEntrant": {
+              "3000": {
+                "pair": "Alice",
+                "ip": "20.199.45.17",
+                "dit": [
+                  "World",
+                  "On a réussi !"
+                ]
+              }
+            },
+            "suggestions": [
+              "nc -l 3000",
+              "Salut Alice",
+              "^C"
+            ]
+          },
+          "fiche": "tcp"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u07-l3-e1",
+          "type": "ordre",
+          "question": "Remets dans l'ordre une conversation `nc` entre Bob (serveur) et Alice",
+          "items": [
+            "Bob lance `nc -l 3000`",
+            "Alice lance `nc 20.71.3.9 3000`",
+            "Bob tape `Hello` et Entrée",
+            "`Hello` s'affiche chez Alice",
+            "Alice répond `World`",
+            "Un des deux fait `Ctrl-C`"
+          ],
+          "notions": [
+            "tcp"
+          ],
+          "explication": "On écoute avant que l'autre se connecte ; ensuite, n'importe qui parle ; `Ctrl-C` ferme."
+        },
+        {
+          "id": "u07-l3-e2",
+          "type": "terminal",
+          "question": "Tu es **Bob**. Écoute les connexions TCP sur le port **3000**, envoie `Hello` à Alice quand elle est connectée, lis sa réponse, puis ferme la connexion",
+          "etat": {
+            "utilisateur": "bob",
+            "hote": "bob-srv",
+            "ipPrivee": "10.1.0.7",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ncEntrant": {
+              "3000": {
+                "pair": "Alice",
+                "ip": "20.199.45.17",
+                "dit": [
+                  "World",
+                  "On a réussi !"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu écoutes sur le port 3000",
+              "commande": "^nc -l 3000$"
+            },
+            {
+              "texte": "Tu as envoyé `Hello`",
+              "commande": "^Hello$"
+            },
+            {
+              "texte": "Tu as reçu la réponse d'Alice",
+              "sortie": "^World$"
+            },
+            {
+              "texte": "La connexion est fermée",
+              "nc": false
+            }
+          ],
+          "solution": [
+            "nc -l 3000",
+            "Hello",
+            "^C"
+          ],
+          "indices": [
+            "Le serveur **écoute** : `nc` avec l'option `-l`.",
+            "`nc -l 3000`, puis tape `Hello` et Entrée. `Ctrl-C` (bouton ^C) pour finir.",
+            "nc -l ____ ; Hello ; ^C"
+          ],
+          "notions": [
+            "tcp",
+            "commandes-reseau"
+          ],
+          "explication": "Ton `nc` était le **serveur** ; Alice, le **client**. Pourtant vous avez parlé tous les deux : la connexion va dans les deux sens."
+        },
+        {
+          "id": "u07-l3-e3",
+          "type": "terminal",
+          "question": "Tu es **Alice**. Bob écoute sur le port **3000** de son serveur (`20.71.3.9`). Connecte-toi, lis son message, réponds `World`, puis ferme",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es connectée à Bob",
+              "sortie": "^Hello$"
+            },
+            {
+              "texte": "Tu as répondu `World`",
+              "commande": "^World$"
+            },
+            {
+              "texte": "La connexion est fermée",
+              "nc": false
+            }
+          ],
+          "solution": [
+            "nc 20.71.3.9 3000",
+            "World",
+            "^C"
+          ],
+          "indices": [
+            "Le client donne l'**adresse** puis le **port**.",
+            "`nc 20.71.3.9 3000`, puis tape `World` et Entrée.",
+            "nc 20.71.3.9 ____ ; World ; ^C"
+          ],
+          "notions": [
+            "tcp",
+            "commandes-reseau"
+          ],
+          "explication": "Tu as ouvert la connexion : tu es le **client**. La flèche part de toi."
+        },
+        {
+          "id": "u07-l3-e4",
+          "type": "qcm",
+          "question": "Dans l'échange Bob / Alice, qui est le **serveur** ?",
+          "choix": [
+            "Bob, qui a lancé `nc -l 3000`",
+            "Alice, qui s'est connectée",
+            "Celui qui a parlé en premier",
+            "Les deux"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Le serveur est celui qui **écoute** (`nc -l`), ici Bob. Qu'il ait parlé le premier ne change rien."
+        },
+        {
+          "id": "u07-l3-e5",
+          "type": "vf",
+          "question": "Une fois la connexion TCP ouverte, seul le client peut envoyer des données.",
+          "bonne": false,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Faux : la connexion est **bidirectionnelle**. Bob (serveur) a envoyé `Hello`, Alice (client) `World`."
+        },
+        {
+          "id": "u07-l3-e6",
+          "type": "qcm",
+          "question": "Pourquoi dit-on que TCP est **fiable** ?",
+          "choix": [
+            "Ce qui se perd est renvoyé, et tout arrive dans l'ordre",
+            "Les données sont chiffrées",
+            "Le serveur ne tombe jamais en panne"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "TCP numérote les données, redemande ce qui manque et remet tout dans l'ordre : comme un **recommandé**."
+        },
+        {
+          "id": "u07-l3-e7",
+          "type": "schema-completer",
+          "question": "Complète : qui écoute, qui se connecte ?",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 80,
+                "y": 90,
+                "icone": "serveur",
+                "label": "nc 20.71.3.9 3000",
+                "trou": true
+              },
+              {
+                "id": "n",
+                "x": 240,
+                "y": 90,
+                "icone": "globe",
+                "label": "Internet"
+              },
+              {
+                "id": "b",
+                "x": 400,
+                "y": 90,
+                "icone": "serveur",
+                "label": "nc -l 3000",
+                "trou": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "n"
+              },
+              {
+                "de": "n",
+                "a": "b"
+              }
+            ]
+          },
+          "intrus": [
+            "nc -l 20.71.3.9",
+            "ssh 20.71.3.9"
+          ],
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Bob écoute (`nc -l 3000`), Alice se connecte (`nc 20.71.3.9 3000`)."
+        }
+      ]
+    },
+    {
+      "id": "u07-l4",
+      "titre": "Parler HTTP à la main",
+      "duree": 9,
+      "notions": [
+        "http-brut"
+      ],
+      "cartes": [
+        {
+          "titre": "Trois couches",
+          "texte": "**Comment lire le schéma** : à gauche, les trois couches, de bas (IP) en haut (HTTP) ; à droite, le serveur web. Appuie sur ▶.",
+          "schema": {
+            "titre": "Trois couches, une page",
+            "largeur": 480,
+            "hauteur": 370,
+            "noeuds": [
+              {
+                "id": "http",
+                "x": 120,
+                "y": 60,
+                "icone": "navigateur",
+                "label": "HTTP (7)",
+                "sous": "GET / + Host",
+                "cache": true
+              },
+              {
+                "id": "tcp",
+                "x": 120,
+                "y": 180,
+                "icone": "tuyau",
+                "label": "TCP (4)",
+                "sous": "connexion au port 80",
+                "cache": true
+              },
+              {
+                "id": "ip",
+                "x": 120,
+                "y": 300,
+                "icone": "courrier",
+                "label": "IP (3)",
+                "sous": "93.184.215.14"
+              },
+              {
+                "id": "srv",
+                "x": 380,
+                "y": 180,
+                "icone": "serveur",
+                "label": "example.com",
+                "sous": "serveur web"
+              }
+            ],
+            "liens": [
+              {
+                "de": "http",
+                "a": "tcp"
+              },
+              {
+                "de": "tcp",
+                "a": "ip"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "**IP** (couche 3) achemine des paquets jusqu'à une **adresse**. D'où le `ping` : il transforme le nom `example.com` en adresse.",
+                "actifs": [
+                  "ip"
+                ],
+                "de": "ip",
+                "a": "srv",
+                "paquet": "93.184.215.14"
+              },
+              {
+                "texte": "**TCP** (couche 4) ouvre une **connexion** vers le **port 80** de cette adresse. `nc` s'arrête là : il ne sait pas ce qu'est un site web.",
+                "actifs": [
+                  "tcp"
+                ],
+                "montre": [
+                  "tcp"
+                ],
+                "de": "tcp",
+                "a": "srv",
+                "paquet": ":80"
+              },
+              {
+                "texte": "**HTTP** (couche 7) est la **langue** que le navigateur et le serveur parlent **sur** cette connexion : du texte.",
+                "actifs": [
+                  "http"
+                ],
+                "montre": [
+                  "tcp",
+                  "http"
+                ],
+                "de": "http",
+                "a": "srv",
+                "paquet": "GET / HTTP/1.1",
+                "couleur": "teal"
+              },
+              {
+                "texte": "Le serveur répond dans la même langue : une ligne de statut, des en-têtes, une ligne vide, puis la page.",
+                "montre": [
+                  "tcp",
+                  "http"
+                ],
+                "de": "srv",
+                "a": "http",
+                "paquet": "200 OK",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "Chaque couche **s'appuie sur celle du dessous** : pas de HTTP sans connexion TCP, pas de TCP sans adresse IP.",
+                "actifs": [
+                  "http",
+                  "tcp",
+                  "ip"
+                ],
+                "montre": [
+                  "tcp",
+                  "http"
+                ]
+              }
+            ]
+          },
+          "fiche": "http-brut"
+        },
+        {
+          "titre": "Une requête, c'est du texte",
+          "texte": "```\nGET /lausanne HTTP/1.1\nHost: meteo.example.ch\n\n```\n1. **méthode** (`GET` : récupérer), **chemin**, **version** ;\n2. `Host:` : le **site** voulu (une adresse peut en servir plusieurs) ;\n3. une **ligne vide** : « j'ai fini ».",
+          "analogie": "Une **lettre** au format imposé : mal écrite, le guichet la renvoie (`400 Bad Request`).",
+          "fiche": "http-brut"
+        },
+        {
+          "titre": "À toi d'être le navigateur",
+          "texte": "Connecte-toi au port 80 et tape la requête **exactement**, puis **deux fois Entrée** (la ligne vide). Essaie aussi un autre `Host:`, ou une faute.",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "nc meteo.example.ch 80",
+              "GET / HTTP/1.1",
+              "Host: meteo.example.ch",
+              "^C"
+            ]
+          },
+          "astuce": "Dans le simulateur, Entrée sur une ligne vide envoie la ligne vide.",
+          "fiche": "http-brut"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u07-l4-e1",
+          "type": "ordre",
+          "question": "Remets les lignes de la requête dans l'ordre",
+          "items": [
+            "GET /lausanne HTTP/1.1",
+            "Host: meteo.example.ch",
+            "(ligne vide)"
+          ],
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "D'abord la ligne de requête, puis les en-têtes, puis la ligne vide qui la termine."
+        },
+        {
+          "id": "u07-l4-e2",
+          "type": "pointer-code",
+          "question": "Touche le **chemin** de la ressource demandée",
+          "code": "GET ⟦/lausanne⟧ HTTP/1.1\nHost: meteo.example.ch",
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Entre la méthode (`GET`) et la version (`HTTP/1.1`) : `/lausanne`."
+        },
+        {
+          "id": "u07-l4-e3",
+          "type": "bug",
+          "question": "Le serveur répond `400 Bad Request`. Touche la ligne fautive",
+          "code": [
+            "GET / HTTP1.1",
+            "Host: meteo.example.ch"
+          ],
+          "ligne": 1,
+          "choix": [
+            "La version doit s'écrire `HTTP/1.1`",
+            "Il manque `www.` devant le nom",
+            "`GET` doit être en minuscules"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "La version s'écrit `HTTP/1.1`, avec une barre oblique. Une seule faute, et la requête n'est plus valide."
+        },
+        {
+          "id": "u07-l4-e4",
+          "type": "terminal",
+          "question": "Demande à `meteo.example.ch` (port 80) la page **`/lausanne`**, en HTTP/1.1",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le serveur a répondu `200 OK`",
+              "sortie": "^HTTP/1\\.1 200 OK$"
+            },
+            {
+              "texte": "Tu as reçu la météo de Lausanne",
+              "sortie": "Lausanne : 4 °C"
+            }
+          ],
+          "solution": [
+            "nc meteo.example.ch 80",
+            "GET /lausanne HTTP/1.1",
+            "Host: meteo.example.ch",
+            ""
+          ],
+          "indices": [
+            "Ouvre la connexion avec `nc`, puis tape la requête ligne par ligne.",
+            "`GET /lausanne HTTP/1.1`, puis `Host: meteo.example.ch`, puis une **ligne vide**.",
+            "nc meteo.example.ch 80 ; GET /________ HTTP/1.1 ; Host: meteo.example.ch ; (Entrée)"
+          ],
+          "notions": [
+            "http-brut",
+            "tcp"
+          ],
+          "explication": "Ligne de statut `200 OK`, en-têtes, ligne vide, puis le HTML : la même forme que ta requête."
+        },
+        {
+          "id": "u07-l4-e5",
+          "type": "terminal",
+          "question": "Même adresse, autre site : ouvre une connexion au port 80 de `185.15.59.40` et demande `/` avec `Host: autre.example.ch`",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as reçu la page d'accueil par défaut",
+              "sortie": "Bienvenue sur nginx"
+            }
+          ],
+          "solution": [
+            "nc 185.15.59.40 80",
+            "GET / HTTP/1.1",
+            "Host: autre.example.ch",
+            ""
+          ],
+          "indices": [
+            "`nc 185.15.59.40 80`, puis la requête.",
+            "Seul l'en-tête `Host:` change.",
+            "GET / HTTP/1.1 ; Host: autre.example.ch ; (Entrée)"
+          ],
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Le serveur ne connaît pas `autre.example.ch` : il sert sa page par défaut. C'est la ligne `Host` qui choisit le site, pas l'adresse."
+        },
+        {
+          "id": "u07-l4-e6",
+          "type": "qcm",
+          "question": "Pourquoi faut-il appuyer **deux fois** sur Entrée après `Host: …` ?",
+          "choix": [
+            "La ligne vide termine la requête",
+            "Pour confirmer l'envoi à nc",
+            "Pour passer en HTTP/2"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "La ligne vide dit au serveur que la requête est **complète**. Sans elle, il attend la suite."
+        },
+        {
+          "id": "u07-l4-e7",
+          "type": "assoc",
+          "question": "Associe chaque partie de la réponse",
+          "paires": [
+            [
+              "`HTTP/1.1 200 OK`",
+              "ligne de statut"
+            ],
+            [
+              "`Content-Type: text/html`",
+              "en-tête"
+            ],
+            [
+              "(ligne vide)",
+              "fin des en-têtes"
+            ],
+            [
+              "`<!doctype html>…`",
+              "corps : la page"
+            ]
+          ],
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Statut, en-têtes, ligne vide, corps : le même plan que la requête."
+        },
+        {
+          "id": "u07-l4-e8",
+          "type": "vf",
+          "question": "Avec HTTP/2, on pourrait taper la requête à la main de la même façon.",
+          "bonne": false,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Faux : HTTP/2 encode les requêtes en **binaire** (et HTTP/3 n'utilise même pas TCP). Le cours utilise HTTP/1.1 parce qu'il se lit."
+        }
+      ]
+    },
+    {
+      "id": "u07-l5",
+      "titre": "Pourquoi ça ne répond pas ?",
+      "duree": 8,
+      "notions": [
+        "ports",
+        "adresse-ip",
+        "tcp"
+      ],
+      "cartes": [
+        {
+          "titre": "Public, privé, pare-feu",
+          "texte": "**Comment lire le schéma** : à gauche, Alice chez elle ; au milieu, le pare-feu d'Azure avec l'adresse **publique** ; à droite, le serveur avec son adresse **privée**. Appuie sur ▶.",
+          "schema": {
+            "titre": "Adresse publique, adresse privée",
+            "largeur": 480,
+            "hauteur": 350,
+            "zones": [
+              {
+                "x": 180,
+                "y": 20,
+                "l": 285,
+                "h": 315,
+                "label": "Azure",
+                "couleur": "gold"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 65,
+                "y": 150,
+                "icone": "pc",
+                "label": "Alice",
+                "sous": "chez elle"
+              },
+              {
+                "id": "fw",
+                "x": 245,
+                "y": 150,
+                "icone": "bouclier",
+                "label": "Pare-feu",
+                "sous": "20.199.45.17"
+              },
+              {
+                "id": "vm",
+                "x": 400,
+                "y": 150,
+                "icone": "serveur",
+                "label": "alice-srv",
+                "sous": "10.0.0.4"
+              },
+              {
+                "id": "app",
+                "x": 400,
+                "y": 275,
+                "icone": "app",
+                "label": "port 4000",
+                "sous": "pas ouvert",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "fw"
+              },
+              {
+                "de": "fw",
+                "a": "vm"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Sur le serveur, `ip address` montre **`10.0.0.4`** : une adresse **privée**, valable seulement dans le réseau d'Azure.",
+                "actifs": [
+                  "vm"
+                ]
+              },
+              {
+                "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `20.199.45.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
+                "actifs": [
+                  "fw"
+                ],
+                "de": "pc",
+                "a": "fw",
+                "paquet": "20.199.45.17:22"
+              },
+              {
+                "texte": "Azure fait suivre ce courrier à l'adresse privée du serveur. Comme le **concierge** qui distribue le courrier de l'immeuble.",
+                "de": "fw",
+                "a": "vm",
+                "paquet": "10.0.0.4:22"
+              },
+              {
+                "texte": "Le **pare-feu** d'Azure ne laisse passer que les ports **ouverts** quand tu as créé le serveur (22, 80, 443, 3000, 3001).",
+                "actifs": [
+                  "fw"
+                ]
+              },
+              {
+                "texte": "Un port **fermé** au pare-feu : le paquet est jeté sans réponse. Le client attend… puis abandonne (`timed out`).",
+                "de": "pc",
+                "a": "fw",
+                "paquet": ":4000 ✗",
+                "couleur": "ko",
+                "montre": [
+                  "app"
+                ]
+              }
+            ]
+          },
+          "fiche": "adresse-ip"
+        },
+        {
+          "titre": "Trois conditions",
+          "texte": "Pour joindre un programme sur un serveur :\n1. la bonne **adresse** : la **publique** ;\n2. le **pare-feu** laisse passer le **port** ;\n3. un processus **écoute** sur ce port, à une adresse joignable (`0.0.0.0`, pas `127.0.0.1`).",
+          "astuce": "Chaque condition ratée a son message : `timed out` (1 ou 2), `Connection refused` (3).",
+          "fiche": "tcp"
+        },
+        {
+          "titre": "Lis les messages d'erreur",
+          "texte": "Teste ces ports du serveur de Bob : `3000` (Bob écoute), `3001` (ouvert, personne n'écoute), `4000` (fermé au pare-feu).",
+          "terminal": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            },
+            "suggestions": [
+              "nc -zv -w 2 20.71.3.9 3000",
+              "nc -zv -w 2 20.71.3.9 3001",
+              "nc -zv -w 2 20.71.3.9 4000"
+            ]
+          },
+          "fiche": "commandes-reseau"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u07-l5-e1",
+          "type": "tri",
+          "question": "Quelle est la cause la plus probable ?",
+          "categories": [
+            "Personne n'écoute sur ce port",
+            "Port fermé au pare-feu ou mauvaise adresse",
+            "Nom de machine inconnu"
+          ],
+          "items": [
+            [
+              "`Connection refused`",
+              0
+            ],
+            [
+              "`timed out: Operation now in progress`",
+              1
+            ],
+            [
+              "`Name or service not known`",
+              2
+            ]
+          ],
+          "notions": [
+            "tcp",
+            "commandes-reseau"
+          ],
+          "explication": "`timed out` : rien ne répond (pare-feu, mauvaise adresse) ; `refused` : la machine répond mais personne n'écoute ; `getaddrinfo` : le nom n'existe pas."
+        },
+        {
+          "id": "u07-l5-e2",
+          "type": "terminal",
+          "question": "Bob t'a donné l'adresse que montre **son** `ip address` : `10.1.0.7`. Essaie de te connecter à son port 3000, constate l'échec, puis connecte-toi à son adresse **publique** `20.71.3.9`",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "pid": 731
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "L'adresse privée ne répond pas",
+              "sortie": "10\\.1\\.0\\.7 port 3000 \\(tcp\\) timed out"
+            },
+            {
+              "texte": "Connectée par l'adresse publique",
+              "sortie": "^Hello$"
+            }
+          ],
+          "solution": [
+            "nc 10.1.0.7 3000",
+            "nc 20.71.3.9 3000"
+          ],
+          "indices": [
+            "`nc <adresse> 3000`, deux fois.",
+            "D'abord `10.1.0.7`, puis `20.71.3.9`.",
+            "nc 10.1.0.7 3000 ; nc __.__.__.__ 3000"
+          ],
+          "notions": [
+            "adresse-ip",
+            "tcp"
+          ],
+          "explication": "`10.1.0.7` n'existe que dans le réseau d'Azure de Bob. De chez toi, il faut l'adresse **publique**, celle qu'il utilise pour `ssh`."
+        },
+        {
+          "id": "u07-l5-e3",
+          "type": "terminal",
+          "question": "Ton application `carnet` tourne sur le port 3000, mais tes camarades ne la joignent pas. Regarde **sur quelle adresse** elle écoute",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "example.com": {
+                "ip": "93.184.215.14",
+                "alias": [
+                  "www.example.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "serveur": "ECS (nyd/D179)",
+                "ms": 88.4,
+                "sites": {
+                  "example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  },
+                  "www.example.com": {
+                    "/": [
+                      "<!doctype html>",
+                      "<html>",
+                      "<head><title>Example Domain</title></head>",
+                      "<body><h1>Example Domain</h1></body>",
+                      "</html>"
+                    ]
+                  }
+                }
+              },
+              "meteo.example.ch": {
+                "ip": "185.15.59.40",
+                "ports": {
+                  "80": "http"
+                },
+                "serveur": "nginx",
+                "ms": 4.2,
+                "sites": {
+                  "meteo.example.ch": {
+                    "/": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ],
+                    "/lausanne": [
+                      "<!doctype html>",
+                      "<title>Météo</title>",
+                      "<h1>Lausanne : 4 °C, bise</h1>"
+                    ]
+                  },
+                  "*": {
+                    "/": [
+                      "<h1>Bienvenue sur nginx !</h1>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Ça marche ! À plus"
+                    ],
+                    "premier": true
+                  },
+                  "3001": null
+                }
+              }
+            },
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 3000,
+                "processus": "carnet",
+                "pid": 1610,
+                "user": "alice"
+              }
+            ],
+            "ncEntrant": {
+              "3000": {
+                "pair": "Bob",
+                "ip": "20.71.3.9",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as trouvé la ligne du port 3000",
+              "sortie": "127\\.0\\.0\\.1:3000"
+            }
+          ],
+          "solution": [
+            "ss -tlpn"
+          ],
+          "indices": [
+            "Qui écoute sur quel port : `ss`.",
+            "Options TCP, écoute, processus, numérique.",
+            "ss -____"
+          ],
+          "notions": [
+            "commandes-reseau",
+            "ports"
+          ],
+          "explication": "`127.0.0.1:3000` : `carnet` n'accepte que les connexions du serveur lui-même. Il faudrait qu'elle écoute sur `0.0.0.0`."
+        },
+        {
+          "id": "u07-l5-e4",
+          "type": "qcm",
+          "question": "Pour que tes camarades joignent `carnet`, elle doit écouter sur…",
+          "choix": [
+            "`0.0.0.0:3000`",
+            "`127.0.0.1:3000`",
+            "`localhost:3000`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ports"
+          ],
+          "explication": "`0.0.0.0` : toutes les interfaces, donc aussi `eth0`, celle qui reçoit le courrier d'Internet (via Azure)."
+        },
+        {
+          "id": "u07-l5-e5",
+          "type": "schema-pointer",
+          "question": "Le port 4000 n'a pas été ouvert à la création du serveur. **Où** la connexion d'Alice s'arrête-t-elle ?",
+          "schema": {
+            "titre": "Adresse publique, adresse privée",
+            "largeur": 480,
+            "hauteur": 350,
+            "zones": [
+              {
+                "x": 180,
+                "y": 20,
+                "l": 285,
+                "h": 315,
+                "label": "Azure",
+                "couleur": "gold"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 65,
+                "y": 150,
+                "icone": "pc",
+                "label": "Alice",
+                "sous": "chez elle",
+                "cache": false
+              },
+              {
+                "id": "fw",
+                "x": 245,
+                "y": 150,
+                "icone": "bouclier",
+                "label": "Pare-feu",
+                "sous": "20.199.45.17",
+                "cache": false
+              },
+              {
+                "id": "vm",
+                "x": 400,
+                "y": 150,
+                "icone": "serveur",
+                "label": "alice-srv",
+                "sous": "10.0.0.4",
+                "cache": false
+              },
+              {
+                "id": "app",
+                "x": 400,
+                "y": 275,
+                "icone": "app",
+                "label": "port 4000",
+                "sous": "pas ouvert",
+                "cache": false
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "fw"
+              },
+              {
+                "de": "fw",
+                "a": "vm"
+              }
+            ]
+          },
+          "bonnes": [
+            "fw"
+          ],
+          "notions": [
+            "ports",
+            "adresse-ip"
+          ],
+          "explication": "Au **pare-feu** d'Azure : il jette le paquet sans répondre, d'où le `timed out`."
+        },
+        {
+          "id": "u07-l5-e6",
+          "type": "predire",
+          "question": "Port 3000 ouvert au pare-feu, mais `nc -l 3000` n'est **pas** lancé sur le serveur de Bob. **Prédis**",
+          "code": [
+            "$> nc 20.71.3.9 3000"
+          ],
+          "choix": [
+            "nc: connect to 20.71.3.9 port 3000 (tcp) failed: Connection refused",
+            "nc: connect to 20.71.3.9 port 3000 (tcp) timed out",
+            "(la connexion s'ouvre)"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "La machine est joignable et le pare-feu laisse passer : elle répond « personne ici ». Un port ouvert sans personne derrière est **refusé**."
+        },
+        {
+          "id": "u07-l5-e7",
+          "type": "vf",
+          "question": "Si `ping 20.71.3.9` répond, alors `nc 20.71.3.9 3000` marchera forcément.",
+          "bonne": false,
+          "notions": [
+            "commandes-reseau",
+            "tcp"
+          ],
+          "explication": "Faux : `ping` prouve que la **machine** répond. Le **port** peut être fermé au pare-feu, ou sans personne qui écoute."
+        }
+      ]
+    }
+  ],
+  "jeux": [
+    {
+      "id": "u07-jeu",
+      "titre": "Le tri postal",
+      "description": "Adresses, ports, commandes et messages d'erreur : au plus vite !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u07-jeu-q1",
+          "type": "qcm",
+          "question": "Port de SSH ?",
+          "choix": [
+            "22",
+            "80",
+            "443"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ports"
+          ],
+          "explication": "22."
+        },
+        {
+          "id": "u07-jeu-q2",
+          "type": "qcm",
+          "question": "Port du web chiffré (HTTPS) ?",
+          "choix": [
+            "443",
+            "80",
+            "22"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ports"
+          ],
+          "explication": "443."
+        },
+        {
+          "id": "u07-jeu-q3",
+          "type": "qcm",
+          "question": "Port du web en clair (HTTP) ?",
+          "choix": [
+            "80",
+            "8080",
+            "443"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ports"
+          ],
+          "explication": "80."
+        },
+        {
+          "id": "u07-jeu-q4",
+          "type": "qcm",
+          "question": "`127.0.0.1`, c'est…",
+          "choix": [
+            "la machine elle-même",
+            "le routeur",
+            "Google"
+          ],
+          "bonne": 0,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "localhost."
+        },
+        {
+          "id": "u07-jeu-q5",
+          "type": "qcm",
+          "question": "`192.168.1.10` est une adresse…",
+          "choix": [
+            "privée",
+            "publique",
+            "invalide"
+          ],
+          "bonne": 0,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "Privée."
+        },
+        {
+          "id": "u07-jeu-q6",
+          "type": "vf",
+          "question": "`300.2.1.4` est une adresse IPv4 valide.",
+          "bonne": false,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "Max 255."
+        },
+        {
+          "id": "u07-jeu-q7",
+          "type": "qcm",
+          "question": "Afficher les adresses du serveur :",
+          "choix": [
+            "`ip address`",
+            "`ping`",
+            "`ss`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "`ip address`."
+        },
+        {
+          "id": "u07-jeu-q8",
+          "type": "qcm",
+          "question": "Qui écoute sur quel port ?",
+          "choix": [
+            "`ss -tlpn`",
+            "`ip a`",
+            "`ping -c 1`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "commandes-reseau"
+          ],
+          "explication": "`ss -tlpn`."
+        },
+        {
+          "id": "u07-jeu-q9",
+          "type": "qcm",
+          "question": "Écouter sur le port 3000 :",
+          "choix": [
+            "`nc -l 3000`",
+            "`nc 3000`",
+            "`ss -l 3000`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "`nc -l`."
+        },
+        {
+          "id": "u07-jeu-q10",
+          "type": "qcm",
+          "question": "`Connection refused` veut dire…",
+          "choix": [
+            "personne n'écoute",
+            "pare-feu fermé",
+            "nom inconnu"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Personne n'écoute."
+        },
+        {
+          "id": "u07-jeu-q11",
+          "type": "qcm",
+          "question": "`timed out` veut dire…",
+          "choix": [
+            "rien ne répond",
+            "personne n'écoute",
+            "requête invalide"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Rien ne répond."
+        },
+        {
+          "id": "u07-jeu-q12",
+          "type": "qcm",
+          "question": "Ce qui termine une requête HTTP :",
+          "choix": [
+            "une ligne vide",
+            "`END`",
+            "`Ctrl-C`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Une ligne vide."
+        },
+        {
+          "id": "u07-jeu-q13",
+          "type": "qcm",
+          "question": "L'en-tête qui choisit le site :",
+          "choix": [
+            "`Host:`",
+            "`Site:`",
+            "`GET`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "`Host:`."
+        },
+        {
+          "id": "u07-jeu-q14",
+          "type": "qcm",
+          "question": "`400 Bad Request` :",
+          "choix": [
+            "requête mal écrite",
+            "page absente",
+            "tout va bien"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Requête invalide."
+        },
+        {
+          "id": "u07-jeu-q15",
+          "type": "qcm",
+          "question": "TCP est la couche…",
+          "choix": [
+            "4",
+            "3",
+            "7"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "IP 3, TCP 4, HTTP 7."
+        },
+        {
+          "id": "u07-jeu-q16",
+          "type": "vf",
+          "question": "Le serveur, c'est celui qui écoute.",
+          "bonne": true,
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Oui."
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "titre": "Quiz : réseau Unix et TCP",
+    "questions": [
+      {
+        "id": "u07-quiz-q1",
+        "type": "tri",
+        "question": "Range ces adresses",
+        "categories": [
+          "La machine elle-même",
+          "Privée",
+          "Publique"
+        ],
+        "items": [
+          [
+            "`::1`",
+            0
+          ],
+          [
+            "`172.31.39.219`",
+            1
+          ],
+          [
+            "`10.0.0.4`",
+            1
+          ],
+          [
+            "`142.250.203.110`",
+            2
+          ]
+        ],
+        "notions": [
+          "adresse-ip"
+        ],
+        "explication": "Bouclage, privées, publiques."
+      },
+      {
+        "id": "u07-quiz-q2",
+        "type": "qcm",
+        "question": "Ton serveur Azure : `ip address` montre…",
+        "choix": [
+          "son adresse privée",
+          "son adresse publique",
+          "les deux"
+        ],
+        "bonne": 0,
+        "notions": [
+          "adresse-ip"
+        ],
+        "explication": "Son adresse **privée** (sur `eth0`) ; la publique appartient à Azure."
+      },
+      {
+        "id": "u07-quiz-q3",
+        "type": "assoc",
+        "question": "Associe",
+        "paires": [
+          [
+            "22",
+            "SSH"
+          ],
+          [
+            "443",
+            "HTTPS"
+          ],
+          [
+            "3306",
+            "MySQL"
+          ],
+          [
+            "53",
+            "DNS"
+          ]
+        ],
+        "notions": [
+          "ports"
+        ],
+        "explication": "Ports bien connus."
+      },
+      {
+        "id": "u07-quiz-q4",
+        "type": "terminal",
+        "question": "Qui écoute sur le port **5432** de ce serveur, et sur quelle adresse ? Affiche-le avec le processus",
+        "etat": {
+          "utilisateur": "alice",
+          "hote": "alice-srv",
+          "ipPrivee": "10.0.0.4",
+          "reseau": {
+            "example.com": {
+              "ip": "93.184.215.14",
+              "alias": [
+                "www.example.com"
+              ],
+              "ports": {
+                "80": "http",
+                "443": "http"
+              },
+              "serveur": "ECS (nyd/D179)",
+              "ms": 88.4,
+              "sites": {
+                "example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                },
+                "www.example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                }
+              }
+            },
+            "meteo.example.ch": {
+              "ip": "185.15.59.40",
+              "ports": {
+                "80": "http"
+              },
+              "serveur": "nginx",
+              "ms": 4.2,
+              "sites": {
+                "meteo.example.ch": {
+                  "/": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ],
+                  "/lausanne": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ]
+                },
+                "*": {
+                  "/": [
+                    "<h1>Bienvenue sur nginx !</h1>"
+                  ]
+                }
+              }
+            },
+            "20.71.3.9": {
+              "ports": {
+                "3000": {
+                  "pair": "Bob",
+                  "dit": [
+                    "Hello",
+                    "Ça marche ! À plus"
+                  ],
+                  "premier": true
+                },
+                "3001": null
+              }
+            }
+          },
+          "ecoute": [
+            {
+              "adresse": "127.0.0.1",
+              "port": 5432,
+              "processus": "postgres",
+              "pid": 731
+            }
+          ],
+          "ncEntrant": {
+            "3000": {
+              "pair": "Bob",
+              "ip": "20.71.3.9",
+              "dit": [
+                "World"
+              ]
+            }
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "Tu as vu la ligne du port 5432, avec son processus",
+            "sortie": "127\\.0\\.0\\.1:5432 .*postgres"
+          }
+        ],
+        "solution": [
+          "sudo ss -tlpn"
+        ],
+        "indices": [
+          "`ss` avec `-tlpn`.",
+          "Le processus n'est pas à toi : `sudo`.",
+          "sudo ss -tlpn"
+        ],
+        "notions": [
+          "commandes-reseau"
+        ],
+        "explication": "PostgreSQL, sur `127.0.0.1` : joignable seulement depuis le serveur."
+      },
+      {
+        "id": "u07-quiz-q5",
+        "type": "qcm",
+        "question": "Que mesure `ping` ?",
+        "choix": [
+          "le temps d'aller-retour vers la machine",
+          "la vitesse de téléchargement",
+          "le nombre de ports ouverts"
+        ],
+        "bonne": 0,
+        "notions": [
+          "commandes-reseau"
+        ],
+        "explication": "Le temps d'aller-retour (`rtt`) d'un petit message ICMP, comme l'écho d'un sonar."
+      },
+      {
+        "id": "u07-quiz-q6",
+        "type": "terminal",
+        "question": "Vérifie (2 s d'attente au plus) si `example.com` répond sur le port **80**",
+        "etat": {
+          "utilisateur": "alice",
+          "hote": "alice-srv",
+          "ipPrivee": "10.0.0.4",
+          "reseau": {
+            "example.com": {
+              "ip": "93.184.215.14",
+              "alias": [
+                "www.example.com"
+              ],
+              "ports": {
+                "80": "http",
+                "443": "http"
+              },
+              "serveur": "ECS (nyd/D179)",
+              "ms": 88.4,
+              "sites": {
+                "example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                },
+                "www.example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                }
+              }
+            },
+            "meteo.example.ch": {
+              "ip": "185.15.59.40",
+              "ports": {
+                "80": "http"
+              },
+              "serveur": "nginx",
+              "ms": 4.2,
+              "sites": {
+                "meteo.example.ch": {
+                  "/": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ],
+                  "/lausanne": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ]
+                },
+                "*": {
+                  "/": [
+                    "<h1>Bienvenue sur nginx !</h1>"
+                  ]
+                }
+              }
+            },
+            "20.71.3.9": {
+              "ports": {
+                "3000": {
+                  "pair": "Bob",
+                  "dit": [
+                    "Hello",
+                    "Ça marche ! À plus"
+                  ],
+                  "premier": true
+                },
+                "3001": null
+              }
+            }
+          },
+          "ecoute": [
+            {
+              "adresse": "127.0.0.1",
+              "port": 5432,
+              "processus": "postgres",
+              "pid": 731
+            }
+          ],
+          "ncEntrant": {
+            "3000": {
+              "pair": "Bob",
+              "ip": "20.71.3.9",
+              "dit": [
+                "World"
+              ]
+            }
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "Le port 80 répond",
+            "sortie": "^Connection to example\\.com 80 port \\[tcp/http\\] succeeded!"
+          }
+        ],
+        "solution": [
+          "nc -zv -w 2 example.com 80"
+        ],
+        "indices": [
+          "`nc` avec `-z`, `-v`, `-w 2`.",
+          "Puis le nom et le port.",
+          "nc -zv -w 2 example.com __"
+        ],
+        "notions": [
+          "commandes-reseau"
+        ],
+        "explication": "`succeeded!` : quelqu'un écoute sur le port 80."
+      },
+      {
+        "id": "u07-quiz-q7",
+        "type": "qcm",
+        "question": "Dans `nc -l 3000` / `nc 20.71.3.9 3000`, le **client** est…",
+        "choix": [
+          "celui qui lance `nc 20.71.3.9 3000`",
+          "celui qui lance `nc -l 3000`",
+          "Internet"
+        ],
+        "bonne": 0,
+        "notions": [
+          "tcp"
+        ],
+        "explication": "Celui qui se connecte : la deuxième commande."
+      },
+      {
+        "id": "u07-quiz-q8",
+        "type": "predire",
+        "question": "Personne n'écoute sur le port 3001, mais le pare-feu le laisse passer. **Prédis**",
+        "code": [
+          "$> nc -zv -w 2 20.71.3.9 3001"
+        ],
+        "choix": [
+          "nc: connect to 20.71.3.9 port 3001 (tcp) failed: Connection refused",
+          "Connection to 20.71.3.9 3001 port [tcp/*] succeeded!"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "tcp"
+        ],
+        "explication": "La machine répond « personne ici » : `refused`."
+      },
+      {
+        "id": "u07-quiz-q9",
+        "type": "terminal",
+        "question": "Demande la page `/` de `example.com` sur le port 80, à la main",
+        "etat": {
+          "utilisateur": "alice",
+          "hote": "alice-srv",
+          "ipPrivee": "10.0.0.4",
+          "reseau": {
+            "example.com": {
+              "ip": "93.184.215.14",
+              "alias": [
+                "www.example.com"
+              ],
+              "ports": {
+                "80": "http",
+                "443": "http"
+              },
+              "serveur": "ECS (nyd/D179)",
+              "ms": 88.4,
+              "sites": {
+                "example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                },
+                "www.example.com": {
+                  "/": [
+                    "<!doctype html>",
+                    "<html>",
+                    "<head><title>Example Domain</title></head>",
+                    "<body><h1>Example Domain</h1></body>",
+                    "</html>"
+                  ]
+                }
+              }
+            },
+            "meteo.example.ch": {
+              "ip": "185.15.59.40",
+              "ports": {
+                "80": "http"
+              },
+              "serveur": "nginx",
+              "ms": 4.2,
+              "sites": {
+                "meteo.example.ch": {
+                  "/": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ],
+                  "/lausanne": [
+                    "<!doctype html>",
+                    "<title>Météo</title>",
+                    "<h1>Lausanne : 4 °C, bise</h1>"
+                  ]
+                },
+                "*": {
+                  "/": [
+                    "<h1>Bienvenue sur nginx !</h1>"
+                  ]
+                }
+              }
+            },
+            "20.71.3.9": {
+              "ports": {
+                "3000": {
+                  "pair": "Bob",
+                  "dit": [
+                    "Hello",
+                    "Ça marche ! À plus"
+                  ],
+                  "premier": true
+                },
+                "3001": null
+              }
+            }
+          },
+          "ecoute": [
+            {
+              "adresse": "127.0.0.1",
+              "port": 5432,
+              "processus": "postgres",
+              "pid": 731
+            }
+          ],
+          "ncEntrant": {
+            "3000": {
+              "pair": "Bob",
+              "ip": "20.71.3.9",
+              "dit": [
+                "World"
+              ]
+            }
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "`200 OK`",
+            "sortie": "^HTTP/1\\.1 200 OK$"
+          },
+          {
+            "texte": "Tu as reçu la page",
+            "sortie": "Example Domain"
+          }
+        ],
+        "solution": [
+          "nc example.com 80",
+          "GET / HTTP/1.1",
+          "Host: example.com",
+          ""
+        ],
+        "indices": [
+          "`nc example.com 80`, puis la requête.",
+          "`GET / HTTP/1.1`, `Host: example.com`, ligne vide.",
+          "GET / HTTP/1.1 ; Host: example.com ; (Entrée)"
+        ],
+        "notions": [
+          "http-brut"
+        ],
+        "explication": "Tu as fait ce que ton navigateur fait à chaque page."
+      },
+      {
+        "id": "u07-quiz-q10",
+        "type": "bug",
+        "question": "Réponse : `400 Bad Request`. Touche la ligne fautive",
+        "code": [
+          "GET / HTTP/1.1",
+          "Host example.com"
+        ],
+        "ligne": 2,
+        "choix": [
+          "Il manque les deux-points après `Host`",
+          "Il faut l'adresse IP au lieu du nom",
+          "`HTTP/1.1` doit être en minuscules"
+        ],
+        "bonne": 0,
+        "notions": [
+          "http-brut"
+        ],
+        "explication": "Un en-tête s'écrit `Nom: valeur`, avec les deux-points."
+      },
+      {
+        "id": "u07-quiz-q11",
+        "type": "qcm",
+        "question": "Pourquoi l'en-tête `Host:` est-il nécessaire, alors qu'on s'est connecté à une adresse ?",
+        "choix": [
+          "Une adresse peut servir plusieurs sites",
+          "Pour chiffrer la requête",
+          "Pour que TCP trouve le port"
+        ],
+        "bonne": 0,
+        "notions": [
+          "http-brut"
+        ],
+        "explication": "Une seule adresse peut servir **plusieurs sites** : `Host` dit lequel."
+      },
+      {
+        "id": "u07-quiz-q12",
+        "type": "ordre",
+        "question": "Du bas vers le haut : remets les couches dans l'ordre",
+        "items": [
+          "IP : jusqu'à l'adresse",
+          "TCP : la connexion vers le port",
+          "HTTP : la requête et la réponse"
+        ],
+        "notions": [
+          "tcp",
+          "http-brut"
+        ],
+        "explication": "IP (3) amène à l'adresse, TCP (4) ouvre la connexion, HTTP (7) parle dessus."
+      },
+      {
+        "id": "u07-quiz-q13",
+        "type": "qcm",
+        "question": "`carnet` écoute sur `127.0.0.1:3000`. Tes camarades obtiennent…",
+        "choix": [
+          "`Connection refused`",
+          "la page de `carnet`",
+          "`400 Bad Request`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "ports",
+          "tcp"
+        ],
+        "explication": "Rien n'écoute sur l'interface publique : la machine répond `Connection refused`."
+      },
+      {
+        "id": "u07-quiz-q14",
+        "type": "qcm",
+        "question": "Révision : dans l'échange navigateur / serveur web, le serveur web peut-il être **client** à son tour ?",
+        "choix": [
+          "Oui, quand il interroge la base de données",
+          "Non, jamais",
+          "Seulement en HTTPS"
+        ],
+        "bonne": 0,
+        "notions": [
+          "client-serveur"
+        ],
+        "explication": "Oui : quand il demande des données à la base de données, il est son client."
+      },
+      {
+        "id": "u07-quiz-q15",
+        "type": "qcm",
+        "question": "Révision : `ssh jde@20.199.45.17` se connecte à quel port, par défaut ?",
+        "choix": [
+          "22",
+          "80",
+          "443"
+        ],
+        "bonne": 0,
+        "notions": [
+          "ssh",
+          "ports"
+        ],
+        "explication": "22 : la boîte aux lettres de `sshd`."
+      },
+      {
+        "id": "u07-quiz-q16",
+        "type": "qcm",
+        "question": "Révision : à la création du serveur Azure, pourquoi as-tu ouvert les ports 3000 et 3001 ?",
+        "choix": [
+          "Pour que le pare-feu d'Azure laisse passer ces ports",
+          "Pour lancer des programmes dessus",
+          "Pour accélérer SSH"
+        ],
+        "bonne": 0,
+        "notions": [
+          "decouvrir-serveur",
+          "ports"
+        ],
+        "explication": "Sans règle dans le **pare-feu** d'Azure, un port n'est pas joignable de l'extérieur, même si un programme y écoute."
+      }
+    ]
+  },
+  "boss": [
+    {
+      "id": "u07-b1",
+      "titre": "TCP : connexions brutes",
+      "source": "Exercice « Make TCP connections » (407) : Establish a bi-directional TCP connection, Talk HTTP to Google",
+      "notions": [
+        "tcp",
+        "http-brut",
+        "commandes-reseau",
+        "adresse-ip"
+      ],
+      "enonce": "Tu vas établir une **connexion TCP brute** entre deux serveurs du cours, puis envoyer **à la main** une requête HTTP à un serveur web, comme le fait ton navigateur.\n\nTon partenaire et toi êtes **Bob** et **Alice**. Alice a besoin de l'adresse IP **publique** du serveur de Bob : ici, `20.71.3.9`. Tu joueras les deux rôles.",
+      "cartes": [
+        {
+          "titre": "Rappel",
+          "texte": "Appuie sur ▶ : qui écoute, qui se connecte.",
+          "schema": {
+            "titre": "Une connexion TCP",
+            "largeur": 480,
+            "hauteur": 260,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 70,
+                "y": 120,
+                "icone": "serveur",
+                "label": "Serveur d'Alice",
+                "sous": "nc 20.71.3.9 3000"
+              },
+              {
+                "id": "net",
+                "x": 240,
+                "y": 120,
+                "icone": "globe",
+                "label": "Internet"
+              },
+              {
+                "id": "b",
+                "x": 410,
+                "y": 120,
+                "icone": "serveur",
+                "label": "Serveur de Bob",
+                "sous": "nc -l 3000",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "net",
+                "style": "pointille"
+              },
+              {
+                "de": "net",
+                "a": "b",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Bob lance `nc -l 3000` : son netcat **écoute** sur le port 3000 et attend. C'est le **serveur**.",
+                "actifs": [
+                  "b"
+                ],
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+                "de": "a",
+                "a": "b",
+                "paquet": "connexion",
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "Bob tape `Hello` puis Entrée : le texte part sur la connexion…",
+                "de": "b",
+                "a": "a",
+                "paquet": "Hello",
+                "couleur": "teal",
+                "courbe": 0.3,
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "…et s'affiche chez Alice. Une fois connectés, **les deux côtés** peuvent envoyer.",
+                "de": "a",
+                "a": "b",
+                "paquet": "World",
+                "couleur": "gold",
+                "montre": [
+                  "b"
+                ]
+              },
+              {
+                "texte": "TCP est un **recommandé** : chaque morceau est numéroté, et ce qui se perd en route est renvoyé. Les données arrivent **toutes**, **dans l'ordre**.",
+                "actifs": [
+                  "a",
+                  "b"
+                ],
+                "montre": [
+                  "b"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "titre": "Dans le simulateur",
+          "texte": "`Ctrl-C` = le bouton **^C**. Pour la requête HTTP, la ligne vide s'envoie avec Entrée sur une ligne vide.",
+          "astuce": "Tape la requête **exactement**. Une faute ? `^C`, relance `nc`, recommence."
+        }
+      ],
+      "questions": [
+        {
+          "id": "u07-b1-q1",
+          "type": "terminal",
+          "question": "**Bob** : écoute les connexions TCP sur le port 3000. Quand Alice est connectée, envoie `Hello`, lis sa réponse, puis ferme la connexion",
+          "etat": {
+            "utilisateur": "bob",
+            "hote": "bob-srv",
+            "ipPrivee": "10.1.0.7",
+            "ncEntrant": {
+              "3000": {
+                "pair": "Alice",
+                "ip": "20.199.45.17",
+                "dit": [
+                  "World"
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Bob écoute sur le port 3000",
+              "commande": "^nc -l 3000$"
+            },
+            {
+              "texte": "`Hello` envoyé",
+              "commande": "^Hello$"
+            },
+            {
+              "texte": "`World` reçu d'Alice",
+              "sortie": "^World$"
+            },
+            {
+              "texte": "Connexion fermée",
+              "nc": false
+            }
+          ],
+          "solution": [
+            "nc -l 3000",
+            "Hello",
+            "^C"
+          ],
+          "indices": [
+            "`nc` en mode écoute (**l**isten).",
+            "`nc -l 3000`, puis `Hello` et Entrée, puis `Ctrl-C`.",
+            "nc -l ____ ; Hello ; ^C"
+          ],
+          "notions": [
+            "tcp",
+            "commandes-reseau"
+          ],
+          "explication": "`nc` a pris la console et attendu un client. Une fois Alice connectée, vous pouviez écrire tous les deux."
+        },
+        {
+          "id": "u07-b1-q2",
+          "type": "terminal",
+          "question": "**Alice** : connecte-toi au port 3000 du serveur de Bob (`20.71.3.9`). Lis son `Hello`, réponds `World`, puis ferme",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "google.com": {
+                "ip": "172.217.21.238",
+                "alias": [
+                  "www.google.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "ms": 0.89,
+                "sites": {
+                  "www.google.com": {
+                    "/": [
+                      "<!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"fr-CH\"><head><meta charset=\"UTF-8\"><title>Google</title>",
+                      "<script nonce=\"…\">(function(){var _g={kEI:'…'}…</script>",
+                      "</head><body><div id=\"main\">…</div></body></html>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Bravo, ça marche !"
+                    ],
+                    "premier": true
+                  }
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Connectée : `Hello` reçu",
+              "sortie": "^Hello$"
+            },
+            {
+              "texte": "`World` envoyé",
+              "commande": "^World$"
+            },
+            {
+              "texte": "Connexion fermée",
+              "nc": false
+            }
+          ],
+          "solution": [
+            "nc 20.71.3.9 3000",
+            "World",
+            "^C"
+          ],
+          "indices": [
+            "`nc`, l'adresse de Bob, le port.",
+            "`nc 20.71.3.9 3000`, puis `World` et Entrée.",
+            "nc 20.71.3.9 3000 ; _____ ; ^C"
+          ],
+          "notions": [
+            "tcp"
+          ],
+          "explication": "Tu as une connexion TCP brute dans les deux sens : `nc` côté client, `nc -l` côté serveur."
+        },
+        {
+          "id": "u07-b1-q3",
+          "type": "qcm",
+          "question": "`ip address` sur le serveur de Bob montre `10.1.0.7`. Pourquoi Alice a-t-elle utilisé `20.71.3.9` ?",
+          "choix": [
+            "`10.1.0.7` est privée : injoignable depuis Internet",
+            "`10.1.0.7` est réservée à SSH",
+            "Les deux auraient marché"
+          ],
+          "bonne": 0,
+          "notions": [
+            "adresse-ip"
+          ],
+          "explication": "`10.1.0.7` est l'adresse **privée**, valable dans le réseau d'Azure. Il faut l'adresse **publique**, celle qu'on donne à `ssh`."
+        },
+        {
+          "id": "u07-b1-q4",
+          "type": "qcm",
+          "question": "Trois choses devaient être justes pour joindre le `nc` de Bob. Laquelle **n'en fait pas partie** ?",
+          "choix": [
+            "Alice a un compte SSH sur le serveur de Bob",
+            "L'adresse publique du serveur de Bob",
+            "Le port 3000 ouvert dans le pare-feu d'Azure",
+            "`nc -l 3000` qui tourne chez Bob"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp",
+            "ports"
+          ],
+          "explication": "Il fallait : l'adresse **publique**, le port 3000 **ouvert** au pare-feu d'Azure, et un processus qui **écoute**. Le compte SSH d'Alice sur le serveur de Bob ne joue aucun rôle."
+        },
+        {
+          "id": "u07-b1-q5",
+          "type": "terminal",
+          "question": "Trouve l'adresse IP de `google.com` avec **un seul** ping, ouvre une connexion TCP vers **cette adresse**, port 80, et demande la page d'accueil de `www.google.com` en HTTP/1.1. Ferme ensuite la connexion",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "alice-srv",
+            "ipPrivee": "10.0.0.4",
+            "reseau": {
+              "google.com": {
+                "ip": "172.217.21.238",
+                "alias": [
+                  "www.google.com"
+                ],
+                "ports": {
+                  "80": "http",
+                  "443": "http"
+                },
+                "ms": 0.89,
+                "sites": {
+                  "www.google.com": {
+                    "/": [
+                      "<!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"fr-CH\"><head><meta charset=\"UTF-8\"><title>Google</title>",
+                      "<script nonce=\"…\">(function(){var _g={kEI:'…'}…</script>",
+                      "</head><body><div id=\"main\">…</div></body></html>"
+                    ]
+                  }
+                }
+              },
+              "20.71.3.9": {
+                "ports": {
+                  "3000": {
+                    "pair": "Bob",
+                    "dit": [
+                      "Hello",
+                      "Bravo, ça marche !"
+                    ],
+                    "premier": true
+                  }
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Adresse de google.com trouvée",
+              "sortie": "^PING google\\.com \\(172\\.217\\.21\\.238\\)"
+            },
+            {
+              "texte": "Connexion à l'adresse IP, port 80",
+              "commande": "^nc 172\\.217\\.21\\.238 80$"
+            },
+            {
+              "texte": "`200 OK` reçu",
+              "sortie": "^HTTP/1\\.1 200 OK$"
+            },
+            {
+              "texte": "Le HTML de Google reçu",
+              "sortie": "<title>Google</title>"
+            },
+            {
+              "texte": "Connexion fermée",
+              "nc": false
+            }
+          ],
+          "solution": [
+            "ping -c 1 google.com",
+            "nc 172.217.21.238 80",
+            "GET / HTTP/1.1",
+            "Host: www.google.com",
+            "",
+            "^C"
+          ],
+          "indices": [
+            "`ping -c 1 google.com` donne l'adresse entre parenthèses.",
+            "`nc <adresse> 80`, puis `GET / HTTP/1.1`, `Host: www.google.com`, et **deux fois** Entrée.",
+            "ping -c 1 google.com ; nc ___.___.__.___ 80 ; GET / HTTP/1.1 ; Host: www.google.com ; (Entrée) ; ^C"
+          ],
+          "notions": [
+            "http-brut",
+            "commandes-reseau",
+            "tcp"
+          ],
+          "explication": "IP t'a amené à l'adresse, TCP t'a donné une connexion au port 80, et tu as parlé HTTP dessus. Le code source de la page dans ton navigateur est le même."
+        },
+        {
+          "id": "u07-b1-q6",
+          "type": "predire",
+          "question": "Alice a oublié les deux-points. **Prédis** la première ligne de la réponse",
+          "code": [
+            "$> nc 172.217.21.238 80",
+            "GET / HTTP/1.1",
+            "Host www.google.com",
+            ""
+          ],
+          "choix": [
+            "HTTP/1.1 400 Bad Request",
+            "HTTP/1.1 200 OK",
+            "HTTP/1.1 404 Not Found"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "La requête n'est pas valide : `Host www.google.com` n'est pas un en-tête. Le serveur répond `400 Bad Request` (et ferme la connexion)."
+        },
+        {
+          "id": "u07-b1-q7",
+          "type": "qcm",
+          "question": "Bob a tapé la requête sans faute, mais **aucune réponse** n'arrive. Cause la plus probable ?",
+          "choix": [
+            "Il a été trop lent : la requête a expiré",
+            "Google est en panne",
+            "Il faut HTTP/2"
+          ],
+          "bonne": 0,
+          "notions": [
+            "http-brut"
+          ],
+          "explication": "Il a mis trop de temps à taper : le serveur a abandonné la requête. Recommencer, un peu plus vite."
+        },
+        {
+          "id": "u07-b1-q8",
+          "type": "assoc",
+          "question": "Associe chaque couche à ce qu'elle a fait pendant l'exercice",
+          "paires": [
+            [
+              "IP (couche 3)",
+              "amener les paquets à `172.217.21.238`"
+            ],
+            [
+              "TCP (couche 4)",
+              "la connexion au port 80"
+            ],
+            [
+              "HTTP (couche 7)",
+              "`GET / HTTP/1.1` et `Host:`"
+            ]
+          ],
+          "notions": [
+            "tcp",
+            "http-brut"
+          ],
+          "explication": "IP (3) : jusqu'à l'adresse ; TCP (4) : la connexion vers le port 80, comme entre Bob et Alice ; HTTP (7) : ce que tu as tapé."
+        },
+        {
+          "id": "u07-b1-q9",
+          "type": "qcm",
+          "question": "Plus tard, ton application écoutera sur un port de ton serveur et ton navigateur s'y connectera. Dans ce cas, ton navigateur joue le rôle…",
+          "choix": [
+            "d'Alice, le client",
+            "de Bob, le serveur",
+            "du pare-feu"
+          ],
+          "bonne": 0,
+          "notions": [
+            "tcp",
+            "client-serveur"
+          ],
+          "explication": "D'**Alice** : il se connecte (client) à un processus qui écoute (serveur), comme Alice au `nc -l` de Bob."
+        }
+      ],
+      "seuil": 0.8
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "ArchiDep Quest — l'architecture et le déploiement en jouant",
+  "short_name": "ArchiDep Quest",
+  "description": "Tout le cours ArchiDep (HEIG-VD) en jeu : ligne de commande, SSH, Git, Unix, réseau, systemd, DNS, nginx, TLS, Docker, PaaS. Terminal simulé, schémas animés, défis et révisions espacées.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F0",
+  "theme_color": "#FAF7F0",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

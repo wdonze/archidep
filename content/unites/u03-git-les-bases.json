@@ -1,0 +1,4885 @@
+{
+  "id": "u03",
+  "titre": "Git : les bases",
+  "sousTitre": "Version Control with Git · Hello Git",
+  "objectif": "Versionner un projet avec Git : les trois zones, add, commit, status, diff, log, branches, fusions, et annuler sans paniquer.",
+  "icone": "git",
+  "fiches": [
+    {
+      "id": "versionnement",
+      "titre": "Pourquoi un gestionnaire de versions",
+      "icone": "horloge",
+      "resume": "Git garde l'historique complet d'un projet : chaque version, qui l'a faite, quand et pourquoi.",
+      "analogie": "L'album photo : chaque **commit** est une **photo** de tout le projet. On feuillette l'album pour revenir à n'importe quelle version.",
+      "texte": "Un **gestionnaire de versions** garde chaque version de ton projet pour y revenir, comparer, ou travailler en parallèle.\n\n- **Local** (RCS, années 80) : des copies sur ta machine. Collaboration difficile.\n- **Centralisé** (CVS, SVN, années 90) : un serveur garde tout. Lent, et point unique de panne.\n- **Distribué** (Git, Mercurial, 2005) : chacun a une copie **complète** de l'historique. Presque tout se fait sur ta machine, sans réseau.\n\nGit stocke des **photos** (*snapshots*), pas des différences. Un **dépôt** (*repository*) = ton projet + tout son historique, rangé dans le dossier caché `.git`.\n\nOn utilise Git **en ligne de commande** : c'est le seul endroit où toutes les commandes existent.",
+      "schema": {
+        "titre": "Trois générations",
+        "largeur": 480,
+        "hauteur": 250,
+        "noeuds": [
+          {
+            "id": "loc",
+            "x": 70,
+            "y": 60,
+            "icone": "pc",
+            "label": "Local",
+            "sous": "RCS, 1982"
+          },
+          {
+            "id": "srv",
+            "x": 240,
+            "y": 60,
+            "icone": "serveur",
+            "label": "Central",
+            "couleur": "gold",
+            "sous": "CVS, SVN"
+          },
+          {
+            "id": "a",
+            "x": 140,
+            "y": 165,
+            "icone": "depot",
+            "label": "Toi",
+            "couleur": "ok",
+            "cache": true,
+            "sous": "historique"
+          },
+          {
+            "id": "b",
+            "x": 340,
+            "y": 165,
+            "icone": "depot",
+            "label": "Collègue",
+            "couleur": "ok",
+            "cache": true,
+            "sous": "historique"
+          },
+          {
+            "id": "c",
+            "x": 410,
+            "y": 60,
+            "icone": "depot",
+            "label": "GitHub",
+            "couleur": "ok",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "a",
+            "a": "c",
+            "style": "pointille"
+          },
+          {
+            "de": "b",
+            "a": "c",
+            "style": "pointille"
+          },
+          {
+            "de": "a",
+            "a": "b",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Années 80 : des **copies locales** de tes fichiers. Facile de modifier la mauvaise, difficile de collaborer.",
+            "actifs": [
+              "loc"
+            ]
+          },
+          {
+            "texte": "Années 90 : un **serveur central** garde tout. Lent (le réseau partout), et s'il tombe, tout s'arrête.",
+            "actifs": [
+              "srv"
+            ],
+            "sous": {
+              "srv": "point unique de panne"
+            }
+          },
+          {
+            "texte": "2005 : Git est **distribué**. Chacun a une copie **complète** de l'historique.",
+            "actifs": [
+              "a",
+              "b",
+              "c"
+            ],
+            "montre": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "texte": "Commit, historique, comparaison : tout se fait **sur ta machine**, presque instantanément.",
+            "actifs": [
+              "a"
+            ],
+            "montre": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "texte": "On échange quand on veut, avec qui on veut.",
+            "de": "a",
+            "a": "c",
+            "paquet": "commits",
+            "montre": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Un Dropbox partagé n'est pas un gestionnaire de versions : pas d'outils pour consulter l'historique ni collaborer proprement."
+      ]
+    },
+    {
+      "id": "git-zones",
+      "titre": "Les trois zones de Git",
+      "icone": "depot",
+      "resume": "Copie de travail (tu édites) → index (tu prépares) → dépôt (les commits). Un commit enregistre l'index, pas tes fichiers.",
+      "analogie": "Avant la photo, tu places les gens sur l'estrade (l'**index**) ; le commit **photographie l'estrade**, pas toute la salle.",
+      "texte": "- **Copie de travail** (*working directory*) : les fichiers que tu vois et modifies.\n- **Index** (*staging area*) : le quai de chargement du prochain commit. `git add` y pose un fichier **tel qu'il est à cet instant**.\n- **Dépôt** (*Git directory*, `.git`) : les commits.\n\n**Comment Git stocke** : un **blob** = le contenu d'un fichier ; un **tree** = la liste d'un dossier ; un **commit** pointe vers le tree racine, son auteur, sa date, son message et son **parent**. Tout est nommé par un **hash** (SHA-1) de son contenu :\n- un fichier inchangé n'est pas stocké deux fois ;\n- un commit ne peut pas être modifié (autre contenu = autre hash) ;\n- Git détecte les données corrompues.",
+      "schema": {
+        "titre": "Les trois zones",
+        "largeur": 480,
+        "hauteur": 220,
+        "noeuds": [
+          {
+            "id": "wd",
+            "x": 70,
+            "y": 110,
+            "icone": "dossier",
+            "label": "Copie",
+            "sous": "working dir"
+          },
+          {
+            "id": "idx",
+            "x": 240,
+            "y": 110,
+            "icone": "fichier",
+            "label": "Index",
+            "couleur": "gold",
+            "sous": "staging area"
+          },
+          {
+            "id": "repo",
+            "x": 410,
+            "y": 110,
+            "icone": "depot",
+            "label": "Dépôt",
+            "couleur": "ok",
+            "sous": ".git"
+          }
+        ],
+        "liens": [
+          {
+            "de": "wd",
+            "a": "idx",
+            "label": "git add"
+          },
+          {
+            "de": "idx",
+            "a": "repo",
+            "label": "git commit"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Tu modifies `crepes.txt` dans ta **copie de travail** : les fichiers que tu vois et édites.",
+            "actifs": [
+              "wd"
+            ],
+            "sous": {
+              "wd": "modifié"
+            }
+          },
+          {
+            "texte": "`git add crepes.txt` en pose une copie **telle quelle** dans l'**index** : le quai de chargement du prochain commit.",
+            "de": "wd",
+            "a": "idx",
+            "paquet": "crepes.txt"
+          },
+          {
+            "texte": "`git commit -m \"…\"` enregistre **tout ce qui est sur le quai** dans le **dépôt** : une nouvelle photo.",
+            "de": "idx",
+            "a": "repo",
+            "paquet": "📸 commit",
+            "couleur": "ok"
+          },
+          {
+            "texte": "Ce qui n'est pas dans l'index n'est **pas** dans le commit, même si le fichier est modifié.",
+            "actifs": [
+              "wd",
+              "idx"
+            ]
+          },
+          {
+            "texte": "`git switch` ou `git restore` font le chemin inverse : du dépôt vers ta copie de travail.",
+            "de": "repo",
+            "a": "wd",
+            "paquet": "fichiers",
+            "couleur": "teal",
+            "courbe": 0.3
+          }
+        ]
+      },
+      "pieges": [
+        "Modifier un fichier **après** `git add` : la nouvelle modification n'est pas dans l'index. Le fichier apparaît deux fois dans `git status`."
+      ]
+    },
+    {
+      "id": "git-commit",
+      "titre": "Configurer, créer, commiter",
+      "icone": "image",
+      "resume": "`git config` (une fois), `git init` (un nouveau dépôt), `git add` puis `git commit -m`.",
+      "analogie": "Chaque `git commit` colle une nouvelle **photo** dans l'album, avec une légende (le message).",
+      "texte": "**Une fois par ordinateur** : qui tu es (gravé dans chaque commit, pour toujours).\n\n`git config --global user.name \"Jane Doe\"`\n`git config --global user.email jane@example.com`\n`git config --global init.defaultBranch main`\n\n**Un nouveau projet** : `git init` dans son dossier crée `.git`. Vérifie d'abord avec `git status` que tu n'es **pas** déjà dans un dépôt (`fatal: not a git repository` = bon signe). Jamais dans ton home !\n\n**Un projet existant** : `git clone <url>` copie tout l'historique.\n\n**Commiter** :\n- `git add fichier` (ou un dossier, ou `.`) prépare ;\n- `git commit -m \"message\"` enregistre l'index ;\n- `git commit -am \"message\"` ajoute d'abord les fichiers **déjà suivis** modifiés (pas les nouveaux).",
+      "exemples": [
+        {
+          "code": [
+            "$> git add crepes.txt",
+            "$> git commit -m \"Ajoute la pâte à crêpes\"",
+            "[main (root-commit) a82bb9b] Ajoute la pâte à crêpes",
+            " 1 file changed, 2 insertions(+)"
+          ],
+          "note": "Le hash `a82bb9b` désigne ce commit."
+        }
+      ],
+      "pieges": [
+        "`git commit` sans `-m` ouvre un éditeur (Vim ? `Esc`, `:q!`, Entrée).",
+        "`git add .` ajoute **tout**, y compris des fichiers à ne pas versionner : regarde `git status` avant de commiter."
+      ]
+    },
+    {
+      "id": "git-inspecter",
+      "titre": "Inspecter : status, diff, log",
+      "icone": "loupe",
+      "resume": "`git status` dit quels fichiers, `git diff` montre quelles lignes, `git log` raconte l'historique.",
+      "analogie": "`git log` feuillette l'album photo, du plus récent au plus ancien ; `git diff` compare deux états, ligne à ligne.",
+      "texte": "- **`git status`** : la branche, et trois groupes : *Changes to be committed* (dans l'index), *Changes not staged* (modifiés, pas ajoutés), *Untracked files* (nouveaux, pas suivis). Ne change rien : lance-le après chaque étape.\n- **`git diff`** : ce que tu as modifié **mais pas ajouté** (copie de travail ↔ index). `-` = ligne retirée, `+` = ligne ajoutée.\n- **`git diff --cached`** (ou `--staged`) : ce qui est **dans l'index**, ce que le prochain commit enregistrera.\n- **`git log`** : les commits, du plus récent au plus ancien. `--oneline`, `--graph`, `--all`, `-p`, `--stat`, `-n 5`, `--reverse`, `--grep`, `--author`, `-S texte`, `-- fichier`.\n- L'alias `git graph` = `log --oneline --decorate --graph --all`.\n\nSortie trop longue ? Flèches pour défiler, `q` pour quitter.",
+      "exemples": [
+        {
+          "code": [
+            "$> git diff",
+            "-  return '?';",
+            "+  return a - b;"
+          ],
+          "note": "Une ligne modifiée = une retirée + une ajoutée."
+        }
+      ],
+      "pieges": [
+        "Après `git add`, `git diff` n'affiche plus le changement : il faut `git diff --cached`."
+      ]
+    },
+    {
+      "id": "git-branches",
+      "titre": "Branches : branch et switch",
+      "icone": "branche",
+      "resume": "Une branche est un simple pointeur vers un commit ; `HEAD` dit sur laquelle tu es.",
+      "analogie": "Une branche est un **marque-page** qui avance avec chaque nouvelle photo ; `HEAD` est le **« vous êtes ici »**.",
+      "texte": "- `git branch` : liste (l'étoile `*` = la courante) ; `git branch bye` : crée, **sans** y aller ; `git branch -d bye` : supprime ; `git branch -m vieux neuf` : renomme.\n- `git switch bye` : déplace `HEAD` **et** réécrit ta copie de travail selon le commit de la branche. `git switch -c bye` : crée et y va. `git switch -` : la précédente. (Ancienne commande : `git checkout`, `checkout -b`.)\n- Commiter fait avancer **la branche courante** seulement.\n- Change de branche depuis un état **propre** : Git refuse s'il risque d'écraser tes modifications.\n- `git log` montre l'historique de `HEAD` seulement ; `git graph` (avec `--all`) montre toutes les branches.\n- Les fichiers **ignorés** ou non suivis ne bougent pas quand tu changes de branche.",
+      "schema": {
+        "titre": "Une branche, un marque-page",
+        "largeur": 480,
+        "hauteur": 230,
+        "noeuds": [
+          {
+            "id": "c1",
+            "x": 60,
+            "y": 150,
+            "icone": "image",
+            "label": "C1"
+          },
+          {
+            "id": "c2",
+            "x": 170,
+            "y": 150,
+            "icone": "image",
+            "label": "C2"
+          },
+          {
+            "id": "main",
+            "x": 170,
+            "y": 50,
+            "icone": "branche",
+            "label": "main",
+            "couleur": "prim",
+            "sous": "HEAD"
+          },
+          {
+            "id": "c3",
+            "x": 290,
+            "y": 150,
+            "icone": "image",
+            "label": "C3",
+            "couleur": "ok",
+            "cache": true
+          },
+          {
+            "id": "bye",
+            "x": 290,
+            "y": 50,
+            "icone": "branche",
+            "label": "bye",
+            "couleur": "gold",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "c2",
+            "a": "c1"
+          },
+          {
+            "de": "c3",
+            "a": "c2"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`main` est un **marque-page** posé sur C2. `HEAD` dit « **vous êtes ici** » : sur `main`.",
+            "actifs": [
+              "main"
+            ]
+          },
+          {
+            "texte": "`git branch bye` : un nouveau marque-page sur **le même** commit. Tu restes sur `main` !",
+            "actifs": [
+              "main"
+            ],
+            "sous": {
+              "main": "HEAD · bye"
+            }
+          },
+          {
+            "texte": "`git switch bye` : `HEAD` passe sur `bye`. Tes fichiers ne changent pas (même commit).",
+            "actifs": [
+              "main"
+            ],
+            "sous": {
+              "main": "main · bye ← HEAD"
+            }
+          },
+          {
+            "texte": "Tu commites C3 : le marque-page **courant** (`bye`) avance avec la nouvelle photo. `main` ne bouge pas.",
+            "de": "c2",
+            "a": "c3",
+            "paquet": "nouveau commit",
+            "montre": [
+              "c3",
+              "bye"
+            ],
+            "sous": {
+              "main": "main",
+              "bye": "HEAD"
+            }
+          },
+          {
+            "texte": "`git switch main` : `HEAD` revient sur `main`, et ta copie de travail redevient la photo C2.",
+            "de": "c3",
+            "a": "c2",
+            "paquet": "HEAD",
+            "courbe": 0.3,
+            "montre": [
+              "c3",
+              "bye"
+            ],
+            "sous": {
+              "main": "HEAD",
+              "bye": ""
+            }
+          }
+        ]
+      },
+      "pieges": [
+        "Croire que `git branch bye` t'emmène sur `bye`.",
+        "Croire qu'un fichier a disparu après `git switch` : il est rangé dans les commits de l'autre branche."
+      ]
+    },
+    {
+      "id": "git-merge",
+      "titre": "Fusionner : avance rapide ou commit de fusion",
+      "icone": "branche",
+      "resume": "`git merge x` amène le travail de `x` dans la branche **courante** : avance rapide si `x` est juste devant, sinon commit de fusion.",
+      "analogie": "Deux marque-pages dans l'album : si l'un est simplement plus loin, on avance l'autre ; si les histoires ont bifurqué, on colle une photo de réunion avec **deux** parents.",
+      "texte": "Pour amener `fix-typo` dans `main` : `git switch main`, puis `git merge fix-typo`.\n\n- **Avance rapide** (*fast-forward*) : `main` n'a pas bougé depuis la création de l'autre branche. Git avance juste `main`. Aucun commit.\n- **Fusion à trois points** (*three-way merge*) : les deux branches ont des commits nouveaux. Git compare les deux bouts avec leur **ancêtre commun** et crée un **commit de fusion** à deux parents (message proposé : `Merge branch 'contact-page'`, ou `-m \"…\"`).\n- Même lignes modifiées des deux côtés : **conflit** (vu dans l'unité suivante). `git merge --abort` annule.\n- Une fois fusionnée : `git branch -d` pour supprimer la branche.\n\nLe type de fusion dépend de la **forme de l'historique au moment de la fusion**, pas de la branche.",
+      "schema": {
+        "titre": "Avance rapide ou commit de fusion",
+        "largeur": 480,
+        "hauteur": 240,
+        "noeuds": [
+          {
+            "id": "anc",
+            "x": 60,
+            "y": 120,
+            "icone": "image",
+            "label": "Ancêtre",
+            "sous": "3947df4"
+          },
+          {
+            "id": "m",
+            "x": 190,
+            "y": 60,
+            "icone": "image",
+            "label": "main",
+            "couleur": "prim",
+            "sous": "b85d48f"
+          },
+          {
+            "id": "fix",
+            "x": 310,
+            "y": 60,
+            "icone": "image",
+            "label": "fix-typo",
+            "couleur": "gold",
+            "sous": "27d2a53"
+          },
+          {
+            "id": "ct",
+            "x": 250,
+            "y": 190,
+            "icone": "image",
+            "label": "contact",
+            "couleur": "teal",
+            "sous": "54bd3ee"
+          },
+          {
+            "id": "mg",
+            "x": 420,
+            "y": 120,
+            "icone": "branche",
+            "label": "Fusion",
+            "couleur": "ok",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "m",
+            "a": "anc"
+          },
+          {
+            "de": "fix",
+            "a": "m"
+          },
+          {
+            "de": "ct",
+            "a": "anc"
+          },
+          {
+            "de": "mg",
+            "a": "fix",
+            "style": "pointille"
+          },
+          {
+            "de": "mg",
+            "a": "ct",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+            "actifs": [
+              "m",
+              "fix"
+            ]
+          },
+          {
+            "texte": "**Avance rapide** (*fast-forward*) : Git déplace juste le marque-page `main`. Aucun nouveau commit.",
+            "de": "m",
+            "a": "fix",
+            "paquet": "main →",
+            "sous": {
+              "m": "",
+              "fix": "main"
+            }
+          },
+          {
+            "texte": "`git merge contact-page` : les deux histoires ont **divergé** depuis l'ancêtre commun.",
+            "actifs": [
+              "anc",
+              "ct",
+              "fix"
+            ]
+          },
+          {
+            "texte": "Fusion **à trois points** : Git compare les deux bouts avec l'**ancêtre commun**…",
+            "de": "anc",
+            "a": "ct",
+            "paquet": "compare",
+            "couleur": "teal"
+          },
+          {
+            "texte": "… et crée un **commit de fusion** avec **deux parents**.",
+            "de": "ct",
+            "a": "mg",
+            "paquet": "2 parents",
+            "couleur": "ok",
+            "montre": [
+              "mg"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Fusionner dans le mauvais sens : on se place sur la branche qui **reçoit**."
+      ]
+    },
+    {
+      "id": "git-annuler",
+      "titre": "Annuler sans paniquer",
+      "icone": "horloge",
+      "resume": "`restore --staged` (sûr), `restore` (destructif), `commit --amend` (réécrit), `branch -D` (perd la branche).",
+      "analogie": "Retirer quelqu'un de l'estrade avant la photo est sans risque ; jeter un brouillon jamais photographié, c'est pour toujours.",
+      "texte": "- **`git restore --staged fichier`** : retire de l'index. **Sûr** : la modification reste dans le fichier. L'inverse de `git add`.\n- **`git restore fichier`** : remet le fichier comme dans l'index (ou le dernier commit). **Destructif** : une modification jamais commitée est **perdue pour toujours**.\n- **`git commit --amend -m \"…\"`** : remplace le dernier commit (message corrigé, fichier oublié ajouté avant). **Réécrit l'historique** : nouveau hash. Jamais sur un commit déjà partagé.\n- **`git branch -D x`** : supprime une branche non fusionnée (`-d` refuse). Ses commits deviennent introuvables (`git reflog` pour les retrouver, un temps).\n\nLis `git status` avant chacune.",
+      "pieges": [
+        "`git restore` sans `--staged` efface ton travail non commité.",
+        "Amender un commit déjà poussé : les autres ont l'ancien, les historiques ne correspondent plus."
+      ]
+    },
+    {
+      "id": "git-bonnes-pratiques",
+      "titre": "Bonnes pratiques et secrets",
+      "icone": "bouclier",
+      "resume": "Commite souvent, écris des messages clairs, ignore les secrets avec `.gitignore`, et change tout secret commité.",
+      "analogie": "Une photo de l'album est **permanente** : un mot de passe photographié reste dans l'album, même si tu le caches ensuite.",
+      "texte": "- **Commite tôt et souvent** : Git ne protège que ce qui est commité, et de petits points de sauvegarde t'aident à comprendre ce qui a cassé.\n- **Messages clairs** : on doit comprendre ce que fait chaque commit et pourquoi.\n- **`.gitignore`** : liste les fichiers à ne jamais suivre (`.env`, `*.log`, dépendances). Il se **commite** : tout le monde a la même liste.\n- `.gitignore` ne vaut que pour les fichiers **pas encore suivis**. Déjà commité ? `git rm --cached fichier` arrête le suivi (le fichier reste sur ton disque).\n- Un secret commité reste dans l'**historique** : considère-le **fuité** et **change-le**. Réécrire l'historique (`git filter-repo`) coûte cher et n'empêche pas la fuite.",
+      "exemples": [
+        {
+          "code": [
+            "$> echo \".env\" > .gitignore",
+            "$> echo \"*.log\" >> .gitignore",
+            "$> git add .gitignore"
+          ],
+          "note": "`.env` et tous les `.log` disparaissent de `git status`."
+        }
+      ],
+      "pieges": [
+        "Ajouter un fichier déjà commité au `.gitignore` et croire qu'il n'est plus suivi."
+      ]
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u03-l1",
+      "titre": "Pourquoi versionner",
+      "duree": 6,
+      "notions": [
+        "versionnement",
+        "git-commit"
+      ],
+      "cartes": [
+        {
+          "titre": "L'album photo de ton projet",
+          "texte": "Chaque **commit** est une **photo** de tout ton projet. Git garde l'album entier : tu peux revenir à n'importe quelle page.",
+          "analogie": "Commit = photo ; branche = marque-page ; `HEAD` = « vous êtes ici ».",
+          "fiche": "versionnement"
+        },
+        {
+          "titre": "Trois générations",
+          "texte": "Pourquoi Git est **distribué**. Appuie sur ▶.",
+          "schema": {
+            "titre": "Trois générations",
+            "largeur": 480,
+            "hauteur": 250,
+            "noeuds": [
+              {
+                "id": "loc",
+                "x": 70,
+                "y": 60,
+                "icone": "pc",
+                "label": "Local",
+                "sous": "RCS, 1982"
+              },
+              {
+                "id": "srv",
+                "x": 240,
+                "y": 60,
+                "icone": "serveur",
+                "label": "Central",
+                "couleur": "gold",
+                "sous": "CVS, SVN"
+              },
+              {
+                "id": "a",
+                "x": 140,
+                "y": 165,
+                "icone": "depot",
+                "label": "Toi",
+                "couleur": "ok",
+                "cache": true,
+                "sous": "historique"
+              },
+              {
+                "id": "b",
+                "x": 340,
+                "y": 165,
+                "icone": "depot",
+                "label": "Collègue",
+                "couleur": "ok",
+                "cache": true,
+                "sous": "historique"
+              },
+              {
+                "id": "c",
+                "x": 410,
+                "y": 60,
+                "icone": "depot",
+                "label": "GitHub",
+                "couleur": "ok",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "c",
+                "style": "pointille"
+              },
+              {
+                "de": "b",
+                "a": "c",
+                "style": "pointille"
+              },
+              {
+                "de": "a",
+                "a": "b",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Années 80 : des **copies locales** de tes fichiers. Facile de modifier la mauvaise, difficile de collaborer.",
+                "actifs": [
+                  "loc"
+                ]
+              },
+              {
+                "texte": "Années 90 : un **serveur central** garde tout. Lent (le réseau partout), et s'il tombe, tout s'arrête.",
+                "actifs": [
+                  "srv"
+                ],
+                "sous": {
+                  "srv": "point unique de panne"
+                }
+              },
+              {
+                "texte": "2005 : Git est **distribué**. Chacun a une copie **complète** de l'historique.",
+                "actifs": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "montre": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              },
+              {
+                "texte": "Commit, historique, comparaison : tout se fait **sur ta machine**, presque instantanément.",
+                "actifs": [
+                  "a"
+                ],
+                "montre": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              },
+              {
+                "texte": "On échange quand on veut, avec qui on veut.",
+                "de": "a",
+                "a": "c",
+                "paquet": "commits",
+                "montre": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              }
+            ]
+          },
+          "fiche": "versionnement"
+        },
+        {
+          "titre": "Des photos, pas des différences",
+          "texte": "Comment Git range ses photos. Appuie sur ▶.",
+          "schema": {
+            "titre": "Des photos, pas des différences",
+            "largeur": 480,
+            "hauteur": 230,
+            "noeuds": [
+              {
+                "id": "c1",
+                "x": 60,
+                "y": 110,
+                "icone": "image",
+                "label": "Commit 1",
+                "sous": "a82bb9b"
+              },
+              {
+                "id": "c2",
+                "x": 180,
+                "y": 110,
+                "icone": "image",
+                "label": "Commit 2",
+                "sous": "4d26e1f"
+              },
+              {
+                "id": "c3",
+                "x": 300,
+                "y": 110,
+                "icone": "image",
+                "label": "Commit 3",
+                "couleur": "ok",
+                "sous": "7f2a5d0"
+              },
+              {
+                "id": "blob",
+                "x": 420,
+                "y": 110,
+                "icone": "fichier",
+                "label": "Blob",
+                "couleur": "gold",
+                "sous": "crepes.txt"
+              }
+            ],
+            "liens": [
+              {
+                "de": "c2",
+                "a": "c1",
+                "label": "parent"
+              },
+              {
+                "de": "c3",
+                "a": "c2",
+                "label": "parent"
+              },
+              {
+                "de": "c3",
+                "a": "blob",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Chaque commit est une **photo de tout le projet**, pas une liste de changements.",
+                "actifs": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ]
+              },
+              {
+                "texte": "Il pointe vers son **parent**, le commit d'avant : cette chaîne est l'historique.",
+                "de": "c3",
+                "a": "c2",
+                "paquet": "parent"
+              },
+              {
+                "texte": "Un fichier pas modifié n'est **pas recopié** : la nouvelle photo réutilise le même **blob**.",
+                "de": "c3",
+                "a": "blob",
+                "paquet": "même contenu",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Tout est nommé par un **hash** de son contenu. Change une lettre du message : autre hash, autre commit.",
+                "actifs": [
+                  "c3"
+                ],
+                "sous": {
+                  "c3": "nouveau hash"
+                }
+              }
+            ]
+          },
+          "fiche": "git-zones"
+        },
+        {
+          "titre": "Dis à Git qui tu es",
+          "texte": "Une seule fois par ordinateur : ton nom et ton e-mail sont gravés dans **chaque** commit.",
+          "terminal": {
+            "suggestions": [
+              "git --version",
+              "git config --global user.name \"Jane Doe\"",
+              "git config --global user.email jane@example.com",
+              "git config user.name",
+              "git config --global init.defaultBranch main"
+            ]
+          },
+          "fiche": "git-commit"
+        },
+        {
+          "titre": "Crée ton premier dépôt",
+          "texte": "Vérifie d'abord que tu n'es **pas** déjà dans un dépôt : ici, `fatal` est une bonne nouvelle.",
+          "terminal": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            },
+            "suggestions": [
+              "mkdir recettes",
+              "cd recettes",
+              "git status",
+              "git init",
+              "ls -a",
+              "git status"
+            ]
+          },
+          "piege": "Jamais `git init` dans ton home : tous tes projets finiraient dans le même dépôt."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u03-l1-e1",
+          "type": "terminal",
+          "question": "Configure Git : ton nom `Jane Doe`, ton e-mail `jane@example.com`, et `main` comme branche par défaut",
+          "etat": {},
+          "objectifs": [
+            {
+              "texte": "Nom configuré",
+              "commande": "git config --global user\\.name \"?Jane Doe"
+            },
+            {
+              "texte": "E-mail configuré",
+              "commande": "git config --global user\\.email \"?jane@example\\.com"
+            },
+            {
+              "texte": "Branche par défaut : `main`",
+              "commande": "git config --global init\\.defaultBranch \"?main"
+            }
+          ],
+          "solution": [
+            "git config --global user.name \"Jane Doe\"",
+            "git config --global user.email jane@example.com",
+            "git config --global init.defaultBranch main"
+          ],
+          "indices": [
+            "Tout passe par `git config --global`.",
+            "Les réglages : `user.name`, `user.email`, `init.defaultBranch`.",
+            "git config --global user.name \"___\""
+          ],
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "`--global` enregistre le réglage dans `~/.gitconfig`, pour tous tes dépôts. Sans nom ni e-mail, Git refuse de commiter ou invente une identité."
+        },
+        {
+          "id": "u03-l1-e2",
+          "type": "terminal",
+          "question": "Dans `~/projets`, crée le dossier `recettes`, vérifie qu'il n'est pas déjà dans un dépôt, puis fais-en un dépôt Git",
+          "etat": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as vérifié avec `git status` avant `git init`",
+              "sortie": "ni ceci ni aucun"
+            },
+            {
+              "texte": "`~/projets/recettes` est un dépôt",
+              "git": "depot",
+              "dossier": "projets/recettes"
+            },
+            {
+              "texte": "Tu es dans `~/projets/recettes`",
+              "cwd": "projets/recettes"
+            }
+          ],
+          "solution": [
+            "mkdir recettes",
+            "cd recettes",
+            "git status",
+            "git init"
+          ],
+          "indices": [
+            "`mkdir`, `cd`, puis vérifie avec `git status`.",
+            "Le message `fatal: not a git repository` veut dire : tu peux y aller.",
+            "mkdir recettes && cd recettes && git status ; git ___"
+          ],
+          "notions": [
+            "git-commit",
+            "navigation"
+          ],
+          "explication": "`git status` qui échoue prouve que ni ce dossier ni ses parents ne sont un dépôt. `git init` crée alors le dossier caché `.git`."
+        },
+        {
+          "id": "u03-l1-e3",
+          "type": "tri",
+          "question": "Centralisé ou distribué ?",
+          "categories": [
+            "Centralisé (SVN)",
+            "Distribué (Git)"
+          ],
+          "items": [
+            [
+              "Un serveur unique garde l'historique",
+              0
+            ],
+            [
+              "Si le serveur tombe, plus personne ne commite",
+              0
+            ],
+            [
+              "Chaque copie contient tout l'historique",
+              1
+            ],
+            [
+              "Consulter l'historique sans réseau",
+              1
+            ],
+            [
+              "Commiter dans le train, hors connexion",
+              1
+            ]
+          ],
+          "notions": [
+            "versionnement"
+          ],
+          "explication": "Centralisé : un serveur garde tout. Distribué : chaque copie a tout l'historique, et presque tout se fait sans réseau."
+        },
+        {
+          "id": "u03-l1-e4",
+          "type": "assoc",
+          "question": "Associe chaque mot de Git à son sens",
+          "paires": [
+            [
+              "dépôt (*repository*)",
+              "le projet et tout son historique, dans `.git`"
+            ],
+            [
+              "commit",
+              "une photo de tout le projet"
+            ],
+            [
+              "copie de travail",
+              "les fichiers que tu vois et édites"
+            ],
+            [
+              "index (*staging area*)",
+              "ce que le prochain commit enregistrera"
+            ],
+            [
+              "branche",
+              "un pointeur nommé vers un commit"
+            ],
+            [
+              "`HEAD`",
+              "« vous êtes ici »"
+            ]
+          ],
+          "notions": [
+            "versionnement",
+            "git-zones",
+            "git-branches"
+          ],
+          "explication": "Le vocabulaire qui revient partout dans le cours."
+        },
+        {
+          "id": "u03-l1-e5",
+          "type": "schema-pointer",
+          "question": "Touche le **point unique de panne**",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 70,
+                "y": 135,
+                "icone": "pc",
+                "label": "Ana"
+              },
+              {
+                "id": "s",
+                "x": 240,
+                "y": 45,
+                "icone": "serveur",
+                "label": "Serveur SVN"
+              },
+              {
+                "id": "b",
+                "x": 410,
+                "y": 135,
+                "icone": "pc",
+                "label": "Bo"
+              },
+              {
+                "id": "c",
+                "x": 240,
+                "y": 135,
+                "icone": "pc",
+                "label": "Cy"
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "s"
+              },
+              {
+                "de": "b",
+                "a": "s"
+              },
+              {
+                "de": "c",
+                "a": "s"
+              }
+            ]
+          },
+          "bonnes": [
+            "s"
+          ],
+          "notions": [
+            "versionnement"
+          ],
+          "explication": "Dans un système centralisé, tout passe par le serveur : s'il tombe ou perd ses données sans sauvegarde, l'historique est perdu."
+        },
+        {
+          "id": "u03-l1-e6",
+          "type": "vf",
+          "question": "Si un fichier n'a pas changé, Git le stocke à nouveau dans chaque commit.",
+          "bonne": false,
+          "notions": [
+            "git-zones",
+            "versionnement"
+          ],
+          "explication": "Non : le contenu a le même hash, la nouvelle photo pointe vers le **blob** existant. Une photo ne coûte que les fichiers modifiés."
+        },
+        {
+          "id": "u03-l1-e7",
+          "type": "qcm",
+          "question": "Pourquoi ne jamais lancer `git init` dans ton dossier personnel ?",
+          "choix": [
+            "Tous tes projets deviendraient un seul dépôt",
+            "Git l'interdit et efface ton home",
+            "Il faut être root"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "Tous les projets sous ton home feraient partie du même dépôt, ce qui n'est presque jamais voulu."
+        },
+        {
+          "id": "u03-l1-e8",
+          "type": "vf",
+          "question": "Changer une seule lettre du message d'un commit donne un commit différent, avec un autre hash.",
+          "bonne": true,
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "Le hash est calculé à partir du contenu, message compris : un commit ne peut pas être modifié, seulement remplacé."
+        }
+      ]
+    },
+    {
+      "id": "u03-l2",
+      "titre": "Les trois zones",
+      "duree": 7,
+      "notions": [
+        "git-zones",
+        "git-inspecter"
+      ],
+      "cartes": [
+        {
+          "titre": "Copie, index, dépôt",
+          "texte": "Le trajet d'une modification. Appuie sur ▶.",
+          "schema": {
+            "titre": "Les trois zones",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "wd",
+                "x": 70,
+                "y": 110,
+                "icone": "dossier",
+                "label": "Copie",
+                "sous": "working dir"
+              },
+              {
+                "id": "idx",
+                "x": 240,
+                "y": 110,
+                "icone": "fichier",
+                "label": "Index",
+                "couleur": "gold",
+                "sous": "staging area"
+              },
+              {
+                "id": "repo",
+                "x": 410,
+                "y": 110,
+                "icone": "depot",
+                "label": "Dépôt",
+                "couleur": "ok",
+                "sous": ".git"
+              }
+            ],
+            "liens": [
+              {
+                "de": "wd",
+                "a": "idx",
+                "label": "git add"
+              },
+              {
+                "de": "idx",
+                "a": "repo",
+                "label": "git commit"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Tu modifies `crepes.txt` dans ta **copie de travail** : les fichiers que tu vois et édites.",
+                "actifs": [
+                  "wd"
+                ],
+                "sous": {
+                  "wd": "modifié"
+                }
+              },
+              {
+                "texte": "`git add crepes.txt` en pose une copie **telle quelle** dans l'**index** : le quai de chargement du prochain commit.",
+                "de": "wd",
+                "a": "idx",
+                "paquet": "crepes.txt"
+              },
+              {
+                "texte": "`git commit -m \"…\"` enregistre **tout ce qui est sur le quai** dans le **dépôt** : une nouvelle photo.",
+                "de": "idx",
+                "a": "repo",
+                "paquet": "📸 commit",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Ce qui n'est pas dans l'index n'est **pas** dans le commit, même si le fichier est modifié.",
+                "actifs": [
+                  "wd",
+                  "idx"
+                ]
+              },
+              {
+                "texte": "`git switch` ou `git restore` font le chemin inverse : du dépôt vers ta copie de travail.",
+                "de": "repo",
+                "a": "wd",
+                "paquet": "fichiers",
+                "couleur": "teal",
+                "courbe": 0.3
+              }
+            ]
+          },
+          "analogie": "L'index est l'**estrade** : la photo ne prend que ceux qui y sont montés.",
+          "fiche": "git-zones"
+        },
+        {
+          "titre": "git status, ton tableau de bord",
+          "texte": "Lance-le après **chaque** commande : il ne change rien et te dit où tu en es.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "git status",
+              "echo \"Une pincée de sel\" >> crepes.txt",
+              "echo \"100 g de sucre\" > gaufres.txt",
+              "git status",
+              "git add crepes.txt",
+              "git status"
+            ]
+          },
+          "fiche": "git-inspecter"
+        },
+        {
+          "titre": "Ajouté, puis re-modifié",
+          "texte": "`git add` prend le fichier **tel qu'il est à cet instant**. Modifie-le ensuite : il apparaît **deux fois** dans `git status`.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "echo \"1 l de lait\" >> crepes.txt",
+              "git add crepes.txt",
+              "echo \"Une pincée de sel\" >> crepes.txt",
+              "git status",
+              "git diff",
+              "git diff --cached"
+            ]
+          }
+        },
+        {
+          "titre": "diff ou diff --cached ?",
+          "texte": "`git diff` : copie de travail ↔ index (pas encore ajouté). `git diff --cached` : index ↔ dernier commit (ce que tu vas commiter).",
+          "astuce": "Avant chaque commit : `git diff --cached` pour vérifier qu'il contient ce que tu veux, et rien d'autre.",
+          "fiche": "git-inspecter"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u03-l2-e1",
+          "type": "schema-completer",
+          "question": "Complète le trajet d'une modification",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 70,
+                "y": 90,
+                "icone": "dossier",
+                "label": "Copie de travail",
+                "trou": true
+              },
+              {
+                "id": "b",
+                "x": 240,
+                "y": 90,
+                "icone": "fichier",
+                "label": "Index",
+                "trou": true
+              },
+              {
+                "id": "c",
+                "x": 410,
+                "y": 90,
+                "icone": "depot",
+                "label": "Dépôt",
+                "trou": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "b",
+                "label": "git add"
+              },
+              {
+                "de": "b",
+                "a": "c",
+                "label": "git commit"
+              }
+            ]
+          },
+          "intrus": [
+            "GitHub",
+            "HEAD"
+          ],
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "Copie de travail → `git add` → index → `git commit` → dépôt."
+        },
+        {
+          "id": "u03-l2-e2",
+          "type": "tri",
+          "question": "Dans quelle partie de `git status` apparaît chaque fichier ?",
+          "categories": [
+            "Changes to be committed",
+            "Changes not staged",
+            "Untracked files"
+          ],
+          "items": [
+            [
+              "`gaufres.txt`, tout neuf, jamais ajouté",
+              2
+            ],
+            [
+              "`crepes.txt`, modifié puis `git add`",
+              0
+            ],
+            [
+              "`crepes.txt`, modifié sans `git add`",
+              1
+            ],
+            [
+              "`tarte.txt`, tout neuf, puis `git add`",
+              0
+            ]
+          ],
+          "notions": [
+            "git-inspecter",
+            "git-zones"
+          ],
+          "explication": "Nouveau = non suivi ; modifié pas ajouté = *not staged* ; ajouté = *to be committed*."
+        },
+        {
+          "id": "u03-l2-e3",
+          "type": "terminal",
+          "question": "Crée `gaufres.txt` et `sirop.txt`, mais n'enregistre que `gaufres.txt` dans un commit",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "`gaufres.txt` est commité",
+              "git": "suivi",
+              "fichier": "gaufres.txt"
+            },
+            {
+              "texte": "Un nouveau commit existe",
+              "git": "commits",
+              "min": 2
+            },
+            {
+              "texte": "`sirop.txt` existe toujours (non suivi)",
+              "existe": "recettes/sirop.txt",
+              "type": "f"
+            }
+          ],
+          "solution": [
+            "echo \"100 g de sucre\" > gaufres.txt",
+            "echo \"érable\" > sirop.txt",
+            "git add gaufres.txt",
+            "git commit -m \"Ajoute les gaufres\""
+          ],
+          "indices": [
+            "`echo … > fichier` crée un fichier.",
+            "N'ajoute qu'un des deux fichiers avec `git add`.",
+            "git add gaufres.txt && git commit -m \"___\""
+          ],
+          "notions": [
+            "git-zones",
+            "git-commit"
+          ],
+          "explication": "Un commit ne contient **que ce qui est dans l'index** : `sirop.txt` reste non suivi, hors du commit."
+        },
+        {
+          "id": "u03-l2-e4",
+          "type": "predire",
+          "question": "Tu as fait ces commandes. Que montre `git diff` ?",
+          "code": [
+            "$> echo \"1 l de lait\" >> crepes.txt",
+            "$> git add crepes.txt",
+            "$> echo \"Une pincée de sel\" >> crepes.txt",
+            "$> git diff"
+          ],
+          "choix": [
+            "+Une pincée de sel",
+            "+1 l de lait",
+            "+1 l de lait\n+Une pincée de sel"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "git-inspecter",
+            "git-zones"
+          ],
+          "explication": "`git diff` compare la copie de travail à l'index : seule la ligne ajoutée **après** `git add` apparaît."
+        },
+        {
+          "id": "u03-l2-e5",
+          "type": "terminal",
+          "question": "Ajoute « 1 l de lait » à `crepes.txt` et mets-le dans l'index ; ajoute ensuite « Une pincée de sel ». Regarde les deux diffs, puis commite **seulement** ce qui est dans l'index",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "`git diff --cached` montre le lait",
+              "sortie": "^\\+1 l de lait"
+            },
+            {
+              "texte": "`git diff` montre le sel",
+              "sortie": "^\\+Une pincée de sel"
+            },
+            {
+              "texte": "Un nouveau commit existe",
+              "git": "commits",
+              "min": 2
+            }
+          ],
+          "solution": [
+            "echo \"1 l de lait\" >> crepes.txt",
+            "git add crepes.txt",
+            "echo \"Une pincée de sel\" >> crepes.txt",
+            "git diff --cached",
+            "git diff",
+            "git commit -m \"Ajoute le lait\""
+          ],
+          "indices": [
+            "`>>` ajoute une ligne à la fin d'un fichier.",
+            "Ajoute **entre** les deux `echo`. `git diff --cached` = ce qui est dans l'index.",
+            "echo … >> crepes.txt ; git add crepes.txt ; echo … >> crepes.txt ; git diff --cached ; git diff ; git commit -m \"___\""
+          ],
+          "notions": [
+            "git-zones",
+            "git-inspecter"
+          ],
+          "explication": "Le commit enregistre l'index : il contient le lait, pas le sel. Après le commit, `git status` montre encore `crepes.txt` modifié (le sel)."
+        },
+        {
+          "id": "u03-l2-e6",
+          "type": "qcm",
+          "question": "Juste après ce commit, que dit `git status` de `crepes.txt` ?",
+          "code": [
+            "$> echo \"1 l de lait\" >> crepes.txt",
+            "$> git add crepes.txt",
+            "$> echo \"Une pincée de sel\" >> crepes.txt",
+            "$> git commit -m \"Ajoute le lait\"",
+            "$> git status"
+          ],
+          "choix": [
+            "modifié, pas ajouté (*Changes not staged*)",
+            "rien à commiter, copie propre",
+            "prêt à être commité"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-zones",
+            "git-inspecter"
+          ],
+          "explication": "Le sel n'était pas dans l'index : il n'est pas dans le commit, le fichier reste modifié."
+        },
+        {
+          "id": "u03-l2-e7",
+          "type": "assoc",
+          "question": "Quel objet Git est quoi ?",
+          "paires": [
+            [
+              "blob",
+              "le contenu d'un fichier"
+            ],
+            [
+              "tree",
+              "la liste d'un dossier"
+            ],
+            [
+              "commit",
+              "pointe vers le tree racine et vers son parent"
+            ],
+            [
+              "hash",
+              "le nom d'un objet, calculé depuis son contenu"
+            ]
+          ],
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "Blob = contenu d'un fichier, tree = liste d'un dossier, commit = tree racine + auteur + message + parent, hash = son nom."
+        }
+      ]
+    },
+    {
+      "id": "u03-l3",
+      "titre": "Commit après commit",
+      "duree": 7,
+      "notions": [
+        "git-commit",
+        "git-inspecter",
+        "git-bonnes-pratiques"
+      ],
+      "cartes": [
+        {
+          "titre": "Le cycle de chaque jour",
+          "texte": "Modifier → `git status` → `git add` → `git diff --cached` → `git commit -m`. Regarde le graphe se dessiner.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "git log --oneline",
+              "echo \"Fouetter 5 min\" >> gateau.txt",
+              "git status",
+              "git commit -am \"Précise la cuisson du gâteau\"",
+              "git log --oneline"
+            ]
+          },
+          "fiche": "git-commit"
+        },
+        {
+          "titre": "Lire l'historique",
+          "texte": "`git log` raconte, du plus récent au plus ancien. Les options pour chercher :",
+          "code": [
+            "$> git log --oneline -n 5",
+            "$> git log -i --grep chocolat",
+            "$> git log --author Jane",
+            "$> git log -S farine",
+            "$> git log -- crepes.txt"
+          ],
+          "fiche": "git-inspecter"
+        },
+        {
+          "titre": "`-a` a ses limites",
+          "texte": "`git commit -am` ajoute les fichiers **déjà suivis** modifiés. Un **nouveau** fichier demande toujours `git add`.",
+          "piege": "Croire que `-a` ajoute tout."
+        },
+        {
+          "titre": "Ne commite pas tes secrets",
+          "texte": "`.env` contient un mot de passe : `git add .` le mettrait dans l'historique. Liste-le dans `.gitignore`.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "fichiers": {
+              "recettes/.env": [
+                "DB_PASSWORD=s3cret"
+              ],
+              "recettes/cuisson.log": [
+                "Four allumé"
+              ]
+            },
+            "suggestions": [
+              "git status",
+              "echo \".env\" > .gitignore",
+              "echo \"*.log\" >> .gitignore",
+              "git status",
+              "git add .",
+              "git status"
+            ]
+          },
+          "analogie": "Une photo de l'album est permanente : ne photographie pas ton mot de passe.",
+          "fiche": "git-bonnes-pratiques"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u03-l3-e1",
+          "type": "terminal",
+          "question": "Ajoute une recette `tarte.txt`, commite-la, puis précise la cuisson du gâteau dans un second commit. Termine avec une copie propre",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "`tarte.txt` est commité",
+              "git": "suivi",
+              "fichier": "tarte.txt"
+            },
+            {
+              "texte": "Au moins 4 commits",
+              "git": "commits",
+              "min": 4
+            },
+            {
+              "texte": "Copie de travail propre",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \"3 pommes\" > tarte.txt",
+            "git add tarte.txt",
+            "git commit -m \"Ajoute la tarte aux pommes\"",
+            "echo \"Cuire 25 min à 180 °C\" >> gateau.txt",
+            "git commit -am \"Précise la cuisson du gâteau\""
+          ],
+          "indices": [
+            "Deux commits : un par changement.",
+            "Un nouveau fichier : `git add` d'abord. Un fichier déjà suivi : `git commit -am` suffit.",
+            "git add tarte.txt && git commit -m \"___\" ; … ; git commit -am \"___\""
+          ],
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "Un commit par changement logique, avec un message qui dit ce qu'il fait : ton historique se lit comme un journal."
+        },
+        {
+          "id": "u03-l3-e2",
+          "type": "bug",
+          "question": "Après ces commandes, `bricelets.txt` n'est pas dans le commit. Quelle ligne est en cause ?",
+          "code": [
+            "$> echo \"Sel\" >> crepes.txt",
+            "$> echo \"Beurre\" > bricelets.txt",
+            "$> git commit -am \"Ajoute les bricelets\""
+          ],
+          "ligne": 3,
+          "choix": [
+            "`-a` n'ajoute pas les nouveaux fichiers : il fallait `git add bricelets.txt`",
+            "Le message doit être en anglais",
+            "`>>` n'écrit pas dans le fichier"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "`-a` ne prend que les fichiers **déjà suivis**. `bricelets.txt` est nouveau : il fallait `git add bricelets.txt`."
+        },
+        {
+          "id": "u03-l3-e3",
+          "type": "parsons",
+          "question": "Remets dans l'ordre : créer `menu.txt`, vérifier, et le commiter proprement",
+          "lignes": [
+            "echo \"Entrée, plat, dessert\" > menu.txt",
+            "git status",
+            "git add menu.txt",
+            "git diff --cached",
+            "git commit -m \"Ajoute le menu\"",
+            "git log --oneline"
+          ],
+          "distracteurs": [
+            "git commit -am \"Ajoute le menu\"",
+            "git push"
+          ],
+          "notions": [
+            "git-commit",
+            "git-inspecter"
+          ],
+          "explication": "On vérifie avant (`status`, `diff --cached`) et après (`log`)."
+        },
+        {
+          "id": "u03-l3-e4",
+          "type": "assoc",
+          "question": "Quelle option de `git log` pour chaque recherche ?",
+          "paires": [
+            [
+              "les commits dont le message parle de « chocolat »",
+              "`--grep chocolat`"
+            ],
+            [
+              "les commits qui ont ajouté ou retiré « farine »",
+              "`-S farine`"
+            ],
+            [
+              "les commits de Jane",
+              "`--author Jane`"
+            ],
+            [
+              "les commits qui ont touché `crepes.txt`",
+              "`-- crepes.txt`"
+            ],
+            [
+              "le tout premier commit en haut",
+              "`--reverse`"
+            ]
+          ],
+          "notions": [
+            "git-inspecter"
+          ],
+          "explication": "`--grep` cherche dans les messages, `-S` dans les changements, `--author` par auteur, `-- fichier` par fichier, `--reverse` du plus ancien."
+        },
+        {
+          "id": "u03-l3-e5",
+          "type": "terminal",
+          "question": "Le dossier contient `.env` (un mot de passe) et des journaux `*.log`. Fais-les ignorer, puis commite ce qui doit l'être pour que **toute l'équipe** les ignore aussi",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "fichiers": {
+              "recettes/.env": [
+                "DB_PASSWORD=s3cret"
+              ],
+              "recettes/cuisson.log": [
+                "Four allumé"
+              ],
+              "recettes/four.log": [
+                "180 °C"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`.gitignore` est commité",
+              "git": "suivi",
+              "fichier": ".gitignore"
+            },
+            {
+              "texte": "`.gitignore` ignore `.env`",
+              "contenu": "recettes/.gitignore",
+              "contient": "(^|\\n)\\.env\\n"
+            },
+            {
+              "texte": "Copie propre (ignorés exclus)",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \".env\" > .gitignore",
+            "echo \"*.log\" >> .gitignore",
+            "git add .",
+            "git commit -m \"Ignore les secrets et les journaux\""
+          ],
+          "indices": [
+            "Le fichier `.gitignore` liste un motif par ligne.",
+            "`*.log` couvre tous les journaux. Ensuite `git add .` est sans danger.",
+            "echo \".env\" > .gitignore ; echo \"___\" >> .gitignore ; git add . ; git commit -m \"…\""
+          ],
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "Les fichiers ignorés disparaissent de `git status`, `git add .` les saute. On commite `.gitignore` : il fait partie du projet, chacun a la même liste."
+        },
+        {
+          "id": "u03-l3-e6",
+          "type": "predire",
+          "question": "Qu'affiche `git log --oneline` ?",
+          "code": [
+            "$> git commit -m \"Ajoute les crêpes\"",
+            "[main (root-commit) a82bb9b] Ajoute les crêpes",
+            "$> git commit -am \"Ajoute du sel\"",
+            "[main 4d26e1f] Ajoute du sel",
+            "$> git log --oneline"
+          ],
+          "choix": [
+            "4d26e1f (HEAD -> main) Ajoute du sel\na82bb9b Ajoute les crêpes",
+            "a82bb9b (HEAD -> main) Ajoute les crêpes\n4d26e1f Ajoute du sel",
+            "4d26e1f Ajoute du sel"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "git-inspecter",
+            "git-commit"
+          ],
+          "explication": "Du plus récent au plus ancien, un commit par ligne, avec son hash court ; `HEAD -> main` marque où tu es."
+        },
+        {
+          "id": "u03-l3-e7",
+          "type": "tri",
+          "question": "Bon ou mauvais message de commit ?",
+          "categories": [
+            "Clair",
+            "À éviter"
+          ],
+          "items": [
+            [
+              "Ajoute la recette des gaufres",
+              0
+            ],
+            [
+              "Corrige la quantité de farine des crêpes",
+              0
+            ],
+            [
+              "modifs",
+              1
+            ],
+            [
+              "asdf",
+              1
+            ],
+            [
+              "wip wip wip",
+              1
+            ]
+          ],
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "Un bon message dit **ce que fait** le commit : on comprend l'historique d'un coup d'œil."
+        },
+        {
+          "id": "u03-l3-e8",
+          "type": "vf",
+          "question": "`git status` modifie le dépôt : on ne le lance qu'au besoin.",
+          "bonne": false,
+          "notions": [
+            "git-inspecter"
+          ],
+          "explication": "Faux : il ne change rien. Lance-le après chaque étape, c'est ton tableau de bord."
+        }
+      ]
+    },
+    {
+      "id": "u03-l4",
+      "titre": "Branches et fusion",
+      "duree": 8,
+      "notions": [
+        "git-branches",
+        "git-merge"
+      ],
+      "cartes": [
+        {
+          "titre": "Un marque-page qui avance",
+          "texte": "Une branche n'est qu'un **pointeur** vers un commit : la créer est instantané. Appuie sur ▶.",
+          "schema": {
+            "titre": "Une branche, un marque-page",
+            "largeur": 480,
+            "hauteur": 230,
+            "noeuds": [
+              {
+                "id": "c1",
+                "x": 60,
+                "y": 150,
+                "icone": "image",
+                "label": "C1"
+              },
+              {
+                "id": "c2",
+                "x": 170,
+                "y": 150,
+                "icone": "image",
+                "label": "C2"
+              },
+              {
+                "id": "main",
+                "x": 170,
+                "y": 50,
+                "icone": "branche",
+                "label": "main",
+                "couleur": "prim",
+                "sous": "HEAD"
+              },
+              {
+                "id": "c3",
+                "x": 290,
+                "y": 150,
+                "icone": "image",
+                "label": "C3",
+                "couleur": "ok",
+                "cache": true
+              },
+              {
+                "id": "bye",
+                "x": 290,
+                "y": 50,
+                "icone": "branche",
+                "label": "bye",
+                "couleur": "gold",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "c2",
+                "a": "c1"
+              },
+              {
+                "de": "c3",
+                "a": "c2"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`main` est un **marque-page** posé sur C2. `HEAD` dit « **vous êtes ici** » : sur `main`.",
+                "actifs": [
+                  "main"
+                ]
+              },
+              {
+                "texte": "`git branch bye` : un nouveau marque-page sur **le même** commit. Tu restes sur `main` !",
+                "actifs": [
+                  "main"
+                ],
+                "sous": {
+                  "main": "HEAD · bye"
+                }
+              },
+              {
+                "texte": "`git switch bye` : `HEAD` passe sur `bye`. Tes fichiers ne changent pas (même commit).",
+                "actifs": [
+                  "main"
+                ],
+                "sous": {
+                  "main": "main · bye ← HEAD"
+                }
+              },
+              {
+                "texte": "Tu commites C3 : le marque-page **courant** (`bye`) avance avec la nouvelle photo. `main` ne bouge pas.",
+                "de": "c2",
+                "a": "c3",
+                "paquet": "nouveau commit",
+                "montre": [
+                  "c3",
+                  "bye"
+                ],
+                "sous": {
+                  "main": "main",
+                  "bye": "HEAD"
+                }
+              },
+              {
+                "texte": "`git switch main` : `HEAD` revient sur `main`, et ta copie de travail redevient la photo C2.",
+                "de": "c3",
+                "a": "c2",
+                "paquet": "HEAD",
+                "courbe": 0.3,
+                "montre": [
+                  "c3",
+                  "bye"
+                ],
+                "sous": {
+                  "main": "HEAD",
+                  "bye": ""
+                }
+              }
+            ]
+          },
+          "fiche": "git-branches"
+        },
+        {
+          "titre": "Essaie : branche et switch",
+          "texte": "Regarde le graphe, et `ls` avant et après `git switch main`.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "git branch desserts",
+              "git branch",
+              "git switch desserts",
+              "echo \"Crème\" > mousse.txt",
+              "git add mousse.txt",
+              "git commit -m \"Ajoute la mousse\"",
+              "git switch main",
+              "ls",
+              "git switch desserts",
+              "ls"
+            ]
+          },
+          "astuce": "Le fichier n'a pas disparu : il est rangé dans le commit de `desserts`."
+        },
+        {
+          "titre": "Deux façons de fusionner",
+          "texte": "Tout dépend de la **forme** de l'historique. Appuie sur ▶.",
+          "schema": {
+            "titre": "Avance rapide ou commit de fusion",
+            "largeur": 480,
+            "hauteur": 240,
+            "noeuds": [
+              {
+                "id": "anc",
+                "x": 60,
+                "y": 120,
+                "icone": "image",
+                "label": "Ancêtre",
+                "sous": "3947df4"
+              },
+              {
+                "id": "m",
+                "x": 190,
+                "y": 60,
+                "icone": "image",
+                "label": "main",
+                "couleur": "prim",
+                "sous": "b85d48f"
+              },
+              {
+                "id": "fix",
+                "x": 310,
+                "y": 60,
+                "icone": "image",
+                "label": "fix-typo",
+                "couleur": "gold",
+                "sous": "27d2a53"
+              },
+              {
+                "id": "ct",
+                "x": 250,
+                "y": 190,
+                "icone": "image",
+                "label": "contact",
+                "couleur": "teal",
+                "sous": "54bd3ee"
+              },
+              {
+                "id": "mg",
+                "x": 420,
+                "y": 120,
+                "icone": "branche",
+                "label": "Fusion",
+                "couleur": "ok",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "m",
+                "a": "anc"
+              },
+              {
+                "de": "fix",
+                "a": "m"
+              },
+              {
+                "de": "ct",
+                "a": "anc"
+              },
+              {
+                "de": "mg",
+                "a": "fix",
+                "style": "pointille"
+              },
+              {
+                "de": "mg",
+                "a": "ct",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+                "actifs": [
+                  "m",
+                  "fix"
+                ]
+              },
+              {
+                "texte": "**Avance rapide** (*fast-forward*) : Git déplace juste le marque-page `main`. Aucun nouveau commit.",
+                "de": "m",
+                "a": "fix",
+                "paquet": "main →",
+                "sous": {
+                  "m": "",
+                  "fix": "main"
+                }
+              },
+              {
+                "texte": "`git merge contact-page` : les deux histoires ont **divergé** depuis l'ancêtre commun.",
+                "actifs": [
+                  "anc",
+                  "ct",
+                  "fix"
+                ]
+              },
+              {
+                "texte": "Fusion **à trois points** : Git compare les deux bouts avec l'**ancêtre commun**…",
+                "de": "anc",
+                "a": "ct",
+                "paquet": "compare",
+                "couleur": "teal"
+              },
+              {
+                "texte": "… et crée un **commit de fusion** avec **deux parents**.",
+                "de": "ct",
+                "a": "mg",
+                "paquet": "2 parents",
+                "couleur": "ok",
+                "montre": [
+                  "mg"
+                ]
+              }
+            ]
+          },
+          "fiche": "git-merge"
+        },
+        {
+          "titre": "Fusionne pour de vrai",
+          "texte": "Un blog cloné avec deux branches. Tu es sur `main`.\n\nQuand la fusion crée un commit, git **ouvre nano** avec un message tout prêt : garde-le et quitte avec `Ctrl-X`.",
+          "terminal": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            },
+            "depotsDistants": {
+              "https://github.com/moi/blog.git": {
+                "commits": {
+                  "a1b2c3d": {
+                    "id": "a1b2c3d",
+                    "message": "Crée la page d'accueil",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n"
+                    },
+                    "parents": [],
+                    "n": 0,
+                    "branche": "main"
+                  },
+                  "c4d5e6f": {
+                    "id": "c4d5e6f",
+                    "message": "Ajoute un premier article",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour</h2>\n"
+                    },
+                    "parents": [
+                      "a1b2c3d"
+                    ],
+                    "n": 1,
+                    "branche": "main"
+                  },
+                  "f7a8b9c": {
+                    "id": "f7a8b9c",
+                    "message": "Corrige le titre de l'article",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour !</h2>\n"
+                    },
+                    "parents": [
+                      "c4d5e6f"
+                    ],
+                    "n": 2,
+                    "branche": "titre"
+                  },
+                  "0d1e2f3": {
+                    "id": "0d1e2f3",
+                    "message": "Ajoute une page photos",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour</h2>\n",
+                      "photos.html": "<h2>Photos</h2>\n"
+                    },
+                    "parents": [
+                      "c4d5e6f"
+                    ],
+                    "n": 3,
+                    "branche": "photos"
+                  }
+                },
+                "branches": {
+                  "main": "c4d5e6f",
+                  "titre": "f7a8b9c",
+                  "photos": "0d1e2f3"
+                },
+                "head": "main"
+              }
+            },
+            "suggestions": [
+              "git clone https://github.com/moi/blog.git",
+              "cd blog",
+              "git switch titre",
+              "git switch photos",
+              "git switch main",
+              "git merge titre",
+              "git merge photos",
+              "git log --oneline"
+            ]
+          },
+          "fiche": "git-merge"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u03-l4-e1",
+          "type": "predire",
+          "question": "Qu'affiche `git branch` ?",
+          "code": [
+            "$> git branch desserts",
+            "$> git branch"
+          ],
+          "choix": [
+            "  desserts\n* main",
+            "* desserts\n  main",
+            "* desserts"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Créer une branche ne t'y emmène pas : l'étoile reste sur `main`."
+        },
+        {
+          "id": "u03-l4-e2",
+          "type": "terminal",
+          "question": "Crée la branche `desserts`, va dessus, commite une nouvelle recette `mousse.txt`, puis reviens sur `main`",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "La branche `desserts` existe",
+              "git": "branche",
+              "nom": "desserts"
+            },
+            {
+              "texte": "Au moins 3 commits",
+              "git": "commits",
+              "min": 3
+            },
+            {
+              "texte": "Tu es revenu·e sur `main`",
+              "git": "head",
+              "nom": "main"
+            },
+            {
+              "texte": "Sur `main`, `mousse.txt` n'est pas là",
+              "absent": "recettes/mousse.txt"
+            }
+          ],
+          "solution": [
+            "git switch -c desserts",
+            "echo \"Crème\" > mousse.txt",
+            "git add mousse.txt",
+            "git commit -m \"Ajoute la mousse\"",
+            "git switch main"
+          ],
+          "indices": [
+            "`git switch -c` crée et bascule en une fois.",
+            "Ajoute et commite le fichier **sur** `desserts`, puis `git switch main`.",
+            "git switch -c desserts ; … ; git commit -m \"…\" ; git switch ___"
+          ],
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Le commit a fait avancer `desserts` seulement. En revenant sur `main`, Git réécrit ta copie de travail : `mousse.txt` n'y est pas, il t'attend dans `desserts`.",
+          "graphe": true
+        },
+        {
+          "id": "u03-l4-e3",
+          "type": "qcm",
+          "question": "Tu es sur `main` et tu tapes `git log --oneline`. Vois-tu le commit « Ajoute la mousse » fait sur `desserts` ?",
+          "choix": [
+            "Non, il faut `--all` (ou `git graph`)",
+            "Oui, `git log` montre toutes les branches",
+            "Non, ce commit a été supprimé"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-branches",
+            "git-inspecter"
+          ],
+          "explication": "`git log` ne montre que l'historique de `HEAD`. Il faut `git log --all` (ou `git graph`) pour voir toutes les branches."
+        },
+        {
+          "id": "u03-l4-e4",
+          "type": "terminal",
+          "question": "Clone le blog, crée en local les branches `titre` et `photos`, reviens sur `main`, puis fusionne `titre` et ensuite `photos` dans `main`",
+          "etat": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            },
+            "depotsDistants": {
+              "https://github.com/moi/blog.git": {
+                "commits": {
+                  "a1b2c3d": {
+                    "id": "a1b2c3d",
+                    "message": "Crée la page d'accueil",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n"
+                    },
+                    "parents": [],
+                    "n": 0,
+                    "branche": "main"
+                  },
+                  "c4d5e6f": {
+                    "id": "c4d5e6f",
+                    "message": "Ajoute un premier article",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour</h2>\n"
+                    },
+                    "parents": [
+                      "a1b2c3d"
+                    ],
+                    "n": 1,
+                    "branche": "main"
+                  },
+                  "f7a8b9c": {
+                    "id": "f7a8b9c",
+                    "message": "Corrige le titre de l'article",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour !</h2>\n"
+                    },
+                    "parents": [
+                      "c4d5e6f"
+                    ],
+                    "n": 2,
+                    "branche": "titre"
+                  },
+                  "0d1e2f3": {
+                    "id": "0d1e2f3",
+                    "message": "Ajoute une page photos",
+                    "arbre": {
+                      "index.html": "<h1>Blog</h1>\n",
+                      "article.html": "<h2>Bonjour</h2>\n",
+                      "photos.html": "<h2>Photos</h2>\n"
+                    },
+                    "parents": [
+                      "c4d5e6f"
+                    ],
+                    "n": 3,
+                    "branche": "photos"
+                  }
+                },
+                "branches": {
+                  "main": "c4d5e6f",
+                  "titre": "f7a8b9c",
+                  "photos": "0d1e2f3"
+                },
+                "head": "main"
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le blog est cloné",
+              "git": "depot",
+              "dossier": "projets/blog"
+            },
+            {
+              "texte": "`titre` fusionné en avance rapide",
+              "sortie": "Avance rapide"
+            },
+            {
+              "texte": "Un commit de fusion existe",
+              "git": "fusion"
+            },
+            {
+              "texte": "Tu es sur `main`",
+              "git": "head",
+              "nom": "main"
+            }
+          ],
+          "solution": [
+            "git clone https://github.com/moi/blog.git",
+            "cd blog",
+            "git switch titre",
+            "git switch photos",
+            "git switch main",
+            "git merge titre",
+            "git merge photos",
+            "^X"
+          ],
+          "indices": [
+            "`git clone <url>`, puis `cd blog`. Un `git switch` vers chaque branche la crée en local.",
+            "Place-toi sur la branche qui **reçoit** (`main`), puis `git merge`. Pour une vraie fusion, git ouvre nano avec le message déjà écrit : garde-le, `Ctrl-X`.",
+            "git switch main ; git merge ___ ; git merge ___"
+          ],
+          "notions": [
+            "git-merge",
+            "git-branches"
+          ],
+          "explication": "`titre` était juste devant `main` : avance rapide. `photos` partait de l'ancien `main` : les histoires avaient divergé, d'où un commit de fusion à deux parents. Pour ce commit de fusion, git ouvre ton éditeur avec un message tout prêt : on le garde et on quitte (`Ctrl-X` dans nano).",
+          "graphe": true
+        },
+        {
+          "id": "u03-l4-e5",
+          "type": "schema-pointer",
+          "question": "`main` et `photos` ont divergé. Touche leur **ancêtre commun**",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 50,
+                "y": 100,
+                "icone": "image",
+                "label": "a1b2c3d"
+              },
+              {
+                "id": "b",
+                "x": 160,
+                "y": 100,
+                "icone": "image",
+                "label": "c4d5e6f"
+              },
+              {
+                "id": "c",
+                "x": 290,
+                "y": 50,
+                "icone": "image",
+                "label": "f7a8b9c"
+              },
+              {
+                "id": "d",
+                "x": 290,
+                "y": 150,
+                "icone": "image",
+                "label": "0d1e2f3",
+                "sous": "photos"
+              },
+              {
+                "id": "e",
+                "x": 420,
+                "y": 50,
+                "icone": "image",
+                "label": "9e8d7c6",
+                "sous": "main"
+              }
+            ],
+            "liens": [
+              {
+                "de": "b",
+                "a": "a"
+              },
+              {
+                "de": "c",
+                "a": "b"
+              },
+              {
+                "de": "d",
+                "a": "b"
+              },
+              {
+                "de": "e",
+                "a": "c"
+              }
+            ]
+          },
+          "bonnes": [
+            "b"
+          ],
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "C'est le dernier commit que les deux branches partagent : Git compare les deux bouts avec lui pour fusionner."
+        },
+        {
+          "id": "u03-l4-e6",
+          "type": "tri",
+          "question": "Avance rapide ou commit de fusion ?",
+          "categories": [
+            "Avance rapide",
+            "Commit de fusion"
+          ],
+          "items": [
+            [
+              "`main` n'a pas bougé depuis la création de `titre`",
+              0
+            ],
+            [
+              "`main` et `photos` ont chacune de nouveaux commits",
+              1
+            ],
+            [
+              "L'autre branche est « juste devant »",
+              0
+            ],
+            [
+              "Git compare avec l'ancêtre commun",
+              1
+            ],
+            [
+              "Aucun nouveau commit créé",
+              0
+            ]
+          ],
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "Avance rapide si la branche courante n'a pas bougé depuis la création de l'autre ; sinon fusion à trois points."
+        },
+        {
+          "id": "u03-l4-e7",
+          "type": "ordre",
+          "question": "Remets dans l'ordre pour amener `photos` dans `main` puis faire le ménage",
+          "items": [
+            "`git status` : copie propre ?",
+            "`git switch main`",
+            "`git merge photos`",
+            "`git log --oneline` : le commit de fusion est là",
+            "`git branch -d photos`"
+          ],
+          "notions": [
+            "git-merge",
+            "git-branches"
+          ],
+          "explication": "On se place sur la branche qui reçoit, on fusionne, on vérifie, puis on supprime la branche fusionnée."
+        },
+        {
+          "id": "u03-l4-e8",
+          "type": "vf",
+          "question": "`git switch` peut te faire perdre un fichier commité sur une autre branche.",
+          "bonne": false,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Non : il est rangé dans les commits de cette branche. `git switch` vers elle le fait réapparaître."
+        }
+      ]
+    },
+    {
+      "id": "u03-l5",
+      "titre": "Annuler sans paniquer",
+      "duree": 7,
+      "notions": [
+        "git-annuler",
+        "git-bonnes-pratiques"
+      ],
+      "cartes": [
+        {
+          "titre": "Sûr ou destructif ?",
+          "texte": "La plupart des erreurs se réparent. Mais certaines commandes **jettent** du travail ou **réécrivent** l'historique : connais-les.",
+          "code": [
+            "$> git restore --staged crepes.txt   # sûr",
+            "$> git restore crepes.txt            # perdu pour toujours",
+            "$> git commit --amend -m \"…\"        # réécrit",
+            "$> git branch -D essai               # perd la branche"
+          ],
+          "fiche": "git-annuler"
+        },
+        {
+          "titre": "Essaie : retirer, puis jeter",
+          "texte": "Regarde `git status` et `cat` entre chaque commande.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "echo \"Rhum\" >> crepes.txt",
+              "git add crepes.txt",
+              "git restore --staged crepes.txt",
+              "git status",
+              "cat crepes.txt",
+              "git restore crepes.txt",
+              "cat crepes.txt"
+            ]
+          },
+          "fiche": "git-annuler"
+        },
+        {
+          "titre": "Corriger le dernier commit",
+          "texte": "Faute de frappe ? `--amend` remplace le dernier commit. Note le hash avant et après.",
+          "terminal": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes",
+            "suggestions": [
+              "echo \"Fleur de sel\" >> crepes.txt",
+              "git commit -am \"Ajote du sl\"",
+              "git log --oneline",
+              "git commit --amend -m \"Ajoute du sel\"",
+              "git log --oneline"
+            ]
+          },
+          "piege": "Nouveau hash = nouveau commit. Jamais sur un commit déjà partagé."
+        },
+        {
+          "titre": "Un secret commité trop tard",
+          "texte": "Ajouter le fichier au `.gitignore` ne suffit pas : il est déjà suivi. `git rm --cached` arrête le suivi. Mais l'ancien secret reste dans l'historique : **change-le**.",
+          "analogie": "La photo est dans l'album : cacher l'objet maintenant n'efface pas la photo.",
+          "fiche": "git-bonnes-pratiques"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u03-l5-e1",
+          "type": "terminal",
+          "question": "Tu as ajouté « Rhum » à `crepes.txt` et fait `git add` par erreur. Retire-le de l'index **sans perdre** la modification",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "Le rhum est toujours dans le fichier",
+              "contenu": "recettes/crepes.txt",
+              "contient": "Rhum"
+            },
+            {
+              "texte": "Tu as utilisé `git restore --staged`",
+              "commande": "git restore --staged crepes\\.txt"
+            }
+          ],
+          "solution": [
+            "echo \"Rhum\" >> crepes.txt",
+            "git add crepes.txt",
+            "git restore --staged crepes.txt"
+          ],
+          "indices": [
+            "D'abord reproduis la situation : `echo … >> crepes.txt` puis `git add`.",
+            "L'inverse de `git add`, c'est `git restore` avec une option.",
+            "git restore --___ crepes.txt"
+          ],
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "`git restore --staged` retire de l'index : la modification reste dans ta copie de travail. C'est sûr."
+        },
+        {
+          "id": "u03-l5-e2",
+          "type": "terminal",
+          "question": "Ton dernier commit a pour message « Ajote du sl ». Corrige-le en « Ajoute du sel »",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajote du sl",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs",
+                      "Fleur de sel"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "Un commit « Ajoute du sel » existe",
+              "git": "message",
+              "motif": "^Ajoute du sel$"
+            },
+            {
+              "texte": "Tu as remplacé le commit (pas ajouté un nouveau)",
+              "commande": "--amend"
+            }
+          ],
+          "solution": [
+            "git commit --amend -m \"Ajoute du sel\""
+          ],
+          "indices": [
+            "Il ne faut pas un nouveau commit, mais **remplacer** le dernier.",
+            "L'option `--amend` de `git commit`.",
+            "git commit --amend -m \"___\""
+          ],
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "`--amend` remplace le dernier commit par un nouveau (nouveau hash : le message fait partie du contenu). Sans danger tant que le commit n'est pas partagé.",
+          "graphe": true
+        },
+        {
+          "id": "u03-l5-e3",
+          "type": "tri",
+          "question": "Sans risque, ou travail perdu / historique réécrit ?",
+          "categories": [
+            "Sans risque",
+            "Attention"
+          ],
+          "items": [
+            [
+              "`git restore --staged gateau.txt`",
+              0
+            ],
+            [
+              "`git restore gateau.txt`",
+              1
+            ],
+            [
+              "`git commit --amend -m \"…\"`",
+              1
+            ],
+            [
+              "`git branch -d essai` (refuse si non fusionnée)",
+              0
+            ],
+            [
+              "`git branch -D essai`",
+              1
+            ],
+            [
+              "`git status`",
+              0
+            ]
+          ],
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "`restore --staged`, `status`, `branch -d` sont sûrs ; `restore`, `branch -D`, `--amend` jettent ou réécrivent."
+        },
+        {
+          "id": "u03-l5-e4",
+          "type": "terminal",
+          "question": "`meteo-key.txt` (une clé d'API) a été commité par erreur. Fais-le ignorer, arrête de le suivre **sans le supprimer** de ton disque, et commite",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine"
+                    ],
+                    ".gitignore": [
+                      ".env"
+                    ]
+                  }
+                },
+                {
+                  "message": "Configure l'API météo",
+                  "fichiers": {
+                    "meteo-key.txt": [
+                      "KEY=mk-11aa22bb"
+                    ]
+                  }
+                }
+              ]
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "`.gitignore` liste `meteo-key.txt`",
+              "contenu": "recettes/.gitignore",
+              "contient": "meteo-key\\.txt"
+            },
+            {
+              "texte": "Le fichier est toujours sur ton disque",
+              "existe": "recettes/meteo-key.txt",
+              "type": "f"
+            },
+            {
+              "texte": "Copie propre : plus suivi, et ignoré",
+              "git": "propre"
+            },
+            {
+              "texte": "Au moins 3 commits",
+              "git": "commits",
+              "min": 3
+            }
+          ],
+          "solution": [
+            "echo \"meteo-key.txt\" >> .gitignore",
+            "git rm --cached meteo-key.txt",
+            "git add .gitignore",
+            "git commit -m \"Arrête de suivre la clé météo\""
+          ],
+          "indices": [
+            "`.gitignore` seul ne suffit pas : le fichier est déjà suivi.",
+            "`git rm --cached` le retire de l'index sans l'effacer.",
+            "echo \"meteo-key.txt\" >> .gitignore ; git rm --___ meteo-key.txt ; git add .gitignore ; git commit -m \"…\""
+          ],
+          "notions": [
+            "git-bonnes-pratiques",
+            "git-annuler"
+          ],
+          "explication": "Le fichier n'est plus suivi, et le `.gitignore` empêche de le rajouter. Mais l'ancienne clé est toujours dans le commit « Configure l'API météo » : il faut la **changer**."
+        },
+        {
+          "id": "u03-l5-e5",
+          "type": "qcm",
+          "question": "Après ça, la clé `mk-11aa22bb` a-t-elle disparu du dépôt ?",
+          "choix": [
+            "Non : elle reste dans l'ancien commit, il faut la changer",
+            "Oui : `git rm --cached` l'a effacée de l'historique",
+            "Oui, dès que `.gitignore` la liste"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "Non : le commit qui l'a ajoutée la contient pour toujours (`git log -p -- meteo-key.txt`). Considère-la fuitée : la seule vraie réparation est de **changer la clé**."
+        },
+        {
+          "id": "u03-l5-e6",
+          "type": "assoc",
+          "question": "Quelle commande pour chaque situation ?",
+          "paires": [
+            [
+              "J'ai ajouté un fichier à l'index par erreur",
+              "`git restore --staged`"
+            ],
+            [
+              "Je veux jeter mes modifications pas commitées",
+              "`git restore`"
+            ],
+            [
+              "J'ai oublié un fichier dans le dernier commit",
+              "`git add` puis `git commit --amend`"
+            ],
+            [
+              "Je veux supprimer une branche d'essai non fusionnée",
+              "`git branch -D`"
+            ],
+            [
+              "Un fichier commité doit être ignoré désormais",
+              "`git rm --cached`"
+            ]
+          ],
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "Chaque situation a sa commande ; lis `git status` avant."
+        },
+        {
+          "id": "u03-l5-e7",
+          "type": "terminal",
+          "question": "La branche `essai` n'a jamais été fusionnée. Essaie de la supprimer avec `-d`, lis le refus, puis supprime-la quand même",
+          "etat": {
+            "git": {
+              "dossier": "recettes",
+              "commits": [
+                {
+                  "message": "Ajoute la pâte à crêpes",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "4 œufs"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ajoute le gâteau au chocolat",
+                  "fichiers": {
+                    "gateau.txt": [
+                      "200 g de chocolat"
+                    ]
+                  }
+                },
+                {
+                  "message": "Essai de pâte sans œufs",
+                  "fichiers": {
+                    "crepes.txt": [
+                      "250 g de farine",
+                      "lait d'avoine"
+                    ]
+                  },
+                  "branche": "essai"
+                }
+              ],
+              "branche": "main"
+            },
+            "cwd": "recettes"
+          },
+          "objectifs": [
+            {
+              "texte": "`-d` a refusé",
+              "sortie": "pas totalement fusionnée"
+            },
+            {
+              "texte": "La branche est supprimée",
+              "sortie": "^Branche essai supprimée"
+            }
+          ],
+          "solution": [
+            "git branch -d essai",
+            "git branch -D essai"
+          ],
+          "indices": [
+            "`git branch -d essai` d'abord.",
+            "Le refus te donne la commande à utiliser.",
+            "git branch -___ essai"
+          ],
+          "notions": [
+            "git-annuler",
+            "git-branches"
+          ],
+          "explication": "`-d` protège les commits qu'aucune autre branche ne contient. `-D` force : le commit n'est pas détruit tout de suite, mais plus aucune branche n'y mène (`git reflog` pour le retrouver, un temps).",
+          "graphe": true
+        },
+        {
+          "id": "u03-l5-e8",
+          "type": "vf",
+          "question": "Après `git commit --amend`, le commit garde le même hash.",
+          "bonne": false,
+          "notions": [
+            "git-annuler",
+            "git-zones"
+          ],
+          "explication": "Non : c'est un **nouveau** commit qui remplace l'ancien sur la branche."
+        }
+      ]
+    }
+  ],
+  "jeux": [
+    {
+      "id": "u03-jeu",
+      "titre": "Éclair Git",
+      "description": "add, commit, switch, merge : à toute vitesse !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u03-jeu-q1",
+          "type": "qcm",
+          "question": "Quelle commande crée un nouveau dépôt ?",
+          "choix": [
+            "`git init`",
+            "`git clone`",
+            "`git commit`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "`git init`."
+        },
+        {
+          "id": "u03-jeu-q2",
+          "type": "qcm",
+          "question": "Quelle commande pose un fichier dans l'index ?",
+          "choix": [
+            "`git add`",
+            "`git commit`",
+            "`git status`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "`git add`."
+        },
+        {
+          "id": "u03-jeu-q3",
+          "type": "qcm",
+          "question": "Qu'enregistre `git commit` ?",
+          "choix": [
+            "Le contenu de l'index",
+            "Tous les fichiers du dossier",
+            "Les fichiers modifiés seulement"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "L'**index**."
+        },
+        {
+          "id": "u03-jeu-q4",
+          "type": "vf",
+          "question": "`git branch x` t'emmène sur la branche `x`.",
+          "bonne": false,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Non : il la crée seulement. `git switch x` ou `git switch -c x`."
+        },
+        {
+          "id": "u03-jeu-q5",
+          "type": "qcm",
+          "question": "Où Git range-t-il l'historique ?",
+          "choix": [
+            "`.git`",
+            "`.gitignore`",
+            "`~/.gitconfig`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "versionnement"
+          ],
+          "explication": "Dans le dossier caché `.git`."
+        },
+        {
+          "id": "u03-jeu-q6",
+          "type": "qcm",
+          "question": "Ce que tu as modifié mais **pas** ajouté :",
+          "choix": [
+            "`git diff`",
+            "`git diff --cached`",
+            "`git log`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-inspecter"
+          ],
+          "explication": "`git diff`."
+        },
+        {
+          "id": "u03-jeu-q7",
+          "type": "qcm",
+          "question": "Ce que le prochain commit enregistrera :",
+          "choix": [
+            "`git diff --cached`",
+            "`git diff`",
+            "`git show`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-inspecter"
+          ],
+          "explication": "`git diff --cached`."
+        },
+        {
+          "id": "u03-jeu-q8",
+          "type": "qcm",
+          "question": "`HEAD`, c'est…",
+          "choix": [
+            "la branche où tu es",
+            "le premier commit",
+            "le serveur"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Le « vous êtes ici » : la branche courante."
+        },
+        {
+          "id": "u03-jeu-q9",
+          "type": "vf",
+          "question": "Une branche est un pointeur vers un commit.",
+          "bonne": true,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Oui, d'où sa création instantanée."
+        },
+        {
+          "id": "u03-jeu-q10",
+          "type": "qcm",
+          "question": "`main` n'a pas bougé depuis la création de `x`. `git merge x` fait…",
+          "choix": [
+            "une avance rapide",
+            "un commit de fusion",
+            "un conflit"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "Une avance rapide."
+        },
+        {
+          "id": "u03-jeu-q11",
+          "type": "qcm",
+          "question": "Retirer un fichier de l'index sans perdre la modification :",
+          "choix": [
+            "`git restore --staged`",
+            "`git restore`",
+            "`git rm`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "`git restore --staged`."
+        },
+        {
+          "id": "u03-jeu-q12",
+          "type": "vf",
+          "question": "`git restore fichier` peut perdre du travail pour toujours.",
+          "bonne": true,
+          "notions": [
+            "git-annuler"
+          ],
+          "explication": "Oui, si la modification n'a jamais été commitée."
+        },
+        {
+          "id": "u03-jeu-q13",
+          "type": "qcm",
+          "question": "Quel fichier liste ce que Git doit ignorer ?",
+          "choix": [
+            "`.gitignore`",
+            "`.env`",
+            "`.git/config`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "`.gitignore`."
+        },
+        {
+          "id": "u03-jeu-q14",
+          "type": "qcm",
+          "question": "Un commit de fusion a…",
+          "choix": [
+            "deux parents",
+            "aucun parent",
+            "un seul parent"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "Deux parents."
+        },
+        {
+          "id": "u03-jeu-q15",
+          "type": "qcm",
+          "question": "Lister les commits, un par ligne :",
+          "choix": [
+            "`git log --oneline`",
+            "`git status -s`",
+            "`git branch`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-inspecter"
+          ],
+          "explication": "`git log --oneline`."
+        },
+        {
+          "id": "u03-jeu-q16",
+          "type": "vf",
+          "question": "`git commit -am` ajoute aussi les nouveaux fichiers.",
+          "bonne": false,
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "Non : seulement les fichiers déjà suivis."
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "titre": "Quiz : Git, les bases",
+    "questions": [
+      {
+        "id": "u03-quiz-q1",
+        "type": "qcm",
+        "question": "Pourquoi Git est-il rapide pour consulter l'historique ?",
+        "choix": [
+          "Tout l'historique est sur ta machine",
+          "Il a un serveur très rapide",
+          "Il ne garde que la dernière version"
+        ],
+        "bonne": 0,
+        "notions": [
+          "versionnement"
+        ],
+        "explication": "Il est distribué : tout l'historique est sur ta machine."
+      },
+      {
+        "id": "u03-quiz-q2",
+        "type": "schema-pointer",
+        "question": "Touche la zone que `git commit` enregistre",
+        "schema": {
+          "largeur": 480,
+          "hauteur": 180,
+          "noeuds": [
+            {
+              "id": "wd",
+              "x": 70,
+              "y": 90,
+              "icone": "dossier",
+              "label": "Copie"
+            },
+            {
+              "id": "idx",
+              "x": 240,
+              "y": 90,
+              "icone": "fichier",
+              "label": "Index"
+            },
+            {
+              "id": "repo",
+              "x": 410,
+              "y": 90,
+              "icone": "depot",
+              "label": "Dépôt"
+            }
+          ],
+          "liens": [
+            {
+              "de": "wd",
+              "a": "idx"
+            },
+            {
+              "de": "idx",
+              "a": "repo"
+            }
+          ]
+        },
+        "bonnes": [
+          "idx"
+        ],
+        "notions": [
+          "git-zones"
+        ],
+        "explication": "Le commit photographie l'**index**."
+      },
+      {
+        "id": "u03-quiz-q3",
+        "type": "terminal",
+        "question": "Commite `soupe.txt` (nouveau) et la modification de `crepes.txt`, dans **un seul** commit, puis vérifie avec `git log --oneline`",
+        "etat": {
+          "git": {
+            "dossier": "recettes",
+            "commits": [
+              {
+                "message": "Ajoute la pâte à crêpes",
+                "fichiers": {
+                  "crepes.txt": [
+                    "250 g de farine",
+                    "4 œufs"
+                  ]
+                }
+              },
+              {
+                "message": "Ajoute le gâteau au chocolat",
+                "fichiers": {
+                  "gateau.txt": [
+                    "200 g de chocolat"
+                  ]
+                }
+              }
+            ]
+          },
+          "cwd": "recettes",
+          "fichiers": {
+            "recettes/soupe.txt": [
+              "courge"
+            ]
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "`soupe.txt` est commité",
+            "git": "suivi",
+            "fichier": "soupe.txt"
+          },
+          {
+            "texte": "Exactement un commit de plus (3)",
+            "git": "commits",
+            "min": 3
+          },
+          {
+            "texte": "Copie propre",
+            "git": "propre"
+          },
+          {
+            "texte": "Historique affiché",
+            "commande": "git log"
+          }
+        ],
+        "solution": [
+          "echo \"Sel\" >> crepes.txt",
+          "git add soupe.txt crepes.txt",
+          "git commit -m \"Ajoute la soupe et sale les crêpes\"",
+          "git log --oneline"
+        ],
+        "indices": [
+          "Modifie d'abord `crepes.txt`.",
+          "`git add` accepte plusieurs fichiers.",
+          "git add soupe.txt crepes.txt && git commit -m \"___\""
+        ],
+        "notions": [
+          "git-commit",
+          "git-inspecter"
+        ],
+        "explication": "Un seul `git add` avec les deux fichiers, puis un seul commit."
+      },
+      {
+        "id": "u03-quiz-q4",
+        "type": "predire",
+        "question": "Qu'affiche `git diff --cached` ?",
+        "code": [
+          "$> echo \"Miel\" >> gateau.txt",
+          "$> git add gateau.txt",
+          "$> echo \"Noix\" >> gateau.txt",
+          "$> git diff --cached"
+        ],
+        "choix": [
+          "+Miel",
+          "+Noix",
+          "+Miel\n+Noix"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "git-inspecter",
+          "git-zones"
+        ],
+        "explication": "L'index contient la version d'avant le second `echo` : seule la première ligne."
+      },
+      {
+        "id": "u03-quiz-q5",
+        "type": "assoc",
+        "question": "Associe la commande à son effet",
+        "paires": [
+          [
+            "`git branch x`",
+            "crée `x` sans y aller"
+          ],
+          [
+            "`git switch x`",
+            "va sur `x` et réécrit la copie de travail"
+          ],
+          [
+            "`git switch -c x`",
+            "crée `x` et y va"
+          ],
+          [
+            "`git merge x`",
+            "amène `x` dans la branche courante"
+          ],
+          [
+            "`git branch -d x`",
+            "supprime `x` si elle est fusionnée"
+          ]
+        ],
+        "notions": [
+          "git-branches",
+          "git-merge"
+        ],
+        "explication": "Créer, basculer, créer-et-basculer, fusionner, supprimer."
+      },
+      {
+        "id": "u03-quiz-q6",
+        "type": "terminal",
+        "question": "Crée la branche `salé`, commite-y `quiche.txt`, puis fusionne-la dans `main`",
+        "etat": {
+          "git": {
+            "dossier": "recettes",
+            "commits": [
+              {
+                "message": "Ajoute la pâte à crêpes",
+                "fichiers": {
+                  "crepes.txt": [
+                    "250 g de farine",
+                    "4 œufs"
+                  ]
+                }
+              },
+              {
+                "message": "Ajoute le gâteau au chocolat",
+                "fichiers": {
+                  "gateau.txt": [
+                    "200 g de chocolat"
+                  ]
+                }
+              }
+            ]
+          },
+          "cwd": "recettes"
+        },
+        "objectifs": [
+          {
+            "texte": "La branche `salé` existe",
+            "git": "branche",
+            "nom": "salé"
+          },
+          {
+            "texte": "Tu es sur `main`",
+            "git": "head",
+            "nom": "main"
+          },
+          {
+            "texte": "`main` contient `quiche.txt`",
+            "existe": "recettes/quiche.txt",
+            "type": "f"
+          }
+        ],
+        "solution": [
+          "git switch -c salé",
+          "echo \"Lardons\" > quiche.txt",
+          "git add quiche.txt",
+          "git commit -m \"Ajoute la quiche\"",
+          "git switch main",
+          "git merge salé"
+        ],
+        "indices": [
+          "Crée, bascule, commite.",
+          "Reviens sur `main` avant de fusionner.",
+          "git switch main && git merge ___"
+        ],
+        "notions": [
+          "git-branches",
+          "git-merge"
+        ],
+        "explication": "`main` n'a pas bougé : la fusion est une avance rapide.",
+        "graphe": true
+      },
+      {
+        "id": "u03-quiz-q7",
+        "type": "qcm",
+        "question": "On fusionne `contact-page` en premier (commit de fusion), puis `fix-typo`, qui était juste devant l'ancien `main`. La seconde fusion est…",
+        "choix": [
+          "un commit de fusion, elle aussi",
+          "une avance rapide",
+          "impossible"
+        ],
+        "bonne": 0,
+        "notions": [
+          "git-merge"
+        ],
+        "explication": "`main` a bougé (le commit de fusion) depuis la création de `fix-typo` : les histoires ont divergé, il faut aussi un commit de fusion."
+      },
+      {
+        "id": "u03-quiz-q8",
+        "type": "vf",
+        "question": "`.gitignore` arrête aussi de suivre un fichier déjà commité.",
+        "bonne": false,
+        "notions": [
+          "git-bonnes-pratiques"
+        ],
+        "explication": "Non : il ne vaut que pour les fichiers non suivis. Il faut `git rm --cached`."
+      },
+      {
+        "id": "u03-quiz-q9",
+        "type": "qcm",
+        "question": "Un mot de passe a été commité puis partagé. La vraie réparation ?",
+        "choix": [
+          "Changer le mot de passe",
+          "Le supprimer du fichier et commiter",
+          "L'ajouter au `.gitignore`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "git-bonnes-pratiques"
+        ],
+        "explication": "Il est fuité : on change le mot de passe. Réécrire l'historique n'aide pas ceux qui ont déjà copié le dépôt."
+      },
+      {
+        "id": "u03-quiz-q10",
+        "type": "bug",
+        "question": "Cette suite échoue. Quelle ligne, et pourquoi ?",
+        "code": [
+          "$> cd ~",
+          "$> git init",
+          "$> git add ."
+        ],
+        "ligne": 2,
+        "choix": [
+          "`git init` dans le home : tous tes projets deviennent un seul dépôt",
+          "`cd ~` est interdit",
+          "`git add .` n'existe pas"
+        ],
+        "bonne": 0,
+        "notions": [
+          "git-commit"
+        ],
+        "explication": "La ligne 2 crée le dépôt **dans ton home** : tous tes projets en feraient partie."
+      },
+      {
+        "id": "u03-quiz-q11",
+        "type": "ordre",
+        "question": "Remets dans l'ordre le début d'un projet",
+        "items": [
+          "`git config --global user.name \"…\"`",
+          "`mkdir site && cd site`",
+          "`git status` (doit échouer)",
+          "`git init`",
+          "`git add .` puis `git commit -m \"…\"`"
+        ],
+        "notions": [
+          "git-commit"
+        ],
+        "explication": "Configurer (une fois), créer le dossier, vérifier, initialiser, puis commiter."
+      },
+      {
+        "id": "u03-quiz-q12",
+        "type": "tri",
+        "question": "Garde-t-on la modification ?",
+        "categories": [
+          "La modification reste dans le fichier",
+          "La modification est perdue"
+        ],
+        "items": [
+          [
+            "`git restore --staged crepes.txt`",
+            0
+          ],
+          [
+            "`git restore crepes.txt` (jamais commité)",
+            1
+          ],
+          [
+            "`git rm --cached crepes.txt`",
+            0
+          ]
+        ],
+        "notions": [
+          "git-annuler"
+        ],
+        "explication": "`restore --staged` garde ; `restore` jette."
+      },
+      {
+        "id": "u03-quiz-q13",
+        "type": "qcm",
+        "question": "Pourquoi ne pas amender un commit déjà partagé ?",
+        "choix": [
+          "Les autres ont l'ancien commit : les historiques divergent",
+          "Git l'interdit",
+          "Le message serait perdu"
+        ],
+        "bonne": 0,
+        "notions": [
+          "git-annuler"
+        ],
+        "explication": "L'amend crée un nouveau commit : les autres ont l'ancien, les historiques ne correspondent plus."
+      },
+      {
+        "id": "u03-quiz-q14",
+        "type": "predire",
+        "question": "Que montre `ls` ?",
+        "code": [
+          "$> ls -a",
+          ".  ..  .env  .git  crepes.txt  mousse.txt",
+          "$> git switch main   # mousse.txt n'existe que sur desserts",
+          "$> ls -a"
+        ],
+        "choix": [
+          ".  ..  .env  .git  crepes.txt",
+          ".  ..  .git  crepes.txt",
+          ".  ..  .env  .git  crepes.txt  mousse.txt"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "git-branches"
+        ],
+        "explication": "`git switch main` réécrit la copie de travail : `mousse.txt` est dans `desserts`, pas dans `main`. `.env`, ignoré, ne bouge pas."
+      },
+      {
+        "id": "u03-quiz-q15",
+        "type": "qcm",
+        "question": "(Révision) Git ouvre Vim pour un message et tu es bloqué·e. Tu tapes…",
+        "choix": [
+          "`Esc` puis `:q!` et Entrée",
+          "`Ctrl-C` deux fois",
+          "`exit`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "editeur-terminal"
+        ],
+        "explication": "`Esc`, puis `:q!` et Entrée."
+      },
+      {
+        "id": "u03-quiz-q16",
+        "type": "qcm",
+        "question": "(Révision) Tu es dans `~/projets/recettes`. Quel chemin mène à `~/projets/blog` ?",
+        "choix": [
+          "`../blog`",
+          "`./blog`",
+          "`/blog`"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "chemins",
+          "navigation"
+        ],
+        "explication": "`..` remonte à `~/projets`."
+      },
+      {
+        "id": "u03-quiz-q17",
+        "type": "qcm",
+        "question": "(Révision) Quelle clé donneras-tu à GitHub pour pousser par SSH ?",
+        "choix": [
+          "`~/.ssh/id_ed25519.pub`",
+          "`~/.ssh/id_ed25519`",
+          "`~/.ssh/known_hosts`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "cle-publique"
+        ],
+        "explication": "Ta clé **publique** (`id_ed25519.pub`)."
+      }
+    ]
+  },
+  "boss": [
+    {
+      "id": "u03-b1",
+      "titre": "Hello Git : premiers commits et secrets",
+      "source": "Exercice « Hello Git » (202) : Set up Git, Create a repository, Your first commit, Staged and modified, Ignore a secret, A secret committed too late",
+      "notions": [
+        "git-commit",
+        "git-zones",
+        "git-inspecter",
+        "git-bonnes-pratiques"
+      ],
+      "enonce": "Pratique les bases de Git en ligne de commande : crée un dépôt, prépare et commite des changements, garde les secrets hors du dépôt.\n\nChaque étape te demande de **prédire** ce que Git va faire avant de vérifier. Note ta prédiction, lance la commande, compare : une mauvaise prédiction n'est pas un échec, c'est exactement le malentendu que l'exercice veut révéler.",
+      "cartes": [
+        {
+          "titre": "Hello Git : premiers commits",
+          "texte": "Prédis, puis vérifie. Ici, `git status` parle français : ce sont les mêmes trois groupes que dans le cours (*to be committed*, *not staged*, *untracked*).",
+          "astuce": "Les hashes de tes commits seront différents de ceux du cours : ils dépendent de ton nom et de la date."
+        },
+        {
+          "titre": "Les trois zones",
+          "texte": "Garde ce trajet en tête. Appuie sur ▶.",
+          "schema": {
+            "titre": "Les trois zones",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "wd",
+                "x": 70,
+                "y": 110,
+                "icone": "dossier",
+                "label": "Copie",
+                "sous": "working dir"
+              },
+              {
+                "id": "idx",
+                "x": 240,
+                "y": 110,
+                "icone": "fichier",
+                "label": "Index",
+                "couleur": "gold",
+                "sous": "staging area"
+              },
+              {
+                "id": "repo",
+                "x": 410,
+                "y": 110,
+                "icone": "depot",
+                "label": "Dépôt",
+                "couleur": "ok",
+                "sous": ".git"
+              }
+            ],
+            "liens": [
+              {
+                "de": "wd",
+                "a": "idx",
+                "label": "git add"
+              },
+              {
+                "de": "idx",
+                "a": "repo",
+                "label": "git commit"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Tu modifies `crepes.txt` dans ta **copie de travail** : les fichiers que tu vois et édites.",
+                "actifs": [
+                  "wd"
+                ],
+                "sous": {
+                  "wd": "modifié"
+                }
+              },
+              {
+                "texte": "`git add crepes.txt` en pose une copie **telle quelle** dans l'**index** : le quai de chargement du prochain commit.",
+                "de": "wd",
+                "a": "idx",
+                "paquet": "crepes.txt"
+              },
+              {
+                "texte": "`git commit -m \"…\"` enregistre **tout ce qui est sur le quai** dans le **dépôt** : une nouvelle photo.",
+                "de": "idx",
+                "a": "repo",
+                "paquet": "📸 commit",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Ce qui n'est pas dans l'index n'est **pas** dans le commit, même si le fichier est modifié.",
+                "actifs": [
+                  "wd",
+                  "idx"
+                ]
+              },
+              {
+                "texte": "`git switch` ou `git restore` font le chemin inverse : du dépôt vers ta copie de travail.",
+                "de": "repo",
+                "a": "wd",
+                "paquet": "fichiers",
+                "couleur": "teal",
+                "courbe": 0.3
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u03-b1-q1",
+          "type": "terminal",
+          "question": "Configure ton identité (`John Doe`, `john.doe@example.com`) et la branche par défaut `main`, crée `hello-git` dans `~/projets`, vérifie que ce n'est pas un dépôt, puis initialise-le",
+          "etat": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Identité configurée",
+              "commande": "git config --global user\\.email"
+            },
+            {
+              "texte": "Branche par défaut `main`",
+              "commande": "init\\.defaultBranch"
+            },
+            {
+              "texte": "`git status` a échoué avant `git init`",
+              "sortie": "ni ceci ni aucun"
+            },
+            {
+              "texte": "`hello-git` est un dépôt",
+              "git": "depot",
+              "dossier": "projets/hello-git"
+            }
+          ],
+          "solution": [
+            "git config --global user.name \"John Doe\"",
+            "git config --global user.email john.doe@example.com",
+            "git config --global init.defaultBranch main",
+            "mkdir hello-git",
+            "cd hello-git",
+            "git status",
+            "git init"
+          ],
+          "indices": [
+            "Trois `git config --global`, puis `mkdir` et `cd`.",
+            "`git status` doit dire *not a git repository* avant `git init`.",
+            "git config --global init.defaultBranch main ; mkdir hello-git && cd hello-git ; git status ; git init"
+          ],
+          "notions": [
+            "git-commit"
+          ],
+          "explication": "Sans `init.defaultBranch`, `git init` appellerait la branche `master` avec un long avertissement. Le `fatal` de `git status` prouve que tu n'es pas déjà dans un dépôt."
+        },
+        {
+          "id": "u03-b1-q2",
+          "type": "qcm",
+          "question": "Tu crées `hello.txt` et `hi.txt`, puis `git add hello.txt`. Tu vas lancer `git commit -m \"Add hello.txt\"`. **Prédis** : quels fichiers seront dans ce commit ?",
+          "choix": [
+            "Seulement `hello.txt`",
+            "`hello.txt` et `hi.txt`",
+            "Aucun : il faut d'abord `git add .`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-zones"
+          ],
+          "explication": "Seulement `hello.txt` : un commit ne contient **que ce qui est dans l'index**. `hi.txt` reste non suivi."
+        },
+        {
+          "id": "u03-b1-q3",
+          "type": "terminal",
+          "question": "Fais le premier commit de l'exercice : crée `hello.txt` (« Hello World ») et `hi.txt` (« Hi Bob »), commite **seulement** `hello.txt` avec le message `Add hello.txt`, puis commite `hi.txt` avec `Add hi.txt`",
+          "etat": {
+            "cwd": "hello-git",
+            "fichiers": {
+              "hello-git/": {}
+            },
+            "git": {
+              "dossier": "hello-git",
+              "commits": []
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le commit « Add hello.txt » existe",
+              "git": "message",
+              "motif": "^Add hello\\.txt$"
+            },
+            {
+              "texte": "Le commit « Add hi.txt » existe",
+              "git": "message",
+              "motif": "^Add hi\\.txt$"
+            },
+            {
+              "texte": "Copie propre",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \"Hello World\" > hello.txt",
+            "echo \"Hi Bob\" > hi.txt",
+            "git add hello.txt",
+            "git commit -m \"Add hello.txt\"",
+            "git add hi.txt",
+            "git commit -m \"Add hi.txt\""
+          ],
+          "indices": [
+            "Deux `echo … > fichier`, puis un `git add` d'un seul fichier.",
+            "Vérifie avec `git status` entre chaque étape.",
+            "git add hello.txt ; git commit -m \"Add hello.txt\" ; git add ___ ; git commit -m \"___\""
+          ],
+          "notions": [
+            "git-commit",
+            "git-zones"
+          ],
+          "explication": "Le premier commit ne contient que `hello.txt` ; `hi.txt` reste non suivi jusqu'à son propre `git add`."
+        },
+        {
+          "id": "u03-b1-q4",
+          "type": "terminal",
+          "question": "**Staged and modified** : ajoute « You are beautiful » à `hello.txt` et mets-le dans l'index, puis ajoute « I see trees of green ». Regarde `git diff` et `git diff --cached`, commite l'index (`Tell the world it is beautiful`), puis le reste avec `-am` (`Add trees of green`)",
+          "etat": {
+            "cwd": "hello-git",
+            "git": {
+              "dossier": "hello-git",
+              "commits": [
+                {
+                  "message": "Add hello.txt",
+                  "fichiers": {
+                    "hello.txt": [
+                      "Hello World"
+                    ]
+                  }
+                },
+                {
+                  "message": "Add hi.txt",
+                  "fichiers": {
+                    "hi.txt": [
+                      "Hi Bob"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`git diff` montre « I see trees of green »",
+              "sortie": "^\\+I see trees of green"
+            },
+            {
+              "texte": "`git diff --cached` montre « You are beautiful »",
+              "sortie": "^\\+You are beautiful"
+            },
+            {
+              "texte": "Le commit « Tell the world it is beautiful »",
+              "git": "message",
+              "motif": "^Tell the world it is beautiful$"
+            },
+            {
+              "texte": "Le commit « Add trees of green »",
+              "git": "message",
+              "motif": "^Add trees of green$"
+            },
+            {
+              "texte": "Copie propre",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \"You are beautiful\" >> hello.txt",
+            "git add hello.txt",
+            "echo \"I see trees of green\" >> hello.txt",
+            "git diff",
+            "git diff --cached",
+            "git commit -m \"Tell the world it is beautiful\"",
+            "git commit -am \"Add trees of green\""
+          ],
+          "indices": [
+            "`>>` ajoute une ligne. `git add` **entre** les deux lignes.",
+            "`git diff` : pas encore ajouté ; `git diff --cached` : dans l'index.",
+            "… ; git commit -m \"Tell the world it is beautiful\" ; git commit -am \"___\""
+          ],
+          "notions": [
+            "git-zones",
+            "git-inspecter"
+          ],
+          "explication": "`git add` a figé le fichier avec « You are beautiful » seulement. Le premier commit enregistre cette version ; `-a` ajoute la suite avant le second commit."
+        },
+        {
+          "id": "u03-b1-q5",
+          "type": "terminal",
+          "question": "**Ignore a secret** : `.env` (`DB_PASSWORD=ch4ngeme`) et `debug.log` existent. Fais ignorer `.env` et tous les `*.log`, puis commite le `.gitignore` (`Ignore secrets and logs`)",
+          "etat": {
+            "cwd": "hello-git",
+            "git": {
+              "dossier": "hello-git",
+              "commits": [
+                {
+                  "message": "Add hello.txt",
+                  "fichiers": {
+                    "hello.txt": [
+                      "Hello World"
+                    ]
+                  }
+                },
+                {
+                  "message": "Add hi.txt",
+                  "fichiers": {
+                    "hi.txt": [
+                      "Hi Bob"
+                    ]
+                  }
+                }
+              ]
+            },
+            "fichiers": {
+              "hello-git/.env": [
+                "DB_PASSWORD=ch4ngeme"
+              ],
+              "hello-git/debug.log": [
+                "Starting..."
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`.gitignore` contient `.env` et `*.log`",
+              "contenu": "hello-git/.gitignore",
+              "contient": "\\*\\.log"
+            },
+            {
+              "texte": "`.gitignore` est commité",
+              "git": "suivi",
+              "fichier": ".gitignore"
+            },
+            {
+              "texte": "Commit « Ignore secrets and logs »",
+              "git": "message",
+              "motif": "^Ignore secrets and logs$"
+            },
+            {
+              "texte": "Copie propre (ignorés exclus)",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \".env\" > .gitignore",
+            "echo \"*.log\" >> .gitignore",
+            "git status",
+            "git add .",
+            "git commit -m \"Ignore secrets and logs\""
+          ],
+          "indices": [
+            "Un motif par ligne dans `.gitignore`.",
+            "Ensuite, `git add .` saute les fichiers ignorés.",
+            "echo \".env\" > .gitignore ; echo \"*.log\" >> .gitignore ; git add . ; git commit -m \"…\""
+          ],
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "`.env` et `debug.log` disparaissent de `git status` ; seul `.gitignore` est commité, pour que toute l'équipe ignore les mêmes fichiers."
+        },
+        {
+          "id": "u03-b1-q6",
+          "type": "terminal",
+          "question": "**A secret committed too late** : `api-key.txt` a été commité par `git add .`. Ajoute-le au `.gitignore`, remplace la clé par `API_KEY=sk-0a1b2c3d4e5f`, arrête de le suivre sans le supprimer, et commite (`Stop tracking the API key`)",
+          "etat": {
+            "cwd": "hello-git",
+            "git": {
+              "dossier": "hello-git",
+              "commits": [
+                {
+                  "message": "Add hello.txt",
+                  "fichiers": {
+                    "hello.txt": [
+                      "Hello World"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ignore secrets and logs",
+                  "fichiers": {
+                    ".gitignore": [
+                      ".env",
+                      "*.log"
+                    ]
+                  }
+                },
+                {
+                  "message": "Configure the API",
+                  "fichiers": {
+                    "api-key.txt": [
+                      "API_KEY=sk-9f8e7d6c5b4a"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`.gitignore` liste `api-key.txt`",
+              "contenu": "hello-git/.gitignore",
+              "contient": "api-key\\.txt"
+            },
+            {
+              "texte": "Nouvelle clé dans le fichier",
+              "contenu": "hello-git/api-key.txt",
+              "contient": "sk-0a1b2c3d4e5f"
+            },
+            {
+              "texte": "Commit « Stop tracking the API key »",
+              "git": "message",
+              "motif": "^Stop tracking the API key$"
+            },
+            {
+              "texte": "Copie propre : le fichier n'est plus suivi",
+              "git": "propre"
+            }
+          ],
+          "solution": [
+            "echo \"api-key.txt\" >> .gitignore",
+            "echo \"API_KEY=sk-0a1b2c3d4e5f\" > api-key.txt",
+            "git status",
+            "git rm --cached api-key.txt",
+            "git add .gitignore",
+            "git commit -m \"Stop tracking the API key\""
+          ],
+          "indices": [
+            "Regarde `git status` après avoir modifié `.gitignore` : le fichier est encore suivi !",
+            "`git rm --cached` retire de l'index en gardant le fichier sur ton disque.",
+            "… ; git rm --cached api-key.txt ; git add .gitignore ; git commit -m \"___\""
+          ],
+          "notions": [
+            "git-bonnes-pratiques",
+            "git-annuler"
+          ],
+          "explication": "`.gitignore` ne vaut que pour les fichiers non suivis : il fallait `git rm --cached`. La clé `sk-9f8e7d6c5b4a` reste dans le commit « Configure the API » : d'où la nouvelle clé."
+        },
+        {
+          "id": "u03-b1-q7",
+          "type": "qcm",
+          "question": "**Prédis** : après tout ça, la première clé `sk-9f8e7d6c5b4a` a-t-elle disparu du dépôt ?",
+          "choix": [
+            "Non, elle reste dans l'historique : il faut changer la clé",
+            "Oui, `git rm --cached` l'a effacée",
+            "Oui, car elle est dans `.gitignore`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "Non : `git log -p -- api-key.txt` la montre dans « Configure the API ». Chaque commit est une photo permanente ; quiconque a copié le dépôt a la clé. La seule vraie réparation : **changer le secret**."
+        },
+        {
+          "id": "u03-b1-q8",
+          "type": "qcm",
+          "question": "Pourquoi commiter `.gitignore` plutôt que le garder sur ta machine ?",
+          "choix": [
+            "Pour que toute l'équipe ignore les mêmes fichiers",
+            "Git refuse de lire un `.gitignore` non commité",
+            "Pour chiffrer les fichiers ignorés"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-bonnes-pratiques"
+          ],
+          "explication": "Il fait partie du projet : tous ceux qui travaillent dessus ont la même liste, et personne ne commite `.env` par erreur."
+        }
+      ],
+      "seuil": 0.8
+    },
+    {
+      "id": "u03-b2",
+      "titre": "Hello Git : branches et fusions",
+      "source": "Exercice « Hello Git » (202) : Branch and switch, Two merges, Merge in the reverse order, Delete an unmerged branch",
+      "notions": [
+        "git-branches",
+        "git-merge",
+        "git-annuler"
+      ],
+      "enonce": "Crée des branches, passe de l'une à l'autre, puis fusionne deux branches d'un dépôt préparé, `hello-git-merges`, dans `main`.\n\nComme avant : **prédis** ce que Git va faire, puis vérifie avec `git graph`.",
+      "cartes": [
+        {
+          "titre": "Hello Git : branches et fusions",
+          "texte": "Le dépôt préparé a trois branches : `main`, `fix-typo` et `contact-page`. Les hashes sont ceux du cours (tu les as clonés).",
+          "astuce": "Ici, le graphe se dessine à côté du terminal, comme `git graph`."
+        },
+        {
+          "titre": "Les deux fusions",
+          "texte": "Prédis avant de jouer. Appuie sur ▶.",
+          "schema": {
+            "titre": "Avance rapide ou commit de fusion",
+            "largeur": 480,
+            "hauteur": 240,
+            "noeuds": [
+              {
+                "id": "anc",
+                "x": 60,
+                "y": 120,
+                "icone": "image",
+                "label": "Ancêtre",
+                "sous": "3947df4"
+              },
+              {
+                "id": "m",
+                "x": 190,
+                "y": 60,
+                "icone": "image",
+                "label": "main",
+                "couleur": "prim",
+                "sous": "b85d48f"
+              },
+              {
+                "id": "fix",
+                "x": 310,
+                "y": 60,
+                "icone": "image",
+                "label": "fix-typo",
+                "couleur": "gold",
+                "sous": "27d2a53"
+              },
+              {
+                "id": "ct",
+                "x": 250,
+                "y": 190,
+                "icone": "image",
+                "label": "contact",
+                "couleur": "teal",
+                "sous": "54bd3ee"
+              },
+              {
+                "id": "mg",
+                "x": 420,
+                "y": 120,
+                "icone": "branche",
+                "label": "Fusion",
+                "couleur": "ok",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "m",
+                "a": "anc"
+              },
+              {
+                "de": "fix",
+                "a": "m"
+              },
+              {
+                "de": "ct",
+                "a": "anc"
+              },
+              {
+                "de": "mg",
+                "a": "fix",
+                "style": "pointille"
+              },
+              {
+                "de": "mg",
+                "a": "ct",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+                "actifs": [
+                  "m",
+                  "fix"
+                ]
+              },
+              {
+                "texte": "**Avance rapide** (*fast-forward*) : Git déplace juste le marque-page `main`. Aucun nouveau commit.",
+                "de": "m",
+                "a": "fix",
+                "paquet": "main →",
+                "sous": {
+                  "m": "",
+                  "fix": "main"
+                }
+              },
+              {
+                "texte": "`git merge contact-page` : les deux histoires ont **divergé** depuis l'ancêtre commun.",
+                "actifs": [
+                  "anc",
+                  "ct",
+                  "fix"
+                ]
+              },
+              {
+                "texte": "Fusion **à trois points** : Git compare les deux bouts avec l'**ancêtre commun**…",
+                "de": "anc",
+                "a": "ct",
+                "paquet": "compare",
+                "couleur": "teal"
+              },
+              {
+                "texte": "… et crée un **commit de fusion** avec **deux parents**.",
+                "de": "ct",
+                "a": "mg",
+                "paquet": "2 parents",
+                "couleur": "ok",
+                "montre": [
+                  "mg"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u03-b2-q1",
+          "type": "predire",
+          "question": "**Prédis** : sur quelle branche es-tu après ces commandes ?",
+          "code": [
+            "$> git branch bye",
+            "$> git branch"
+          ],
+          "choix": [
+            "  bye\n* main",
+            "* bye\n  main"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "Créer une branche ne t'y emmène pas : l'étoile est toujours sur `main`."
+        },
+        {
+          "id": "u03-b2-q2",
+          "type": "terminal",
+          "question": "**Branch and switch** : crée `bye`, va dessus, commite `goodbye.txt` (« Goodbye World », message `Say goodbye`), puis reviens sur `main` et vérifie que `goodbye.txt` n'est plus là mais que `.env` est toujours là",
+          "etat": {
+            "cwd": "hello-git",
+            "git": {
+              "dossier": "hello-git",
+              "commits": [
+                {
+                  "message": "Add hello.txt",
+                  "fichiers": {
+                    "hello.txt": [
+                      "Hello World"
+                    ]
+                  }
+                },
+                {
+                  "message": "Add hi.txt",
+                  "fichiers": {
+                    "hi.txt": [
+                      "Hi Bob"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ignore secrets and logs",
+                  "fichiers": {
+                    ".gitignore": [
+                      ".env",
+                      "*.log",
+                      "api-key.txt"
+                    ]
+                  }
+                }
+              ]
+            },
+            "fichiers": {
+              "hello-git/.env": [
+                "DB_PASSWORD=ch4ngeme"
+              ]
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "La branche `bye` existe",
+              "git": "branche",
+              "nom": "bye"
+            },
+            {
+              "texte": "Commit « Say goodbye »",
+              "git": "message",
+              "motif": "^Say goodbye$"
+            },
+            {
+              "texte": "Retour sur `main`",
+              "git": "head",
+              "nom": "main"
+            },
+            {
+              "texte": "`goodbye.txt` absent sur `main`",
+              "absent": "hello-git/goodbye.txt"
+            },
+            {
+              "texte": "`.env` (ignoré) toujours là",
+              "existe": "hello-git/.env"
+            },
+            {
+              "texte": "Tu as vérifié avec `ls`",
+              "commande": "^ls"
+            }
+          ],
+          "solution": [
+            "git branch bye",
+            "git switch bye",
+            "echo \"Goodbye World\" > goodbye.txt",
+            "git add goodbye.txt",
+            "git commit -m \"Say goodbye\"",
+            "git switch main",
+            "ls -a"
+          ],
+          "indices": [
+            "`git branch bye`, puis `git switch bye`.",
+            "Après le commit, `git switch main`, puis `ls -a`.",
+            "git branch bye ; git switch bye ; … ; git commit -m \"Say goodbye\" ; git switch main ; ls -a"
+          ],
+          "notions": [
+            "git-branches"
+          ],
+          "explication": "`git switch main` a réécrit la copie de travail selon `main`, qui n'a pas `goodbye.txt`. Les fichiers ignorés ne bougent pas. `goodbye.txt` n'est pas perdu : il est dans le commit de `bye`.",
+          "graphe": true
+        },
+        {
+          "id": "u03-b2-q3",
+          "type": "qcm",
+          "question": "Sur `main`, **prédis** : `git log --oneline` affiche-t-il « Say goodbye » ?",
+          "choix": [
+            "Non, seul `git graph` (avec `--all`) le montre",
+            "Oui",
+            "Non, le commit a été perdu"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-branches",
+            "git-inspecter"
+          ],
+          "explication": "Non : `git log` suit l'historique de `HEAD`, et « Say goodbye » n'est pas dans celui de `main`. `git graph` le montre grâce à `--all`."
+        },
+        {
+          "id": "u03-b2-q4",
+          "type": "qcm",
+          "question": "Dans `hello-git-merges`, sur `main`, **prédis** : `git merge fix-typo` sera-t-il une avance rapide ou un commit de fusion ?",
+          "code": [
+            "* 27d2a53 (fix-typo) Fix a typo on the about page",
+            "* b85d48f (HEAD -> main) Improve the style",
+            "| * 54bd3ee (contact-page) Link to the contact page",
+            "| * 591343f Add a contact page",
+            "|/",
+            "* 3947df4 Add an about page",
+            "* 72208e4 Create the home page"
+          ],
+          "choix": [
+            "Une avance rapide",
+            "Un commit de fusion",
+            "Un conflit"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "Avance rapide : `fix-typo` est **juste devant** `main` (son commit suit directement celui de `main`)."
+        },
+        {
+          "id": "u03-b2-q5",
+          "type": "terminal",
+          "question": "**Two merges** : clone `https://github.com/ArchiDep/hello-git-merges.git`, crée en local `fix-typo` et `contact-page` (un `git switch` vers chacune), reviens sur `main`, retire `origin`, puis fusionne `fix-typo` et ensuite `contact-page`",
+          "etat": {
+            "cwd": "projets",
+            "fichiers": {
+              "projets/": {}
+            },
+            "depotsDistants": {
+              "https://github.com/ArchiDep/hello-git-merges.git": {
+                "commits": {
+                  "72208e4": {
+                    "id": "72208e4",
+                    "message": "Create the home page",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n",
+                      "style.css": "body { margin: 0; }\n"
+                    },
+                    "parents": [],
+                    "n": 0,
+                    "branche": "main"
+                  },
+                  "3947df4": {
+                    "id": "3947df4",
+                    "message": "Add an about page",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n",
+                      "style.css": "body { margin: 0; }\n",
+                      "about.html": "<h1>Abuot</h1>\n"
+                    },
+                    "parents": [
+                      "72208e4"
+                    ],
+                    "n": 1,
+                    "branche": "main"
+                  },
+                  "591343f": {
+                    "id": "591343f",
+                    "message": "Add a contact page",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n",
+                      "style.css": "body { margin: 0; }\n",
+                      "about.html": "<h1>Abuot</h1>\n",
+                      "contact.html": "<h1>Contact</h1>\n"
+                    },
+                    "parents": [
+                      "3947df4"
+                    ],
+                    "n": 2,
+                    "branche": "contact-page"
+                  },
+                  "b85d48f": {
+                    "id": "b85d48f",
+                    "message": "Improve the style",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n",
+                      "style.css": "body { margin: 0; font-family: sans-serif; }\n",
+                      "about.html": "<h1>Abuot</h1>\n"
+                    },
+                    "parents": [
+                      "3947df4"
+                    ],
+                    "n": 3,
+                    "branche": "main"
+                  },
+                  "54bd3ee": {
+                    "id": "54bd3ee",
+                    "message": "Link to the contact page",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n<a href=\"contact.html\">Contact</a>\n",
+                      "style.css": "body { margin: 0; }\n",
+                      "about.html": "<h1>Abuot</h1>\n",
+                      "contact.html": "<h1>Contact</h1>\n"
+                    },
+                    "parents": [
+                      "591343f"
+                    ],
+                    "n": 4,
+                    "branche": "contact-page"
+                  },
+                  "27d2a53": {
+                    "id": "27d2a53",
+                    "message": "Fix a typo on the about page",
+                    "arbre": {
+                      "index.html": "<h1>Home</h1>\n",
+                      "style.css": "body { margin: 0; font-family: sans-serif; }\n",
+                      "about.html": "<h1>About</h1>\n"
+                    },
+                    "parents": [
+                      "b85d48f"
+                    ],
+                    "n": 5,
+                    "branche": "fix-typo"
+                  }
+                },
+                "branches": {
+                  "main": "b85d48f",
+                  "fix-typo": "27d2a53",
+                  "contact-page": "54bd3ee"
+                },
+                "head": "main"
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Dépôt cloné",
+              "git": "depot",
+              "dossier": "projets/hello-git-merges"
+            },
+            {
+              "texte": "`origin` retiré",
+              "commande": "git remote rm origin"
+            },
+            {
+              "texte": "`fix-typo` : avance rapide",
+              "sortie": "Avance rapide"
+            },
+            {
+              "texte": "`contact-page` : commit de fusion",
+              "git": "fusion"
+            },
+            {
+              "texte": "Tu es sur `main`",
+              "git": "head",
+              "nom": "main"
+            }
+          ],
+          "solution": [
+            "git clone https://github.com/ArchiDep/hello-git-merges.git",
+            "cd hello-git-merges",
+            "git switch fix-typo",
+            "git switch contact-page",
+            "git switch main",
+            "git remote rm origin",
+            "git merge fix-typo",
+            "git merge contact-page",
+            "^X"
+          ],
+          "indices": [
+            "Après le clone, seule `main` existe en local : un `git switch` vers chaque branche la crée.",
+            "Retire le lien avant de fusionner : `git remote rm origin`. La deuxième fusion ouvre nano avec le message : garde-le, `Ctrl-X`.",
+            "… ; git switch main ; git remote rm origin ; git merge fix-typo ; git merge ___"
+          ],
+          "notions": [
+            "git-merge",
+            "git-branches"
+          ],
+          "explication": "`fix-typo` était juste devant : avance rapide, sans commit. `contact-page` avait divergé depuis `3947df4` : fusion à trois points et commit de fusion `Merge branch 'contact-page'` à deux parents. Git ouvre ton éditeur pour ce message : comme dans le cours, garde-le et quitte (`Ctrl-X` dans nano).",
+          "graphe": true
+        },
+        {
+          "id": "u03-b2-q6",
+          "type": "schema-pointer",
+          "question": "Pour fusionner `contact-page`, Git compare les deux bouts avec leur **ancêtre commun**. Touche-le",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "h",
+                "x": 50,
+                "y": 100,
+                "icone": "image",
+                "label": "72208e4"
+              },
+              {
+                "id": "a",
+                "x": 150,
+                "y": 100,
+                "icone": "image",
+                "label": "3947df4"
+              },
+              {
+                "id": "s",
+                "x": 260,
+                "y": 50,
+                "icone": "image",
+                "label": "b85d48f"
+              },
+              {
+                "id": "f",
+                "x": 370,
+                "y": 50,
+                "icone": "image",
+                "label": "27d2a53",
+                "sous": "main"
+              },
+              {
+                "id": "c1",
+                "x": 260,
+                "y": 150,
+                "icone": "image",
+                "label": "591343f"
+              },
+              {
+                "id": "c2",
+                "x": 370,
+                "y": 150,
+                "icone": "image",
+                "label": "54bd3ee",
+                "sous": "contact-page"
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "h"
+              },
+              {
+                "de": "s",
+                "a": "a"
+              },
+              {
+                "de": "f",
+                "a": "s"
+              },
+              {
+                "de": "c1",
+                "a": "a"
+              },
+              {
+                "de": "c2",
+                "a": "c1"
+              }
+            ]
+          },
+          "bonnes": [
+            "a"
+          ],
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "`3947df4` « Add an about page » : `contact-page` est partie de là, `main` a deux commits de plus depuis."
+        },
+        {
+          "id": "u03-b2-q7",
+          "type": "qcm",
+          "question": "**Merge in the reverse order** : si tu avais fusionné `contact-page` d'abord, `fix-typo` serait-il encore une avance rapide ?",
+          "choix": [
+            "Non, il faudrait un commit de fusion aussi",
+            "Oui, `fix-typo` est toujours une avance rapide",
+            "Non, ce serait un conflit"
+          ],
+          "bonne": 0,
+          "notions": [
+            "git-merge"
+          ],
+          "explication": "Non : le commit de fusion a fait bouger `main`, qui n'est plus dans l'historique de `fix-typo`. Il faut un second commit de fusion. Le type de fusion dépend de la **forme de l'historique au moment de fusionner**."
+        },
+        {
+          "id": "u03-b2-q8",
+          "type": "terminal",
+          "question": "**Delete an unmerged branch** : ta branche `bye` n'a jamais été fusionnée. Essaie `-d`, puis `-D`",
+          "etat": {
+            "cwd": "hello-git",
+            "git": {
+              "dossier": "hello-git",
+              "commits": [
+                {
+                  "message": "Add hello.txt",
+                  "fichiers": {
+                    "hello.txt": [
+                      "Hello World"
+                    ]
+                  }
+                },
+                {
+                  "message": "Add hi.txt",
+                  "fichiers": {
+                    "hi.txt": [
+                      "Hi Bob"
+                    ]
+                  }
+                },
+                {
+                  "message": "Ignore secrets and logs",
+                  "fichiers": {
+                    ".gitignore": [
+                      ".env",
+                      "*.log",
+                      "api-key.txt"
+                    ]
+                  }
+                },
+                {
+                  "message": "Say goodbye",
+                  "fichiers": {
+                    "goodbye.txt": [
+                      "Goodbye World"
+                    ]
+                  },
+                  "branche": "bye"
+                }
+              ],
+              "branche": "main"
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`-d` a refusé",
+              "sortie": "pas totalement fusionnée"
+            },
+            {
+              "texte": "`bye` supprimée avec `-D`",
+              "sortie": "^Branche bye supprimée"
+            }
+          ],
+          "solution": [
+            "git branch -d bye",
+            "git branch -D bye"
+          ],
+          "indices": [
+            "Commence par `git branch -d bye`.",
+            "Le refus te souffle la commande.",
+            "git branch -___ bye"
+          ],
+          "notions": [
+            "git-annuler",
+            "git-branches"
+          ],
+          "explication": "`-d` refuse : « Say goodbye » n'est dans l'historique d'aucune autre branche. `-D` supprime le pointeur ; le commit existe encore un temps (`git reflog`, puis `git branch welcome-back <hash>`).",
+          "graphe": true
+        }
+      ],
+      "seuil": 0.8
+    }
+  ]
+}

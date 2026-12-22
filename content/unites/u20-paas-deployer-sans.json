@@ -1,0 +1,81 @@
+{
+  "id": "u20",
+  "titre": "PaaS : déployer sans serveur à gérer",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "✈",
+  "fiches": [
+    {
+      "id": "paas",
+      "titre": "Paas",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "github-pages",
+      "titre": "Github pages",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "netlify",
+      "titre": "Netlify",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "render",
+      "titre": "Render",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u20-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u20-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u20-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u20-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u20-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : PaaS : déployer sans serveur à gérer",
+    "questions": []
+  },
+  "boss": []
+}

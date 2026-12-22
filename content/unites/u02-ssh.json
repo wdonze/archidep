@@ -1,0 +1,4625 @@
+{
+  "id": "u02",
+  "titre": "SSH",
+  "sousTitre": "Secure Shell · Hello SSH",
+  "objectif": "Te connecter à un serveur avec SSH, vérifier qu'il est bien le bon, passer à l'authentification par clé, gérer tes clés et copier des fichiers avec scp.",
+  "icone": "ssh",
+  "fiches": [
+    {
+      "id": "ssh",
+      "titre": "SSH : un terminal sur une autre machine",
+      "icone": "terminal",
+      "resume": "`ssh utilisateur@machine` ouvre un shell sur un serveur distant, à travers un canal chiffré.",
+      "analogie": "Le cadenas et la clé : tout ce que tu tapes voyage dans une valise **cadenassée** jusqu'au serveur, et la réponse revient pareil.",
+      "texte": "**SSH** (*Secure Shell*) est un protocole réseau chiffré, et `ssh` la commande qui l'utilise :\n\n- `ssh web.exemple.ch` : se connecter avec le **même** nom d'utilisateur que sur ta machine ;\n- `ssh alice@web.exemple.ch` : se connecter en tant qu'`alice` ;\n- `ssh alice@203.0.113.10 hostname` : exécuter **une seule commande**, puis se déconnecter.\n\nUne fois connecté·e, tu tapes dans un **shell qui tourne sur le serveur** : chaque commande s'exécute là-bas. Pour revenir chez toi : `exit` (ou `Ctrl-D`).\n\nPerdu·e ? `hostname` affiche le nom de la machine où tourne ton shell, `whoami` ton utilisateur. L'invite peut changer aussi (`$` au lieu de `$>`).",
+      "schema": {
+        "titre": "Une session SSH",
+        "largeur": 480,
+        "hauteur": 230,
+        "zones": [
+          {
+            "x": 20,
+            "y": 20,
+            "l": 170,
+            "h": 190,
+            "label": "Ta machine",
+            "couleur": "prim"
+          },
+          {
+            "x": 290,
+            "y": 20,
+            "l": 170,
+            "h": 190,
+            "label": "Le serveur",
+            "couleur": "ok"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "term",
+            "x": 70,
+            "y": 80,
+            "icone": "terminal",
+            "label": "Terminal"
+          },
+          {
+            "id": "cli",
+            "x": 140,
+            "y": 160,
+            "icone": "cle",
+            "label": "ssh",
+            "sous": "client"
+          },
+          {
+            "id": "sshd",
+            "x": 340,
+            "y": 160,
+            "icone": "cadenas",
+            "label": "sshd",
+            "couleur": "ok",
+            "sous": ":22"
+          },
+          {
+            "id": "sh",
+            "x": 410,
+            "y": 80,
+            "icone": "engrenage",
+            "label": "Bash",
+            "couleur": "gold",
+            "cache": true,
+            "sous": "serveur"
+          }
+        ],
+        "liens": [
+          {
+            "de": "term",
+            "a": "cli"
+          },
+          {
+            "de": "cli",
+            "a": "sshd",
+            "label": "chiffré"
+          },
+          {
+            "de": "sshd",
+            "a": "sh",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**.",
+            "de": "term",
+            "a": "cli",
+            "paquet": "ssh alice@…"
+          },
+          {
+            "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH.",
+            "de": "cli",
+            "a": "sshd",
+            "paquet": "connexion :22"
+          },
+          {
+            "texte": "Le serveur ouvre une session et y lance un **shell**, sur le serveur.",
+            "de": "sshd",
+            "a": "sh",
+            "paquet": "démarre bash",
+            "montre": [
+              "sh"
+            ]
+          },
+          {
+            "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant.",
+            "de": "cli",
+            "a": "sh",
+            "paquet": "l s ⏎",
+            "montre": [
+              "sh"
+            ]
+          },
+          {
+            "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers.",
+            "actifs": [
+              "sh"
+            ],
+            "montre": [
+              "sh"
+            ],
+            "sous": {
+              "sh": "ls tourne ici"
+            }
+          },
+          {
+            "texte": "La sortie revient, chiffrée, et ton terminal l'affiche.",
+            "de": "sh",
+            "a": "term",
+            "paquet": "index.html",
+            "couleur": "ok",
+            "courbe": 0.3,
+            "montre": [
+              "sh"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> ssh alice@203.0.113.10 echo Bonjour",
+            "Bonjour",
+            "$> hostname",
+            "laptop"
+          ],
+          "note": "La commande a tourné sur le serveur ; la connexion s'est fermée aussitôt."
+        }
+      ],
+      "pieges": [
+        "Taper une commande dans le mauvais terminal : vérifie avec `hostname` sur quelle machine tu es.",
+        "Le serveur SSH écoute sur le **port 22** par défaut."
+      ]
+    },
+    {
+      "id": "known-hosts",
+      "titre": "Known hosts : es-tu bien le bon serveur ?",
+      "icone": "bouclier",
+      "resume": "À la première connexion, compare l'empreinte de la clé du serveur ; elle est ensuite mémorisée dans `~/.ssh/known_hosts`.",
+      "analogie": "Le certificat comme **carte d'identité** n'existe pas ici : c'est toi qui vérifies la carte la première fois, en comparant l'**empreinte** avec celle publiée par une source de confiance.",
+      "texte": "Première connexion :\n\n`The authenticity of host 'web.exemple.ch' can't be established.`\n`ED25519 key fingerprint is SHA256:…`\n\nSSH garantit que **personne ne peut lire** ta connexion. Il ne garantit **pas** que tu parles au bon serveur : un attaquant au milieu (*man-in-the-middle*) peut t'envoyer sa clé.\n\n- Compare l'**empreinte** (*fingerprint*, un hachage de la clé publique) avec celle publiée par une source sûre (site, tableau de bord). Mieux : colle l'empreinte `SHA256:…` au lieu de répondre `yes`, SSH compare pour toi.\n- Accepté ? La clé est notée dans `~/.ssh/known_hosts`, une ligne par serveur : `nom algorithme clé`. Sur Ubuntu, les noms sont hachés (`|1|…`).\n- Si la clé **change** un jour : `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` Soit le serveur a changé de clés (souvent : serveur recréé avec la même IP), soit une attaque. Sûr·e que c'est normal ? `ssh-keygen -R <hôte>` oublie l'ancienne clé.",
+      "schema": {
+        "titre": "L'homme du milieu",
+        "largeur": 480,
+        "hauteur": 230,
+        "noeuds": [
+          {
+            "id": "moi",
+            "x": 60,
+            "y": 150,
+            "icone": "pc",
+            "label": "Toi"
+          },
+          {
+            "id": "pirate",
+            "x": 240,
+            "y": 55,
+            "icone": "utilisateur",
+            "label": "Pirate",
+            "couleur": "ko",
+            "cache": true
+          },
+          {
+            "id": "srv",
+            "x": 420,
+            "y": 150,
+            "icone": "serveur",
+            "label": "Serveur",
+            "couleur": "ok"
+          }
+        ],
+        "liens": [
+          {
+            "de": "moi",
+            "a": "srv"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Première connexion : ton client demande au serveur sa **clé publique**.",
+            "de": "moi",
+            "a": "srv",
+            "paquet": "ta clé ?"
+          },
+          {
+            "texte": "Mais quelqu'un peut se glisser **au milieu** du chemin…",
+            "actifs": [
+              "pirate"
+            ],
+            "montre": [
+              "pirate"
+            ]
+          },
+          {
+            "texte": "… et t'envoyer **sa** clé publique à la place de celle du serveur.",
+            "de": "pirate",
+            "a": "moi",
+            "paquet": "clé du pirate",
+            "couleur": "ko",
+            "montre": [
+              "pirate"
+            ]
+          },
+          {
+            "texte": "Ton client ne peut pas savoir à qui est cette clé : il te montre son **empreinte** (*fingerprint*).",
+            "actifs": [
+              "moi"
+            ],
+            "montre": [
+              "pirate"
+            ],
+            "sous": {
+              "moi": "SHA256:…?"
+            }
+          },
+          {
+            "texte": "Tu compares avec l'empreinte publiée par une source sûre. Différente ? Tu réponds **no**.",
+            "de": "moi",
+            "a": "pirate",
+            "paquet": "no ✋",
+            "couleur": "ok",
+            "montre": [
+              "pirate"
+            ]
+          },
+          {
+            "texte": "Identique ? C'est le bon serveur : ta clé est notée dans `~/.ssh/known_hosts`.",
+            "de": "srv",
+            "a": "moi",
+            "paquet": "clé du serveur",
+            "couleur": "ok",
+            "courbe": 0.25,
+            "montre": [
+              "pirate"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> cat ~/.ssh/known_hosts",
+            "web.exemple.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3…"
+          ],
+          "note": "nom · algorithme · clé publique du serveur."
+        },
+        {
+          "code": [
+            "$> ssh-keygen -R 203.0.113.10"
+          ],
+          "note": "Oublie la clé enregistrée pour ce serveur : SSH redemandera de vérifier l'empreinte."
+        }
+      ],
+      "pieges": [
+        "Répondre `yes` sans comparer l'empreinte.",
+        "Un autre **port** (`ssh -p 2222`) = une autre entrée dans `known_hosts` : `[web.exemple.ch]:2222`. Avec zsh, mets-la entre guillemets : `ssh-keygen -R '[web.exemple.ch]:2222'`."
+      ]
+    },
+    {
+      "id": "auth-mot-de-passe",
+      "titre": "S'authentifier par mot de passe",
+      "icone": "utilisateur",
+      "resume": "Une fois le canal sûr, il faut prouver qui tu es : le serveur peut demander le mot de passe de ton utilisateur.",
+      "analogie": "Le canal chiffré, c'est la valise cadenassée. Mais à l'arrivée, le concierge demande encore : « Qui êtes-vous ? »",
+      "texte": "Établir un canal sûr ne suffit pas : il faut **s'authentifier**, prouver que tu es bien l'utilisateur demandé. Le **mot de passe** est une méthode (si le serveur l'autorise) :\n\n`alice@web.exemple.ch's password:`\n\nRien ne s'affiche pendant la frappe, ni étoiles ni points : c'est voulu. Tape, puis Entrée.\n\nSes défauts :\n- on peut le **deviner** par force brute ;\n- un homme du milieu (empreinte pas vérifiée) peut le **voler** ;\n- un serveur piraté peut l'**intercepter**.\n\nD'où l'authentification par [[cle-publique|clé publique]].",
+      "pieges": [
+        "Croire que le terminal est bloqué parce que rien ne s'affiche en tapant le mot de passe."
+      ]
+    },
+    {
+      "id": "cle-publique",
+      "titre": "L'authentification par clé publique",
+      "icone": "cle",
+      "resume": "Ta clé publique va sur le serveur (`authorized_keys`) ; ta clé privée signe à chaque connexion et ne quitte jamais ta machine.",
+      "analogie": "Le cadenas et la clé : la **clé publique** est un **cadenas ouvert** que tu distribues à qui tu veux ; la **clé privée** est la **seule clé** qui va avec, elle ne quitte jamais ta poche.",
+      "texte": "Avec une **paire de clés** :\n\n- ta **clé publique** (`~/.ssh/id_ed25519.pub`) est copiée dans `~/.ssh/authorized_keys` **sur le serveur** ;\n- à chaque connexion, ton client **signe** des données propres à cette connexion avec ta **clé privée** (`~/.ssh/id_ed25519`) ;\n- le serveur **vérifie** la signature avec la clé publique. Seule la bonne clé privée peut produire une signature valide.\n\nAvantages sur le mot de passe : impossible à deviner, jamais transmise (un serveur piraté ne la vole pas), et une signature interceptée ne sert que pour **cette** connexion.\n\nC'est le même mécanisme que le serveur utilise pour te prouver son identité, dans l'autre sens (voir [[known-hosts]]).",
+      "schema": {
+        "titre": "Connexion par clé",
+        "largeur": 480,
+        "hauteur": 230,
+        "zones": [
+          {
+            "x": 20,
+            "y": 20,
+            "l": 180,
+            "h": 190,
+            "label": "Ta machine",
+            "couleur": "prim"
+          },
+          {
+            "x": 280,
+            "y": 20,
+            "l": 180,
+            "h": 190,
+            "label": "Le serveur",
+            "couleur": "ok"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "priv",
+            "x": 70,
+            "y": 80,
+            "icone": "cle",
+            "label": "Privée",
+            "couleur": "ko",
+            "sous": "id_ed25519"
+          },
+          {
+            "id": "cli",
+            "x": 140,
+            "y": 160,
+            "icone": "pc",
+            "label": "Client"
+          },
+          {
+            "id": "srv",
+            "x": 340,
+            "y": 160,
+            "icone": "serveur",
+            "label": "sshd",
+            "couleur": "ok"
+          },
+          {
+            "id": "ak",
+            "x": 395,
+            "y": 80,
+            "icone": "cadenas",
+            "label": "Publique",
+            "couleur": "teal",
+            "sous": "authorized_keys"
+          }
+        ],
+        "liens": [
+          {
+            "de": "priv",
+            "a": "cli",
+            "style": "pointille"
+          },
+          {
+            "de": "cli",
+            "a": "srv"
+          },
+          {
+            "de": "srv",
+            "a": "ak",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Avant : ta **clé publique** (le cadenas ouvert) a été déposée dans `~/.ssh/authorized_keys` sur le serveur.",
+            "actifs": [
+              "ak"
+            ]
+          },
+          {
+            "texte": "Tu te connectes. Le serveur : « prouve-moi que tu as la clé qui va avec ce cadenas ».",
+            "de": "srv",
+            "a": "cli",
+            "paquet": "prouve-le",
+            "courbe": 0.25
+          },
+          {
+            "texte": "Ton client **signe** des données propres à **cette** connexion avec ta **clé privée**.",
+            "de": "priv",
+            "a": "cli",
+            "paquet": "signature",
+            "couleur": "gold"
+          },
+          {
+            "texte": "Il n'envoie que la **signature**. La clé privée ne quitte jamais ta machine.",
+            "de": "cli",
+            "a": "srv",
+            "paquet": "signature ✍",
+            "couleur": "gold"
+          },
+          {
+            "texte": "Le serveur vérifie la signature avec ta **clé publique** de `authorized_keys`.",
+            "de": "srv",
+            "a": "ak",
+            "paquet": "vérifie"
+          },
+          {
+            "texte": "Signature valide : te voilà connecté·e, sans mot de passe.",
+            "de": "srv",
+            "a": "cli",
+            "paquet": "bienvenue ✓",
+            "couleur": "ok",
+            "courbe": 0.25
+          }
+        ]
+      },
+      "pieges": [
+        "L'authentification par clé n'est **pas plus sûre que le fichier** de ta clé privée : publie-le, et n'importe qui devient toi.",
+        "`ssh-copy-id` **ajoute** une façon d'entrer : ton mot de passe marche encore. Seule la configuration du serveur peut le refuser."
+      ]
+    },
+    {
+      "id": "gestion-cles",
+      "titre": "Gérer ses clés : ssh-keygen et compagnie",
+      "icone": "cadenas",
+      "resume": "`ssh-keygen` crée la paire, `ssh-copy-id` dépose la clé publique, `-f` et `-i` choisissent une autre clé, une phrase de passe protège la privée.",
+      "analogie": "Tu peux distribuer autant de **cadenas ouverts** (clés publiques) que tu veux ; la **clé** (privée), tu la gardes, tu la sauvegardes, et tu la mets dans un coffre (la phrase de passe).",
+      "texte": "- **Créer** : `ssh-keygen` (valeurs par défaut : Entrée). Résultat dans `~/.ssh/` : `id_ed25519` (privée) et `id_ed25519.pub` (publique).\n- **Déposer** : `ssh-copy-id alice@web.exemple.ch` ajoute ta clé publique à `~/.ssh/authorized_keys` du serveur. Pour GitHub, tu colles le contenu de `id_ed25519.pub` dans tes réglages.\n- **Plusieurs clés** : `ssh-keygen -f ~/.ssh/autre_cle` crée une paire nommée ; `ssh -i ~/.ssh/autre_cle alice@…` l'utilise (c'est la **privée** qu'on donne à `-i`).\n- **Protéger** : une **phrase de passe** chiffre ta clé privée. Sans elle, tout programme qui tourne sous ton nom (un agent IA compris) peut copier le fichier. `ssh-agent` garde la clé déverrouillée en mémoire (`ssh-add` pour l'y charger).\n- **Droits** : `~/.ssh` en `700`, `authorized_keys` en `600`, sinon le serveur refuse de s'en servir.\n- **Sauvegarde** tes deux fichiers. Clé compromise ? Retire la clé publique de partout.",
+      "widget": "permissions",
+      "mode": "600",
+      "fichier": "authorized_keys",
+      "exemples": [
+        {
+          "code": [
+            "$> ssh-keygen -f ~/.ssh/cle_github",
+            "$> ssh -i ~/.ssh/cle_github alice@web.exemple.ch"
+          ],
+          "note": "Une paire au nom choisi, et comment l'utiliser."
+        }
+      ],
+      "pieges": [
+        "Donner la clé publique à `-i` ou à une appli SFTP : c'est la **privée** qu'il faut.",
+        "Générer la paire en étant connecté·e au serveur au lieu de ta machine."
+      ]
+    },
+    {
+      "id": "cryptographie",
+      "titre": "Cryptographie : symétrique, asymétrique, signature",
+      "icone": "bouclier",
+      "resume": "Symétrique : une clé partagée. Asymétrique : une paire publique / privée. Signature : on signe avec la privée, on vérifie avec la publique.",
+      "analogie": "Symétrique : un coffre dont Alice et Bob ont **le même double** de clé. Asymétrique : le **cadenas ouvert** (publique) que tout le monde peut fermer, la **clé** (privée) que seul son propriétaire a.",
+      "texte": "- **Chiffrement symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide, mais il faut partager la clé.\n- **Chiffrement asymétrique** (RSA, Ed25519) : une **paire**. Chiffré avec la **publique**, seul le détenteur de la **privée** peut déchiffrer. On ne déchiffre pas avec la publique, ni avec une autre privée.\n- **Signature** : faite avec la **privée**, vérifiée par n'importe qui avec la **publique**. Si le message change d'une lettre, la vérification échoue.\n- **Empreinte** (*hash*) : un résumé court et unique d'une donnée, comme le `SHA256:…` d'une clé.\n\nSSH combine tout : un échange **Diffie-Hellman** pour s'accorder sur une clé **symétrique** secrète (le canal chiffré), et des **signatures** pour prouver l'identité du serveur, puis la tienne.",
+      "schema": {
+        "titre": "Symétrique ou asymétrique ?",
+        "largeur": 480,
+        "hauteur": 230,
+        "noeuds": [
+          {
+            "id": "a",
+            "x": 60,
+            "y": 115,
+            "icone": "utilisateur",
+            "label": "Alice"
+          },
+          {
+            "id": "c",
+            "x": 240,
+            "y": 60,
+            "icone": "fichier",
+            "label": "Chiffré",
+            "couleur": "muted",
+            "sous": "Salted__…"
+          },
+          {
+            "id": "b",
+            "x": 420,
+            "y": 115,
+            "icone": "utilisateur",
+            "label": "Bob",
+            "couleur": "teal"
+          },
+          {
+            "id": "k",
+            "x": 240,
+            "y": 180,
+            "icone": "cle",
+            "label": "Clé",
+            "couleur": "gold",
+            "sous": "secret partagé"
+          }
+        ],
+        "liens": [
+          {
+            "de": "a",
+            "a": "c"
+          },
+          {
+            "de": "c",
+            "a": "b"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "**Symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide.",
+            "de": "k",
+            "a": "a",
+            "paquet": "clé",
+            "couleur": "gold"
+          },
+          {
+            "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible.",
+            "de": "a",
+            "a": "c",
+            "paquet": "rendez-vous…"
+          },
+          {
+            "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole ?",
+            "de": "c",
+            "a": "b",
+            "paquet": "rendez-vous…",
+            "couleur": "teal"
+          },
+          {
+            "texte": "**Asymétrique** (RSA, Ed25519) : une **paire**. Ce que la clé publique chiffre, seule la privée le déchiffre.",
+            "actifs": [
+              "b"
+            ],
+            "sous": {
+              "b": "paire de clés"
+            }
+          },
+          {
+            "texte": "**Signature** : on signe avec la **privée**, n'importe qui vérifie avec la **publique**.",
+            "de": "b",
+            "a": "a",
+            "paquet": "signé ✍",
+            "couleur": "ok",
+            "courbe": 0.3
+          },
+          {
+            "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé symétrique**, des **signatures** pour prouver qui est qui.",
+            "actifs": [
+              "a",
+              "b",
+              "k"
+            ]
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n file message.txt",
+            "Signing file message.txt",
+            "Write signature to message.txt.sig"
+          ],
+          "note": "Signer un fichier avec ta clé SSH."
+        }
+      ],
+      "pieges": [
+        "Une signature valide ne prouve quelque chose que si tu **connais** la clé qui l'a faite : compare son empreinte."
+      ]
+    },
+    {
+      "id": "ssh-autres-services",
+      "titre": "SSH pour d'autres services : scp, SFTP, Git",
+      "icone": "fichier",
+      "resume": "SSH ne sert pas qu'au terminal : `scp` copie des fichiers, SFTP les gère depuis une appli, Git s'en sert pour pousser.",
+      "analogie": "La même valise cadenassée transporte autre chose que tes commandes : des fichiers (`scp`, SFTP) ou un album photo Git.",
+      "texte": "- **`scp`** (*secure copy*) marche comme `cp` : `scp <source> <destination>`. Un fichier sur le serveur s'écrit `alice@web.exemple.ch:chemin` (le **`:`** est indispensable). Sans `/` après le `:`, le chemin part de ton **home sur le serveur**.\n  - vers le serveur : `scp rapport.txt alice@web.exemple.ch:`\n  - depuis le serveur : `scp alice@web.exemple.ch:meteo.txt .`\n  - un dossier : `scp -r site alice@web.exemple.ch:site`\n- **SFTP** : remplaçant chiffré de FTP. Applis : WinSCP, Cyberduck, FileZilla. Réglages : protocole SFTP, hôte, utilisateur, port 22, et ta **clé privée**.\n- **rsync** synchronise des dossiers ; **Git** utilise SSH pour `git push` vers GitHub.",
+      "schema": {
+        "titre": "scp : copier à travers SSH",
+        "largeur": 480,
+        "hauteur": 200,
+        "noeuds": [
+          {
+            "id": "pc",
+            "x": 70,
+            "y": 100,
+            "icone": "pc",
+            "label": "Toi",
+            "sous": "~/rapport.txt"
+          },
+          {
+            "id": "srv",
+            "x": 410,
+            "y": 100,
+            "icone": "serveur",
+            "label": "Serveur",
+            "couleur": "ok",
+            "sous": "~ (alice)"
+          }
+        ],
+        "liens": [
+          {
+            "de": "pc",
+            "a": "srv",
+            "label": "SSH :22"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**.",
+            "actifs": [
+              "pc"
+            ]
+          },
+          {
+            "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice.",
+            "de": "pc",
+            "a": "srv",
+            "paquet": "rapport.txt",
+            "sous": {
+              "srv": "~/rapport.txt"
+            }
+          },
+          {
+            "texte": "Dans l'autre sens : `scp alice@web.exemple.ch:meteo.txt .`",
+            "de": "srv",
+            "a": "pc",
+            "paquet": "meteo.txt",
+            "couleur": "teal",
+            "courbe": 0.3,
+            "sous": {
+              "pc": "./meteo.txt"
+            }
+          },
+          {
+            "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte.",
+            "actifs": [
+              "pc"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Oublier le `:` : `scp hello.txt alice@web.exemple.ch` crée sur **ta** machine un fichier nommé `alice@web.exemple.ch`.",
+        "Lancer `scp` depuis le serveur : on le lance sur **ta** machine.",
+        "`scp` ne garde pas toujours les droits : un programme récupéré peut avoir besoin de `chmod +x`."
+      ]
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u02-l1",
+      "titre": "Se connecter à distance",
+      "duree": 6,
+      "notions": [
+        "ssh",
+        "auth-mot-de-passe"
+      ],
+      "cartes": [
+        {
+          "titre": "Ton terminal, sur une autre machine",
+          "texte": "Un serveur n'a ni écran ni fenêtre : on lui parle **à travers le réseau**, avec SSH. Appuie sur ▶.",
+          "schema": {
+            "titre": "Une session SSH",
+            "largeur": 480,
+            "hauteur": 230,
+            "zones": [
+              {
+                "x": 20,
+                "y": 20,
+                "l": 170,
+                "h": 190,
+                "label": "Ta machine",
+                "couleur": "prim"
+              },
+              {
+                "x": 290,
+                "y": 20,
+                "l": 170,
+                "h": 190,
+                "label": "Le serveur",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "term",
+                "x": 70,
+                "y": 80,
+                "icone": "terminal",
+                "label": "Terminal"
+              },
+              {
+                "id": "cli",
+                "x": 140,
+                "y": 160,
+                "icone": "cle",
+                "label": "ssh",
+                "sous": "client"
+              },
+              {
+                "id": "sshd",
+                "x": 340,
+                "y": 160,
+                "icone": "cadenas",
+                "label": "sshd",
+                "couleur": "ok",
+                "sous": ":22"
+              },
+              {
+                "id": "sh",
+                "x": 410,
+                "y": 80,
+                "icone": "engrenage",
+                "label": "Bash",
+                "couleur": "gold",
+                "cache": true,
+                "sous": "serveur"
+              }
+            ],
+            "liens": [
+              {
+                "de": "term",
+                "a": "cli"
+              },
+              {
+                "de": "cli",
+                "a": "sshd",
+                "label": "chiffré"
+              },
+              {
+                "de": "sshd",
+                "a": "sh",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**.",
+                "de": "term",
+                "a": "cli",
+                "paquet": "ssh alice@…"
+              },
+              {
+                "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH.",
+                "de": "cli",
+                "a": "sshd",
+                "paquet": "connexion :22"
+              },
+              {
+                "texte": "Le serveur ouvre une session et y lance un **shell**, sur le serveur.",
+                "de": "sshd",
+                "a": "sh",
+                "paquet": "démarre bash",
+                "montre": [
+                  "sh"
+                ]
+              },
+              {
+                "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant.",
+                "de": "cli",
+                "a": "sh",
+                "paquet": "l s ⏎",
+                "montre": [
+                  "sh"
+                ]
+              },
+              {
+                "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers.",
+                "actifs": [
+                  "sh"
+                ],
+                "montre": [
+                  "sh"
+                ],
+                "sous": {
+                  "sh": "ls tourne ici"
+                }
+              },
+              {
+                "texte": "La sortie revient, chiffrée, et ton terminal l'affiche.",
+                "de": "sh",
+                "a": "term",
+                "paquet": "index.html",
+                "couleur": "ok",
+                "courbe": 0.3,
+                "montre": [
+                  "sh"
+                ]
+              }
+            ]
+          },
+          "analogie": "Tes commandes voyagent dans une valise **cadenassée** jusqu'au serveur.",
+          "fiche": "ssh"
+        },
+        {
+          "titre": "La commande ssh",
+          "texte": "`ssh [utilisateur@]machine [commande]` : l'utilisateur et la commande sont facultatifs.",
+          "code": [
+            "$> ssh web.exemple.ch",
+            "$> ssh alice@web.exemple.ch",
+            "$> ssh alice@203.0.113.10 hostname"
+          ],
+          "fiche": "ssh"
+        },
+        {
+          "titre": "Essaie : aller et retour",
+          "texte": "Regarde l'invite changer. `hostname` et `whoami` disent où tu es, `exit` te ramène.",
+          "terminal": {
+            "fichiers": {
+              "notes.txt": [
+                "sur mon laptop"
+              ]
+            },
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "index.html": [
+                    "<h1>Bienvenue sur web.exemple.ch</h1>"
+                  ],
+                  "logs/acces.log": [
+                    "GET / 200",
+                    "GET /contact 404"
+                  ]
+                }
+              }
+            },
+            "suggestions": [
+              "hostname",
+              "ssh alice@web.exemple.ch",
+              "hostname",
+              "whoami",
+              "ls",
+              "exit",
+              "hostname"
+            ]
+          },
+          "astuce": "Le mot de passe ne s'affiche pas quand tu le tapes : c'est voulu."
+        },
+        {
+          "titre": "Une seule commande",
+          "texte": "Ajoute la commande après l'adresse : elle tourne sur le serveur, puis la connexion se ferme toute seule.",
+          "terminal": {
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "index.html": [
+                    "<h1>Bienvenue sur web.exemple.ch</h1>"
+                  ],
+                  "logs/acces.log": [
+                    "GET / 200",
+                    "GET /contact 404"
+                  ]
+                }
+              }
+            },
+            "suggestions": [
+              "ssh alice@web.exemple.ch ls",
+              "ssh alice@web.exemple.ch cat logs/acces.log",
+              "hostname"
+            ]
+          }
+        },
+        {
+          "titre": "Et le mot de passe ?",
+          "texte": "Le canal chiffré empêche d'écouter. Mais il faut encore **prouver qui tu es** : c'est l'**authentification**, ici par mot de passe.",
+          "piege": "Rien ne s'affiche pendant que tu tapes : ni étoiles, ni points. Tape, puis Entrée.",
+          "fiche": "auth-mot-de-passe"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u02-l1-e1",
+          "type": "terminal",
+          "question": "Connecte-toi à `web.exemple.ch` en tant qu'`alice`, affiche le nom de la machine, puis reviens sur ta machine",
+          "etat": {
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "index.html": [
+                    "<h1>Bienvenue sur web.exemple.ch</h1>"
+                  ],
+                  "logs/acces.log": [
+                    "GET / 200",
+                    "GET /contact 404"
+                  ]
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`hostname` a affiché `web.exemple.ch`",
+              "sortie": "^web\\.exemple\\.ch$"
+            },
+            {
+              "texte": "Tu as quitté le serveur avec `exit`",
+              "commande": "^(exit|logout)$"
+            },
+            {
+              "texte": "Tu es de retour sur `laptop`",
+              "hote": "laptop"
+            }
+          ],
+          "solution": [
+            "ssh alice@web.exemple.ch",
+            "hostname",
+            "exit"
+          ],
+          "indices": [
+            "`ssh` puis `utilisateur@machine`.",
+            "Une fois connecté·e, `hostname` affiche le nom de la machine.",
+            "ssh ___@web.exemple.ch, puis hostname, puis ___"
+          ],
+          "notions": [
+            "ssh"
+          ],
+          "explication": "`ssh alice@web.exemple.ch` ouvre un shell sur le serveur : `hostname` y affiche `web.exemple.ch`. `exit` ferme la connexion et te rend ton shell local."
+        },
+        {
+          "id": "u02-l1-e2",
+          "type": "schema-pointer",
+          "question": "Tu es connecté·e en SSH et tu tapes `ls`. Touche l'endroit où `ls` **s'exécute**.",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "term",
+                "x": 60,
+                "y": 100,
+                "icone": "terminal",
+                "label": "Terminal"
+              },
+              {
+                "id": "cli",
+                "x": 170,
+                "y": 100,
+                "icone": "cle",
+                "label": "Client ssh"
+              },
+              {
+                "id": "sshd",
+                "x": 310,
+                "y": 100,
+                "icone": "cadenas",
+                "label": "sshd",
+                "sous": ":22"
+              },
+              {
+                "id": "sh",
+                "x": 420,
+                "y": 100,
+                "icone": "engrenage",
+                "label": "Bash",
+                "sous": "serveur"
+              }
+            ],
+            "liens": [
+              {
+                "de": "term",
+                "a": "cli"
+              },
+              {
+                "de": "cli",
+                "a": "sshd"
+              },
+              {
+                "de": "sshd",
+                "a": "sh"
+              }
+            ]
+          },
+          "bonnes": [
+            "sh"
+          ],
+          "notions": [
+            "ssh"
+          ],
+          "explication": "Ton terminal envoie seulement les touches : c'est le **shell du serveur** qui lance `ls`, sur le serveur. Il liste donc les fichiers du serveur."
+        },
+        {
+          "id": "u02-l1-e3",
+          "type": "predire",
+          "question": "Tu lances ces trois commandes sur ta machine `laptop`. Qu'affiche la **dernière** ?",
+          "code": [
+            "$> hostname",
+            "laptop",
+            "$> ssh alice@web.exemple.ch echo Coucou",
+            "Coucou",
+            "$> hostname"
+          ],
+          "choix": [
+            "laptop",
+            "web.exemple.ch",
+            "Coucou"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "`ssh alice@web.exemple.ch echo Coucou` exécute `echo` sur le serveur puis ferme la connexion. Tu es donc toujours sur `laptop`."
+        },
+        {
+          "id": "u02-l1-e4",
+          "type": "terminal",
+          "question": "Sans te connecter durablement, affiche le contenu de `logs/acces.log` **du serveur** en une seule commande",
+          "etat": {
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "index.html": [
+                    "<h1>Bienvenue sur web.exemple.ch</h1>"
+                  ],
+                  "logs/acces.log": [
+                    "GET / 200",
+                    "GET /contact 404"
+                  ]
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Le journal du serveur s'est affiché",
+              "sortie": "GET /contact 404"
+            },
+            {
+              "texte": "Tu es resté·e sur `laptop`",
+              "hote": "laptop"
+            }
+          ],
+          "solution": [
+            "ssh alice@web.exemple.ch cat logs/acces.log"
+          ],
+          "indices": [
+            "Une commande peut suivre l'adresse dans `ssh`.",
+            "Le chemin `logs/acces.log` part du home d'alice, sur le serveur.",
+            "ssh alice@web.exemple.ch ___ logs/acces.log"
+          ],
+          "notions": [
+            "ssh"
+          ],
+          "explication": "`ssh utilisateur@machine commande` lance la commande sur le serveur et revient aussitôt : pas besoin d'`exit`."
+        },
+        {
+          "id": "u02-l1-e5",
+          "type": "ordre",
+          "question": "Remets dans l'ordre ce qui se passe quand tu tapes `ssh alice@web.exemple.ch`",
+          "items": [
+            "Ton shell lance le client `ssh`",
+            "Le client se connecte au port 22 du serveur",
+            "Un canal chiffré s'établit",
+            "Le serveur demande le mot de passe d'alice",
+            "Un shell démarre sur le serveur"
+          ],
+          "notions": [
+            "ssh",
+            "auth-mot-de-passe"
+          ],
+          "explication": "Ton shell lance le client, qui joint le port 22 ; le canal chiffré s'établit, puis tu t'authentifies, et seulement alors un shell démarre sur le serveur."
+        },
+        {
+          "id": "u02-l1-e6",
+          "type": "tri",
+          "question": "Après `ssh alice@web.exemple.ch`, tu tapes ces commandes. Où s'exécutent-elles ?",
+          "categories": [
+            "Sur le serveur",
+            "Sur ta machine"
+          ],
+          "items": [
+            [
+              "`ls` juste après la connexion",
+              0
+            ],
+            [
+              "`whoami` (affiche `alice`)",
+              0
+            ],
+            [
+              "`hostname` après `exit`",
+              1
+            ],
+            [
+              "`ssh alice@web.exemple.ch` lui-même",
+              1
+            ],
+            [
+              "`echo Coucou` dans `ssh alice@web.exemple.ch echo Coucou`",
+              0
+            ]
+          ],
+          "notions": [
+            "ssh"
+          ],
+          "explication": "Tant que tu es connecté·e, **tout** ce que tu tapes tourne sur le serveur. `exit` te ramène ; la suite tourne sur ta machine."
+        },
+        {
+          "id": "u02-l1-e7",
+          "type": "vf",
+          "question": "Quand le serveur demande `alice@web.exemple.ch's password:`, aucun caractère ne s'affiche pendant que tu tapes : c'est normal.",
+          "bonne": true,
+          "notions": [
+            "auth-mot-de-passe"
+          ],
+          "explication": "Voulu : personne ne peut lire ton mot de passe par-dessus ton épaule, ni même en compter les lettres."
+        },
+        {
+          "id": "u02-l1-e8",
+          "type": "qcm",
+          "question": "Que fait `ssh web.exemple.ch` (sans `utilisateur@`) depuis ta session `eleve` ?",
+          "choix": [
+            "Il se connecte en tant qu'`eleve`",
+            "Il se connecte en tant que `root`",
+            "Il refuse : l'utilisateur est obligatoire"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "Sans utilisateur, `ssh` utilise **le même nom** que dans ton shell actuel."
+        }
+      ]
+    },
+    {
+      "id": "u02-l2",
+      "titre": "Es-tu bien le serveur que je cherche ?",
+      "duree": 6,
+      "notions": [
+        "known-hosts"
+      ],
+      "cartes": [
+        {
+          "titre": "« I thought SSH was secure? »",
+          "texte": "La première fois, SSH t'arrête :",
+          "code": [
+            "$> ssh web.exemple.ch",
+            "The authenticity of host 'web.exemple.ch (203.0.113.10)' can't be established.",
+            "ED25519 key fingerprint is SHA256:colYVucS/YU0JSK7woiLAf5ChPgJYAR1BWJlET2EwDI.",
+            "Are you sure you want to continue connecting (yes/no/[fingerprint])?"
+          ],
+          "apres": "Il te montre l'**empreinte** de la clé du serveur et te demande si tu lui fais confiance.",
+          "fiche": "known-hosts"
+        },
+        {
+          "titre": "Le piège de l'homme du milieu",
+          "texte": "SSH chiffre tout, mais ne sait pas **à qui** il parle. Appuie sur ▶.",
+          "schema": {
+            "titre": "L'homme du milieu",
+            "largeur": 480,
+            "hauteur": 230,
+            "noeuds": [
+              {
+                "id": "moi",
+                "x": 60,
+                "y": 150,
+                "icone": "pc",
+                "label": "Toi"
+              },
+              {
+                "id": "pirate",
+                "x": 240,
+                "y": 55,
+                "icone": "utilisateur",
+                "label": "Pirate",
+                "couleur": "ko",
+                "cache": true
+              },
+              {
+                "id": "srv",
+                "x": 420,
+                "y": 150,
+                "icone": "serveur",
+                "label": "Serveur",
+                "couleur": "ok"
+              }
+            ],
+            "liens": [
+              {
+                "de": "moi",
+                "a": "srv"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Première connexion : ton client demande au serveur sa **clé publique**.",
+                "de": "moi",
+                "a": "srv",
+                "paquet": "ta clé ?"
+              },
+              {
+                "texte": "Mais quelqu'un peut se glisser **au milieu** du chemin…",
+                "actifs": [
+                  "pirate"
+                ],
+                "montre": [
+                  "pirate"
+                ]
+              },
+              {
+                "texte": "… et t'envoyer **sa** clé publique à la place de celle du serveur.",
+                "de": "pirate",
+                "a": "moi",
+                "paquet": "clé du pirate",
+                "couleur": "ko",
+                "montre": [
+                  "pirate"
+                ]
+              },
+              {
+                "texte": "Ton client ne peut pas savoir à qui est cette clé : il te montre son **empreinte** (*fingerprint*).",
+                "actifs": [
+                  "moi"
+                ],
+                "montre": [
+                  "pirate"
+                ],
+                "sous": {
+                  "moi": "SHA256:…?"
+                }
+              },
+              {
+                "texte": "Tu compares avec l'empreinte publiée par une source sûre. Différente ? Tu réponds **no**.",
+                "de": "moi",
+                "a": "pirate",
+                "paquet": "no ✋",
+                "couleur": "ok",
+                "montre": [
+                  "pirate"
+                ]
+              },
+              {
+                "texte": "Identique ? C'est le bon serveur : ta clé est notée dans `~/.ssh/known_hosts`.",
+                "de": "srv",
+                "a": "moi",
+                "paquet": "clé du serveur",
+                "couleur": "ok",
+                "courbe": 0.25,
+                "montre": [
+                  "pirate"
+                ]
+              }
+            ]
+          },
+          "fiche": "known-hosts"
+        },
+        {
+          "titre": "Compare, ou colle l'empreinte",
+          "texte": "Récupère l'empreinte sur une source sûre (site du service, tableau de bord). Au lieu de `yes`, **colle** `SHA256:…` : SSH compare pour toi et ne continue que si elles sont identiques.",
+          "astuce": "GitHub publie les empreintes de ses clés sur son site."
+        },
+        {
+          "titre": "Le carnet des serveurs connus",
+          "texte": "Accepté ? Le serveur est noté dans `~/.ssh/known_hosts`. Va voir.",
+          "terminal": {
+            "fichiers": {
+              ".ssh/known_hosts": [
+                "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl",
+                "web.exemple.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK9kPM"
+              ]
+            },
+            "suggestions": [
+              "ls -a",
+              "ls ~/.ssh",
+              "cat ~/.ssh/known_hosts",
+              "wc -l ~/.ssh/known_hosts"
+            ]
+          },
+          "apres": "Une ligne par serveur : `nom algorithme clé`."
+        },
+        {
+          "titre": "Si la clé change",
+          "texte": "`WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` : soit le serveur a de nouvelles clés (recréé avec la même IP), soit **une attaque**. Sûr·e que c'est normal ? `ssh-keygen -R <hôte>` oublie l'ancienne clé.",
+          "piege": "Ne supprime jamais la ligne « pour voir » : vérifie d'abord pourquoi la clé a changé."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u02-l2-e1",
+          "type": "qcm",
+          "question": "Ce message s'affiche à ta première connexion. Que fais-tu ?",
+          "code": [
+            "The authenticity of host 'web.exemple.ch (203.0.113.10)' can't be established.",
+            "ED25519 key fingerprint is SHA256:colYVucS/YU0JSK7woiLAf5ChPgJYAR1BWJlET2EwDI.",
+            "Are you sure you want to continue connecting (yes/no/[fingerprint])?"
+          ],
+          "choix": [
+            "Je compare l'empreinte avec celle publiée par une source sûre (ou je la colle)",
+            "Je réponds `yes` : SSH est chiffré, donc sûr",
+            "Je réponds `no` : on ne se connecte jamais à un serveur inconnu"
+          ],
+          "bonne": 0,
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "L'empreinte se compare avec une source de confiance **avant** d'accepter. Mieux : coller l'empreinte de confiance au lieu de `yes`, SSH compare lui-même."
+        },
+        {
+          "id": "u02-l2-e2",
+          "type": "schema-pointer",
+          "question": "Touche celui qui peut profiter d'une empreinte **pas vérifiée**",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "moi",
+                "x": 60,
+                "y": 110,
+                "icone": "pc",
+                "label": "Toi"
+              },
+              {
+                "id": "p",
+                "x": 240,
+                "y": 60,
+                "icone": "utilisateur",
+                "label": "Inconnu",
+                "couleur": "ko"
+              },
+              {
+                "id": "s",
+                "x": 420,
+                "y": 110,
+                "icone": "serveur",
+                "label": "Serveur"
+              },
+              {
+                "id": "dns",
+                "x": 240,
+                "y": 160,
+                "icone": "annuaire",
+                "label": "DNS"
+              }
+            ],
+            "liens": [
+              {
+                "de": "moi",
+                "a": "p"
+              },
+              {
+                "de": "p",
+                "a": "s"
+              },
+              {
+                "de": "moi",
+                "a": "dns",
+                "style": "pointille"
+              }
+            ]
+          },
+          "bonnes": [
+            "p"
+          ],
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "L'homme du milieu t'envoie **sa** clé. Si tu acceptes sans comparer, il peut lire ta connexion… et ton mot de passe."
+        },
+        {
+          "id": "u02-l2-e3",
+          "type": "assoc",
+          "question": "Associe chaque partie de cette ligne de `~/.ssh/known_hosts` à son rôle : `web.exemple.ch ssh-ed25519 AAAAC3Nza…`",
+          "paires": [
+            [
+              "`web.exemple.ch`",
+              "le serveur (nom ou adresse IP)"
+            ],
+            [
+              "`ssh-ed25519`",
+              "l'algorithme de la clé"
+            ],
+            [
+              "`AAAAC3Nza…`",
+              "la clé publique attendue"
+            ],
+            [
+              "`|1|…` au début",
+              "un nom de serveur haché (Ubuntu)"
+            ]
+          ],
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "Le format est `nom algorithme clé` : SSH s'attend à recevoir **cette** clé publique de **ce** serveur."
+        },
+        {
+          "id": "u02-l2-e4",
+          "type": "terminal",
+          "question": "Le serveur `203.0.113.10` a été réinstallé hier. Essaie de t'y connecter, puis fais oublier **sa** vieille clé à SSH, sans toucher aux autres serveurs",
+          "etat": {
+            "fichiers": {
+              ".ssh/known_hosts": [
+                "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl",
+                "203.0.113.10 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3vieilleCle"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^ssh-keygen -R 203\\.0\\.113\\.10$",
+                "sortie": [
+                  "# Host 203.0.113.10 found: line 2",
+                  "/home/eleve/.ssh/known_hosts updated.",
+                  "Original contents retained as /home/eleve/.ssh/known_hosts.old"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "~/.ssh/known_hosts": [
+                      "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+                    ],
+                    "~/.ssh/known_hosts.old": [
+                      "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl",
+                      "203.0.113.10 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3vieilleCle"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^ssh .*203\\.0\\.113\\.10",
+                "sortie": [
+                  "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
+                  "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @",
+                  "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
+                  "IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!",
+                  "Someone could be eavesdropping on you right now (man-in-the-middle attack)!",
+                  "It is also possible that a host key has just been changed.",
+                  "The fingerprint for the ED25519 key sent by the remote host is",
+                  "SHA256:Nw8pQe2Lk0Rz5x1vYb7MfA3dTsHc9uJgWiEo6nKq4Vs.",
+                  "Please contact your system administrator.",
+                  "Offending ED25519 key in /home/eleve/.ssh/known_hosts:2",
+                  "Host key verification failed."
+                ]
+              }
+            ],
+            "accueil": [
+              "L'admin t'a prévenu·e : le serveur 203.0.113.10 a été réinstallé hier, avec de nouvelles clés."
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as vu l'avertissement",
+              "sortie": "REMOTE HOST IDENTIFICATION HAS CHANGED"
+            },
+            {
+              "texte": "La vieille clé de `203.0.113.10` est oubliée",
+              "contenu": ".ssh/known_hosts",
+              "egal": "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+            },
+            {
+              "texte": "La clé de github.com est toujours là",
+              "contenu": ".ssh/known_hosts",
+              "contient": "github\\.com"
+            }
+          ],
+          "solution": [
+            "ssh alice@203.0.113.10",
+            "ssh-keygen -R 203.0.113.10"
+          ],
+          "indices": [
+            "Le message parle d'une clé « Offending » dans `known_hosts`.",
+            "`ssh-keygen` a une option qui retire (**R**emove) un hôte.",
+            "ssh-keygen -R ___"
+          ],
+          "notions": [
+            "known-hosts",
+            "gestion-cles"
+          ],
+          "explication": "Ici, tu sais pourquoi la clé a changé (serveur recréé). `ssh-keygen -R 203.0.113.10` retire ses lignes de `known_hosts` (une copie reste dans `known_hosts.old`). À la prochaine connexion, SSH redemandera de vérifier l'empreinte."
+        },
+        {
+          "id": "u02-l2-e5",
+          "type": "tri",
+          "question": "Que garantit SSH, et que ne garantit-il pas ?",
+          "categories": [
+            "Garanti par SSH",
+            "À vérifier toi-même"
+          ],
+          "items": [
+            [
+              "Personne ne peut lire ta connexion une fois établie",
+              0
+            ],
+            [
+              "Tes échanges passés restent secrets même si tes identifiants fuient plus tard",
+              0
+            ],
+            [
+              "Tu parles au bon serveur, pas à un imposteur",
+              1
+            ],
+            [
+              "La clé envoyée la première fois est vraiment celle du serveur",
+              1
+            ]
+          ],
+          "notions": [
+            "known-hosts",
+            "ssh"
+          ],
+          "explication": "SSH garantit la **confidentialité** du canal. Que tu parles au **bon** serveur, c'est à toi de le vérifier avec l'empreinte."
+        },
+        {
+          "id": "u02-l2-e6",
+          "type": "bug",
+          "question": "Tu veux faire oublier une entrée sur un port spécial, avec zsh. Quelle ligne échoue, et pourquoi ?",
+          "code": [
+            "$> cat ~/.ssh/known_hosts",
+            "$> ssh-keygen -R [web.exemple.ch]:2222",
+            "$> ssh -p 2222 alice@web.exemple.ch"
+          ],
+          "ligne": 2,
+          "choix": [
+            "Les crochets sont pris pour un motif par zsh : il faut des guillemets `'[web.exemple.ch]:2222'`",
+            "`-R` n'existe pas, c'est `-D`",
+            "Il faut `sudo` pour modifier `known_hosts`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "Zsh lit `[` `]` comme un motif de noms de fichiers : `zsh: no matches found`. Entre guillemets, l'adresse passe telle quelle."
+        },
+        {
+          "id": "u02-l2-e7",
+          "type": "vf",
+          "question": "Une empreinte (`SHA256:…`) est un résumé court de la clé publique du serveur.",
+          "bonne": true,
+          "notions": [
+            "known-hosts",
+            "cryptographie"
+          ],
+          "explication": "C'est un **hachage** cryptographique de la clé : court à comparer, et deux clés différentes ont des empreintes différentes."
+        }
+      ]
+    },
+    {
+      "id": "u02-l3",
+      "titre": "Les clés : cadenas et clé",
+      "duree": 7,
+      "notions": [
+        "cle-publique",
+        "gestion-cles"
+      ],
+      "cartes": [
+        {
+          "titre": "Le cadenas et la clé",
+          "texte": "Ta **clé publique** est un cadenas ouvert : distribue-la. Ta **clé privée** est la seule clé qui va avec : elle ne quitte **jamais** ta poche.",
+          "analogie": "Tu poses ton cadenas ouvert sur la porte du serveur (`authorized_keys`) ; seule ta clé l'ouvre.",
+          "fiche": "cle-publique"
+        },
+        {
+          "titre": "Comment le serveur te reconnaît",
+          "texte": "Pas de mot de passe qui voyage : une **signature**. Appuie sur ▶.",
+          "schema": {
+            "titre": "Connexion par clé",
+            "largeur": 480,
+            "hauteur": 230,
+            "zones": [
+              {
+                "x": 20,
+                "y": 20,
+                "l": 180,
+                "h": 190,
+                "label": "Ta machine",
+                "couleur": "prim"
+              },
+              {
+                "x": 280,
+                "y": 20,
+                "l": 180,
+                "h": 190,
+                "label": "Le serveur",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "priv",
+                "x": 70,
+                "y": 80,
+                "icone": "cle",
+                "label": "Privée",
+                "couleur": "ko",
+                "sous": "id_ed25519"
+              },
+              {
+                "id": "cli",
+                "x": 140,
+                "y": 160,
+                "icone": "pc",
+                "label": "Client"
+              },
+              {
+                "id": "srv",
+                "x": 340,
+                "y": 160,
+                "icone": "serveur",
+                "label": "sshd",
+                "couleur": "ok"
+              },
+              {
+                "id": "ak",
+                "x": 395,
+                "y": 80,
+                "icone": "cadenas",
+                "label": "Publique",
+                "couleur": "teal",
+                "sous": "authorized_keys"
+              }
+            ],
+            "liens": [
+              {
+                "de": "priv",
+                "a": "cli",
+                "style": "pointille"
+              },
+              {
+                "de": "cli",
+                "a": "srv"
+              },
+              {
+                "de": "srv",
+                "a": "ak",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Avant : ta **clé publique** (le cadenas ouvert) a été déposée dans `~/.ssh/authorized_keys` sur le serveur.",
+                "actifs": [
+                  "ak"
+                ]
+              },
+              {
+                "texte": "Tu te connectes. Le serveur : « prouve-moi que tu as la clé qui va avec ce cadenas ».",
+                "de": "srv",
+                "a": "cli",
+                "paquet": "prouve-le",
+                "courbe": 0.25
+              },
+              {
+                "texte": "Ton client **signe** des données propres à **cette** connexion avec ta **clé privée**.",
+                "de": "priv",
+                "a": "cli",
+                "paquet": "signature",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Il n'envoie que la **signature**. La clé privée ne quitte jamais ta machine.",
+                "de": "cli",
+                "a": "srv",
+                "paquet": "signature ✍",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Le serveur vérifie la signature avec ta **clé publique** de `authorized_keys`.",
+                "de": "srv",
+                "a": "ak",
+                "paquet": "vérifie"
+              },
+              {
+                "texte": "Signature valide : te voilà connecté·e, sans mot de passe.",
+                "de": "srv",
+                "a": "cli",
+                "paquet": "bienvenue ✓",
+                "couleur": "ok",
+                "courbe": 0.25
+              }
+            ]
+          },
+          "fiche": "cle-publique"
+        },
+        {
+          "titre": "Fabrique ta paire",
+          "texte": "`ssh-keygen` crée tes deux fichiers dans `~/.ssh/`. Regarde lequel est secret.",
+          "terminal": {
+            "suggestions": [
+              "ls ~/.ssh",
+              "ssh-keygen",
+              "ls -l ~/.ssh",
+              "cat ~/.ssh/id_ed25519.pub",
+              "cat ~/.ssh/id_ed25519"
+            ]
+          },
+          "apres": "`id_ed25519` = privée (droits `600`), `id_ed25519.pub` = publique."
+        },
+        {
+          "titre": "Dépose le cadenas",
+          "texte": "`ssh-copy-id` copie ta clé publique dans `~/.ssh/authorized_keys` **sur le serveur** (il te demande ton mot de passe une dernière fois).",
+          "terminal": {
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+              ]
+            },
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {}
+              }
+            },
+            "suggestions": [
+              "ssh-copy-id alice@web.exemple.ch",
+              "ssh alice@web.exemple.ch",
+              "cat ~/.ssh/authorized_keys",
+              "exit"
+            ]
+          },
+          "fiche": "gestion-cles"
+        },
+        {
+          "titre": "Ton mot de passe a-t-il disparu ?",
+          "texte": "Non ! `ssh-copy-id` **ajoute** une porte d'entrée. Ton client essaie la clé d'abord, mais le mot de passe marche encore. Seule la configuration du serveur peut le refuser.",
+          "astuce": "Le serveur que tu créeras plus tard dans le cours n'acceptera **que** les clés."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u02-l3-e1",
+          "type": "terminal",
+          "question": "Passe à l'authentification par clé sur `web.exemple.ch` : crée ta paire, dépose ta clé publique, puis connecte-toi sans mot de passe",
+          "etat": {
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "index.html": [
+                    "<h1>Hello</h1>"
+                  ]
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Ta paire de clés existe sur `laptop`",
+              "existe": ".ssh/id_ed25519.pub"
+            },
+            {
+              "texte": "Ta clé publique est dans `authorized_keys` d'alice",
+              "machine": "web.exemple.ch",
+              "contenu": "/home/alice/.ssh/authorized_keys",
+              "contient": "ssh-ed25519"
+            },
+            {
+              "texte": "Tu es connecté·e sur `web.exemple.ch`",
+              "hote": "web.exemple.ch"
+            }
+          ],
+          "solution": [
+            "ssh-keygen",
+            "ssh-copy-id alice@web.exemple.ch",
+            "ssh alice@web.exemple.ch"
+          ],
+          "indices": [
+            "Trois commandes : créer, déposer, se connecter.",
+            "`ssh-keygen`, puis `ssh-copy-id` avec la même adresse que `ssh`.",
+            "ssh-keygen ; ssh-copy-id ___@web.exemple.ch ; ssh ___@web.exemple.ch"
+          ],
+          "notions": [
+            "cle-publique",
+            "gestion-cles"
+          ],
+          "explication": "La paire est créée **sur ta machine** ; `ssh-copy-id` dépose la publique dans `authorized_keys` ; à la connexion suivante, ta privée signe et le serveur vérifie : plus de mot de passe."
+        },
+        {
+          "id": "u02-l3-e2",
+          "type": "tri",
+          "question": "Quelle clé peux-tu donner ?",
+          "categories": [
+            "Je peux la donner",
+            "Je la garde pour moi"
+          ],
+          "items": [
+            [
+              "`id_ed25519.pub` collée dans les réglages GitHub",
+              0
+            ],
+            [
+              "`id_ed25519` envoyée à l'assistant du prof",
+              1
+            ],
+            [
+              "`id_ed25519.pub` déposée par `ssh-copy-id`",
+              0
+            ],
+            [
+              "`id_ed25519` collée dans un chat « pour aider »",
+              1
+            ],
+            [
+              "Le contenu de `authorized_keys` du serveur",
+              0
+            ]
+          ],
+          "notions": [
+            "cle-publique",
+            "gestion-cles"
+          ],
+          "explication": "La publique (`.pub`) se distribue librement ; la privée ne quitte jamais tes mains (tu peux seulement la copier sur **ton** autre ordinateur, ou la sauvegarder)."
+        },
+        {
+          "id": "u02-l3-e3",
+          "type": "schema-completer",
+          "question": "Complète : où se trouve chaque fichier ?",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "zones": [
+              {
+                "x": 15,
+                "y": 20,
+                "l": 260,
+                "h": 160,
+                "label": "Ta machine",
+                "couleur": "prim"
+              },
+              {
+                "x": 300,
+                "y": 20,
+                "l": 165,
+                "h": 160,
+                "label": "Le serveur",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 80,
+                "y": 100,
+                "icone": "cle",
+                "label": "id_ed25519",
+                "trou": true
+              },
+              {
+                "id": "b",
+                "x": 205,
+                "y": 100,
+                "icone": "cadenas",
+                "label": "id_ed25519.pub",
+                "trou": true
+              },
+              {
+                "id": "c",
+                "x": 385,
+                "y": 100,
+                "icone": "fichier",
+                "label": "authorized_keys",
+                "trou": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "b",
+                "a": "c",
+                "label": "ssh-copy-id"
+              }
+            ]
+          },
+          "intrus": [
+            "known_hosts",
+            "mot de passe"
+          ],
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "La clé privée reste sur **ta machine** ; le serveur garde ta clé publique dans `authorized_keys`."
+        },
+        {
+          "id": "u02-l3-e4",
+          "type": "qcm",
+          "question": "Pourquoi la clé est-elle plus sûre qu'un mot de passe face à un serveur piraté ?",
+          "choix": [
+            "La clé privée n'est jamais envoyée : seule une signature voyage",
+            "La clé est envoyée chiffrée deux fois",
+            "Le serveur ne garde aucune trace de la connexion"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cle-publique",
+            "auth-mot-de-passe"
+          ],
+          "explication": "La clé privée n'est **jamais transmise** : le serveur ne reçoit qu'une signature valable pour cette connexion-là. Un mot de passe, lui, arrive en clair sur le serveur."
+        },
+        {
+          "id": "u02-l3-e5",
+          "type": "terminal",
+          "question": "Ta clé est déjà sur le serveur. Vérifie que ton mot de passe marche **encore**, en demandant à SSH de ne pas utiliser ta clé",
+          "etat": {
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+              ]
+            },
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+                  ]
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^ssh -o PubkeyAuthentication=no alice@web\\.exemple\\.ch",
+                "sortie": [
+                  "alice@web.exemple.ch's password: (mot de passe tapé, invisible)",
+                  "Welcome to Ubuntu 24.04 LTS (web.exemple.ch)",
+                  "(connexion par mot de passe réussie ; tape exit pour revenir)"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as forcé la connexion par mot de passe",
+              "commande": "PubkeyAuthentication=no"
+            },
+            {
+              "texte": "Le serveur a demandé le mot de passe",
+              "sortie": "password:"
+            }
+          ],
+          "solution": [
+            "ssh -o PubkeyAuthentication=no alice@web.exemple.ch"
+          ],
+          "indices": [
+            "L'option `-o` règle un paramètre de SSH.",
+            "Le paramètre s'appelle `PubkeyAuthentication`.",
+            "ssh -o PubkeyAuthentication=___ alice@web.exemple.ch"
+          ],
+          "notions": [
+            "cle-publique",
+            "auth-mot-de-passe"
+          ],
+          "explication": "Le mot de passe est toujours accepté : `ssh-copy-id` a **ajouté** une façon d'entrer, sans fermer l'autre. Pour n'accepter que les clés, il faut désactiver les mots de passe dans la configuration du serveur."
+        },
+        {
+          "id": "u02-l3-e6",
+          "type": "vf",
+          "question": "Après `ssh-copy-id`, le serveur refuse les mots de passe.",
+          "bonne": false,
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "Faux : il **ajoute** ta clé à `authorized_keys`. Le mot de passe reste valable tant que la configuration du serveur l'autorise."
+        },
+        {
+          "id": "u02-l3-e7",
+          "type": "predire",
+          "question": "Tu as lancé `ssh-keygen` **en étant connecté·e au serveur**, puis, de retour sur ta machine, `ssh-copy-id`. Qu'affiche-t-il ?",
+          "code": [
+            "$> ssh-copy-id alice@web.exemple.ch"
+          ],
+          "choix": [
+            "/usr/bin/ssh-copy-id: ERROR: No identities found",
+            "Number of key(s) added: 1",
+            "Permission denied (publickey)."
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "Ta paire a été créée sur le serveur, pas sur ta machine : `ssh-copy-id` ne trouve aucune clé publique chez toi. Vérifie avec `hostname`, puis `ls ~/.ssh` sur ta machine."
+        }
+      ]
+    },
+    {
+      "id": "u02-l4",
+      "titre": "Gérer ses clés",
+      "duree": 7,
+      "notions": [
+        "gestion-cles",
+        "ssh-autres-services"
+      ],
+      "cartes": [
+        {
+          "titre": "Plusieurs paires",
+          "texte": "Une paire par usage limite les dégâts si l'une fuit. `-f` nomme la paire, `-i` la choisit à la connexion.",
+          "code": [
+            "$> ssh-keygen -f ~/.ssh/cle_github",
+            "$> ssh -i ~/.ssh/cle_github alice@web.exemple.ch"
+          ],
+          "piege": "`-i` attend la clé **privée** (sans `.pub`) : c'est elle qui prouve.",
+          "fiche": "gestion-cles"
+        },
+        {
+          "titre": "Des serrures bien fermées",
+          "texte": "Le serveur refuse un `authorized_keys` que d'autres pourraient modifier. Touche les cases : il faut `600` (et `700` pour `~/.ssh`).",
+          "widget": "permissions",
+          "mode": "644",
+          "fichier": "authorized_keys",
+          "analogie": "L'immeuble Linux : seul ton appartement doit avoir la clé de ce tiroir."
+        },
+        {
+          "titre": "La phrase de passe",
+          "texte": "Sans phrase de passe, ta clé privée est **en clair** : tout programme qui tourne sous ton nom (un agent IA compris) peut la copier. Avec, `ssh-agent` la garde déverrouillée en mémoire : on peut s'en **servir**, pas la copier.",
+          "code": [
+            "$> ssh-add -l",
+            "The agent has no identities.",
+            "$> ssh-add",
+            "Enter passphrase for /home/eleve/.ssh/id_ed25519:",
+            "Identity added: /home/eleve/.ssh/id_ed25519"
+          ],
+          "fiche": "gestion-cles"
+        },
+        {
+          "titre": "SSH transporte aussi des fichiers",
+          "texte": "`scp` copie comme `cp`, à travers SSH. Appuie sur ▶.",
+          "schema": {
+            "titre": "scp : copier à travers SSH",
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 70,
+                "y": 100,
+                "icone": "pc",
+                "label": "Toi",
+                "sous": "~/rapport.txt"
+              },
+              {
+                "id": "srv",
+                "x": 410,
+                "y": 100,
+                "icone": "serveur",
+                "label": "Serveur",
+                "couleur": "ok",
+                "sous": "~ (alice)"
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "srv",
+                "label": "SSH :22"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**.",
+                "actifs": [
+                  "pc"
+                ]
+              },
+              {
+                "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice.",
+                "de": "pc",
+                "a": "srv",
+                "paquet": "rapport.txt",
+                "sous": {
+                  "srv": "~/rapport.txt"
+                }
+              },
+              {
+                "texte": "Dans l'autre sens : `scp alice@web.exemple.ch:meteo.txt .`",
+                "de": "srv",
+                "a": "pc",
+                "paquet": "meteo.txt",
+                "couleur": "teal",
+                "courbe": 0.3,
+                "sous": {
+                  "pc": "./meteo.txt"
+                }
+              },
+              {
+                "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte.",
+                "actifs": [
+                  "pc"
+                ]
+              }
+            ]
+          },
+          "fiche": "ssh-autres-services"
+        },
+        {
+          "titre": "Essaie scp",
+          "texte": "Envoie, récupère, et regarde le piège du `:` oublié.",
+          "terminal": {
+            "fichiers": {
+              "rapport.txt": [
+                "Ventes : 42"
+              ],
+              "site/index.html": [
+                "<h1>Mon site</h1>"
+              ]
+            },
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "meteo.txt": [
+                    "Lausanne : 7 °C, bise"
+                  ]
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^scp rapport\\.txt alice@web\\.exemple\\.ch:\\S*$",
+                "sortie": [
+                  "rapport.txt                                   100%   12     0.4KB/s   00:00"
+                ],
+                "effet": {
+                  "machine": "web.exemple.ch",
+                  "ecrire": {
+                    "rapport.txt": [
+                      "Ventes : 42"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp rapport\\.txt alice@web\\.exemple\\.ch$",
+                "sortie": [],
+                "effet": {
+                  "ecrire": {
+                    "alice@web.exemple.ch": [
+                      "Ventes : 42"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp alice@web\\.exemple\\.ch:meteo\\.txt \\.$",
+                "sortie": [
+                  "meteo.txt                                     100%   22     0.7KB/s   00:00"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "meteo.txt": [
+                      "Lausanne : 7 °C, bise"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp -r site alice@web\\.exemple\\.ch:\\S*$",
+                "sortie": [
+                  "index.html                                    100%   17     0.5KB/s   00:00"
+                ],
+                "effet": {
+                  "machine": "web.exemple.ch",
+                  "ecrire": {
+                    "site/index.html": [
+                      "<h1>Mon site</h1>"
+                    ]
+                  }
+                }
+              }
+            ],
+            "suggestions": [
+              "scp rapport.txt alice@web.exemple.ch:",
+              "ssh alice@web.exemple.ch ls",
+              "scp alice@web.exemple.ch:meteo.txt .",
+              "cat meteo.txt",
+              "scp rapport.txt alice@web.exemple.ch",
+              "ls"
+            ]
+          },
+          "astuce": "SFTP (WinSCP, Cyberduck, FileZilla) fait la même chose avec la souris : protocole SFTP, port 22, ta clé **privée**."
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u02-l4-e1",
+          "type": "parsons",
+          "question": "Crée une paire réservée à GitHub nommée `cle_github`, puis utilise-la pour te connecter à `web.exemple.ch`",
+          "lignes": [
+            "ssh-keygen -f ~/.ssh/cle_github",
+            "ssh -i ~/.ssh/cle_github alice@web.exemple.ch"
+          ],
+          "distracteurs": [
+            "ssh -i ~/.ssh/cle_github.pub alice@web.exemple.ch",
+            "ssh-keygen -i ~/.ssh/cle_github"
+          ],
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "`-f` choisit le fichier de la paire ; `-i` désigne la clé **privée** à utiliser."
+        },
+        {
+          "id": "u02-l4-e2",
+          "type": "permissions",
+          "question": "Règle les droits de `~/.ssh/authorized_keys` : lecture et écriture **pour toi seul·e**",
+          "attendu": "600",
+          "depart": "644",
+          "cache": "octal",
+          "fichier": "authorized_keys",
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "`600` = `rw-------`. Si d'autres peuvent écrire dans ce fichier, quelqu'un pourrait y glisser sa clé : le serveur refuse alors de s'en servir."
+        },
+        {
+          "id": "u02-l4-e3",
+          "type": "terminal",
+          "question": "Crée à la main un `~/.ssh/authorized_keys` que le serveur acceptera : dossier `~/.ssh` en `700`, fichier en `600`",
+          "etat": {
+            "utilisateur": "alice",
+            "hote": "web.exemple.ch"
+          },
+          "objectifs": [
+            {
+              "texte": "`~/.ssh` existe en `700`",
+              "mode": ".ssh",
+              "valeur": "700"
+            },
+            {
+              "texte": "`~/.ssh/authorized_keys` existe",
+              "existe": ".ssh/authorized_keys",
+              "type": "f"
+            },
+            {
+              "texte": "`authorized_keys` est en `600`",
+              "mode": ".ssh/authorized_keys",
+              "valeur": "600"
+            }
+          ],
+          "solution": [
+            "mkdir -p ~/.ssh",
+            "chmod 700 ~/.ssh",
+            "touch ~/.ssh/authorized_keys",
+            "chmod 600 ~/.ssh/authorized_keys"
+          ],
+          "indices": [
+            "Crée le dossier, puis le fichier, puis règle les droits de chacun.",
+            "`chmod 700` pour le dossier, `chmod 600` pour le fichier.",
+            "mkdir -p ~/.ssh && chmod ___ ~/.ssh && touch ~/.ssh/authorized_keys && chmod ___ ~/.ssh/authorized_keys"
+          ],
+          "notions": [
+            "gestion-cles",
+            "manipuler-fichiers"
+          ],
+          "explication": "Ce sont les commandes du cours : seul ton utilisateur peut lire ou modifier ses clés autorisées, sinon le serveur SSH les ignore par sécurité."
+        },
+        {
+          "id": "u02-l4-e4",
+          "type": "terminal",
+          "question": "Envoie `rapport.txt` dans ton home **sur le serveur**, puis rapatrie `meteo.txt` du serveur dans ton dossier courant",
+          "etat": {
+            "fichiers": {
+              "rapport.txt": [
+                "Ventes : 42"
+              ],
+              "site/index.html": [
+                "<h1>Mon site</h1>"
+              ]
+            },
+            "machines": {
+              "web.exemple.ch": {
+                "utilisateur": "alice",
+                "ip": "203.0.113.10",
+                "fichiers": {
+                  "meteo.txt": [
+                    "Lausanne : 7 °C, bise"
+                  ]
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^scp rapport\\.txt alice@web\\.exemple\\.ch:\\S*$",
+                "sortie": [
+                  "rapport.txt                                   100%   12     0.4KB/s   00:00"
+                ],
+                "effet": {
+                  "machine": "web.exemple.ch",
+                  "ecrire": {
+                    "rapport.txt": [
+                      "Ventes : 42"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp rapport\\.txt alice@web\\.exemple\\.ch$",
+                "sortie": [],
+                "effet": {
+                  "ecrire": {
+                    "alice@web.exemple.ch": [
+                      "Ventes : 42"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp alice@web\\.exemple\\.ch:meteo\\.txt \\.$",
+                "sortie": [
+                  "meteo.txt                                     100%   22     0.7KB/s   00:00"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "meteo.txt": [
+                      "Lausanne : 7 °C, bise"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp -r site alice@web\\.exemple\\.ch:\\S*$",
+                "sortie": [
+                  "index.html                                    100%   17     0.5KB/s   00:00"
+                ],
+                "effet": {
+                  "machine": "web.exemple.ch",
+                  "ecrire": {
+                    "site/index.html": [
+                      "<h1>Mon site</h1>"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`rapport.txt` est sur le serveur",
+              "machine": "web.exemple.ch",
+              "existe": "rapport.txt",
+              "type": "f"
+            },
+            {
+              "texte": "`meteo.txt` est sur ta machine",
+              "existe": "meteo.txt",
+              "type": "f"
+            }
+          ],
+          "solution": [
+            "scp rapport.txt alice@web.exemple.ch:",
+            "scp alice@web.exemple.ch:meteo.txt ."
+          ],
+          "indices": [
+            "`scp <source> <destination>` : ce qui vient d'abord est copié vers ce qui suit.",
+            "Un fichier du serveur s'écrit `alice@web.exemple.ch:chemin`. N'oublie pas le `:`.",
+            "scp rapport.txt alice@web.exemple.ch___ ; scp alice@web.exemple.ch:meteo.txt ___"
+          ],
+          "notions": [
+            "ssh-autres-services"
+          ],
+          "explication": "Le `:` désigne le serveur ; sans chemin après, c'est le home d'alice. `.` est le dossier courant de ta machine. On lance `scp` **sur ta machine** dans les deux sens."
+        },
+        {
+          "id": "u02-l4-e5",
+          "type": "predire",
+          "question": "Tu tapes `scp rapport.txt alice@web.exemple.ch` (sans `:`), sans erreur. Que montre `ls` **sur ta machine** ?",
+          "code": [
+            "$> ls",
+            "rapport.txt",
+            "$> scp rapport.txt alice@web.exemple.ch",
+            "$> ls"
+          ],
+          "choix": [
+            "alice@web.exemple.ch  rapport.txt",
+            "rapport.txt",
+            "web.exemple.ch:rapport.txt  rapport.txt"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "ssh-autres-services"
+          ],
+          "explication": "Sans `:`, les deux côtés sont sur ta machine : `scp` a fait une copie locale nommée `alice@web.exemple.ch`. Rien n'est arrivé sur le serveur."
+        },
+        {
+          "id": "u02-l4-e6",
+          "type": "assoc",
+          "question": "Associe chaque outil à son usage",
+          "paires": [
+            [
+              "`ssh-keygen`",
+              "créer une paire de clés"
+            ],
+            [
+              "`ssh-copy-id`",
+              "déposer ta clé publique sur un serveur"
+            ],
+            [
+              "`ssh-agent` / `ssh-add`",
+              "garder ta clé déverrouillée en mémoire"
+            ],
+            [
+              "`scp`",
+              "copier un fichier à travers SSH"
+            ],
+            [
+              "WinSCP, Cyberduck",
+              "gérer des fichiers par SFTP, à la souris"
+            ]
+          ],
+          "notions": [
+            "gestion-cles",
+            "ssh-autres-services"
+          ],
+          "explication": "`ssh-keygen` fabrique, `ssh-copy-id` dépose, `ssh-agent` garde déverrouillé, `scp` et SFTP transportent des fichiers par SSH."
+        },
+        {
+          "id": "u02-l4-e7",
+          "type": "qcm",
+          "question": "Ton ordinateur portable a été volé. Que fais-tu de ta paire de clés ?",
+          "choix": [
+            "Je retire la clé publique de tous les serveurs et services où je l'ai mise",
+            "Rien : la clé privée ne quitte jamais l'ordinateur",
+            "Je change mon mot de passe GitHub, ça suffit"
+          ],
+          "bonne": 0,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "Une clé privée compromise doit être désactivée : retire la clé publique correspondante de tous les serveurs et services (GitHub…) où tu l'avais déposée."
+        },
+        {
+          "id": "u02-l4-e8",
+          "type": "vf",
+          "question": "Dans une appli SFTP, tu indiques ta clé **publique** `id_ed25519.pub`.",
+          "bonne": false,
+          "notions": [
+            "ssh-autres-services",
+            "gestion-cles"
+          ],
+          "explication": "Faux : comme `ssh -i`, l'appli a besoin de la clé **privée** (`id_ed25519`), celle qui signe. Le serveur a déjà la publique."
+        }
+      ]
+    },
+    {
+      "id": "u02-l5",
+      "titre": "Cryptographie en coulisses",
+      "duree": 6,
+      "notions": [
+        "cryptographie"
+      ],
+      "cartes": [
+        {
+          "titre": "Trois outils",
+          "texte": "Chiffrer avec **une** clé, chiffrer avec **une paire**, signer. Appuie sur ▶.",
+          "schema": {
+            "titre": "Symétrique ou asymétrique ?",
+            "largeur": 480,
+            "hauteur": 230,
+            "noeuds": [
+              {
+                "id": "a",
+                "x": 60,
+                "y": 115,
+                "icone": "utilisateur",
+                "label": "Alice"
+              },
+              {
+                "id": "c",
+                "x": 240,
+                "y": 60,
+                "icone": "fichier",
+                "label": "Chiffré",
+                "couleur": "muted",
+                "sous": "Salted__…"
+              },
+              {
+                "id": "b",
+                "x": 420,
+                "y": 115,
+                "icone": "utilisateur",
+                "label": "Bob",
+                "couleur": "teal"
+              },
+              {
+                "id": "k",
+                "x": 240,
+                "y": 180,
+                "icone": "cle",
+                "label": "Clé",
+                "couleur": "gold",
+                "sous": "secret partagé"
+              }
+            ],
+            "liens": [
+              {
+                "de": "a",
+                "a": "c"
+              },
+              {
+                "de": "c",
+                "a": "b"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "**Symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide.",
+                "de": "k",
+                "a": "a",
+                "paquet": "clé",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible.",
+                "de": "a",
+                "a": "c",
+                "paquet": "rendez-vous…"
+              },
+              {
+                "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole ?",
+                "de": "c",
+                "a": "b",
+                "paquet": "rendez-vous…",
+                "couleur": "teal"
+              },
+              {
+                "texte": "**Asymétrique** (RSA, Ed25519) : une **paire**. Ce que la clé publique chiffre, seule la privée le déchiffre.",
+                "actifs": [
+                  "b"
+                ],
+                "sous": {
+                  "b": "paire de clés"
+                }
+              },
+              {
+                "texte": "**Signature** : on signe avec la **privée**, n'importe qui vérifie avec la **publique**.",
+                "de": "b",
+                "a": "a",
+                "paquet": "signé ✍",
+                "couleur": "ok",
+                "courbe": 0.3
+              },
+              {
+                "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé symétrique**, des **signatures** pour prouver qui est qui.",
+                "actifs": [
+                  "a",
+                  "b",
+                  "k"
+                ]
+              }
+            ]
+          },
+          "fiche": "cryptographie"
+        },
+        {
+          "titre": "Symétrique : AES",
+          "texte": "La même clé (ici tirée d'un mot de passe) chiffre et déchiffre. Le résultat est illisible.",
+          "code": [
+            "$> openssl aes-256-cbc -pbkdf2 -in clair.txt -out chiffre.aes",
+            "$> cat -v chiffre.aes",
+            "Salted__p7`qM-^HM-Z^QM-cM-z…"
+          ],
+          "astuce": "Ces commandes `openssl` sont une illustration : tu n'auras pas à les connaître."
+        },
+        {
+          "titre": "Asymétrique : une paire",
+          "texte": "Chiffré avec la **publique**, seul le propriétaire de la **privée** déchiffre. Pas la publique, pas une autre privée.",
+          "analogie": "Tout le monde peut fermer ton **cadenas ouvert** ; une seule clé le rouvre."
+        },
+        {
+          "titre": "Deux preuves à chaque connexion",
+          "texte": "SSH s'accorde sur une clé symétrique, puis chaque côté **signe**. Appuie sur ▶.",
+          "schema": {
+            "titre": "Deux preuves, deux sens",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "moi",
+                "x": 70,
+                "y": 110,
+                "icone": "pc",
+                "label": "Toi",
+                "sous": "known_hosts"
+              },
+              {
+                "id": "srv",
+                "x": 400,
+                "y": 110,
+                "icone": "serveur",
+                "label": "Serveur",
+                "couleur": "ok",
+                "sous": "authorized_keys"
+              }
+            ],
+            "liens": [
+              {
+                "de": "moi",
+                "a": "srv",
+                "label": "SSH"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "1. Le serveur **signe** avec sa clé privée d'hôte (`/etc/ssh/ssh_host_ed25519_key`).",
+                "de": "srv",
+                "a": "moi",
+                "paquet": "je suis le serveur",
+                "couleur": "teal"
+              },
+              {
+                "texte": "Ton client vérifie avec la clé publique du serveur, notée dans `known_hosts`.",
+                "actifs": [
+                  "moi"
+                ],
+                "sous": {
+                  "moi": "vérifié ✓"
+                }
+              },
+              {
+                "texte": "2. Le canal chiffré est établi : personne ne peut plus lire ce qui passe.",
+                "de": "moi",
+                "a": "srv",
+                "paquet": "🔒 canal"
+              },
+              {
+                "texte": "3. À toi : ton client **signe** avec ta clé privée (`~/.ssh/id_ed25519`).",
+                "de": "moi",
+                "a": "srv",
+                "paquet": "je suis alice",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Le serveur vérifie avec ta clé publique dans `authorized_keys`. Même mécanisme, sens inverse.",
+                "actifs": [
+                  "srv"
+                ],
+                "sous": {
+                  "srv": "vérifié ✓"
+                }
+              }
+            ]
+          },
+          "fiche": "cle-publique"
+        },
+        {
+          "titre": "Signe un message toi-même",
+          "texte": "Ta clé SSH sait signer n'importe quel fichier.",
+          "terminal": {
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+              ],
+              "message.txt": [
+                "Salut Bob, rendez-vous à 8h"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^ssh-keygen -Y sign -f \\S*id_ed25519 -n file message\\.txt$",
+                "sortie": [
+                  "Signing file message.txt",
+                  "Write signature to message.txt.sig"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "message.txt.sig": [
+                      "-----BEGIN SSH SIGNATURE-----",
+                      "U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg…",
+                      "-----END SSH SIGNATURE-----"
+                    ]
+                  }
+                }
+              }
+            ],
+            "suggestions": [
+              "cat message.txt",
+              "ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n file message.txt",
+              "ls",
+              "cat message.txt.sig"
+            ]
+          }
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u02-l5-e1",
+          "type": "tri",
+          "question": "Symétrique ou asymétrique ?",
+          "categories": [
+            "Symétrique",
+            "Asymétrique"
+          ],
+          "items": [
+            [
+              "AES",
+              0
+            ],
+            [
+              "La même clé chiffre et déchiffre",
+              0
+            ],
+            [
+              "RSA, Ed25519",
+              1
+            ],
+            [
+              "Une clé publique et une clé privée",
+              1
+            ],
+            [
+              "Le canal chiffré de SSH, une fois établi",
+              0
+            ],
+            [
+              "`id_ed25519` et `id_ed25519.pub`",
+              1
+            ]
+          ],
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "Symétrique : une seule clé partagée (AES). Asymétrique : une paire publique / privée (RSA, Ed25519), qui sert aussi à signer."
+        },
+        {
+          "id": "u02-l5-e2",
+          "type": "assoc",
+          "question": "Pour chaque opération, quelle clé utilise-t-on ?",
+          "paires": [
+            [
+              "Chiffrer un message pour Bob",
+              "la clé publique de Bob"
+            ],
+            [
+              "Déchiffrer un message reçu",
+              "ta clé privée"
+            ],
+            [
+              "Signer un message",
+              "ta clé privée"
+            ],
+            [
+              "Vérifier la signature d'Alice",
+              "la clé publique d'Alice"
+            ]
+          ],
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "On **chiffre** pour quelqu'un avec **sa publique** (seule sa privée déchiffre). On **signe** avec **sa propre privée** (tout le monde vérifie avec la publique)."
+        },
+        {
+          "id": "u02-l5-e3",
+          "type": "ordre",
+          "question": "Remets dans l'ordre une connexion SSH par clé",
+          "items": [
+            "Échange Diffie-Hellman : accord sur une clé symétrique secrète",
+            "Le serveur signe avec sa clé privée d'hôte",
+            "Ton client vérifie avec la clé du serveur dans `known_hosts`",
+            "Ton client signe avec ta clé privée",
+            "Le serveur vérifie avec ta clé dans `authorized_keys`"
+          ],
+          "notions": [
+            "cryptographie",
+            "cle-publique",
+            "known-hosts"
+          ],
+          "explication": "D'abord l'échange de clés et la preuve du serveur (vérifiée avec `known_hosts`), le canal chiffré, puis **ta** preuve, vérifiée avec `authorized_keys`."
+        },
+        {
+          "id": "u02-l5-e4",
+          "type": "terminal",
+          "question": "Signe `message.txt` avec ta clé SSH (label `file`)",
+          "etat": {
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+              ],
+              "message.txt": [
+                "Salut Bob, rendez-vous à 8h"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^ssh-keygen -Y sign -f \\S*id_ed25519 -n file message\\.txt$",
+                "sortie": [
+                  "Signing file message.txt",
+                  "Write signature to message.txt.sig"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "message.txt.sig": [
+                      "-----BEGIN SSH SIGNATURE-----",
+                      "U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg…",
+                      "-----END SSH SIGNATURE-----"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "La signature `message.txt.sig` existe",
+              "existe": "message.txt.sig",
+              "type": "f"
+            }
+          ],
+          "solution": [
+            "ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n file message.txt"
+          ],
+          "indices": [
+            "C'est `ssh-keygen` qui signe, avec l'option `-Y sign`.",
+            "`-f` : la clé **privée** ; `-n file` : le label ; puis le fichier.",
+            "ssh-keygen -Y sign -f ~/.ssh/___ -n file message.txt"
+          ],
+          "notions": [
+            "cryptographie",
+            "gestion-cles"
+          ],
+          "explication": "On signe avec la clé **privée** (`-f ~/.ssh/id_ed25519`). Le label `-n file` dit à quoi sert la signature : il faudra le même pour vérifier."
+        },
+        {
+          "id": "u02-l5-e5",
+          "type": "predire",
+          "question": "Sur le serveur, quelqu'un a modifié `message.txt` après la signature. Que répond la vérification ?",
+          "code": [
+            "$> echo \"Salut Bob, rendez-vous à 9h\" > message.txt",
+            "$> ssh-keygen -Y check-novalidate -n file -s message.txt.sig < message.txt"
+          ],
+          "choix": [
+            "Signature verification failed: incorrect signature",
+            "Good \"file\" signature with ED25519 key SHA256:…",
+            "Permission denied (publickey)."
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "Une signature vaut pour **ce** message exact : une lettre changée, et la vérification échoue."
+        },
+        {
+          "id": "u02-l5-e6",
+          "type": "qcm",
+          "question": "Un pirate modifie ton message et le signe avec **sa** clé privée. La vérification dit `Good \"file\" signature`. Comment le remarques-tu ?",
+          "choix": [
+            "L'empreinte de la clé affichée n'est pas celle de ma clé",
+            "La vérification échouerait forcément",
+            "Je ne peux pas le remarquer"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cryptographie",
+            "known-hosts"
+          ],
+          "explication": "Sa signature est valide… pour **sa** clé. L'empreinte affichée n'est pas celle de ta clé (`ssh-keygen -l -f ~/.ssh/authorized_keys`). Une signature ne prouve rien si tu ne connais pas la clé qui l'a faite."
+        },
+        {
+          "id": "u02-l5-e7",
+          "type": "schema-pointer",
+          "question": "Touche **ce qui voyage** sur le réseau quand tu te connectes par clé",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "priv",
+                "x": 60,
+                "y": 100,
+                "icone": "cle",
+                "label": "Privée"
+              },
+              {
+                "id": "sig",
+                "x": 240,
+                "y": 60,
+                "icone": "fichier",
+                "label": "Signature",
+                "couleur": "gold"
+              },
+              {
+                "id": "pub",
+                "x": 420,
+                "y": 100,
+                "icone": "cadenas",
+                "label": "Publique"
+              },
+              {
+                "id": "mdp",
+                "x": 240,
+                "y": 160,
+                "icone": "utilisateur",
+                "label": "Mot de passe"
+              }
+            ],
+            "liens": [
+              {
+                "de": "priv",
+                "a": "sig"
+              },
+              {
+                "de": "sig",
+                "a": "pub"
+              }
+            ]
+          },
+          "bonnes": [
+            "sig"
+          ],
+          "notions": [
+            "cryptographie",
+            "cle-publique"
+          ],
+          "explication": "Seule la **signature** voyage. La clé privée ne quitte jamais ta machine ; la clé publique est déjà sur le serveur."
+        },
+        {
+          "id": "u02-l5-e8",
+          "type": "vf",
+          "question": "On peut déchiffrer un message avec la clé **publique** qui a servi à le chiffrer.",
+          "bonne": false,
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "Non : `Could not find private key`. Seule la clé **privée** correspondante déchiffre. C'est tout l'intérêt de l'asymétrie."
+        }
+      ]
+    }
+  ],
+  "jeux": [
+    {
+      "id": "u02-jeu",
+      "titre": "Éclair SSH",
+      "description": "Clés, serveurs, empreintes : réponds vite, vise le sans-faute !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u02-jeu-q1",
+          "type": "qcm",
+          "question": "Quel port écoute un serveur SSH par défaut ?",
+          "choix": [
+            "22",
+            "80",
+            "443"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "Le port **22**."
+        },
+        {
+          "id": "u02-jeu-q2",
+          "type": "qcm",
+          "question": "Quel fichier est ta clé **privée** ?",
+          "choix": [
+            "`~/.ssh/id_ed25519`",
+            "`~/.ssh/id_ed25519.pub`",
+            "`~/.ssh/known_hosts`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "Sans `.pub` : `id_ed25519`."
+        },
+        {
+          "id": "u02-jeu-q3",
+          "type": "vf",
+          "question": "`exit` ferme la connexion SSH et te ramène sur ta machine.",
+          "bonne": true,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "Oui (ou `Ctrl-D`)."
+        },
+        {
+          "id": "u02-jeu-q4",
+          "type": "qcm",
+          "question": "Où le serveur range-t-il les clés publiques qui peuvent entrer ?",
+          "choix": [
+            "`~/.ssh/authorized_keys`",
+            "`~/.ssh/known_hosts`",
+            "`/etc/passwd`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "`~/.ssh/authorized_keys`, dans le home de l'utilisateur, sur le serveur."
+        },
+        {
+          "id": "u02-jeu-q5",
+          "type": "qcm",
+          "question": "Où ton client note-t-il les serveurs auxquels tu fais confiance ?",
+          "choix": [
+            "`~/.ssh/known_hosts`",
+            "`~/.ssh/authorized_keys`",
+            "`~/.ssh/config`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "`~/.ssh/known_hosts`, sur ta machine."
+        },
+        {
+          "id": "u02-jeu-q6",
+          "type": "qcm",
+          "question": "Quelle commande dépose ta clé publique sur un serveur ?",
+          "choix": [
+            "`ssh-copy-id`",
+            "`ssh-keygen`",
+            "`ssh-add`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "`ssh-copy-id utilisateur@machine`."
+        },
+        {
+          "id": "u02-jeu-q7",
+          "type": "vf",
+          "question": "Tu peux donner ta clé publique à n'importe qui.",
+          "bonne": true,
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "Oui : elle sert seulement à **vérifier**, pas à prouver."
+        },
+        {
+          "id": "u02-jeu-q8",
+          "type": "qcm",
+          "question": "Quelle commande te dit sur quelle machine tourne ton shell ?",
+          "choix": [
+            "`hostname`",
+            "`pwd`",
+            "`ls`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "`hostname`."
+        },
+        {
+          "id": "u02-jeu-q9",
+          "type": "qcm",
+          "question": "`REMOTE HOST IDENTIFICATION HAS CHANGED!` : la clé du serveur a changé. Si c'est normal, quelle commande oublie l'ancienne ?",
+          "choix": [
+            "`ssh-keygen -R web.exemple.ch`",
+            "`rm ~/.ssh/id_ed25519`",
+            "`ssh-copy-id web.exemple.ch`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "`ssh-keygen -R <hôte>`."
+        },
+        {
+          "id": "u02-jeu-q10",
+          "type": "qcm",
+          "question": "Quelle option de `ssh` choisit une autre clé privée ?",
+          "choix": [
+            "`-i`",
+            "`-f`",
+            "`-p`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "`-i` (**i**dentité)."
+        },
+        {
+          "id": "u02-jeu-q11",
+          "type": "qcm",
+          "question": "Quelle option de `ssh` choisit un autre port ?",
+          "choix": [
+            "`-p`",
+            "`-i`",
+            "`-o`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh",
+            "known-hosts"
+          ],
+          "explication": "`-p` (**p**ort)."
+        },
+        {
+          "id": "u02-jeu-q12",
+          "type": "vf",
+          "question": "Avec une signature, on signe avec la clé publique.",
+          "bonne": false,
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "Non : on signe avec la **privée**, on vérifie avec la publique."
+        },
+        {
+          "id": "u02-jeu-q13",
+          "type": "qcm",
+          "question": "AES est un chiffrement…",
+          "choix": [
+            "symétrique",
+            "asymétrique",
+            "une signature"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cryptographie"
+          ],
+          "explication": "… **symétrique** : une seule clé."
+        },
+        {
+          "id": "u02-jeu-q14",
+          "type": "qcm",
+          "question": "Quelle commande copie un fichier à travers SSH ?",
+          "choix": [
+            "`scp`",
+            "`cp`",
+            "`ssh-copy-id`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh-autres-services"
+          ],
+          "explication": "`scp` (*secure copy*)."
+        },
+        {
+          "id": "u02-jeu-q15",
+          "type": "qcm",
+          "question": "`scp notes.txt alice@web.exemple.ch:` : où arrive le fichier ?",
+          "choix": [
+            "Dans `~` d'alice sur le serveur",
+            "Dans `/` du serveur",
+            "Sur ta machine, sous le nom `alice@web.exemple.ch:`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh-autres-services"
+          ],
+          "explication": "Dans le home d'alice, **sur le serveur** (rien après le `:`)."
+        },
+        {
+          "id": "u02-jeu-q16",
+          "type": "vf",
+          "question": "Une phrase de passe protège ta clé privée si quelqu'un copie le fichier.",
+          "bonne": true,
+          "notions": [
+            "gestion-cles"
+          ],
+          "explication": "Oui : le fichier est chiffré, inutilisable sans la phrase."
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "titre": "Quiz : SSH",
+    "questions": [
+      {
+        "id": "u02-quiz-q1",
+        "type": "qcm",
+        "question": "Que fait `ssh alice@203.0.113.10 uptime` ?",
+        "choix": [
+          "Lance `uptime` sur le serveur puis se déconnecte",
+          "Ouvre une session et attend",
+          "Lance `uptime` sur ta machine"
+        ],
+        "bonne": 0,
+        "notions": [
+          "ssh"
+        ],
+        "explication": "Il exécute `uptime` sur le serveur en tant qu'alice, affiche le résultat et ferme la connexion."
+      },
+      {
+        "id": "u02-quiz-q2",
+        "type": "tri",
+        "question": "Sur ta machine ou sur le serveur ?",
+        "categories": [
+          "Ta machine",
+          "Le serveur"
+        ],
+        "items": [
+          [
+            "`~/.ssh/id_ed25519`",
+            0
+          ],
+          [
+            "`~/.ssh/known_hosts`",
+            0
+          ],
+          [
+            "`~/.ssh/authorized_keys` (ta clé autorisée)",
+            1
+          ],
+          [
+            "`/etc/ssh/ssh_host_ed25519_key`",
+            1
+          ],
+          [
+            "`~/.ssh/id_ed25519.pub`",
+            0
+          ]
+        ],
+        "notions": [
+          "cle-publique",
+          "known-hosts",
+          "gestion-cles"
+        ],
+        "explication": "Ta machine garde ta privée, ta publique et `known_hosts` ; le serveur garde `authorized_keys` et ses propres clés d'hôte."
+      },
+      {
+        "id": "u02-quiz-q3",
+        "type": "qcm",
+        "question": "Qu'est-ce que SSH **ne** garantit **pas** tout seul ?",
+        "choix": [
+          "Que tu parles au bon serveur",
+          "Que personne ne lise la connexion",
+          "Que la connexion reste secrète plus tard"
+        ],
+        "bonne": 0,
+        "notions": [
+          "known-hosts"
+        ],
+        "explication": "Que tu parles au bon serveur : c'est à toi de vérifier l'empreinte la première fois."
+      },
+      {
+        "id": "u02-quiz-q4",
+        "type": "terminal",
+        "question": "Dépose ta clé (déjà créée) sur `web.exemple.ch`, connecte-toi, et vérifie qu'elle est bien dans `authorized_keys`",
+        "etat": {
+          "fichiers": {
+            ".ssh/id_ed25519": {
+              "contenu": [
+                "-----BEGIN OPENSSH PRIVATE KEY-----",
+                "(secret : ne jamais la partager)",
+                "-----END OPENSSH PRIVATE KEY-----"
+              ],
+              "mode": "600"
+            },
+            ".ssh/id_ed25519.pub": [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDLOpPWR7r89VjK eleve@laptop"
+            ]
+          },
+          "machines": {
+            "web.exemple.ch": {
+              "utilisateur": "alice",
+              "ip": "203.0.113.10",
+              "fichiers": {}
+            }
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "Ta clé est dans `authorized_keys` d'alice",
+            "machine": "web.exemple.ch",
+            "contenu": "/home/alice/.ssh/authorized_keys",
+            "contient": "eleve@laptop"
+          },
+          {
+            "texte": "Tu es sur `web.exemple.ch`",
+            "hote": "web.exemple.ch"
+          },
+          {
+            "texte": "Tu as affiché `authorized_keys`",
+            "sortie": "^ssh-ed25519 .*eleve@laptop"
+          }
+        ],
+        "solution": [
+          "ssh-copy-id alice@web.exemple.ch",
+          "ssh alice@web.exemple.ch",
+          "cat ~/.ssh/authorized_keys"
+        ],
+        "indices": [
+          "Ta paire existe déjà : pas besoin de `ssh-keygen`.",
+          "`ssh-copy-id`, puis `ssh`, puis `cat` sur le serveur.",
+          "ssh-copy-id ___ ; ssh ___ ; cat ~/.ssh/___"
+        ],
+        "notions": [
+          "gestion-cles",
+          "cle-publique"
+        ],
+        "explication": "Sur le serveur, `authorized_keys` contient la même ligne que ton `id_ed25519.pub`."
+      },
+      {
+        "id": "u02-quiz-q5",
+        "type": "assoc",
+        "question": "Associe chaque message à sa cause",
+        "paires": [
+          [
+            "`The authenticity of host … can't be established.`",
+            "Première connexion : serveur inconnu"
+          ],
+          [
+            "`REMOTE HOST IDENTIFICATION HAS CHANGED!`",
+            "La clé du serveur n'est plus celle de `known_hosts`"
+          ],
+          [
+            "`Permission denied (publickey).`",
+            "Le serveur n'accepte que les clés, et la tienne n'y est pas"
+          ],
+          [
+            "`ERROR: No identities found`",
+            "Aucune paire de clés sur la machine qui lance `ssh-copy-id`"
+          ]
+        ],
+        "notions": [
+          "known-hosts",
+          "auth-mot-de-passe",
+          "gestion-cles"
+        ],
+        "explication": "Chaque message SSH dit précisément ce qui coince."
+      },
+      {
+        "id": "u02-quiz-q6",
+        "type": "vf",
+        "question": "Une signature interceptée peut être réutilisée pour se connecter à ta place plus tard.",
+        "bonne": false,
+        "notions": [
+          "cle-publique"
+        ],
+        "explication": "Non : elle porte sur des données propres à **cette** connexion. Un mot de passe volé, lui, resservirait."
+      },
+      {
+        "id": "u02-quiz-q7",
+        "type": "qcm",
+        "question": "Pourquoi protéger ta clé privée par une phrase de passe ?",
+        "choix": [
+          "Pour qu'un programme ou une personne qui copie le fichier ne puisse pas s'en servir",
+          "Pour que le serveur l'accepte",
+          "Pour accélérer la connexion"
+        ],
+        "bonne": 0,
+        "notions": [
+          "gestion-cles"
+        ],
+        "explication": "Tout programme qui tourne sous ton nom peut lire tes fichiers : sans phrase de passe, il peut copier ta clé."
+      },
+      {
+        "id": "u02-quiz-q8",
+        "type": "schema-pointer",
+        "question": "Touche la machine où il faut lancer `scp rapport.txt alice@web.exemple.ch:`",
+        "schema": {
+          "largeur": 480,
+          "hauteur": 180,
+          "noeuds": [
+            {
+              "id": "pc",
+              "x": 80,
+              "y": 90,
+              "icone": "pc",
+              "label": "Ta machine"
+            },
+            {
+              "id": "srv",
+              "x": 400,
+              "y": 90,
+              "icone": "serveur",
+              "label": "Serveur"
+            }
+          ],
+          "liens": [
+            {
+              "de": "pc",
+              "a": "srv",
+              "label": "SSH"
+            }
+          ]
+        },
+        "bonnes": [
+          "pc"
+        ],
+        "notions": [
+          "ssh-autres-services"
+        ],
+        "explication": "Sur **ta** machine : c'est elle qui se connecte au serveur, comme avec `ssh`."
+      },
+      {
+        "id": "u02-quiz-q9",
+        "type": "bug",
+        "question": "Cette suite échoue à la ligne 3. Pourquoi ?",
+        "code": [
+          "$> ssh-keygen -f ~/.ssh/cle_pro",
+          "$> ssh-copy-id -i ~/.ssh/cle_pro.pub alice@web.exemple.ch",
+          "$> ssh -i ~/.ssh/cle_pro.pub alice@web.exemple.ch"
+        ],
+        "ligne": 3,
+        "choix": [
+          "`ssh -i` attend la clé privée, pas le `.pub`",
+          "`ssh-copy-id` n'accepte pas `-i`",
+          "Il manque `sudo`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "gestion-cles"
+        ],
+        "explication": "`-i` doit désigner la clé **privée** : `~/.ssh/cle_pro`."
+      },
+      {
+        "id": "u02-quiz-q10",
+        "type": "ordre",
+        "question": "Remets dans l'ordre la mise en place de la connexion par clé",
+        "items": [
+          "`ls ~/.ssh` : as-tu déjà une paire ?",
+          "`ssh-keygen` : créer la paire sur ta machine",
+          "`ssh-copy-id alice@web.exemple.ch` : déposer la publique",
+          "`ssh alice@web.exemple.ch` : plus de mot de passe"
+        ],
+        "notions": [
+          "gestion-cles",
+          "cle-publique"
+        ],
+        "explication": "Vérifier, créer si besoin, déposer, se connecter."
+      },
+      {
+        "id": "u02-quiz-q11",
+        "type": "qcm",
+        "question": "Tu chiffres un fichier pour Bob avec RSA. Quelle clé utilises-tu ?",
+        "choix": [
+          "La clé publique de Bob",
+          "La clé privée de Bob",
+          "Ta clé privée"
+        ],
+        "bonne": 0,
+        "notions": [
+          "cryptographie"
+        ],
+        "explication": "Sa **publique** : seul Bob, avec sa privée, pourra déchiffrer."
+      },
+      {
+        "id": "u02-quiz-q12",
+        "type": "predire",
+        "question": "Qu'affiche la dernière ligne ?",
+        "code": [
+          "$> ssh alice@web.exemple.ch",
+          "$ whoami",
+          "alice",
+          "$ exit",
+          "Connection to web.exemple.ch closed.",
+          "$> whoami"
+        ],
+        "choix": [
+          "eleve",
+          "alice",
+          "root"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "ssh"
+        ],
+        "explication": "Après `exit`, tu es de retour sur ta machine."
+      },
+      {
+        "id": "u02-quiz-q13",
+        "type": "vf",
+        "question": "SFTP est un protocole de transfert de fichiers qui passe par SSH.",
+        "bonne": true,
+        "notions": [
+          "ssh-autres-services"
+        ],
+        "explication": "Oui : c'est le remplaçant chiffré de FTP."
+      },
+      {
+        "id": "u02-quiz-q14",
+        "type": "qcm",
+        "question": "Un serveur a été recréé avec la même adresse IP. Que t'arrive-t-il à la connexion ?",
+        "choix": [
+          "L'avertissement de clé changée",
+          "Rien de spécial",
+          "On te demande un nouveau mot de passe"
+        ],
+        "bonne": 0,
+        "notions": [
+          "known-hosts"
+        ],
+        "explication": "Il a de nouvelles clés d'hôte, ton `known_hosts` a les anciennes : avertissement `REMOTE HOST IDENTIFICATION HAS CHANGED!`."
+      },
+      {
+        "id": "u02-quiz-q15",
+        "type": "qcm",
+        "question": "(Révision) Tu es dans `/home/eleve/projets`. Où mène `cd ../photos` ?",
+        "choix": [
+          "`/home/eleve/photos`",
+          "`/home/eleve/projets/photos`",
+          "`/photos`"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "chemins"
+        ],
+        "explication": "`..` remonte à `/home/eleve`, puis on entre dans `photos`."
+      },
+      {
+        "id": "u02-quiz-q16",
+        "type": "terminal",
+        "question": "(Révision) Crée le dossier `~/.ssh` et un fichier vide `config` dedans, puis va dans ce dossier",
+        "etat": {
+          "fichiers": {
+            "notes.txt": "x"
+          }
+        },
+        "objectifs": [
+          {
+            "texte": "`~/.ssh/config` existe",
+            "existe": ".ssh/config",
+            "type": "f"
+          },
+          {
+            "texte": "Tu es dans `~/.ssh`",
+            "cwd": ".ssh"
+          }
+        ],
+        "solution": [
+          "mkdir ~/.ssh",
+          "touch ~/.ssh/config",
+          "cd ~/.ssh"
+        ],
+        "indices": [
+          "`mkdir`, `touch`, `cd`.",
+          "Les dossiers qui commencent par un point sont cachés, mais se créent pareil.",
+          "mkdir ~/.ssh && touch ~/.ssh/___ && cd ___"
+        ],
+        "notions": [
+          "manipuler-fichiers",
+          "navigation"
+        ],
+        "explication": "`mkdir` crée le dossier caché, `touch` le fichier vide, `cd` t'y emmène."
+      },
+      {
+        "id": "u02-quiz-q17",
+        "type": "qcm",
+        "question": "(Révision) Quelle commande montre aussi les fichiers cachés comme `.ssh` ?",
+        "choix": [
+          "`ls -a`",
+          "`ls -l`",
+          "`ls -h`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "navigation"
+        ],
+        "explication": "`ls -a` (**a**ll)."
+      }
+    ]
+  },
+  "boss": [
+    {
+      "id": "u02-b1",
+      "titre": "Hello SSH : le serveur d'exercices",
+      "source": "Exercice « Hello SSH » (104) : Connect to the exercise server, Spot the difference, Set up public key authentication, Which key is where?",
+      "notions": [
+        "ssh",
+        "known-hosts",
+        "auth-mot-de-passe",
+        "cle-publique",
+        "gestion-cles"
+      ],
+      "enonce": "Un serveur d'exercices SSH a été préparé : `ssh.archidep.ch`. Ton nom d'utilisateur et ton mot de passe sont sur le **tableau de bord** (*dashboard*) du cours, avec les **empreintes** des clés SSH du serveur.\n\n1. Connecte-toi (`ssh <username>@ssh.archidep.ch`) en vérifiant l'empreinte avant d'accepter.\n2. Compare `hostname` et `whoami` sur le serveur et sur ta machine.\n3. Mets en place l'authentification par clé : vérifie si tu as déjà une paire, sinon `ssh-keygen` **sur ta machine**, puis `ssh-copy-id`.\n4. Ton mot de passe a-t-il disparu ?\n5. Quelle clé est où ?",
+      "cartes": [
+        {
+          "titre": "Hello SSH : le serveur d'exercices",
+          "texte": "Ton utilisateur ici : `jde` (le tien est sur le tableau de bord). Empreinte publiée sur le tableau de bord pour ED25519 :",
+          "code": [
+            "SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M"
+          ],
+          "astuce": "Ici, les sorties du serveur sont simulées : les vraies empreintes sont celles de ton tableau de bord."
+        },
+        {
+          "titre": "Deux machines, un terminal",
+          "texte": "Le plus dur avec SSH : savoir **sur quelle machine** tourne ta commande. Appuie sur ▶.",
+          "schema": {
+            "titre": "Deux preuves, deux sens",
+            "largeur": 480,
+            "hauteur": 220,
+            "noeuds": [
+              {
+                "id": "moi",
+                "x": 70,
+                "y": 110,
+                "icone": "pc",
+                "label": "Toi",
+                "sous": "known_hosts"
+              },
+              {
+                "id": "srv",
+                "x": 400,
+                "y": 110,
+                "icone": "serveur",
+                "label": "Serveur",
+                "couleur": "ok",
+                "sous": "authorized_keys"
+              }
+            ],
+            "liens": [
+              {
+                "de": "moi",
+                "a": "srv",
+                "label": "SSH"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "1. Le serveur **signe** avec sa clé privée d'hôte (`/etc/ssh/ssh_host_ed25519_key`).",
+                "de": "srv",
+                "a": "moi",
+                "paquet": "je suis le serveur",
+                "couleur": "teal"
+              },
+              {
+                "texte": "Ton client vérifie avec la clé publique du serveur, notée dans `known_hosts`.",
+                "actifs": [
+                  "moi"
+                ],
+                "sous": {
+                  "moi": "vérifié ✓"
+                }
+              },
+              {
+                "texte": "2. Le canal chiffré est établi : personne ne peut plus lire ce qui passe.",
+                "de": "moi",
+                "a": "srv",
+                "paquet": "🔒 canal"
+              },
+              {
+                "texte": "3. À toi : ton client **signe** avec ta clé privée (`~/.ssh/id_ed25519`).",
+                "de": "moi",
+                "a": "srv",
+                "paquet": "je suis alice",
+                "couleur": "gold"
+              },
+              {
+                "texte": "Le serveur vérifie avec ta clé publique dans `authorized_keys`. Même mécanisme, sens inverse.",
+                "actifs": [
+                  "srv"
+                ],
+                "sous": {
+                  "srv": "vérifié ✓"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u02-b1-q1",
+          "type": "qcm",
+          "question": "Tu tapes `ssh jde@ssh.archidep.ch`. Ce message s'affiche. Le tableau de bord publie `SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M`. Que réponds-tu ?",
+          "code": [
+            "The authenticity of host 'ssh.archidep.ch (W.X.Y.Z)' can't be established.",
+            "ED25519 key fingerprint is SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M.",
+            "Are you sure you want to continue connecting (yes/no/[fingerprint])?"
+          ],
+          "choix": [
+            "Je colle l'empreinte du tableau de bord (ou `yes`, puisqu'elles sont identiques)",
+            "`no` : un serveur inconnu est toujours dangereux",
+            "`yes` sans regarder : c'est le serveur du cours"
+          ],
+          "bonne": 0,
+          "notions": [
+            "known-hosts"
+          ],
+          "explication": "Les empreintes sont identiques : c'est le bon serveur. Coller l'empreinte du tableau de bord au lieu de `yes` laisse SSH comparer à ta place."
+        },
+        {
+          "id": "u02-b1-q2",
+          "type": "terminal",
+          "question": "Connecte-toi au serveur d'exercices avec ton mot de passe, compare `hostname` et `whoami` sur le serveur, puis reviens sur ta machine",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "fichiers": {
+                  "/etc/ssh/ssh_host_ed25519_key": {
+                    "contenu": [
+                      "(clé privée d'hôte du serveur)"
+                    ],
+                    "proprio": "root",
+                    "mode": "600"
+                  },
+                  "/etc/ssh/ssh_host_ed25519_key.pub": {
+                    "contenu": [
+                      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote root@ssh"
+                    ],
+                    "proprio": "root"
+                  }
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "`hostname` sur le serveur : `ssh.archidep.ch`",
+              "sortie": "^ssh\\.archidep\\.ch$"
+            },
+            {
+              "texte": "`whoami` sur le serveur : `jde`",
+              "sortie": "^jde$"
+            },
+            {
+              "texte": "De retour sur ta machine",
+              "commande": "^(exit|logout)$"
+            }
+          ],
+          "solution": [
+            "ssh jde@ssh.archidep.ch",
+            "hostname",
+            "whoami",
+            "exit"
+          ],
+          "indices": [
+            "`ssh <username>@<hostname>`.",
+            "Une fois connecté·e : `hostname`, `whoami`, puis `exit`.",
+            "ssh jde@___ ; hostname ; whoami ; exit"
+          ],
+          "notions": [
+            "ssh",
+            "auth-mot-de-passe"
+          ],
+          "explication": "Sur le serveur, `hostname` et `whoami` répondent `ssh.archidep.ch` et `jde` ; sur ta machine, ton propre nom de machine et d'utilisateur."
+        },
+        {
+          "id": "u02-b1-q3",
+          "type": "predire",
+          "question": "Depuis une nouvelle console sur ta machine, qu'affiche la **dernière** commande ?",
+          "code": [
+            "$> ssh jde@ssh.archidep.ch hostname",
+            "ssh.archidep.ch",
+            "$> hostname"
+          ],
+          "choix": [
+            "MyComputer.local",
+            "ssh.archidep.ch",
+            "jde"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "ssh"
+          ],
+          "explication": "La première commande tourne sur le serveur puis se déconnecte : la seconde tourne sur ta machine."
+        },
+        {
+          "id": "u02-b1-q4",
+          "type": "terminal",
+          "question": "Mets en place l'authentification par clé : regarde d'abord si tu as une paire, crée-la **sur ta machine** si besoin, dépose-la, puis connecte-toi et affiche ton `authorized_keys` sur le serveur",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/known_hosts": [
+                "|1|Zk8x…= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "fichiers": {
+                  "/etc/ssh/ssh_host_ed25519_key": {
+                    "contenu": [
+                      "(clé privée d'hôte du serveur)"
+                    ],
+                    "proprio": "root",
+                    "mode": "600"
+                  },
+                  "/etc/ssh/ssh_host_ed25519_key.pub": {
+                    "contenu": [
+                      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote root@ssh"
+                    ],
+                    "proprio": "root"
+                  }
+                }
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as regardé dans `~/.ssh`",
+              "commande": "^ls( -\\w+)? ~/\\.ssh"
+            },
+            {
+              "texte": "Ta paire existe sur ta machine",
+              "existe": ".ssh/id_ed25519.pub"
+            },
+            {
+              "texte": "Ta clé est autorisée sur le serveur",
+              "machine": "ssh.archidep.ch",
+              "contenu": "/home/jde/.ssh/authorized_keys",
+              "contient": "ssh-ed25519"
+            },
+            {
+              "texte": "`authorized_keys` affiché sur le serveur",
+              "sortie": "^ssh-ed25519 .*eleve@MyComputer"
+            }
+          ],
+          "solution": [
+            "ls ~/.ssh",
+            "ssh-keygen",
+            "ssh-copy-id jde@ssh.archidep.ch",
+            "ssh jde@ssh.archidep.ch",
+            "cat ~/.ssh/authorized_keys"
+          ],
+          "indices": [
+            "`ls ~/.ssh` : seulement `known_hosts` ? Tu n'as pas encore de paire.",
+            "`ssh-keygen` sur ta machine, puis `ssh-copy-id jde@ssh.archidep.ch`.",
+            "ls ~/.ssh ; ssh-keygen ; ssh-copy-id ___ ; ssh ___ ; cat ~/.ssh/___"
+          ],
+          "notions": [
+            "gestion-cles",
+            "cle-publique"
+          ],
+          "explication": "`ls ~/.ssh` ne montrait que `known_hosts` : pas de paire. `ssh-keygen` la crée sur ta machine, `ssh-copy-id` dépose la publique dans `authorized_keys` du serveur, et la connexion se fait sans mot de passe."
+        },
+        {
+          "id": "u02-b1-q5",
+          "type": "terminal",
+          "question": "Est-ce que ton mot de passe a disparu ? Connecte-toi en demandant à SSH de **ne pas** utiliser ta clé",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "fichiers": {
+                  "/etc/ssh/ssh_host_ed25519_key": {
+                    "contenu": [
+                      "(clé privée d'hôte du serveur)"
+                    ],
+                    "proprio": "root",
+                    "mode": "600"
+                  },
+                  "/etc/ssh/ssh_host_ed25519_key.pub": {
+                    "contenu": [
+                      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote root@ssh"
+                    ],
+                    "proprio": "root"
+                  },
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ]
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^ssh -o PubkeyAuthentication=no jde@ssh\\.archidep\\.ch",
+                "sortie": [
+                  "jde@ssh.archidep.ch's password: (mot de passe tapé, invisible)",
+                  "Welcome to Ubuntu 26.04 LTS (GNU/Linux 7.0.0-31-generic x86_64)",
+                  "(connecté·e par mot de passe)"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Clé désactivée pour cette connexion",
+              "commande": "-o PubkeyAuthentication=no"
+            },
+            {
+              "texte": "Le serveur a demandé le mot de passe",
+              "sortie": "password:"
+            }
+          ],
+          "solution": [
+            "ssh -o PubkeyAuthentication=no jde@ssh.archidep.ch"
+          ],
+          "indices": [
+            "L'option `-o` change un réglage de SSH le temps d'une commande.",
+            "Le réglage : `PubkeyAuthentication`.",
+            "ssh -o PubkeyAuthentication=___ jde@ssh.archidep.ch"
+          ],
+          "notions": [
+            "cle-publique",
+            "auth-mot-de-passe"
+          ],
+          "explication": "Le serveur redemande le mot de passe, et il marche : `ssh-copy-id` a **ajouté** une façon d'entrer. Pour n'accepter que les clés, il faut désactiver les mots de passe dans la configuration du serveur."
+        },
+        {
+          "id": "u02-b1-q6",
+          "type": "assoc",
+          "question": "Quelle clé est où ? Associe chaque fichier à ce qu'il est",
+          "paires": [
+            [
+              "`~/.ssh/id_ed25519`",
+              "Ta machine · ta clé privée · secrète"
+            ],
+            [
+              "`~/.ssh/id_ed25519.pub`",
+              "Ta machine · ta clé publique · pas secrète"
+            ],
+            [
+              "`~/.ssh/authorized_keys`",
+              "Le serveur · les clés publiques qui peuvent entrer · pas secret"
+            ],
+            [
+              "`~/.ssh/known_hosts`",
+              "Ta machine · les clés publiques des serveurs de confiance · pas secret"
+            ],
+            [
+              "`/etc/ssh/ssh_host_ed25519_key`",
+              "Le serveur · sa clé privée d'hôte · secrète"
+            ],
+            [
+              "`/etc/ssh/ssh_host_ed25519_key.pub`",
+              "Le serveur · sa clé publique d'hôte · pas secrète"
+            ]
+          ],
+          "notions": [
+            "cle-publique",
+            "known-hosts",
+            "gestion-cles"
+          ],
+          "explication": "Chaque côté garde une clé privée, et l'autre la clé publique correspondante : toi `id_ed25519` (le serveur a la publique dans `authorized_keys`), le serveur `ssh_host_ed25519_key` (tu as la publique dans `known_hosts`)."
+        },
+        {
+          "id": "u02-b1-q7",
+          "type": "qcm",
+          "question": "Un attaquant copie ton `id_ed25519.pub`. Que peut-il en faire ?",
+          "choix": [
+            "Rien de nuisible : elle ne sert qu'à vérifier",
+            "Se connecter au serveur à ta place",
+            "Lire ta connexion SSH"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "Rien de nuisible : une clé publique sert à **vérifier** une preuve, pas à en faire une. Il lui faudrait ta clé privée."
+        },
+        {
+          "id": "u02-b1-q8",
+          "type": "qcm",
+          "question": "Lequel de ces fichiers sert à prouver **au serveur** que tu es toi ?",
+          "choix": [
+            "`~/.ssh/id_ed25519`",
+            "`~/.ssh/known_hosts`",
+            "`/etc/ssh/ssh_host_ed25519_key`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "cle-publique"
+          ],
+          "explication": "Ta clé privée `~/.ssh/id_ed25519` signe ; le serveur vérifie avec ta publique dans `authorized_keys`."
+        }
+      ],
+      "seuil": 0.8
+    },
+    {
+      "id": "u02-b2",
+      "titre": "Hello SSH : le pays d'Avalon",
+      "source": "Exercice « Hello SSH » (104) : Copy a file with the scp command, The remote land of Avalon, A message on the shore",
+      "notions": [
+        "ssh",
+        "ssh-autres-services",
+        "known-hosts",
+        "cle-publique"
+      ],
+      "enonce": "Le perroquet de l'île au trésor s'est envolé vers le **pays d'Avalon**. Avalon est sur le serveur d'exercices ; ton ordinateur est ta propre terre.\n\n**La règle d'Avalon** : chaque étape se fait sur **la bonne machine**. Garde deux terminaux : un connecté au serveur, un sur ta machine.\n\nPour y aller : connecte-toi **avec ta clé** et prends la barge (`dock`). En chemin, tu vas : montrer au serveur que tu es venu·e avec ta clé, copier un fichier vers le serveur et un autre vers ta machine avec `scp`, lancer une commande sur le serveur sans t'y connecter, et décider si tu fais confiance à un serveur que tu n'as jamais vu.",
+      "cartes": [
+        {
+          "titre": "Hello SSH : le pays d'Avalon",
+          "texte": "Ton utilisateur ici : `jde`. Les personnages (Merlin, la Dame du Lac) sont des programmes du serveur.",
+          "astuce": "Les répliques sont résumées : le vrai jeu écrit ses propres textes. Ton mot de la prophétie est tiré au hasard ; ici, c'est `TINTAGEL`."
+        },
+        {
+          "titre": "Les allers-retours",
+          "texte": "`scp` part toujours de **ta** machine. Appuie sur ▶.",
+          "schema": {
+            "titre": "scp : copier à travers SSH",
+            "largeur": 480,
+            "hauteur": 200,
+            "noeuds": [
+              {
+                "id": "pc",
+                "x": 70,
+                "y": 100,
+                "icone": "pc",
+                "label": "Toi",
+                "sous": "~/rapport.txt"
+              },
+              {
+                "id": "srv",
+                "x": 410,
+                "y": 100,
+                "icone": "serveur",
+                "label": "Serveur",
+                "couleur": "ok",
+                "sous": "~ (alice)"
+              }
+            ],
+            "liens": [
+              {
+                "de": "pc",
+                "a": "srv",
+                "label": "SSH :22"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**.",
+                "actifs": [
+                  "pc"
+                ]
+              },
+              {
+                "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice.",
+                "de": "pc",
+                "a": "srv",
+                "paquet": "rapport.txt",
+                "sous": {
+                  "srv": "~/rapport.txt"
+                }
+              },
+              {
+                "texte": "Dans l'autre sens : `scp alice@web.exemple.ch:meteo.txt .`",
+                "de": "srv",
+                "a": "pc",
+                "paquet": "meteo.txt",
+                "couleur": "teal",
+                "courbe": 0.3,
+                "sous": {
+                  "pc": "./meteo.txt"
+                }
+              },
+              {
+                "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte.",
+                "actifs": [
+                  "pc"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u02-b2-q1",
+          "type": "terminal",
+          "question": "Va à Avalon : connecte-toi avec ta clé, prends la barge, puis écoute Merlin dans `~/avalon`",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "motDePasse": false,
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ],
+                  "avalon/.hint": [
+                    "(l'indice) Merlin attend dans ce dossier : ./merlin"
+                  ],
+                  "avalon/merlin": {
+                    "contenu": [
+                      "#!/bin/bash",
+                      "echo \"Merlin : Apporte-moi un présent de ta terre, ici, dans ~/avalon.\""
+                    ],
+                    "mode": "755"
+                  }
+                },
+                "sorties": [
+                  {
+                    "commande": "^dock$",
+                    "sortie": [
+                      "La barge t'emmène vers le pays d'Avalon…",
+                      "Tu accostes dans ~/avalon. Coincé·e ? cat .hint"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "Connecté·e au serveur (avec ta clé)",
+              "commande": "^ssh jde@ssh\\.archidep\\.ch$"
+            },
+            {
+              "texte": "Tu as pris la barge",
+              "sortie": "barge"
+            },
+            {
+              "texte": "Merlin a parlé",
+              "sortie": "^Merlin"
+            }
+          ],
+          "solution": [
+            "ssh jde@ssh.archidep.ch",
+            "dock",
+            "cd avalon",
+            "./merlin"
+          ],
+          "indices": [
+            "Commence par `ssh`, sans mot de passe : ta clé est déjà déposée.",
+            "Sur le serveur : `dock`, puis va dans `~/avalon`.",
+            "ssh jde@ssh.archidep.ch ; dock ; cd ___ ; ./___"
+          ],
+          "notions": [
+            "ssh",
+            "cle-publique"
+          ],
+          "explication": "Ta clé est dans `authorized_keys` : pas de mot de passe. `dock` et `./merlin` sont des programmes **du serveur** : ils ne s'exécutent que là-bas."
+        },
+        {
+          "id": "u02-b2-q2",
+          "type": "terminal",
+          "question": "Merlin veut un présent de ta terre. **Sur ta machine**, écris ce que ton ordinateur dit de lui (`uname -a`) dans `land.txt`, puis envoie-le dans `~/avalon/` sur le serveur",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "motDePasse": false,
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ],
+                  "avalon/.hint": [
+                    "(l'indice) Merlin attend dans ce dossier : ./merlin"
+                  ],
+                  "avalon/merlin": {
+                    "contenu": [
+                      "#!/bin/bash",
+                      "echo \"Merlin : Apporte-moi un présent de ta terre, ici, dans ~/avalon.\""
+                    ],
+                    "mode": "755"
+                  }
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^uname -a$",
+                "sortie": [
+                  "Linux MyComputer 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux"
+                ]
+              },
+              {
+                "commande": "^scp land\\.txt jde@ssh\\.archidep\\.ch:(avalon|~/avalon|/home/jde/avalon)/?$",
+                "sortie": [
+                  "land.txt                                      100%   66     2.1KB/s   00:00"
+                ],
+                "effet": {
+                  "machine": "ssh.archidep.ch",
+                  "ecrire": {
+                    "avalon/land.txt": [
+                      "Linux MyComputer 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux"
+                    ]
+                  }
+                }
+              },
+              {
+                "commande": "^scp land\\.txt jde@ssh\\.archidep\\.ch$",
+                "sortie": [],
+                "effet": {
+                  "ecrire": {
+                    "jde@ssh.archidep.ch": [
+                      "Linux MyComputer"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`land.txt` existe sur ta machine",
+              "contenu": "land.txt",
+              "contient": "Linux"
+            },
+            {
+              "texte": "`land.txt` est arrivé à Avalon",
+              "machine": "ssh.archidep.ch",
+              "existe": "avalon/land.txt",
+              "type": "f"
+            }
+          ],
+          "solution": [
+            "uname -a > land.txt",
+            "scp land.txt jde@ssh.archidep.ch:avalon/"
+          ],
+          "indices": [
+            "Une redirection `>` écrit la sortie d'une commande dans un fichier.",
+            "`scp <source> jde@ssh.archidep.ch:<chemin>`. Le chemin part du home de jde.",
+            "uname -a > land.txt ; scp land.txt jde@ssh.archidep.ch:___/"
+          ],
+          "notions": [
+            "ssh-autres-services",
+            "manipuler-fichiers"
+          ],
+          "explication": "On lance `scp` sur **sa** machine. `jde@ssh.archidep.ch:avalon/` = le dossier `~/avalon` de jde sur le serveur."
+        },
+        {
+          "id": "u02-b2-q3",
+          "type": "terminal",
+          "question": "Merlin t'a laissé sa **prophétie** (`~/avalon/prophecy` sur le serveur). Ramène-la dans ton dossier courant **sur ta machine**, et lis-la en la lançant",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "motDePasse": false,
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ],
+                  "avalon/.hint": [
+                    "(l'indice) Merlin attend dans ce dossier : ./merlin"
+                  ],
+                  "avalon/merlin": {
+                    "contenu": [
+                      "#!/bin/bash",
+                      "echo \"Merlin : Apporte-moi un présent de ta terre, ici, dans ~/avalon.\""
+                    ],
+                    "mode": "755"
+                  }
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^scp jde@ssh\\.archidep\\.ch:(avalon|~/avalon|/home/jde/avalon)/prophecy \\.$",
+                "sortie": [
+                  "prophecy                                      100%   71     2.3KB/s   00:00"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "prophecy": [
+                      "#!/bin/bash",
+                      "echo \"La prophétie dit un seul mot : TINTAGEL\""
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`prophecy` est sur ta machine",
+              "existe": "prophecy",
+              "type": "f"
+            },
+            {
+              "texte": "La prophétie a parlé",
+              "sortie": "TINTAGEL"
+            }
+          ],
+          "solution": [
+            "scp jde@ssh.archidep.ch:avalon/prophecy .",
+            "chmod +x prophecy",
+            "./prophecy"
+          ],
+          "indices": [
+            "La source est sur le serveur : elle vient en premier, avec `jde@ssh.archidep.ch:`.",
+            "« Permission non accordée » ? `scp` n'a pas gardé les droits : `chmod +x`.",
+            "scp jde@ssh.archidep.ch:avalon/prophecy ___ ; chmod +x prophecy ; ./prophecy"
+          ],
+          "notions": [
+            "ssh-autres-services"
+          ],
+          "explication": "Le fichier arrive sans le droit d'exécution : `chmod +x prophecy` le rend lançable. Un programme est un fichier comme un autre : il traverse avec `scp`."
+        },
+        {
+          "id": "u02-b2-q4",
+          "type": "terminal",
+          "question": "Toujours **sur ta machine** : appelle la Dame du Lac (`./avalon/lady` sur le serveur) avec le mot de la prophétie, **sans te connecter**",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "motDePasse": false,
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ],
+                  "avalon/.hint": [
+                    "(l'indice) Merlin attend dans ce dossier : ./merlin"
+                  ],
+                  "avalon/merlin": {
+                    "contenu": [
+                      "#!/bin/bash",
+                      "echo \"Merlin : Apporte-moi un présent de ta terre, ici, dans ~/avalon.\""
+                    ],
+                    "mode": "755"
+                  }
+                },
+                "sorties": [
+                  {
+                    "commande": "^\\./avalon/lady TINTAGEL$",
+                    "sortie": [
+                      "La Dame du Lac : Le mot est juste.",
+                      "Quelqu'un t'a laissé un message sur le rivage : ~/avalon/message.txt"
+                    ],
+                    "effet": {
+                      "ecrire": {
+                        "avalon/message.txt": [
+                          "Viens me retrouver de l'autre côté du lac :",
+                          "ssh -p 2222 jde@ssh.archidep.ch"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "commande": "^\\./avalon/lady",
+                    "sortie": [
+                      "La Dame du Lac : Ce n'est pas le bon mot."
+                    ],
+                    "erreur": true
+                  }
+                ]
+              }
+            }
+          },
+          "objectifs": [
+            {
+              "texte": "La Dame du Lac a parlé",
+              "sortie": "^La Dame du Lac : Le mot est juste"
+            },
+            {
+              "texte": "Tu ne t'es pas connecté·e (toujours sur ta machine)",
+              "hote": "MyComputer.local"
+            },
+            {
+              "texte": "Une seule commande, depuis ta machine",
+              "commande": "^ssh jde@ssh\\.archidep\\.ch \\S"
+            }
+          ],
+          "solution": [
+            "ssh jde@ssh.archidep.ch ./avalon/lady TINTAGEL"
+          ],
+          "indices": [
+            "`ssh` accepte une commande après l'adresse.",
+            "La commande : `./avalon/lady` suivie du mot.",
+            "ssh jde@ssh.archidep.ch ./avalon/lady ___"
+          ],
+          "notions": [
+            "ssh"
+          ],
+          "explication": "`ssh utilisateur@machine commande arguments` exécute la commande sur le serveur et revient : c'est le serveur qui a ce programme."
+        },
+        {
+          "id": "u02-b2-q5",
+          "type": "terminal",
+          "question": "Un message t'attend sur le rivage. Lis-le **sur le serveur**, puis, **de ta machine**, tente la connexion qu'il propose. Compare l'empreinte avec le tableau de bord (`SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M`) et réponds comme un voyageur prudent",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/id_ed25519": {
+                "contenu": [
+                  "-----BEGIN OPENSSH PRIVATE KEY-----",
+                  "(secret : ne jamais la partager)",
+                  "-----END OPENSSH PRIVATE KEY-----"
+                ],
+                "mode": "600"
+              },
+              ".ssh/id_ed25519.pub": [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+              ]
+            },
+            "machines": {
+              "ssh.archidep.ch": {
+                "utilisateur": "jde",
+                "motDePasse": false,
+                "fichiers": {
+                  ".ssh/authorized_keys": [
+                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwL9n jde@MyComputer"
+                  ],
+                  "avalon/.hint": [
+                    "(l'indice) Merlin attend dans ce dossier : ./merlin"
+                  ],
+                  "avalon/merlin": {
+                    "contenu": [
+                      "#!/bin/bash",
+                      "echo \"Merlin : Apporte-moi un présent de ta terre, ici, dans ~/avalon.\""
+                    ],
+                    "mode": "755"
+                  },
+                  "avalon/message.txt": [
+                    "Viens me retrouver de l'autre côté du lac :",
+                    "ssh -p 2222 jde@ssh.archidep.ch"
+                  ]
+                }
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^ssh -p 2222 jde@ssh\\.archidep\\.ch$",
+                "sortie": [
+                  "The authenticity of host '[ssh.archidep.ch]:2222 ([W.X.Y.Z]:2222)' can't be established.",
+                  "ED25519 key fingerprint is SHA256:Vq7MordredTz4pXc2LwN9aYe1KbHs6UfJ0gRiDo3nC8.",
+                  "Are you sure you want to continue connecting (yes/no/[fingerprint])?",
+                  "(réponds dans le terminal : yes ou no)"
+                ]
+              },
+              {
+                "commande": "^no$",
+                "sortie": [
+                  "Host key verification failed."
+                ]
+              },
+              {
+                "commande": "^yes$",
+                "sortie": [
+                  "Warning: Permanently added '[ssh.archidep.ch]:2222' (ED25519) to the list of known hosts.",
+                  "(Tu as fait confiance à un serveur que tu ne connais pas…)"
+                ]
+              }
+            ],
+            "accueil": [
+              "Empreinte ED25519 du tableau de bord : SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M"
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as lu le message sur le serveur",
+              "sortie": "ssh -p 2222"
+            },
+            {
+              "texte": "Tu as tenté le port 2222 depuis ta machine",
+              "commande": "^ssh -p 2222"
+            },
+            {
+              "texte": "Tu as refusé un serveur à l'empreinte inconnue",
+              "sortie": "^Host key verification failed"
+            }
+          ],
+          "solution": [
+            "ssh jde@ssh.archidep.ch cat avalon/message.txt",
+            "ssh -p 2222 jde@ssh.archidep.ch",
+            "no"
+          ],
+          "indices": [
+            "Lis le message avec `cat`, sur le serveur (connecté·e, ou en une commande).",
+            "L'empreinte affichée est-elle celle du tableau de bord ?",
+            "Non : réponds `no`."
+          ],
+          "notions": [
+            "known-hosts",
+            "ssh"
+          ],
+          "explication": "Même adresse, autre port, autre empreinte : si c'était le même serveur, il aurait les mêmes clés. C'est un autre serveur qui se fait passer pour celui que tu connais. **Refuser est la bonne réponse** : `Host key verification failed.`"
+        },
+        {
+          "id": "u02-b2-q6",
+          "type": "terminal",
+          "question": "Oups : un camarade a répondu `yes` au serveur du port 2222. Sur sa machine (avec **zsh**), fais oublier cette clé à SSH",
+          "etat": {
+            "utilisateur": "eleve",
+            "hote": "MyComputer.local",
+            "fichiers": {
+              ".ssh/known_hosts": [
+                "ssh.archidep.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote",
+                "[ssh.archidep.ch]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMordred"
+              ]
+            },
+            "sorties": [
+              {
+                "commande": "^ssh-keygen -R \\[ssh\\.archidep\\.ch\\]:2222$",
+                "sortie": [
+                  "# Host [ssh.archidep.ch]:2222 found: line 2",
+                  "/home/eleve/.ssh/known_hosts updated.",
+                  "Original contents retained as /home/eleve/.ssh/known_hosts.old"
+                ],
+                "effet": {
+                  "ecrire": {
+                    "~/.ssh/known_hosts": [
+                      "ssh.archidep.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "La clé du port 2222 est oubliée",
+              "contenu": ".ssh/known_hosts",
+              "egal": "ssh.archidep.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHote"
+            },
+            {
+              "texte": "Adresse entre guillemets (sinon zsh : `no matches found`)",
+              "commande": "-R ['\"]\\[ssh"
+            }
+          ],
+          "solution": [
+            "ssh-keygen -R '[ssh.archidep.ch]:2222'"
+          ],
+          "indices": [
+            "C'est `ssh-keygen` qui retire un hôte de `known_hosts`.",
+            "L'entrée s'écrit `[ssh.archidep.ch]:2222`, et zsh n'aime pas les crochets nus.",
+            "ssh-keygen -R '___'"
+          ],
+          "notions": [
+            "known-hosts",
+            "gestion-cles"
+          ],
+          "explication": "`ssh-keygen -R '[ssh.archidep.ch]:2222'` retire **seulement** l'entrée du port 2222. Garde celle du serveur d'exercices : tu l'as vérifiée avec le tableau de bord."
+        },
+        {
+          "id": "u02-b2-q7",
+          "type": "qcm",
+          "question": "Ton trésor de l'île, copié à Avalon, se lance avec `./treasure`, mais `treasure` tout court donne « command not found ». Pourquoi ?",
+          "choix": [
+            "Le `PATH` modifié est celui de ta machine, pas du serveur",
+            "`scp` a abîmé le fichier",
+            "Le serveur interdit les programmes"
+          ],
+          "bonne": 0,
+          "notions": [
+            "ssh-autres-services",
+            "variable-path"
+          ],
+          "explication": "Les fichiers traversent, pas les réglages : le `PATH` qui connaît ton sac est celui de **ta** machine, pas celui du serveur."
+        }
+      ],
+      "seuil": 0.8
+    }
+  ]
+}

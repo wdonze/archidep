@@ -1,0 +1,81 @@
+{
+  "id": "u19",
+  "titre": "Docker Compose",
+  "sousTitre": "",
+  "objectif": "",
+  "icone": "{ }",
+  "fiches": [
+    {
+      "id": "compose-fichier",
+      "titre": "Compose fichier",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "compose-commandes",
+      "titre": "Compose commandes",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "healthcheck",
+      "titre": "Healthcheck",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    },
+    {
+      "id": "compose-deploiement",
+      "titre": "Compose deploiement",
+      "resume": "À écrire.",
+      "texte": "À écrire."
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u19-l1",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u19-l2",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u19-l3",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u19-l4",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    },
+    {
+      "id": "u19-l5",
+      "titre": "",
+      "duree": 5,
+      "notions": [],
+      "cartes": [],
+      "exercices": []
+    }
+  ],
+  "jeux": [],
+  "quiz": {
+    "titre": "Quiz : Docker Compose",
+    "questions": []
+  },
+  "boss": []
+}

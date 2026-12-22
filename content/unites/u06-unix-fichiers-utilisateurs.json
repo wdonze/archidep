@@ -1,0 +1,4517 @@
+{
+  "id": "u06",
+  "titre": "Unix : fichiers, utilisateurs et permissions",
+  "sousTitre": "Unix Basics · Unix Permissions",
+  "objectif": "Se repérer dans l'arborescence Unix, comprendre utilisateurs, groupes et root, utiliser sudo, lire et changer les permissions.",
+  "icone": "🔐",
+  "fiches": [
+    {
+      "id": "arborescence-unix",
+      "titre": "L'arborescence Unix",
+      "icone": "dossier",
+      "resume": "Une seule racine `/`, des dossiers aux rôles fixes (`/etc`, `/home`, `/var`…), les autres disques montés dans l'arbre ; Linux distingue majuscules et minuscules.",
+      "analogie": "L'**immeuble Linux** : un seul toit (`/`), des étages aux rôles fixes, et chaque habitant a son appartement dans `/home`.",
+      "texte": "**Systèmes de fichiers** : ext2/3/4 (Linux), HFS, APFS (macOS), NTFS (Windows), FAT, exFAT (clés USB).\n\n**Majuscules** : HFS, APFS et NTFS sont **insensibles à la casse** (`a-file.txt` et `A-FILE.txt` sont le même fichier). ext4 est **sensible à la casse** : ce sont **deux fichiers**. Attention en copiant des fichiers d'un système à l'autre.\n\n**Une seule racine** `/`. Les autres volumes (partitions, clés USB, partages réseau) ne sont pas des lettres comme sous Windows : ils sont **montés** sur un dossier (souvent sous `/mnt`). `df -h` liste les volumes et leur place libre ; `/etc/fstab` dit lesquels monter au démarrage.\n\n| Dossier | Contenu |\n|---|---|\n| `/bin` | programmes de base (`ls`, `cp`) |\n| `/boot` | fichiers de démarrage |\n| `/dev` | périphériques, vus comme des fichiers |\n| `/etc` | configuration du système |\n| `/home` | dossiers des utilisateurs |\n| `/lib` | bibliothèques des programmes de `/bin` |\n| `/media` | montage des périphériques amovibles |\n| `/opt` | logiciels installés localement |\n| `/root` | dossier personnel de root |\n| `/sbin` | programmes d'administration |\n| `/srv` | ce que sert le serveur (un site web…) |\n| `/tmp` | fichiers temporaires (perdus au redémarrage) |\n| `/usr` | programmes et ressources non critiques |\n| `/var` | fichiers variables (journaux, bases de données) |\n\n**Tout est fichier** : en plus des fichiers et dossiers, Unix représente comme des fichiers les liens symboliques, les tubes nommés, les sockets et les périphériques.",
+      "schema": {
+        "titre": "Une seule racine",
+        "largeur": 480,
+        "hauteur": 330,
+        "noeuds": [
+          {
+            "id": "r",
+            "x": 240,
+            "y": 45,
+            "icone": "/",
+            "label": "la racine",
+            "couleur": "gold"
+          },
+          {
+            "id": "etc",
+            "x": 60,
+            "y": 160,
+            "icone": "dossier",
+            "label": "/etc",
+            "sous": "config"
+          },
+          {
+            "id": "home",
+            "x": 150,
+            "y": 160,
+            "icone": "dossier",
+            "label": "/home",
+            "sous": "habitants"
+          },
+          {
+            "id": "var",
+            "x": 240,
+            "y": 160,
+            "icone": "dossier",
+            "label": "/var",
+            "sous": "logs, données"
+          },
+          {
+            "id": "tmp",
+            "x": 330,
+            "y": 160,
+            "icone": "dossier",
+            "label": "/tmp",
+            "sous": "temporaire"
+          },
+          {
+            "id": "mnt",
+            "x": 420,
+            "y": 160,
+            "icone": "disque",
+            "label": "/mnt/photos",
+            "couleur": "teal",
+            "cache": true,
+            "sous": "autre disque"
+          },
+          {
+            "id": "lea",
+            "x": 150,
+            "y": 270,
+            "icone": "utilisateur",
+            "label": "/home/lea",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "r",
+            "a": "etc"
+          },
+          {
+            "de": "r",
+            "a": "home"
+          },
+          {
+            "de": "r",
+            "a": "var"
+          },
+          {
+            "de": "r",
+            "a": "tmp"
+          },
+          {
+            "de": "r",
+            "a": "mnt",
+            "style": "pointille"
+          },
+          {
+            "de": "home",
+            "a": "lea"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Sous Unix, il y a **une seule racine** : `/`. Tout le reste est rangé dessous, comme les étages d'un **immeuble** sous son toit.",
+            "actifs": [
+              "r"
+            ]
+          },
+          {
+            "texte": "Chaque dossier a son rôle, le même sur tous les Unix : `/etc` la configuration, `/home` les habitants, `/var` les journaux et données, `/tmp` le temporaire.",
+            "actifs": [
+              "etc",
+              "home",
+              "var",
+              "tmp"
+            ]
+          },
+          {
+            "texte": "Chaque personne a son appartement dans `/home` : `/home/lea`, c'est ton `~`.",
+            "actifs": [
+              "home",
+              "lea"
+            ],
+            "montre": [
+              "lea"
+            ]
+          },
+          {
+            "texte": "Un autre disque (une clé USB, un disque réseau) n'a **pas de lettre** comme `D:` sous Windows : il est **monté** sur un dossier, souvent sous `/mnt`. `df -h` les liste.",
+            "de": "r",
+            "a": "mnt",
+            "paquet": "monté",
+            "couleur": "teal",
+            "montre": [
+              "lea",
+              "mnt"
+            ]
+          },
+          {
+            "texte": "Et sous Linux, `Notes.txt` et `notes.txt` sont **deux fichiers différents** : le système de fichiers (ext4) tient compte des majuscules.",
+            "actifs": [
+              "home"
+            ],
+            "montre": [
+              "lea",
+              "mnt"
+            ],
+            "sous": {
+              "lea": "Notes.txt ≠ notes.txt"
+            }
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> df -h",
+            "Filesystem      Size  Used Avail Use% Mounted on",
+            "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+            "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+          ],
+          "note": "Un seul `/` ; le second disque est monté sur `/mnt/photos`."
+        }
+      ],
+      "pieges": [
+        "`Photo.JPG` et `photo.jpg` : deux fichiers sous Linux, un seul sous macOS ou Windows.",
+        "Chercher la configuration ailleurs que dans `/etc`."
+      ]
+    },
+    {
+      "id": "utilisateurs-unix",
+      "titre": "Utilisateurs et groupes",
+      "icone": "utilisateur",
+      "resume": "Un utilisateur (nom + UID) est une personne ou un service ; un groupe (nom + GID) donne des droits à plusieurs ; tout est dans `/etc/passwd`, `/etc/group`, `/etc/shadow`.",
+      "analogie": "Les **habitants** de l'immeuble : des personnes, mais aussi des **services** (le chauffagiste, l'ascensoriste) qui n'ont accès qu'à leur local technique.",
+      "texte": "Unix est **multi-utilisateur**. Un **utilisateur**, c'est **toute entité qui utilise le système** : une **personne** (Alice, Bob) ou un **service** (une base de données, le serveur SSH). Chacun a un **nom** et un numéro, l'**UID**. Le **superutilisateur** `root` a un accès complet.\n\nUn **groupe** a un nom et un **GID**. Chaque utilisateur a un **groupe principal** (souvent du même nom que lui) et peut être ajouté à d'autres groupes, dont il reçoit les droits. Ajouter `bob` au groupe `alice` lui donne accès aux fichiers du groupe `alice`.\n\n**Connexion ou système ?** Aucune différence de fond, c'est une organisation :\n- un **utilisateur de connexion** a un mot de passe et un shell de connexion (`/bin/bash`) ;\n- un **utilisateur système** n'en a pas (shell `/usr/sbin/nologin` ou `/bin/false`), et son UID est en général **sous 1000**. Il permet de limiter ce qu'un service peut toucher.\n\n**Les fichiers** (à ne **jamais** modifier à la main) :\n- `/etc/passwd` : `jde:x:1000:1000:jde:/home/jde:/bin/bash` = nom, mot de passe (`x` : dans shadow), UID, GID, GECOS (nom complet), dossier personnel, shell ;\n- `/etc/group` : `vip:x:512:bob,eve` = nom, mot de passe, GID, membres ;\n- `/etc/shadow` : les **empreintes** des mots de passe, lisibles seulement par root et le groupe `shadow`.\n\n**Les commandes** (Ubuntu, avec `sudo`) :\n- `useradd -m -s /bin/bash jde` (+ `passwd jde`) : utilisateur de connexion, avec dossier personnel (`-m`) et shell bash (`-s`) ;\n- `useradd --system -s /usr/sbin/nologin myapp` : utilisateur système ;\n- `usermod -a -G vip jde` : ajoute `jde` au groupe `vip` ; `deluser jde vip` l'en retire ;\n- `groupadd vip`, `userdel -r jde` (avec son dossier), `passwd --lock jde`, `usermod --shell /usr/sbin/nologin jde`.\n\n`tail -n 1 /etc/passwd` montre le dernier compte créé.",
+      "exemples": [
+        {
+          "code": [
+            "$> sudo useradd -m -s /bin/bash jde",
+            "$> sudo passwd jde",
+            "$> tail -n 1 /etc/passwd",
+            "jde:x:1004:1004::/home/jde:/bin/bash"
+          ]
+        }
+      ],
+      "pieges": [
+        "`usermod -G vip jde` **sans** `-a` remplace tous ses groupes secondaires : il peut perdre `sudo` !",
+        "Un nouveau groupe ne compte qu'à la **prochaine connexion** : `id` (ta session) ne le montre pas encore, `id jde` (la base) oui."
+      ]
+    },
+    {
+      "id": "sudo-su",
+      "titre": "sudo et su",
+      "icone": "cle",
+      "resume": "`sudo commande` exécute une commande en root (pour les utilisateurs de confiance de `/etc/sudoers`) ; `sudo su -l alice` devient alice ; on évite de se connecter en root.",
+      "analogie": "`sudo`, c'est **emprunter le passe-partout du concierge** pour une porte ; `su`, c'est **prendre la place** d'un autre habitant, le temps de revenir avec `exit`.",
+      "texte": "Beaucoup de tâches (installer, gérer les utilisateurs, changer des permissions) demandent **root**. Se connecter **directement en root** est **dangereux** : une fausse manœuvre peut supprimer un fichier critique, casser des permissions, ou t'enfermer dehors (en coupant SSH).\n\n**`sudo`** (*superuser do*) : un **utilisateur de confiance** précède une commande de `sudo` ; il tape en général **son propre** mot de passe ; la commande tourne **comme root**. Les autres sont refusés (et signalés).\n\n**`/etc/sudoers`** dit qui est de confiance. Ligne classique : `%sudo ALL=(ALL:ALL) ALL` = les membres du groupe `sudo` peuvent tout faire. Les fournisseurs de cloud configurent souvent sudo **sans mot de passe** : pratique, moins sûr, déconseillé en production. **Ne jamais** l'éditer à la main : `visudo` refuse d'enregistrer un fichier invalide.\n\n**`su`** (*switch user*) : devenir un autre utilisateur. `sudo su -l alice` (le `-l` donne un vrai **shell de connexion**, avec l'environnement d'alice) ; `exit` revient. `sudo su -l root` (ou `sudo -i`) : devenir root pour plusieurs tâches, **prudemment**. Un utilisateur système (`nologin`) refuse : `This account is currently not available.` (sauf `-s /bin/bash`).",
+      "schema": {
+        "titre": "sudo, su : emprunter les clés",
+        "largeur": 480,
+        "hauteur": 310,
+        "noeuds": [
+          {
+            "id": "lea",
+            "x": 70,
+            "y": 140,
+            "icone": "utilisateur",
+            "label": "lea",
+            "couleur": "teal",
+            "sous": "groupe sudo"
+          },
+          {
+            "id": "sud",
+            "x": 240,
+            "y": 50,
+            "icone": "fichier",
+            "label": "/etc/sudoers",
+            "sous": "%sudo ALL=…"
+          },
+          {
+            "id": "root",
+            "x": 410,
+            "y": 140,
+            "icone": "cle",
+            "label": "root",
+            "couleur": "gold",
+            "sous": "concierge"
+          },
+          {
+            "id": "zoe",
+            "x": 240,
+            "y": 240,
+            "icone": "utilisateur",
+            "label": "zoe",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "lea",
+            "a": "sud",
+            "style": "pointille"
+          },
+          {
+            "de": "lea",
+            "a": "root"
+          },
+          {
+            "de": "lea",
+            "a": "zoe",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Se connecter directement en **root**, c'est se promener avec toutes les clés de l'immeuble : une fausse manœuvre et c'est la catastrophe. On l'évite.",
+            "actifs": [
+              "root"
+            ]
+          },
+          {
+            "texte": "`sudo commande` : Léa demande **une** commande en root. Le système vérifie dans `/etc/sudoers` qu'elle est de confiance (membre du groupe `sudo`).",
+            "de": "lea",
+            "a": "sud",
+            "paquet": "sudo ?",
+            "couleur": "muted"
+          },
+          {
+            "texte": "C'est le cas : la commande tourne **comme si root l'avait tapée**. D'habitude, sudo demande le mot de passe **de Léa** (pas celui de root).",
+            "de": "lea",
+            "a": "root",
+            "paquet": "sudo ls /root",
+            "couleur": "gold"
+          },
+          {
+            "texte": "`sudo su -l zoe` : Léa **devient** Zoé (un vrai shell de connexion, avec son dossier personnel). `exit` la ramène.",
+            "de": "lea",
+            "a": "zoe",
+            "paquet": "su -l zoe",
+            "couleur": "teal",
+            "montre": [
+              "zoe"
+            ]
+          },
+          {
+            "texte": "`/etc/sudoers` ne se modifie **jamais à la main** : une faute de frappe, et plus personne ne peut utiliser sudo. On passe par `visudo`, qui vérifie avant d'enregistrer.",
+            "actifs": [
+              "sud"
+            ],
+            "montre": [
+              "zoe"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Taper le mot de passe de root à `sudo` : c'est **le tien** qu'il demande.",
+        "Oublier `exit` après `sudo su -l root` et continuer en root sans s'en rendre compte : regarde l'invite (`#` au lieu de `$`)."
+      ]
+    },
+    {
+      "id": "permissions",
+      "titre": "Lire les permissions : rwx",
+      "icone": "cadenas",
+      "resume": "Trois permissions (r, w, x) pour trois catégories (propriétaire, groupe, autres) ; sur un dossier, r liste, w crée/renomme/supprime, x traverse ; Unix ne vérifie que la première catégorie qui s'applique.",
+      "analogie": "Chaque appartement a **trois serrures** : une pour le propriétaire, une pour son groupe, une pour tous les autres. Le concierge n'essaie **qu'une** serrure : la première qui te concerne.",
+      "texte": "| | Fichier | Dossier |\n|---|---|---|\n| `r` | **lire** le contenu | **lister** les noms |\n| `w` | **écrire** (modifier) | **créer, renommer, supprimer** des fichiers dedans |\n| `x` | **exécuter** (programme, script) | **traverser** (atteindre ce qu'il contient) |\n\n`-` = permission absente.\n\n**Trois catégories** : `owner` (le **propriétaire**), `group` (le **groupe** du fichier : tout utilisateur de ce groupe), `other` (**tous les autres**).\n\n**Lire `ls -l`** : `-rwxr-x--- 1 root vip 755 … some-executable`\n- 1er caractère : le **type** (`-` fichier, `d` dossier, `l` lien ; plus rarement `p`, `s`, `b`, `c`) ;\n- puis 3 × 3 lettres : propriétaire `rwx`, groupe `r-x`, autres `---` ;\n- colonnes 3 et 4 : propriétaire (`root`) et groupe (`vip`).\n\n**Une seule catégorie** : Unix prend la **première** qui s'applique (propriétaire, sinon groupe, sinon autres). Le propriétaire qui s'enlève `r` ne peut plus lire son fichier, même si son groupe le peut.\n\n**Renommer ou supprimer** un fichier dépend du `w` du **dossier**, pas du fichier. Un dossier avec seulement `x` : on ne peut pas le lister, mais on atteint un fichier dont on **connaît** le nom.\n\nUn nouveau fichier n'est **pas exécutable** : `./script.sh` → `Permission denied` tant qu'il n'a pas `x`.",
+      "schema": {
+        "titre": "Quelle serrure s'applique ?",
+        "largeur": 480,
+        "hauteur": 350,
+        "noeuds": [
+          {
+            "id": "u",
+            "x": 60,
+            "y": 170,
+            "icone": "utilisateur",
+            "label": "zoe",
+            "sous": "groupe photo"
+          },
+          {
+            "id": "o",
+            "x": 230,
+            "y": 55,
+            "icone": "cle",
+            "label": "Propriétaire",
+            "sous": "u : rw-"
+          },
+          {
+            "id": "g",
+            "x": 230,
+            "y": 170,
+            "icone": "utilisateur",
+            "label": "Groupe",
+            "sous": "g : r--"
+          },
+          {
+            "id": "a",
+            "x": 230,
+            "y": 285,
+            "icone": "globe",
+            "label": "Autres",
+            "sous": "o : ---"
+          },
+          {
+            "id": "f",
+            "x": 410,
+            "y": 170,
+            "icone": "fichier",
+            "label": "album.txt",
+            "couleur": "gold",
+            "sous": "lea photo"
+          }
+        ],
+        "liens": [
+          {
+            "de": "u",
+            "a": "o",
+            "style": "pointille"
+          },
+          {
+            "de": "u",
+            "a": "g",
+            "style": "pointille"
+          },
+          {
+            "de": "u",
+            "a": "a",
+            "style": "pointille"
+          },
+          {
+            "de": "o",
+            "a": "f"
+          },
+          {
+            "de": "g",
+            "a": "f"
+          },
+          {
+            "de": "a",
+            "a": "f"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "`-rw-r----- 1 lea photo … album.txt` : chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie.",
+            "actifs": [
+              "f",
+              "o",
+              "g",
+              "a"
+            ]
+          },
+          {
+            "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? » Non (c'est Léa).",
+            "de": "u",
+            "a": "o",
+            "paquet": "lea ? non",
+            "couleur": "muted"
+          },
+          {
+            "texte": "Deuxième question : « es-tu dans le **groupe** `photo` ? » Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là**.",
+            "de": "u",
+            "a": "g",
+            "paquet": "photo ? oui",
+            "couleur": "ok"
+          },
+          {
+            "texte": "Zoé peut lire, pas écrire. La serrure des **autres** (`---`) n'est même pas regardée.",
+            "de": "g",
+            "a": "f",
+            "paquet": "lire ✓",
+            "couleur": "ok"
+          },
+          {
+            "texte": "Retiens : Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut.",
+            "actifs": [
+              "o"
+            ],
+            "sous": {
+              "o": "u : -w- → bloquée"
+            }
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> ls -l",
+            "drwxr-xr-x 2 root root 4096 Sep  7 12:16 some-directory",
+            "-rwxr-x--- 1 root vip   755 Jan 18  2018 some-executable",
+            "-rw-r----- 1 bob  bob   321 Jan 18  2018 some-file"
+          ]
+        }
+      ],
+      "pieges": [
+        "Croire que le propriétaire a toujours tous les droits : ses permissions s'appliquent aussi à lui.",
+        "Croire qu'il faut `w` sur un fichier pour le supprimer : c'est le `w` du **dossier** qui compte.",
+        "Retirer `x` à un dossier : on ne peut plus y entrer (`cd` refusé)."
+      ]
+    },
+    {
+      "id": "chmod",
+      "titre": "chmod : changer les serrures",
+      "icone": "engrenage",
+      "resume": "`chmod u+x f` (symbolique : qui, + - =, quoi) ou `chmod 750 f` (octal : r=4, w=2, x=1, un chiffre par catégorie). Seuls le propriétaire et root peuvent le faire.",
+      "analogie": "Changer les **serrures** de ton appartement : toi (le propriétaire) ou le concierge, personne d'autre.",
+      "texte": "**Mode symbolique** : `chmod [qui][opérateur][permissions] fichier`\n- qui : `u` (propriétaire), `g` (groupe), `o` (autres), `a` (tous = `ugo`) ;\n- opérateur : `+` ajoute, `-` retire, `=` fixe exactement ;\n- ex. : `chmod ug+x script.sh`, `chmod a-w readonly.txt`, `chmod o-rwx secret.txt`, `chmod g=rx f`, `chmod u=rw,g=rw,o=r f`.\n\n**Mode octal** : toutes les permissions d'un coup, un chiffre par catégorie. Chaque permission est un **bit** : `r` = 4, `w` = 2, `x` = 1, qu'on additionne.\n\n| | binaire | octal |\n|---|---|---|\n| `rwx` | 111 | 7 |\n| `rw-` | 110 | 6 |\n| `r-x` | 101 | 5 |\n| `r--` | 100 | 4 |\n| `-wx` | 011 | 3 |\n| `-w-` | 010 | 2 |\n| `--x` | 001 | 1 |\n| `---` | 000 | 0 |\n\n`755` = `rwxr-xr-x` ; `750` = `rwxr-x---` ; `640` = `rw-r-----` ; `600` = `rw-------`.\n\n**Pourquoi l'octal ?** Une base n'est qu'une façon d'écrire un nombre : 493₁₀ = 755₈ = 111101101₂. 9 permissions = 9 bits, et un chiffre octal = exactement 3 bits : 3 chiffres suffisent.\n\nL'octal ne permet pas d'ajouter **une** permission seule (comme `u+x`) : il fixe tout. Seul le **propriétaire** (ou root) peut changer les permissions d'un fichier.",
+      "schema": {
+        "titre": "rwx en chiffres",
+        "largeur": 480,
+        "hauteur": 280,
+        "noeuds": [
+          {
+            "id": "u",
+            "x": 90,
+            "y": 60,
+            "icone": "rwx",
+            "label": "Propriétaire"
+          },
+          {
+            "id": "g",
+            "x": 240,
+            "y": 60,
+            "icone": "r-x",
+            "label": "Groupe"
+          },
+          {
+            "id": "o",
+            "x": 390,
+            "y": 60,
+            "icone": "---",
+            "label": "Autres"
+          },
+          {
+            "id": "bu",
+            "x": 90,
+            "y": 190,
+            "icone": "111",
+            "label": "4+2+1",
+            "cache": true,
+            "couleur": "teal",
+            "sous": "= 7"
+          },
+          {
+            "id": "bg",
+            "x": 240,
+            "y": 190,
+            "icone": "101",
+            "label": "4+0+1",
+            "cache": true,
+            "couleur": "teal",
+            "sous": "= 5"
+          },
+          {
+            "id": "bo",
+            "x": 390,
+            "y": 190,
+            "icone": "000",
+            "label": "0+0+0",
+            "cache": true,
+            "couleur": "teal",
+            "sous": "= 0"
+          }
+        ],
+        "liens": [
+          {
+            "de": "u",
+            "a": "bu"
+          },
+          {
+            "de": "g",
+            "a": "bg"
+          },
+          {
+            "de": "o",
+            "a": "bo"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "9 permissions en tout : `r`, `w`, `x` pour chacune des 3 catégories. Ici `rwxr-x---`.",
+            "actifs": [
+              "u",
+              "g",
+              "o"
+            ]
+          },
+          {
+            "texte": "Chaque permission est **allumée (1)** ou **éteinte (0)** : un **bit**. `rwx` = `111`, `r-x` = `101`, `---` = `000`.",
+            "actifs": [
+              "u",
+              "g",
+              "o"
+            ],
+            "montre": [
+              "bu",
+              "bg",
+              "bo"
+            ]
+          },
+          {
+            "texte": "En base 2, les positions valent **4, 2, 1**. Donc `r` vaut **4**, `w` vaut **2**, `x` vaut **1**.",
+            "actifs": [
+              "bu"
+            ],
+            "montre": [
+              "bu",
+              "bg",
+              "bo"
+            ]
+          },
+          {
+            "texte": "On additionne : `rwx` = 4+2+1 = **7**, `r-x` = 4+1 = **5**, `---` = **0**.",
+            "actifs": [
+              "bu",
+              "bg",
+              "bo"
+            ],
+            "montre": [
+              "bu",
+              "bg",
+              "bo"
+            ],
+            "sous": {
+              "bu": "= 7",
+              "bg": "= 5",
+              "bo": "= 0"
+            }
+          },
+          {
+            "texte": "Un chiffre octal (0 à 7) = exactement 3 bits. `rwxr-x---` s'écrit donc **`750`** : `chmod 750 fichier`.",
+            "actifs": [
+              "u",
+              "g",
+              "o",
+              "bu",
+              "bg",
+              "bo"
+            ],
+            "montre": [
+              "bu",
+              "bg",
+              "bo"
+            ],
+            "sous": {
+              "g": "ensemble : 750"
+            }
+          }
+        ]
+      },
+      "exemples": [
+        {
+          "code": [
+            "$> chmod 755 executable.sh",
+            "$> chmod u=rwx,g=rx,o=rx executable.sh"
+          ],
+          "note": "Les deux font la même chose."
+        }
+      ],
+      "pieges": [
+        "`chmod 644` sur un dossier : plus personne ne peut le traverser (pas de `x`).",
+        "Lire `755` comme « sept cent cinquante-cinq » : ce sont trois chiffres, un par catégorie."
+      ]
+    },
+    {
+      "id": "chown",
+      "titre": "chown : changer le propriétaire",
+      "icone": "utilisateur",
+      "resume": "`sudo chown alice f` change le propriétaire, `sudo chown bob:vip f` aussi le groupe, `-R` récursivement (avec une extrême prudence).",
+      "analogie": "Donner l'appartement à un autre habitant : seul le **concierge** (root) signe le bail.",
+      "texte": "- `sudo chown alice file.txt` : le propriétaire devient `alice` ;\n- `sudo chown bob:vip file.txt` : propriétaire `bob`, groupe `vip` ;\n- `sudo chown -R bob:bob /home/bob` : récursif, un dossier et tout ce qu'il contient.\n\n**Extrême prudence avec `-R`** : changer le propriétaire de fichiers système peut casser le système. **Vérifie le chemin** avant d'appuyer sur Entrée.\n\n`chown` se fait avec `sudo` : un utilisateur ordinaire ne peut pas donner ses fichiers à quelqu'un d'autre.\n\n`man chown`, `man chmod` : le manuel.",
+      "pieges": [
+        "`sudo chown -R lea /` au lieu de `sudo chown -R lea ./` : un caractère, et le système entier change de propriétaire.",
+        "Oublier `sudo` : `chown: modification du propriétaire … : Opération non permise`."
+      ]
+    }
+  ],
+  "lecons": [
+    {
+      "id": "u06-l1",
+      "titre": "L'immeuble Linux",
+      "duree": 7,
+      "notions": [
+        "arborescence-unix"
+      ],
+      "cartes": [
+        {
+          "titre": "Une seule racine",
+          "texte": "**Comment lire le schéma** : chaque rond est un **dossier** ; les traits relient un dossier à ce qu'il contient. En haut, la racine `/`. Appuie sur ▶.",
+          "schema": {
+            "titre": "Une seule racine",
+            "largeur": 480,
+            "hauteur": 330,
+            "noeuds": [
+              {
+                "id": "r",
+                "x": 240,
+                "y": 45,
+                "icone": "/",
+                "label": "la racine",
+                "couleur": "gold"
+              },
+              {
+                "id": "etc",
+                "x": 60,
+                "y": 160,
+                "icone": "dossier",
+                "label": "/etc",
+                "sous": "config"
+              },
+              {
+                "id": "home",
+                "x": 150,
+                "y": 160,
+                "icone": "dossier",
+                "label": "/home",
+                "sous": "habitants"
+              },
+              {
+                "id": "var",
+                "x": 240,
+                "y": 160,
+                "icone": "dossier",
+                "label": "/var",
+                "sous": "logs, données"
+              },
+              {
+                "id": "tmp",
+                "x": 330,
+                "y": 160,
+                "icone": "dossier",
+                "label": "/tmp",
+                "sous": "temporaire"
+              },
+              {
+                "id": "mnt",
+                "x": 420,
+                "y": 160,
+                "icone": "disque",
+                "label": "/mnt/photos",
+                "couleur": "teal",
+                "cache": true,
+                "sous": "autre disque"
+              },
+              {
+                "id": "lea",
+                "x": 150,
+                "y": 270,
+                "icone": "utilisateur",
+                "label": "/home/lea",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "r",
+                "a": "etc"
+              },
+              {
+                "de": "r",
+                "a": "home"
+              },
+              {
+                "de": "r",
+                "a": "var"
+              },
+              {
+                "de": "r",
+                "a": "tmp"
+              },
+              {
+                "de": "r",
+                "a": "mnt",
+                "style": "pointille"
+              },
+              {
+                "de": "home",
+                "a": "lea"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Sous Unix, il y a **une seule racine** : `/`. Tout le reste est rangé dessous, comme les étages d'un **immeuble** sous son toit.",
+                "actifs": [
+                  "r"
+                ]
+              },
+              {
+                "texte": "Chaque dossier a son rôle, le même sur tous les Unix : `/etc` la configuration, `/home` les habitants, `/var` les journaux et données, `/tmp` le temporaire.",
+                "actifs": [
+                  "etc",
+                  "home",
+                  "var",
+                  "tmp"
+                ]
+              },
+              {
+                "texte": "Chaque personne a son appartement dans `/home` : `/home/lea`, c'est ton `~`.",
+                "actifs": [
+                  "home",
+                  "lea"
+                ],
+                "montre": [
+                  "lea"
+                ]
+              },
+              {
+                "texte": "Un autre disque (une clé USB, un disque réseau) n'a **pas de lettre** comme `D:` sous Windows : il est **monté** sur un dossier, souvent sous `/mnt`. `df -h` les liste.",
+                "de": "r",
+                "a": "mnt",
+                "paquet": "monté",
+                "couleur": "teal",
+                "montre": [
+                  "lea",
+                  "mnt"
+                ]
+              },
+              {
+                "texte": "Et sous Linux, `Notes.txt` et `notes.txt` sont **deux fichiers différents** : le système de fichiers (ext4) tient compte des majuscules.",
+                "actifs": [
+                  "home"
+                ],
+                "montre": [
+                  "lea",
+                  "mnt"
+                ],
+                "sous": {
+                  "lea": "Notes.txt ≠ notes.txt"
+                }
+              }
+            ]
+          },
+          "analogie": "L'**immeuble Linux** : un seul toit (`/`), des étages aux rôles fixes.",
+          "fiche": "arborescence-unix"
+        },
+        {
+          "titre": "Visite libre",
+          "texte": "Promène-toi dans l'immeuble : la racine, la configuration, les disques montés.",
+          "terminal": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "suggestions": [
+              "ls /",
+              "ls /etc",
+              "cat /etc/hostname",
+              "ls /home",
+              "df -h",
+              "cat /etc/fstab",
+              "ls /srv/www"
+            ]
+          },
+          "fiche": "arborescence-unix"
+        },
+        {
+          "titre": "Majuscules : attention",
+          "texte": "Sous **Linux** (ext4), `photo.jpg`, `Photo.jpg` et `PHOTO.JPG` sont **trois fichiers**. Sous **macOS** (APFS) ou **Windows** (NTFS), c'est **le même**. Un site qui marche sur ton Mac peut casser sur le serveur si `<img src=\"Logo.png\">` cherche `logo.png` !",
+          "fiche": "arborescence-unix"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u06-l1-e1",
+          "type": "assoc",
+          "question": "Associe chaque dossier à ce qu'il contient",
+          "paires": [
+            [
+              "`/etc`",
+              "la configuration du système"
+            ],
+            [
+              "`/home`",
+              "les dossiers des utilisateurs"
+            ],
+            [
+              "`/var`",
+              "les journaux, les bases de données"
+            ],
+            [
+              "`/tmp`",
+              "le temporaire, perdu au redémarrage"
+            ],
+            [
+              "`/srv`",
+              "ce que sert le serveur (un site)"
+            ],
+            [
+              "`/bin`",
+              "les programmes de base comme `ls`"
+            ]
+          ],
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Ces rôles sont les mêmes sur tous les Unix : tu sais où chercher sur n'importe quel serveur."
+        },
+        {
+          "id": "u06-l1-e2",
+          "type": "terminal",
+          "question": "Sur ce serveur Linux, crée `photo.jpg` **et** `Photo.jpg` dans ton dossier, puis compte les fichiers qui finissent par `.jpg` avec `ls *.jpg | wc -l`",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`photo.jpg` existe",
+              "existe": "photo.jpg"
+            },
+            {
+              "texte": "`Photo.jpg` existe aussi",
+              "existe": "Photo.jpg"
+            },
+            {
+              "texte": "Le décompte affiche 2",
+              "sortie": "^2$"
+            }
+          ],
+          "solution": [
+            "touch photo.jpg Photo.jpg",
+            "ls *.jpg | wc -l"
+          ],
+          "indices": [
+            "`touch` crée un fichier vide, et accepte plusieurs noms.",
+            "`touch photo.jpg Photo.jpg`, puis le décompte.",
+            "touch photo.jpg Photo.jpg ; ls *.jpg | wc -l"
+          ],
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Deux fichiers : ext4 tient compte des majuscules. Sur un Mac ou un PC Windows, le second `touch` aurait juste touché le premier fichier."
+        },
+        {
+          "id": "u06-l1-e3",
+          "type": "schema-pointer",
+          "question": "Où chercherais-tu la configuration du serveur SSH, `sshd_config` ?",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "r",
+                "x": 240,
+                "y": 40,
+                "icone": "/",
+                "label": "/"
+              },
+              {
+                "id": "etc",
+                "x": 70,
+                "y": 130,
+                "icone": "dossier",
+                "label": "/etc"
+              },
+              {
+                "id": "home",
+                "x": 185,
+                "y": 130,
+                "icone": "dossier",
+                "label": "/home"
+              },
+              {
+                "id": "var",
+                "x": 300,
+                "y": 130,
+                "icone": "dossier",
+                "label": "/var"
+              },
+              {
+                "id": "tmp",
+                "x": 410,
+                "y": 130,
+                "icone": "dossier",
+                "label": "/tmp"
+              }
+            ],
+            "liens": [
+              {
+                "de": "r",
+                "a": "etc"
+              },
+              {
+                "de": "r",
+                "a": "home"
+              },
+              {
+                "de": "r",
+                "a": "var"
+              },
+              {
+                "de": "r",
+                "a": "tmp"
+              }
+            ]
+          },
+          "bonnes": [
+            "etc"
+          ],
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Dans `/etc` : toute la configuration du système (ici `/etc/ssh/sshd_config`)."
+        },
+        {
+          "id": "u06-l1-e4",
+          "type": "terminal",
+          "question": "Combien de place reste-t-il sur le disque **monté sur `/mnt/photos`** ? Affiche les volumes en format lisible",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as listé les volumes",
+              "sortie": "/mnt/photos"
+            }
+          ],
+          "solution": [
+            "df -h"
+          ],
+          "indices": [
+            "**d**isk **f**ree.",
+            "`df` avec l'option des tailles lisibles.",
+            "df __"
+          ],
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "28G libres sur `/mnt/photos`. Un seul `/` ; le second disque est **monté** dans l'arbre, pas une lettre comme `D:`."
+        },
+        {
+          "id": "u06-l1-e5",
+          "type": "vf",
+          "question": "Comme sous Windows, chaque disque d'un serveur Linux a sa propre racine (une lettre).",
+          "bonne": false,
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Non : il y a **une seule racine** `/`, et les autres disques sont **montés** sur des dossiers (souvent sous `/mnt`)."
+        },
+        {
+          "id": "u06-l1-e6",
+          "type": "tri",
+          "question": "Dans quel dossier ?",
+          "categories": [
+            "`/etc`",
+            "`/var`",
+            "`/home`",
+            "`/tmp`"
+          ],
+          "items": [
+            [
+              "`hostname`, `fstab`, `passwd`",
+              0
+            ],
+            [
+              "les journaux `log/syslog`",
+              1
+            ],
+            [
+              "les données d'une base PostgreSQL",
+              1
+            ],
+            [
+              "`lea/notes.txt`",
+              2
+            ],
+            [
+              "un fichier jetable d'un programme",
+              3
+            ]
+          ],
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Configuration dans `/etc`, journaux dans `/var`, personnel dans `/home`, temporaire dans `/tmp`."
+        },
+        {
+          "id": "u06-l1-e7",
+          "type": "qcm",
+          "question": "Un site marche sur ton Mac, mais sur le serveur Linux l'image `Logo.PNG` ne s'affiche pas. La page demande `logo.png`. Pourquoi ?",
+          "choix": [
+            "Linux distingue les majuscules : `logo.png` ≠ `Logo.PNG`",
+            "Linux n'affiche pas les PNG",
+            "Le fichier est dans `/tmp`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Le Mac ne fait pas la différence entre majuscules et minuscules ; Linux si : `logo.png` n'existe pas, seul `Logo.PNG` existe."
+        }
+      ]
+    },
+    {
+      "id": "u06-l2",
+      "titre": "Locataires et concierge : utilisateurs et groupes",
+      "duree": 9,
+      "notions": [
+        "utilisateurs-unix"
+      ],
+      "cartes": [
+        {
+          "titre": "Qui habite là ?",
+          "texte": "Des **personnes** (utilisateurs de **connexion** : mot de passe, `/bin/bash`) et des **services** (utilisateurs **système** : pas de mot de passe, `nologin`, UID sous 1000). Aucune différence de fond : c'est une organisation, pour que chaque service ne touche qu'à ses fichiers.",
+          "analogie": "Les **habitants** de l'immeuble, et les **techniciens** (chauffage, ascenseur) qui n'ont la clé que de leur local.",
+          "fiche": "utilisateurs-unix"
+        },
+        {
+          "titre": "Lire `/etc/passwd`",
+          "texte": "`zoe:x:1002:1002:Zoé Martin:/home/zoe:/bin/bash`\n\nnom · mot de passe (`x` = dans `/etc/shadow`) · **UID** · **GID** (groupe principal) · nom complet · dossier personnel · **shell** lancé à la connexion.",
+          "fiche": "utilisateurs-unix"
+        },
+        {
+          "titre": "Crée des comptes",
+          "texte": "Tu es l'administratrice : crée un utilisateur de connexion, un utilisateur système, et regarde les dernières lignes des fichiers.",
+          "terminal": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "suggestions": [
+              "sudo useradd -m -s /bin/bash nina",
+              "sudo passwd nina",
+              "tail -n 1 /etc/passwd",
+              "tail -n 1 /etc/group",
+              "sudo useradd --system -s /usr/sbin/nologin carnet",
+              "tail -n 2 /etc/passwd",
+              "id zoe",
+              "ls -l /etc/passwd /etc/shadow"
+            ]
+          },
+          "fiche": "utilisateurs-unix"
+        },
+        {
+          "titre": "Les groupes",
+          "texte": "Chaque utilisateur a un **groupe principal** (souvent son propre nom) et peut rejoindre d'autres groupes. `sudo usermod -a -G photo max` : Max rejoint le groupe `photo`, et reçoit ses droits.",
+          "astuce": "**Toujours `-a`** (ajouter) avec `-G` : sans lui, `usermod` **remplace** tous les groupes secondaires. Et le nouveau groupe ne compte qu'à la **prochaine connexion** de Max.",
+          "fiche": "utilisateurs-unix"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u06-l2-e1",
+          "type": "pointer-code",
+          "question": "Dans cette ligne de `/etc/passwd`, touche le **programme lancé à la connexion**",
+          "code": "zoe:x:1002:1002:Zoé Martin:/home/zoe:⟦/bin/bash⟧",
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Le dernier champ, le **shell** : ici `/bin/bash`. Pour un service, ce serait `/usr/sbin/nologin`."
+        },
+        {
+          "id": "u06-l2-e2",
+          "type": "pointer-code",
+          "question": "Même ligne : touche l'**UID** de Zoé",
+          "code": "zoe:x:⟦1002⟧:1002:Zoé Martin:/home/zoe:/bin/bash",
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Troisième champ : l'UID (`1002`). Le quatrième est le GID de son groupe principal (ici le même nombre, par habitude)."
+        },
+        {
+          "id": "u06-l2-e3",
+          "type": "terminal",
+          "question": "Crée un compte de **connexion** pour Nina : avec son dossier personnel et le shell `bash`, puis donne-lui un mot de passe et vérifie la dernière ligne de `/etc/passwd`",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`nina` existe, avec `/bin/bash`",
+              "contenu": "/etc/passwd",
+              "contient": "^nina:x:\\d+:\\d+::/home/nina:/bin/bash$"
+            },
+            {
+              "texte": "`/home/nina` existe",
+              "existe": "/home/nina",
+              "type": "d"
+            },
+            {
+              "texte": "Mot de passe défini",
+              "sortie": "mis à jour avec succès"
+            },
+            {
+              "texte": "Tu as vérifié",
+              "sortie": "^nina:x:"
+            }
+          ],
+          "solution": [
+            "sudo useradd -m -s /bin/bash nina",
+            "sudo passwd nina",
+            "tail -n 1 /etc/passwd"
+          ],
+          "indices": [
+            "`useradd` avec `sudo` ; `-m` crée le dossier, `-s` choisit le shell.",
+            "Puis `sudo passwd nina` et `tail -n 1 /etc/passwd`.",
+            "sudo useradd -m -s /bin/____ nina ; sudo passwd nina ; tail -n 1 /etc/passwd"
+          ],
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "UID 1003 : les personnes sont numérotées à partir de 1000, une de plus à chaque compte."
+        },
+        {
+          "id": "u06-l2-e4",
+          "type": "terminal",
+          "question": "Ton appli « carnet » doit tourner sous son propre utilisateur **système** `carnet`, qui ne peut **pas se connecter**. Crée-le et vérifie",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`carnet` existe avec `nologin`",
+              "contenu": "/etc/passwd",
+              "contient": "^carnet:x:9\\d\\d:.*:/usr/sbin/nologin$"
+            },
+            {
+              "texte": "Tu as vérifié",
+              "sortie": "^carnet:x:"
+            }
+          ],
+          "solution": [
+            "sudo useradd --system -s /usr/sbin/nologin carnet",
+            "tail -n 1 /etc/passwd"
+          ],
+          "indices": [
+            "`useradd --system`.",
+            "Avec le shell `/usr/sbin/nologin`, puis `tail -n 1 /etc/passwd`.",
+            "sudo useradd --______ -s /usr/sbin/nologin carnet"
+          ],
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "UID 999 : les utilisateurs système sont numérotés **sous 1000**, en descendant."
+        },
+        {
+          "id": "u06-l2-e5",
+          "type": "tri",
+          "question": "Utilisateur de connexion ou système ?",
+          "categories": [
+            "Connexion (une personne)",
+            "Système (un service)"
+          ],
+          "items": [
+            [
+              "`zoe:x:1002:…:/bin/bash`",
+              0
+            ],
+            [
+              "`www-data:x:33:…:/usr/sbin/nologin`",
+              1
+            ],
+            [
+              "`sshd:x:105:…:/usr/sbin/nologin`",
+              1
+            ],
+            [
+              "`max:x:1001:…:/bin/bash`",
+              0
+            ],
+            [
+              "`carnet:x:999:…:/bin/false`",
+              1
+            ]
+          ],
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Un shell de connexion (`bash`) et un UID ≥ 1000 : une personne. `nologin` (ou `/bin/false`) et un petit UID : un service."
+        },
+        {
+          "id": "u06-l2-e6",
+          "type": "terminal",
+          "question": "Max doit pouvoir voir les photos du groupe `photo`. **Ajoute-le** au groupe (sans lui retirer ses autres groupes), puis vérifie ses groupes",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Max est dans `photo`",
+              "contenu": "/etc/group",
+              "contient": "^photo:x:\\d+:.*max"
+            },
+            {
+              "texte": "Tu as vérifié",
+              "sortie": "max : .*photo"
+            }
+          ],
+          "solution": [
+            "sudo usermod -a -G photo max",
+            "groups max"
+          ],
+          "indices": [
+            "`usermod` modifie un compte.",
+            "`-a` (ajoute) et `-G` (le groupe), puis `groups max`.",
+            "sudo usermod -a -G _____ max ; groups max"
+          ],
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Sans `-a`, Max aurait perdu ses autres groupes. Il verra ses nouveaux droits à sa prochaine connexion."
+        },
+        {
+          "id": "u06-l2-e7",
+          "type": "assoc",
+          "question": "Quel fichier ?",
+          "paires": [
+            [
+              "`/etc/passwd`",
+              "les comptes, leur dossier et leur shell"
+            ],
+            [
+              "`/etc/group`",
+              "les groupes et leurs membres"
+            ],
+            [
+              "`/etc/shadow`",
+              "les empreintes des mots de passe"
+            ]
+          ],
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Trois bases de données en texte, à ne jamais modifier à la main."
+        },
+        {
+          "id": "u06-l2-e8",
+          "type": "vf",
+          "question": "Il y a une différence fondamentale entre utilisateurs de connexion et utilisateurs système.",
+          "bonne": false,
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "Non : même fichier, même format. C'est une **organisation** ; `usermod` peut transformer l'un en l'autre."
+        }
+      ]
+    },
+    {
+      "id": "u06-l3",
+      "titre": "sudo et su : emprunter les clés",
+      "duree": 7,
+      "notions": [
+        "sudo-su"
+      ],
+      "cartes": [
+        {
+          "titre": "Le passe-partout du concierge",
+          "texte": "**Comment lire le schéma** : à gauche, Léa ; à droite, root, le concierge ; en haut, le registre qui dit qui a le droit d'emprunter ses clés. Appuie sur ▶.",
+          "schema": {
+            "titre": "sudo, su : emprunter les clés",
+            "largeur": 480,
+            "hauteur": 310,
+            "noeuds": [
+              {
+                "id": "lea",
+                "x": 70,
+                "y": 140,
+                "icone": "utilisateur",
+                "label": "lea",
+                "couleur": "teal",
+                "sous": "groupe sudo"
+              },
+              {
+                "id": "sud",
+                "x": 240,
+                "y": 50,
+                "icone": "fichier",
+                "label": "/etc/sudoers",
+                "sous": "%sudo ALL=…"
+              },
+              {
+                "id": "root",
+                "x": 410,
+                "y": 140,
+                "icone": "cle",
+                "label": "root",
+                "couleur": "gold",
+                "sous": "concierge"
+              },
+              {
+                "id": "zoe",
+                "x": 240,
+                "y": 240,
+                "icone": "utilisateur",
+                "label": "zoe",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "lea",
+                "a": "sud",
+                "style": "pointille"
+              },
+              {
+                "de": "lea",
+                "a": "root"
+              },
+              {
+                "de": "lea",
+                "a": "zoe",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Se connecter directement en **root**, c'est se promener avec toutes les clés de l'immeuble : une fausse manœuvre et c'est la catastrophe. On l'évite.",
+                "actifs": [
+                  "root"
+                ]
+              },
+              {
+                "texte": "`sudo commande` : Léa demande **une** commande en root. Le système vérifie dans `/etc/sudoers` qu'elle est de confiance (membre du groupe `sudo`).",
+                "de": "lea",
+                "a": "sud",
+                "paquet": "sudo ?",
+                "couleur": "muted"
+              },
+              {
+                "texte": "C'est le cas : la commande tourne **comme si root l'avait tapée**. D'habitude, sudo demande le mot de passe **de Léa** (pas celui de root).",
+                "de": "lea",
+                "a": "root",
+                "paquet": "sudo ls /root",
+                "couleur": "gold"
+              },
+              {
+                "texte": "`sudo su -l zoe` : Léa **devient** Zoé (un vrai shell de connexion, avec son dossier personnel). `exit` la ramène.",
+                "de": "lea",
+                "a": "zoe",
+                "paquet": "su -l zoe",
+                "couleur": "teal",
+                "montre": [
+                  "zoe"
+                ]
+              },
+              {
+                "texte": "`/etc/sudoers` ne se modifie **jamais à la main** : une faute de frappe, et plus personne ne peut utiliser sudo. On passe par `visudo`, qui vérifie avant d'enregistrer.",
+                "actifs": [
+                  "sud"
+                ],
+                "montre": [
+                  "zoe"
+                ]
+              }
+            ]
+          },
+          "fiche": "sudo-su"
+        },
+        {
+          "titre": "Change de peau",
+          "texte": "Deviens Zoé, regarde où tu es, puis reviens. Essaie aussi `su` **sans** sudo : il demande le mot de passe de Zoé, que tu n'as pas.",
+          "terminal": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "suggestions": [
+              "whoami",
+              "sudo su -l zoe",
+              "whoami",
+              "pwd",
+              "exit",
+              "su zoe",
+              "sudo -i",
+              "whoami",
+              "exit"
+            ]
+          },
+          "fiche": "sudo-su"
+        },
+        {
+          "titre": "Regarde l'invite",
+          "texte": "`lea@lea-srv:~$` : tu es Léa. `root@lea-srv:~#` : tu es **root**. Le `#` doit te rendre prudent·e : tout est permis, même le pire.",
+          "fiche": "sudo-su"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u06-l3-e1",
+          "type": "terminal",
+          "question": "Zoé dit qu'elle ne trouve pas son dossier `albums`. **Deviens Zoé** (shell de connexion), crée `albums` dans son dossier personnel, puis **reviens** à Léa",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`/home/zoe/albums` existe, à Zoé",
+              "proprio": "/home/zoe/albums",
+              "valeur": "zoe"
+            },
+            {
+              "texte": "Tu es redevenue Léa",
+              "utilisateur": "lea"
+            }
+          ],
+          "solution": [
+            "sudo su -l zoe",
+            "mkdir albums",
+            "exit"
+          ],
+          "indices": [
+            "`su` change d'utilisateur ; il faut `sudo` pour ne pas avoir à connaître son mot de passe.",
+            "`sudo su -l zoe`, `mkdir albums`, puis `exit`.",
+            "sudo su -l ___ ; mkdir albums ; ____"
+          ],
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "Le dossier appartient à Zoé, puisque c'est elle qui l'a créé. Avec `sudo mkdir /home/zoe/albums`, il aurait appartenu à root."
+        },
+        {
+          "id": "u06-l3-e2",
+          "type": "predire",
+          "question": "Léa tape cette commande pour se connecter comme le service `carnet`. **Prédis**",
+          "code": [
+            "$> sudo su -l carnet"
+          ],
+          "choix": [
+            "No directory, logging in with HOME=/\nThis account is currently not available.",
+            "carnet@lea-srv:~$"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "sudo-su",
+            "utilisateurs-unix"
+          ],
+          "explication": "Refusé : `carnet` a le shell `/usr/sbin/nologin`. Son dossier n'existe pas non plus (`HOME=/`). Pour vraiment y entrer : `sudo su -l -s /bin/bash carnet`."
+        },
+        {
+          "id": "u06-l3-e3",
+          "type": "qcm",
+          "question": "Pour modifier `/etc/sudoers`, il faut…",
+          "choix": [
+            "`sudo visudo`",
+            "`sudo nano /etc/sudoers`",
+            "`chmod 666 /etc/sudoers`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "`visudo` : il refuse d'enregistrer un fichier invalide. Une faute de frappe à la main, et plus personne ne peut utiliser sudo."
+        },
+        {
+          "id": "u06-l3-e4",
+          "type": "vf",
+          "question": "Pour administrer un serveur, le plus simple et le plus sûr est de se connecter directement en root.",
+          "bonne": false,
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "Non : c'est **dangereux** (une fausse manœuvre, et tout casse). On utilise `sudo`, commande par commande."
+        },
+        {
+          "id": "u06-l3-e5",
+          "type": "terminal",
+          "question": "Le fichier `/var/log/syslog` n'est pas lisible par toi. Affiche ses dernières lignes **avec les droits de root**, sans devenir root",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as lu le journal",
+              "sortie": "Started ssh.service"
+            }
+          ],
+          "solution": [
+            "sudo tail /var/log/syslog"
+          ],
+          "indices": [
+            "`tail` affiche la fin d'un fichier.",
+            "Précède-le de `sudo`.",
+            "____ tail /var/log/syslog"
+          ],
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "`sudo` pour **une** commande : tu restes Léa juste après."
+        },
+        {
+          "id": "u06-l3-e6",
+          "type": "qcm",
+          "question": "`sudo` te demande un mot de passe. Lequel ?",
+          "choix": [
+            "Le tien",
+            "Celui de root",
+            "Celui de ta clé SSH"
+          ],
+          "bonne": 0,
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "**Le tien** : sudo vérifie que c'est bien toi, puis regarde dans `/etc/sudoers` si tu es de confiance."
+        },
+        {
+          "id": "u06-l3-e7",
+          "type": "assoc",
+          "question": "Associe chaque commande à son effet",
+          "paires": [
+            [
+              "`sudo apt update`",
+              "une commande en root"
+            ],
+            [
+              "`sudo su -l zoe`",
+              "devenir Zoé, avec son environnement"
+            ],
+            [
+              "`sudo -i`",
+              "devenir root pour plusieurs commandes"
+            ],
+            [
+              "`exit`",
+              "revenir à l'utilisateur d'avant"
+            ]
+          ],
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "`sudo` pour une commande ; `su` pour changer d'utilisateur ; `exit` pour revenir."
+        }
+      ]
+    },
+    {
+      "id": "u06-l4",
+      "titre": "Lire les serrures : rwx",
+      "duree": 8,
+      "notions": [
+        "permissions"
+      ],
+      "cartes": [
+        {
+          "titre": "Trois serrures par porte",
+          "texte": "Touche les cases : chaque ligne est une **catégorie** (propriétaire, groupe, autres), chaque colonne une **permission** (lire, écrire, exécuter). Regarde la ligne `ls -l` changer.",
+          "widget": "permissions",
+          "mode": "640",
+          "fichier": "album.txt",
+          "analogie": "Chaque appartement a **trois serrures** : propriétaire, groupe, tous les autres.",
+          "fiche": "permissions"
+        },
+        {
+          "titre": "Une seule serrure essayée",
+          "texte": "**Comment lire le schéma** : à gauche, Zoé qui veut lire ; au milieu, les trois catégories, dans l'ordre où Unix les essaie ; à droite, le fichier. Appuie sur ▶.",
+          "schema": {
+            "titre": "Quelle serrure s'applique ?",
+            "largeur": 480,
+            "hauteur": 350,
+            "noeuds": [
+              {
+                "id": "u",
+                "x": 60,
+                "y": 170,
+                "icone": "utilisateur",
+                "label": "zoe",
+                "sous": "groupe photo"
+              },
+              {
+                "id": "o",
+                "x": 230,
+                "y": 55,
+                "icone": "cle",
+                "label": "Propriétaire",
+                "sous": "u : rw-"
+              },
+              {
+                "id": "g",
+                "x": 230,
+                "y": 170,
+                "icone": "utilisateur",
+                "label": "Groupe",
+                "sous": "g : r--"
+              },
+              {
+                "id": "a",
+                "x": 230,
+                "y": 285,
+                "icone": "globe",
+                "label": "Autres",
+                "sous": "o : ---"
+              },
+              {
+                "id": "f",
+                "x": 410,
+                "y": 170,
+                "icone": "fichier",
+                "label": "album.txt",
+                "couleur": "gold",
+                "sous": "lea photo"
+              }
+            ],
+            "liens": [
+              {
+                "de": "u",
+                "a": "o",
+                "style": "pointille"
+              },
+              {
+                "de": "u",
+                "a": "g",
+                "style": "pointille"
+              },
+              {
+                "de": "u",
+                "a": "a",
+                "style": "pointille"
+              },
+              {
+                "de": "o",
+                "a": "f"
+              },
+              {
+                "de": "g",
+                "a": "f"
+              },
+              {
+                "de": "a",
+                "a": "f"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`-rw-r----- 1 lea photo … album.txt` : chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie.",
+                "actifs": [
+                  "f",
+                  "o",
+                  "g",
+                  "a"
+                ]
+              },
+              {
+                "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? » Non (c'est Léa).",
+                "de": "u",
+                "a": "o",
+                "paquet": "lea ? non",
+                "couleur": "muted"
+              },
+              {
+                "texte": "Deuxième question : « es-tu dans le **groupe** `photo` ? » Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là**.",
+                "de": "u",
+                "a": "g",
+                "paquet": "photo ? oui",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Zoé peut lire, pas écrire. La serrure des **autres** (`---`) n'est même pas regardée.",
+                "de": "g",
+                "a": "f",
+                "paquet": "lire ✓",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Retiens : Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut.",
+                "actifs": [
+                  "o"
+                ],
+                "sous": {
+                  "o": "u : -w- → bloquée"
+                }
+              }
+            ]
+          },
+          "fiche": "permissions"
+        },
+        {
+          "titre": "Sur un dossier, c'est différent",
+          "texte": "- `r` : **lister** les noms (`ls`)\n- `w` : **créer, renommer, supprimer** des fichiers dedans\n- `x` : **traverser** (`cd`, atteindre un fichier dont tu connais le nom)",
+          "astuce": "Supprimer ou renommer un fichier dépend du `w` du **dossier**, pas du fichier : un fichier en lecture seule peut être supprimé si le dossier le permet.",
+          "fiche": "permissions"
+        },
+        {
+          "titre": "Mets-toi à la place de Zoé",
+          "texte": "Zoé est dans le groupe `photo`. Deviens-la et essaie de lire, d'écrire, de lister.",
+          "terminal": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "/srv/album/": {
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "750"
+              },
+              "/srv/album/album.txt": {
+                "contenu": [
+                  "Vacances 2026 : 48 photos"
+                ],
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "640"
+              },
+              "/srv/album/brouillon.txt": {
+                "contenu": [
+                  "à trier"
+                ],
+                "proprio": "lea",
+                "groupe": "lea",
+                "mode": "600"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "suggestions": [
+              "ls -l /srv/album",
+              "sudo su -l zoe",
+              "cat /srv/album/album.txt",
+              "echo test >> /srv/album/album.txt",
+              "cat /srv/album/brouillon.txt",
+              "exit"
+            ]
+          },
+          "fiche": "permissions"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u06-l4-e1",
+          "type": "pointer-code",
+          "question": "Dans cette ligne, touche les permissions du **groupe**",
+          "code": "-rwx⟦r-x⟧--- 1 root vip 755 Jan 18 2018 some-executable",
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Après le type (`-`), trois lettres pour le propriétaire (`rwx`), trois pour le **groupe** (`r-x`), trois pour les autres (`---`)."
+        },
+        {
+          "id": "u06-l4-e2",
+          "type": "pointer-code",
+          "question": "Touche le **groupe propriétaire** de ce fichier",
+          "code": "-rw-r----- 1 bob ⟦photo⟧ 321 Jan 18 2018 some-file",
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Colonnes 3 et 4 : le propriétaire (`bob`), puis le groupe (`photo`)."
+        },
+        {
+          "id": "u06-l4-e3",
+          "type": "tri",
+          "question": "Sur un **dossier**, quelle permission faut-il ?",
+          "categories": [
+            "`r`",
+            "`w`",
+            "`x`"
+          ],
+          "items": [
+            [
+              "`ls dossier`",
+              0
+            ],
+            [
+              "`touch dossier/nouveau.txt`",
+              1
+            ],
+            [
+              "`rm dossier/vieux.txt`",
+              1
+            ],
+            [
+              "`mv dossier/a.txt dossier/b.txt`",
+              1
+            ],
+            [
+              "`cd dossier`",
+              2
+            ],
+            [
+              "`cat dossier/fichier-connu.txt`",
+              2
+            ]
+          ],
+          "notions": [
+            "permissions"
+          ],
+          "explication": "`r` : voir les noms ; `w` : changer la liste des noms ; `x` : passer à travers."
+        },
+        {
+          "id": "u06-l4-e4",
+          "type": "terminal",
+          "question": "Dans `~/test`, crée `note.txt` contenant `bonjour`, **retire-toi** la permission de lecture, puis essaie de le lire",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "test/": {}
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "cwd": "test"
+          },
+          "objectifs": [
+            {
+              "texte": "`note.txt` est en `-w-r--r--`",
+              "mode": "test/note.txt",
+              "valeur": "244"
+            },
+            {
+              "texte": "Ta lecture est refusée",
+              "sortie": "note\\.txt: Permission non accordée"
+            }
+          ],
+          "solution": [
+            "echo bonjour > note.txt",
+            "chmod u-r note.txt",
+            "cat note.txt"
+          ],
+          "indices": [
+            "`echo … > note.txt`, puis `chmod` en mode symbolique.",
+            "`u` (toi), `-` (retirer), `r` (lecture).",
+            "chmod u-_ note.txt ; cat note.txt"
+          ],
+          "notions": [
+            "permissions",
+            "chmod"
+          ],
+          "explication": "Même le propriétaire est soumis à ses permissions. Unix l'a reconnu comme propriétaire et n'a regardé que `-w-`."
+        },
+        {
+          "id": "u06-l4-e5",
+          "type": "predire",
+          "question": "`----rw-r-- 1 lea lea … notes.txt`. Léa est la propriétaire **et** membre du groupe `lea`, qui peut lire. **Prédis** :",
+          "code": [
+            "$> cat notes.txt"
+          ],
+          "choix": [
+            "cat: notes.txt: Permission denied",
+            "(le contenu du fichier)"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Refusé : Unix ne vérifie **qu'une** catégorie, la **première** qui s'applique. Léa est propriétaire : seules les permissions du propriétaire (`---`) comptent. Celles du groupe ne sont même pas regardées."
+        },
+        {
+          "id": "u06-l4-e6",
+          "type": "terminal",
+          "question": "Crée `hello.sh` contenant `echo \"Salut\"`, essaie de le lancer avec `./hello.sh`, puis rends-le **exécutable pour toi seul** et relance-le",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "test/": {}
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "cwd": "test"
+          },
+          "objectifs": [
+            {
+              "texte": "Le premier lancement est refusé",
+              "sortie": "hello\\.sh: Permission non accordée"
+            },
+            {
+              "texte": "Le propriétaire peut l'exécuter",
+              "commande": "^chmod u\\+x hello\\.sh"
+            },
+            {
+              "texte": "Le script affiche Salut",
+              "sortie": "^Salut$"
+            }
+          ],
+          "solution": [
+            "echo 'echo \"Salut\"' > hello.sh",
+            "./hello.sh",
+            "chmod u+x hello.sh",
+            "./hello.sh"
+          ],
+          "indices": [
+            "Un nouveau fichier n'est jamais exécutable.",
+            "`chmod u+x hello.sh`, puis `./hello.sh`.",
+            "chmod u+_ hello.sh"
+          ],
+          "notions": [
+            "permissions",
+            "chmod"
+          ],
+          "explication": "Seul `u` a reçu `x` : le groupe et les autres ne peuvent toujours pas le lancer."
+        },
+        {
+          "id": "u06-l4-e7",
+          "type": "qcm",
+          "question": "`-r--r--r-- … facture.txt` dans **ton** dossier `drwxr-xr-x`. `rm facture.txt` va…",
+          "choix": [
+            "marcher : c'est le `w` du dossier qui compte",
+            "échouer : le fichier n'a pas `w`",
+            "échouer : il faut `x` sur le fichier"
+          ],
+          "bonne": 0,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Marcher (après une confirmation) : supprimer, c'est enlever un nom du **dossier**, et tu as `w` sur ton dossier."
+        },
+        {
+          "id": "u06-l4-e8",
+          "type": "schema-pointer",
+          "question": "`-rw-r----- lea photo album.txt`. **Max** (pas dans `photo`) veut le lire : touche la catégorie qu'Unix va utiliser",
+          "schema": {
+            "largeur": 480,
+            "hauteur": 180,
+            "noeuds": [
+              {
+                "id": "u",
+                "x": 90,
+                "y": 90,
+                "icone": "cle",
+                "label": "Propriétaire",
+                "sous": "rw-"
+              },
+              {
+                "id": "g",
+                "x": 240,
+                "y": 90,
+                "icone": "utilisateur",
+                "label": "Groupe",
+                "sous": "r--"
+              },
+              {
+                "id": "o",
+                "x": 390,
+                "y": 90,
+                "icone": "globe",
+                "label": "Autres",
+                "sous": "---"
+              }
+            ],
+            "liens": []
+          },
+          "bonnes": [
+            "o"
+          ],
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Max n'est ni le propriétaire ni dans `photo` : c'est un **autre**, et les autres n'ont rien (`---`)."
+        }
+      ]
+    },
+    {
+      "id": "u06-l5",
+      "titre": "Changer les serrures : chmod et chown",
+      "duree": 9,
+      "notions": [
+        "chmod",
+        "chown"
+      ],
+      "cartes": [
+        {
+          "titre": "rwx en chiffres",
+          "texte": "**Comment lire le schéma** : en haut, les trois groupes de lettres ; en bas, les mêmes en **bits** (1 = allumé), puis en un seul chiffre. Appuie sur ▶.",
+          "schema": {
+            "titre": "rwx en chiffres",
+            "largeur": 480,
+            "hauteur": 280,
+            "noeuds": [
+              {
+                "id": "u",
+                "x": 90,
+                "y": 60,
+                "icone": "rwx",
+                "label": "Propriétaire"
+              },
+              {
+                "id": "g",
+                "x": 240,
+                "y": 60,
+                "icone": "r-x",
+                "label": "Groupe"
+              },
+              {
+                "id": "o",
+                "x": 390,
+                "y": 60,
+                "icone": "---",
+                "label": "Autres"
+              },
+              {
+                "id": "bu",
+                "x": 90,
+                "y": 190,
+                "icone": "111",
+                "label": "4+2+1",
+                "cache": true,
+                "couleur": "teal",
+                "sous": "= 7"
+              },
+              {
+                "id": "bg",
+                "x": 240,
+                "y": 190,
+                "icone": "101",
+                "label": "4+0+1",
+                "cache": true,
+                "couleur": "teal",
+                "sous": "= 5"
+              },
+              {
+                "id": "bo",
+                "x": 390,
+                "y": 190,
+                "icone": "000",
+                "label": "0+0+0",
+                "cache": true,
+                "couleur": "teal",
+                "sous": "= 0"
+              }
+            ],
+            "liens": [
+              {
+                "de": "u",
+                "a": "bu"
+              },
+              {
+                "de": "g",
+                "a": "bg"
+              },
+              {
+                "de": "o",
+                "a": "bo"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "9 permissions en tout : `r`, `w`, `x` pour chacune des 3 catégories. Ici `rwxr-x---`.",
+                "actifs": [
+                  "u",
+                  "g",
+                  "o"
+                ]
+              },
+              {
+                "texte": "Chaque permission est **allumée (1)** ou **éteinte (0)** : un **bit**. `rwx` = `111`, `r-x` = `101`, `---` = `000`.",
+                "actifs": [
+                  "u",
+                  "g",
+                  "o"
+                ],
+                "montre": [
+                  "bu",
+                  "bg",
+                  "bo"
+                ]
+              },
+              {
+                "texte": "En base 2, les positions valent **4, 2, 1**. Donc `r` vaut **4**, `w` vaut **2**, `x` vaut **1**.",
+                "actifs": [
+                  "bu"
+                ],
+                "montre": [
+                  "bu",
+                  "bg",
+                  "bo"
+                ]
+              },
+              {
+                "texte": "On additionne : `rwx` = 4+2+1 = **7**, `r-x` = 4+1 = **5**, `---` = **0**.",
+                "actifs": [
+                  "bu",
+                  "bg",
+                  "bo"
+                ],
+                "montre": [
+                  "bu",
+                  "bg",
+                  "bo"
+                ],
+                "sous": {
+                  "bu": "= 7",
+                  "bg": "= 5",
+                  "bo": "= 0"
+                }
+              },
+              {
+                "texte": "Un chiffre octal (0 à 7) = exactement 3 bits. `rwxr-x---` s'écrit donc **`750`** : `chmod 750 fichier`.",
+                "actifs": [
+                  "u",
+                  "g",
+                  "o",
+                  "bu",
+                  "bg",
+                  "bo"
+                ],
+                "montre": [
+                  "bu",
+                  "bg",
+                  "bo"
+                ],
+                "sous": {
+                  "g": "ensemble : 750"
+                }
+              }
+            ]
+          },
+          "fiche": "chmod"
+        },
+        {
+          "titre": "Les deux écritures",
+          "texte": "**Symbolique** : *qui* (`u` `g` `o` `a`) + *comment* (`+` `-` `=`) + *quoi* (`r` `w` `x`). `chmod g+w f`, `chmod o-rwx f`, `chmod u=rw,g=r,o= f`.\n\n**Octal** : un chiffre par catégorie, r=4 + w=2 + x=1. `chmod 640 f` = `rw-r-----`.",
+          "astuce": "Le symbolique **ajuste** une permission ; l'octal **fixe tout** d'un coup.",
+          "fiche": "chmod"
+        },
+        {
+          "titre": "Entraîne-toi",
+          "texte": "Allume les cases et regarde le chiffre changer. Essaie de faire `755`, puis `600`.",
+          "widget": "permissions",
+          "mode": "644",
+          "fichier": "script.sh",
+          "fiche": "chmod"
+        },
+        {
+          "titre": "chown : changer le propriétaire",
+          "texte": "`sudo chown zoe f` · `sudo chown zoe:photo f` · `sudo chown -R zoe:photo dossier/`\n\nToujours avec `sudo`. Et avec `-R`, **vérifie deux fois le chemin** : sur un dossier système, tu peux casser le serveur.",
+          "terminal": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "/srv/album/": {
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "750"
+              },
+              "/srv/album/album.txt": {
+                "contenu": [
+                  "Vacances 2026 : 48 photos"
+                ],
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "640"
+              },
+              "/srv/album/brouillon.txt": {
+                "contenu": [
+                  "à trier"
+                ],
+                "proprio": "lea",
+                "groupe": "lea",
+                "mode": "600"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ],
+            "suggestions": [
+              "ls -l /srv/album",
+              "chown zoe /srv/album/brouillon.txt",
+              "sudo chown zoe:photo /srv/album/brouillon.txt",
+              "ls -l /srv/album"
+            ]
+          },
+          "fiche": "chown"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u06-l5-e1",
+          "type": "permissions",
+          "question": "Règle `rwxr-x---` : tout pour le propriétaire, lire et traverser pour le groupe, rien pour les autres",
+          "attendu": "750",
+          "depart": "644",
+          "fichier": "album",
+          "dossier": true,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "`rwx` = 7, `r-x` = 5, `---` = 0 : **750**."
+        },
+        {
+          "id": "u06-l5-e2",
+          "type": "permissions",
+          "question": "Trouve les cases de `640`",
+          "attendu": "640",
+          "depart": "644",
+          "fichier": "secret.txt",
+          "cache": "octal",
+          "notions": [
+            "chmod"
+          ],
+          "explication": "6 = 4+2 = `rw-`, 4 = `r--`, 0 = `---` : `rw-r-----`."
+        },
+        {
+          "id": "u06-l5-e3",
+          "type": "assoc",
+          "question": "Associe chaque mode octal à ses lettres",
+          "paires": [
+            [
+              "`755`",
+              "`rwxr-xr-x`"
+            ],
+            [
+              "`644`",
+              "`rw-r--r--`"
+            ],
+            [
+              "`600`",
+              "`rw-------`"
+            ],
+            [
+              "`750`",
+              "`rwxr-x---`"
+            ],
+            [
+              "`664`",
+              "`rw-rw-r--`"
+            ]
+          ],
+          "notions": [
+            "chmod"
+          ],
+          "explication": "Un chiffre par catégorie : r=4, w=2, x=1."
+        },
+        {
+          "id": "u06-l5-e4",
+          "type": "terminal",
+          "question": "`/srv/album/album.txt` est en `rw-r-----`. Donne au **groupe** le droit d'écrire, **sans toucher** au reste, puis vérifie",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "/srv/album/": {
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "750"
+              },
+              "/srv/album/album.txt": {
+                "contenu": [
+                  "Vacances 2026 : 48 photos"
+                ],
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "640"
+              },
+              "/srv/album/brouillon.txt": {
+                "contenu": [
+                  "à trier"
+                ],
+                "proprio": "lea",
+                "groupe": "lea",
+                "mode": "600"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`album.txt` est en `rw-rw----`",
+              "mode": "/srv/album/album.txt",
+              "valeur": "660"
+            },
+            {
+              "texte": "Tu as vérifié",
+              "commande": "^ls -l"
+            }
+          ],
+          "solution": [
+            "chmod g+w /srv/album/album.txt",
+            "ls -l /srv/album"
+          ],
+          "indices": [
+            "Le mode symbolique ajuste une seule permission.",
+            "`g` (groupe), `+` (ajouter), `w` (écrire).",
+            "chmod g+_ /srv/album/album.txt"
+          ],
+          "notions": [
+            "chmod"
+          ],
+          "explication": "En octal, tu aurais écrit `chmod 660`, en recalculant tout."
+        },
+        {
+          "id": "u06-l5-e5",
+          "type": "terminal",
+          "question": "Le fichier `cles.txt` de ton dossier contient des secrets. Fais en sorte que **toi seule** puisses le lire et l'écrire, en **octal**",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "cles.txt": {
+                "contenu": [
+                  "wifi: soleil-2026"
+                ],
+                "mode": "664"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`cles.txt` est en `rw-------`",
+              "mode": "cles.txt",
+              "valeur": "600"
+            },
+            {
+              "texte": "En octal",
+              "commande": "^chmod 600 "
+            }
+          ],
+          "solution": [
+            "chmod 600 cles.txt"
+          ],
+          "indices": [
+            "`rw-` pour toi, rien pour les autres.",
+            "`rw-` = 4+2 = 6 ; `---` = 0.",
+            "chmod 6__ cles.txt"
+          ],
+          "notions": [
+            "chmod"
+          ],
+          "explication": "`600`, comme `~/.ssh/id_ed25519` et `/swapfile` : ce qui est secret ne se lit que par son propriétaire."
+        },
+        {
+          "id": "u06-l5-e6",
+          "type": "terminal",
+          "question": "Zoé reprend le tri des photos : donne-lui le **dossier** `/srv/album` **et tout son contenu** (propriétaire `zoe`, groupe `photo`)",
+          "etat": {
+            "utilisateur": "lea",
+            "hote": "lea-srv",
+            "autresUtilisateurs": [
+              "max",
+              {
+                "nom": "zoe",
+                "groupes": [
+                  "photo"
+                ]
+              }
+            ],
+            "fichiers": {
+              "/etc/fstab": [
+                "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+                "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+              ],
+              "/mnt/photos/": {},
+              "/var/log/syslog": {
+                "contenu": [
+                  "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+                ],
+                "proprio": "root",
+                "mode": "640"
+              },
+              "/etc/hostname": {
+                "contenu": [
+                  "lea-srv"
+                ],
+                "proprio": "root"
+              },
+              "/srv/www/": {
+                "proprio": "root"
+              },
+              "/srv/www/index.html": {
+                "contenu": [
+                  "<h1>Bienvenue</h1>"
+                ],
+                "proprio": "root"
+              },
+              "/srv/album/": {
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "750"
+              },
+              "/srv/album/album.txt": {
+                "contenu": [
+                  "Vacances 2026 : 48 photos"
+                ],
+                "proprio": "lea",
+                "groupe": "photo",
+                "mode": "640"
+              },
+              "/srv/album/brouillon.txt": {
+                "contenu": [
+                  "à trier"
+                ],
+                "proprio": "lea",
+                "groupe": "lea",
+                "mode": "600"
+              }
+            },
+            "sorties": [
+              {
+                "commande": "^df",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "tmpfs            99M  608K   98M   1% /run",
+                  "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                  "tmpfs           493M     0  493M   0% /dev/shm",
+                  "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "`/srv/album` est à `zoe:photo`",
+              "proprio": "/srv/album",
+              "valeur": "zoe",
+              "groupe": "photo"
+            },
+            {
+              "texte": "…et `brouillon.txt` aussi",
+              "proprio": "/srv/album/brouillon.txt",
+              "valeur": "zoe",
+              "groupe": "photo"
+            }
+          ],
+          "solution": [
+            "sudo chown -R zoe:photo /srv/album"
+          ],
+          "indices": [
+            "`chown` avec `sudo`, et l'option récursive.",
+            "`-R`, puis `utilisateur:groupe`, puis le chemin.",
+            "sudo chown -R ___:_____ /srv/album"
+          ],
+          "notions": [
+            "chown"
+          ],
+          "explication": "Avec `-R`, vérifie **toujours** le chemin avant Entrée : `/srv/album`, pas `/`."
+        },
+        {
+          "id": "u06-l5-e7",
+          "type": "tri",
+          "question": "Même effet que `chmod 755 f` ?",
+          "categories": [
+            "Toujours le même effet",
+            "Pas forcément"
+          ],
+          "items": [
+            [
+              "`chmod u=rwx,g=rx,o=rx f`",
+              0
+            ],
+            [
+              "`chmod a=rx,u+w f`",
+              0
+            ],
+            [
+              "`chmod u+x f`",
+              1
+            ],
+            [
+              "`chmod 557 f`",
+              1
+            ]
+          ],
+          "notions": [
+            "chmod"
+          ],
+          "explication": "`755` = `rwxr-xr-x` : `u=rwx,g=rx,o=rx` ou `a=rx,u+w`… mais `u+x` seul dépend de ce qu'il y avait avant."
+        },
+        {
+          "id": "u06-l5-e8",
+          "type": "qcm",
+          "question": "En octal, `755` vaut combien en décimal ?",
+          "choix": [
+            "493",
+            "755",
+            "111"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "7 × 64 + 5 × 8 + 5 × 1 = **493**. Même nombre, autre écriture : 755₈ = 493₁₀ = 111101101₂."
+        },
+        {
+          "id": "u06-l5-e9",
+          "type": "qcm",
+          "question": "Max (pas root) tape `chmod 777 /srv/album/album.txt`, un fichier de Léa. Résultat ?",
+          "choix": [
+            "`Opération non permise`",
+            "Le fichier passe en `777`",
+            "Seul le groupe change"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "Refusé : seul le **propriétaire** (ou root) peut changer les permissions d'un fichier."
+        }
+      ]
+    }
+  ],
+  "jeux": [
+    {
+      "id": "u06-jeu",
+      "titre": "Le trousseau du concierge",
+      "description": "Dossiers, comptes, rwx et chmod : au plus vite !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u06-jeu-q1",
+          "type": "qcm",
+          "question": "La configuration du système est dans…",
+          "choix": [
+            "`/etc`",
+            "`/var`",
+            "`/home`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "`/etc`."
+        },
+        {
+          "id": "u06-jeu-q2",
+          "type": "qcm",
+          "question": "Les journaux sont dans…",
+          "choix": [
+            "`/var/log`",
+            "`/etc/log`",
+            "`/tmp`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "`/var/log`."
+        },
+        {
+          "id": "u06-jeu-q3",
+          "type": "vf",
+          "question": "Sous Linux, `a.txt` et `A.txt` sont le même fichier.",
+          "bonne": false,
+          "notions": [
+            "arborescence-unix"
+          ],
+          "explication": "Non : deux fichiers."
+        },
+        {
+          "id": "u06-jeu-q4",
+          "type": "qcm",
+          "question": "Le shell d'un utilisateur système, c'est souvent…",
+          "choix": [
+            "`/usr/sbin/nologin`",
+            "`/bin/bash`",
+            "`/root`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "`nologin`."
+        },
+        {
+          "id": "u06-jeu-q5",
+          "type": "qcm",
+          "question": "Ajouter `max` au groupe `vip` :",
+          "choix": [
+            "`usermod -a -G vip max`",
+            "`useradd vip max`",
+            "`chown max vip`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "`usermod -a -G`."
+        },
+        {
+          "id": "u06-jeu-q6",
+          "type": "qcm",
+          "question": "Les empreintes des mots de passe sont dans…",
+          "choix": [
+            "`/etc/shadow`",
+            "`/etc/passwd`",
+            "`/etc/group`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "utilisateurs-unix"
+          ],
+          "explication": "`/etc/shadow`."
+        },
+        {
+          "id": "u06-jeu-q7",
+          "type": "qcm",
+          "question": "Pour modifier `/etc/sudoers` :",
+          "choix": [
+            "`visudo`",
+            "`nano`",
+            "`chmod`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "`visudo`."
+        },
+        {
+          "id": "u06-jeu-q8",
+          "type": "qcm",
+          "question": "Devenir `zoe` avec son environnement :",
+          "choix": [
+            "`sudo su -l zoe`",
+            "`sudo zoe`",
+            "`chown zoe`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "sudo-su"
+          ],
+          "explication": "`sudo su -l zoe`."
+        },
+        {
+          "id": "u06-jeu-q9",
+          "type": "qcm",
+          "question": "`rwx` en octal ?",
+          "choix": [
+            "7",
+            "3",
+            "9"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "4+2+1 = 7."
+        },
+        {
+          "id": "u06-jeu-q10",
+          "type": "qcm",
+          "question": "`r-x` en octal ?",
+          "choix": [
+            "5",
+            "6",
+            "3"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "4+1 = 5."
+        },
+        {
+          "id": "u06-jeu-q11",
+          "type": "qcm",
+          "question": "`640` =",
+          "choix": [
+            "`rw-r-----`",
+            "`rwxr-----`",
+            "`rw-rw----`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "6 = rw-, 4 = r--, 0 = ---."
+        },
+        {
+          "id": "u06-jeu-q12",
+          "type": "qcm",
+          "question": "`x` sur un **dossier** permet de…",
+          "choix": [
+            "le traverser",
+            "l'exécuter",
+            "le lister"
+          ],
+          "bonne": 0,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Traverser."
+        },
+        {
+          "id": "u06-jeu-q13",
+          "type": "qcm",
+          "question": "Supprimer un fichier demande `w` sur…",
+          "choix": [
+            "le dossier",
+            "le fichier",
+            "`/etc`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Le dossier."
+        },
+        {
+          "id": "u06-jeu-q14",
+          "type": "qcm",
+          "question": "Changer le propriétaire :",
+          "choix": [
+            "`sudo chown`",
+            "`chmod`",
+            "`su`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chown"
+          ],
+          "explication": "`sudo chown`."
+        },
+        {
+          "id": "u06-jeu-q15",
+          "type": "vf",
+          "question": "Unix vérifie les trois catégories et prend la plus généreuse.",
+          "bonne": false,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Non : seulement la première qui s'applique."
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "titre": "Quiz : Unix, fichiers, utilisateurs, permissions",
+    "questions": [
+      {
+        "id": "u06-quiz-q1",
+        "type": "assoc",
+        "question": "Associe",
+        "paires": [
+          [
+            "`/etc`",
+            "configuration"
+          ],
+          [
+            "`/home`",
+            "dossiers des utilisateurs"
+          ],
+          [
+            "`/tmp`",
+            "temporaire"
+          ],
+          [
+            "`/root`",
+            "dossier de root"
+          ]
+        ],
+        "notions": [
+          "arborescence-unix"
+        ],
+        "explication": "Les rôles fixes de l'arborescence."
+      },
+      {
+        "id": "u06-quiz-q2",
+        "type": "qcm",
+        "question": "Une clé USB sous Linux apparaît…",
+        "choix": [
+          "montée sur un dossier, sous la racine `/`",
+          "comme un lecteur `E:`",
+          "dans `/etc`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "arborescence-unix"
+        ],
+        "explication": "Montée dans l'arbre, souvent sous `/media` ou `/mnt`."
+      },
+      {
+        "id": "u06-quiz-q3",
+        "type": "pointer-code",
+        "question": "Touche le **dossier personnel**",
+        "code": "nina:x:1003:1003::⟦/home/nina⟧:/bin/bash",
+        "notions": [
+          "utilisateurs-unix"
+        ],
+        "explication": "Avant-dernier champ."
+      },
+      {
+        "id": "u06-quiz-q4",
+        "type": "terminal",
+        "question": "Crée l'utilisateur système `galerie` (sans connexion), puis vérifie la dernière ligne de `/etc/passwd`",
+        "etat": {
+          "utilisateur": "lea",
+          "hote": "lea-srv",
+          "autresUtilisateurs": [
+            "max",
+            {
+              "nom": "zoe",
+              "groupes": [
+                "photo"
+              ]
+            }
+          ],
+          "fichiers": {
+            "/etc/fstab": [
+              "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+              "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+            ],
+            "/mnt/photos/": {},
+            "/var/log/syslog": {
+              "contenu": [
+                "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+              ],
+              "proprio": "root",
+              "mode": "640"
+            },
+            "/etc/hostname": {
+              "contenu": [
+                "lea-srv"
+              ],
+              "proprio": "root"
+            },
+            "/srv/www/": {
+              "proprio": "root"
+            },
+            "/srv/www/index.html": {
+              "contenu": [
+                "<h1>Bienvenue</h1>"
+              ],
+              "proprio": "root"
+            }
+          },
+          "sorties": [
+            {
+              "commande": "^df",
+              "sortie": [
+                "Filesystem      Size  Used Avail Use% Mounted on",
+                "tmpfs            99M  608K   98M   1% /run",
+                "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                "tmpfs           493M     0  493M   0% /dev/shm",
+                "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+              ]
+            }
+          ]
+        },
+        "objectifs": [
+          {
+            "texte": "`galerie` existe, avec `nologin`",
+            "contenu": "/etc/passwd",
+            "contient": "^galerie:.*nologin$"
+          }
+        ],
+        "solution": [
+          "sudo useradd --system -s /usr/sbin/nologin galerie",
+          "tail -n 1 /etc/passwd"
+        ],
+        "indices": [
+          "`useradd --system`.",
+          "Avec `-s /usr/sbin/nologin`.",
+          "sudo useradd --system -s ________________ galerie"
+        ],
+        "notions": [
+          "utilisateurs-unix"
+        ],
+        "explication": "Un service, sans connexion possible."
+      },
+      {
+        "id": "u06-quiz-q5",
+        "type": "qcm",
+        "question": "`sudo usermod -G photo max` (sans `-a`). Max était dans `sudo`. Après ?",
+        "choix": [
+          "Max n'est plus que dans `photo` (et son groupe principal)",
+          "Max est dans `sudo` et `photo`",
+          "Erreur"
+        ],
+        "bonne": 0,
+        "notions": [
+          "utilisateurs-unix"
+        ],
+        "explication": "Sans `-a`, `-G` **remplace** les groupes secondaires : Max n'est plus dans `sudo` !"
+      },
+      {
+        "id": "u06-quiz-q6",
+        "type": "vf",
+        "question": "`sudo` demande le mot de passe de root.",
+        "bonne": false,
+        "notions": [
+          "sudo-su"
+        ],
+        "explication": "Non : le tien."
+      },
+      {
+        "id": "u06-quiz-q7",
+        "type": "terminal",
+        "question": "Deviens Zoé (shell de connexion), affiche où tu es, puis reviens",
+        "etat": {
+          "utilisateur": "lea",
+          "hote": "lea-srv",
+          "autresUtilisateurs": [
+            "max",
+            {
+              "nom": "zoe",
+              "groupes": [
+                "photo"
+              ]
+            }
+          ],
+          "fichiers": {
+            "/etc/fstab": [
+              "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+              "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+            ],
+            "/mnt/photos/": {},
+            "/var/log/syslog": {
+              "contenu": [
+                "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+              ],
+              "proprio": "root",
+              "mode": "640"
+            },
+            "/etc/hostname": {
+              "contenu": [
+                "lea-srv"
+              ],
+              "proprio": "root"
+            },
+            "/srv/www/": {
+              "proprio": "root"
+            },
+            "/srv/www/index.html": {
+              "contenu": [
+                "<h1>Bienvenue</h1>"
+              ],
+              "proprio": "root"
+            }
+          },
+          "sorties": [
+            {
+              "commande": "^df",
+              "sortie": [
+                "Filesystem      Size  Used Avail Use% Mounted on",
+                "tmpfs            99M  608K   98M   1% /run",
+                "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                "tmpfs           493M     0  493M   0% /dev/shm",
+                "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+              ]
+            }
+          ]
+        },
+        "objectifs": [
+          {
+            "texte": "Tu étais dans `/home/zoe`",
+            "sortie": "^/home/zoe$"
+          },
+          {
+            "texte": "Tu es redevenue Léa",
+            "utilisateur": "lea"
+          }
+        ],
+        "solution": [
+          "sudo su -l zoe",
+          "pwd",
+          "exit"
+        ],
+        "indices": [
+          "`sudo su -l`.",
+          "Puis `pwd` et `exit`.",
+          "sudo su -l zoe ; pwd ; ____"
+        ],
+        "notions": [
+          "sudo-su"
+        ],
+        "explication": "`-l` te place dans le dossier de Zoé, comme à une vraie connexion."
+      },
+      {
+        "id": "u06-quiz-q8",
+        "type": "pointer-code",
+        "question": "Touche les permissions des **autres**",
+        "code": "drwxr-x⟦--x⟧ 2 lea photo 4096 Dec 20 10:00 album",
+        "notions": [
+          "permissions"
+        ],
+        "explication": "Les trois dernières lettres."
+      },
+      {
+        "id": "u06-quiz-q9",
+        "type": "predire",
+        "question": "`d--x------ 2 lea lea … coffre`. Léa connaît `coffre/cle.txt` (`-rw-------`). **Prédis**",
+        "code": [
+          "$> ls coffre",
+          "$> cat coffre/cle.txt"
+        ],
+        "choix": [
+          "ls: cannot open directory 'coffre': Permission denied\n(le contenu de cle.txt)",
+          "(la liste)\ncat: coffre/cle.txt: Permission denied"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "permissions"
+        ],
+        "explication": "`x` seul : pas de liste, mais on traverse jusqu'à un fichier dont on connaît le nom."
+      },
+      {
+        "id": "u06-quiz-q10",
+        "type": "permissions",
+        "question": "Règle `rw-rw-r--`",
+        "attendu": "664",
+        "depart": "644",
+        "fichier": "notes.txt",
+        "notions": [
+          "chmod"
+        ],
+        "explication": "6, 6, 4 : `664`."
+      },
+      {
+        "id": "u06-quiz-q11",
+        "type": "qcm",
+        "question": "`chmod o-rwx secret.txt` fait…",
+        "choix": [
+          "retire tout aux autres",
+          "retire tout au propriétaire",
+          "met le fichier en `000`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "chmod"
+        ],
+        "explication": "Retire toutes les permissions des **autres**, sans toucher au propriétaire et au groupe."
+      },
+      {
+        "id": "u06-quiz-q12",
+        "type": "terminal",
+        "question": "Rends `deploy.sh` exécutable par toi **et** ton groupe, en une commande symbolique",
+        "etat": {
+          "utilisateur": "lea",
+          "hote": "lea-srv",
+          "autresUtilisateurs": [
+            "max",
+            {
+              "nom": "zoe",
+              "groupes": [
+                "photo"
+              ]
+            }
+          ],
+          "fichiers": {
+            "/etc/fstab": [
+              "UUID=b1983cef-43a3-46ac-0000-b5e06a61c9fd  /            ext4  defaults,discard  0 1",
+              "UUID=77aa-0000                             /mnt/photos  ext4  defaults,nofail   0 2"
+            ],
+            "/mnt/photos/": {},
+            "/var/log/syslog": {
+              "contenu": [
+                "déc. 20 09:12 lea-srv systemd[1]: Started ssh.service."
+              ],
+              "proprio": "root",
+              "mode": "640"
+            },
+            "/etc/hostname": {
+              "contenu": [
+                "lea-srv"
+              ],
+              "proprio": "root"
+            },
+            "/srv/www/": {
+              "proprio": "root"
+            },
+            "/srv/www/index.html": {
+              "contenu": [
+                "<h1>Bienvenue</h1>"
+              ],
+              "proprio": "root"
+            },
+            "deploy.sh": {
+              "contenu": [
+                "echo \"Déploiement\""
+              ],
+              "mode": "664"
+            }
+          },
+          "sorties": [
+            {
+              "commande": "^df",
+              "sortie": [
+                "Filesystem      Size  Used Avail Use% Mounted on",
+                "tmpfs            99M  608K   98M   1% /run",
+                "/dev/sda1       9.7G  1.4G  8.3G  15% /",
+                "tmpfs           493M     0  493M   0% /dev/shm",
+                "/dev/sdb1        50G   19G   28G  41% /mnt/photos"
+              ]
+            }
+          ]
+        },
+        "objectifs": [
+          {
+            "texte": "`deploy.sh` est en `rwxrwxr--`",
+            "mode": "deploy.sh",
+            "valeur": "774"
+          }
+        ],
+        "solution": [
+          "chmod ug+x deploy.sh"
+        ],
+        "indices": [
+          "Deux catégories d'un coup.",
+          "`ug` + `x`.",
+          "chmod __+x deploy.sh"
+        ],
+        "notions": [
+          "chmod"
+        ],
+        "explication": "`ug+x` : l'équivalent octal ici serait `774`."
+      },
+      {
+        "id": "u06-quiz-q13",
+        "type": "qcm",
+        "question": "`sudo chown -R lea /` au lieu de `./` :",
+        "choix": [
+          "peut casser tout le système",
+          "ne fait rien",
+          "change seulement le dossier courant"
+        ],
+        "bonne": 0,
+        "notions": [
+          "chown"
+        ],
+        "explication": "Tout le système change de propriétaire : le serveur risque de ne plus fonctionner. Vérifie toujours le chemin avec `-R`."
+      },
+      {
+        "id": "u06-quiz-q14",
+        "type": "qcm",
+        "question": "Révision : `ssh` refuse ta clé privée parce qu'elle est « too open ». Quel mode lui donner ?",
+        "choix": [
+          "`600`",
+          "`644`",
+          "`755`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "gestion-cles",
+          "chmod"
+        ],
+        "explication": "`600` : seul toi lis et écris ta clé privée."
+      },
+      {
+        "id": "u06-quiz-q15",
+        "type": "qcm",
+        "question": "Révision : où as-tu vu `rw-------` sur ton serveur Azure ?",
+        "choix": [
+          "`/swapfile`",
+          "`/etc/passwd`",
+          "`/tmp`"
+        ],
+        "bonne": 0,
+        "notions": [
+          "decouvrir-serveur"
+        ],
+        "explication": "`/swapfile` : seul root peut le lire, car il peut contenir la mémoire des programmes."
+      },
+      {
+        "id": "u06-quiz-q16",
+        "type": "tri",
+        "question": "Qui peut le faire ?",
+        "categories": [
+          "Le propriétaire",
+          "Seulement root (sudo)"
+        ],
+        "items": [
+          [
+            "`chmod 600 monfichier`",
+            0
+          ],
+          [
+            "`chown zoe monfichier`",
+            1
+          ],
+          [
+            "`chmod u+x monscript.sh`",
+            0
+          ],
+          [
+            "`chown -R lea:lea /home/lea`",
+            1
+          ]
+        ],
+        "notions": [
+          "chmod",
+          "chown"
+        ],
+        "explication": "chmod : le propriétaire (ou root) ; chown : root seulement."
+      }
+    ]
+  },
+  "boss": [
+    {
+      "id": "u06-b1",
+      "titre": "Permissions : sur le serveur de la classe",
+      "source": "Exercice « Unix Permissions » (403) : Read and write your own file, Directories, Execute a script, Where you are “other”, Decide what others can read",
+      "notions": [
+        "permissions",
+        "chmod",
+        "utilisateurs-unix"
+      ],
+      "enonce": "Sur le serveur d'exercices SSH, les autres utilisateurs sont **de vraies personnes** : tes camarades. Tu vas voir comment les permissions contrôlent qui lit, écrit et exécute.\n\nTout se passe dans `~/permissions`. **Ne change jamais les permissions de ton dossier personnel lui-même** : tu pourrais t'enfermer dehors. À chaque étape, **prédis** avant de lancer : une mauvaise prédiction est le résultat le plus utile.",
+      "cartes": [
+        {
+          "titre": "Une seule serrure",
+          "texte": "Rappel avant de commencer. Appuie sur ▶.",
+          "schema": {
+            "titre": "Quelle serrure s'applique ?",
+            "largeur": 480,
+            "hauteur": 350,
+            "noeuds": [
+              {
+                "id": "u",
+                "x": 60,
+                "y": 170,
+                "icone": "utilisateur",
+                "label": "zoe",
+                "sous": "groupe photo"
+              },
+              {
+                "id": "o",
+                "x": 230,
+                "y": 55,
+                "icone": "cle",
+                "label": "Propriétaire",
+                "sous": "u : rw-"
+              },
+              {
+                "id": "g",
+                "x": 230,
+                "y": 170,
+                "icone": "utilisateur",
+                "label": "Groupe",
+                "sous": "g : r--"
+              },
+              {
+                "id": "a",
+                "x": 230,
+                "y": 285,
+                "icone": "globe",
+                "label": "Autres",
+                "sous": "o : ---"
+              },
+              {
+                "id": "f",
+                "x": 410,
+                "y": 170,
+                "icone": "fichier",
+                "label": "album.txt",
+                "couleur": "gold",
+                "sous": "lea photo"
+              }
+            ],
+            "liens": [
+              {
+                "de": "u",
+                "a": "o",
+                "style": "pointille"
+              },
+              {
+                "de": "u",
+                "a": "g",
+                "style": "pointille"
+              },
+              {
+                "de": "u",
+                "a": "a",
+                "style": "pointille"
+              },
+              {
+                "de": "o",
+                "a": "f"
+              },
+              {
+                "de": "g",
+                "a": "f"
+              },
+              {
+                "de": "a",
+                "a": "f"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "`-rw-r----- 1 lea photo … album.txt` : chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie.",
+                "actifs": [
+                  "f",
+                  "o",
+                  "g",
+                  "a"
+                ]
+              },
+              {
+                "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? » Non (c'est Léa).",
+                "de": "u",
+                "a": "o",
+                "paquet": "lea ? non",
+                "couleur": "muted"
+              },
+              {
+                "texte": "Deuxième question : « es-tu dans le **groupe** `photo` ? » Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là**.",
+                "de": "u",
+                "a": "g",
+                "paquet": "photo ? oui",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Zoé peut lire, pas écrire. La serrure des **autres** (`---`) n'est même pas regardée.",
+                "de": "g",
+                "a": "f",
+                "paquet": "lire ✓",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Retiens : Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut.",
+                "actifs": [
+                  "o"
+                ],
+                "sous": {
+                  "o": "u : -w- → bloquée"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "titre": "Sur ce serveur",
+          "texte": "Ici, un nouveau fichier naît en `rw-rw-r--` (et non `rw-r--r--`) : c'est le réglage de ce serveur. Ton groupe `jde` ne contient que toi.",
+          "astuce": "Le terminal simulé parle français : `Permission denied` s'écrit `Permission non accordée`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "u06-b1-q1",
+          "type": "terminal",
+          "question": "Crée `~/permissions`, entre dedans, crée `notes.txt` contenant `Hello`, et regarde ses permissions",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Tu es dans `~/permissions`",
+              "cwd": "permissions"
+            },
+            {
+              "texte": "`notes.txt` contient Hello",
+              "contenu": "permissions/notes.txt",
+              "contient": "^Hello$"
+            },
+            {
+              "texte": "Tu as regardé ses permissions",
+              "sortie": "^-rw-rw-r-- .* notes\\.txt$"
+            }
+          ],
+          "solution": [
+            "mkdir ~/permissions",
+            "cd ~/permissions",
+            "echo \"Hello\" > notes.txt",
+            "ls -l notes.txt"
+          ],
+          "indices": [
+            "`mkdir`, `cd`, puis `echo … > notes.txt`.",
+            "`ls -l notes.txt` montre les permissions.",
+            "mkdir ~/permissions ; cd ~/permissions ; echo \"Hello\" > notes.txt ; ls -l ________"
+          ],
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Propriétaire et groupe (`jde`, qui ne contient que toi) : `rw-` ; autres : `r--`."
+        },
+        {
+          "id": "u06-b1-q2",
+          "type": "terminal",
+          "question": "Retire-**toi** le droit d'écrire sur `notes.txt`, puis essaie d'y ajouter `World`. Ensuite retire-toi aussi la **lecture** et essaie de le lire. Enfin, remets-lui ses permissions d'origine, `rw-rw-r--`",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ],
+            "fichiers": {
+              "permissions/": {},
+              "permissions/notes.txt": {
+                "contenu": [
+                  "Hello"
+                ],
+                "mode": "664"
+              }
+            },
+            "cwd": "permissions"
+          },
+          "objectifs": [
+            {
+              "texte": "L'ajout a été refusé",
+              "sortie": "notes\\.txt: Permission non accordée"
+            },
+            {
+              "texte": "La lecture a été refusée",
+              "sortie": "^cat: notes\\.txt: Permission non accordée"
+            },
+            {
+              "texte": "`notes.txt` est de nouveau en `rw-rw-r--`",
+              "mode": "permissions/notes.txt",
+              "valeur": "664"
+            },
+            {
+              "texte": "`World` n'a jamais été écrit",
+              "contenu": "permissions/notes.txt",
+              "egal": "Hello"
+            }
+          ],
+          "solution": [
+            "chmod u-w notes.txt",
+            "echo \"World\" >> notes.txt",
+            "chmod u-r notes.txt",
+            "cat notes.txt",
+            "chmod 664 notes.txt"
+          ],
+          "indices": [
+            "`chmod u-w`, puis `>>`. Puis `chmod u-r` et `cat`.",
+            "Pour revenir : `rw-` = 6, `r--` = 4.",
+            "chmod u-w notes.txt ; echo \"World\" >> notes.txt ; chmod u-r notes.txt ; cat notes.txt ; chmod ___ notes.txt"
+          ],
+          "notions": [
+            "permissions",
+            "chmod"
+          ],
+          "explication": "Le groupe `jde` pouvait encore lire, et tu es dedans : refusé quand même. Unix n'a regardé que la catégorie **propriétaire**."
+        },
+        {
+          "id": "u06-b1-q3",
+          "type": "terminal",
+          "question": "Crée `locked.txt` (`Do not touch`), mets-le en `r--------` et **renomme-le** `renamed.txt`. Puis retire au **dossier** `~/permissions` ton droit d'écriture et essaie de le renommer à nouveau en `locked.txt`. **Rends** enfin au dossier son droit d'écriture",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ],
+            "fichiers": {
+              "permissions/": {}
+            },
+            "cwd": "permissions"
+          },
+          "objectifs": [
+            {
+              "texte": "`renamed.txt` existe, en `r--------`",
+              "mode": "permissions/renamed.txt",
+              "valeur": "400"
+            },
+            {
+              "texte": "Le second renommage a été refusé",
+              "sortie": "^mv: .*Permission non accordée"
+            },
+            {
+              "texte": "Le dossier a de nouveau son `w`",
+              "mode": "permissions",
+              "valeur": "775"
+            }
+          ],
+          "solution": [
+            "echo \"Do not touch\" > locked.txt",
+            "chmod 400 locked.txt",
+            "mv locked.txt renamed.txt",
+            "chmod u-w ~/permissions",
+            "mv renamed.txt locked.txt",
+            "chmod u+w ~/permissions"
+          ],
+          "indices": [
+            "`chmod 400`, puis `mv` : ça marche, c'est le dossier qui compte.",
+            "`chmod u-w ~/permissions`, `mv` (refusé), puis `chmod u+w ~/permissions`.",
+            "chmod 400 locked.txt ; mv locked.txt renamed.txt ; chmod u-w ~/permissions ; mv renamed.txt locked.txt ; chmod u+w ~/permissions"
+          ],
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Renommer change la **liste des noms du dossier**, pas le fichier. Sans `w` sur le dossier, plus rien ne s'ajoute, ne se renomme ni ne se supprime dedans."
+        },
+        {
+          "id": "u06-b1-q4",
+          "type": "predire",
+          "question": "Tu crées `closed/secret.txt` (`You found me`), puis `chmod 100 closed`. **Prédis** les deux réponses",
+          "code": [
+            "$> ls closed",
+            "$> cat closed/secret.txt"
+          ],
+          "choix": [
+            "ls: cannot open directory 'closed': Permission denied\nYou found me",
+            "secret.txt\ncat: closed/secret.txt: Permission denied",
+            "ls: cannot open directory 'closed': Permission denied\ncat: closed/secret.txt: Permission denied"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "`x` seul : impossible de lister (`r` manque), mais on traverse jusqu'à un fichier dont on connaît le nom, et `secret.txt` t'est lisible."
+        },
+        {
+          "id": "u06-b1-q5",
+          "type": "terminal",
+          "question": "Crée le script `hello.sh` qui affiche `Hello from a script`, lance-le, et fais en sorte qu'il soit exécutable **par toi seul** jusqu'à ce qu'il marche",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ],
+            "fichiers": {
+              "permissions/": {}
+            },
+            "cwd": "permissions"
+          },
+          "objectifs": [
+            {
+              "texte": "Premier lancement refusé",
+              "sortie": "hello\\.sh: Permission non accordée"
+            },
+            {
+              "texte": "Le script s'exécute",
+              "sortie": "^Hello from a script$"
+            },
+            {
+              "texte": "`hello.sh` est en `rwxrw-r--`",
+              "mode": "permissions/hello.sh",
+              "valeur": "764"
+            }
+          ],
+          "solution": [
+            "echo 'echo \"Hello from a script\"' > hello.sh",
+            "./hello.sh",
+            "chmod u+x hello.sh",
+            "./hello.sh"
+          ],
+          "indices": [
+            "Écris le script avec `echo '…' > hello.sh`, puis `./hello.sh`.",
+            "`x` pour le propriétaire seulement : `u+x`.",
+            "chmod u+x hello.sh ; ./hello.sh"
+          ],
+          "notions": [
+            "permissions",
+            "chmod"
+          ],
+          "explication": "`rwxrw-r--` = `764`. Le groupe et les autres ne peuvent toujours pas l'exécuter."
+        },
+        {
+          "id": "u06-b1-q6",
+          "type": "terminal",
+          "question": "Tu es « autre » chez tes camarades. Regarde les permissions des dossiers de `/home`, essaie d'entrer chez `bob`, puis essaie de lire les 3 premières lignes de `/etc/passwd` et de `/etc/shadow`",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ],
+            "fichiers": {
+              "permissions/": {}
+            },
+            "cwd": "permissions"
+          },
+          "objectifs": [
+            {
+              "texte": "Tu as regardé `/home`",
+              "sortie": "^drwxr-x--- .* bob$"
+            },
+            {
+              "texte": "`cd /home/bob` refusé",
+              "sortie": "cd: /home/bob: Permission non accordée"
+            },
+            {
+              "texte": "`/etc/passwd` lisible",
+              "sortie": "^root:x:0:0"
+            },
+            {
+              "texte": "`/etc/shadow` refusé",
+              "sortie": "/etc/shadow: Permission non accordée"
+            }
+          ],
+          "solution": [
+            "ls -l /home",
+            "cd /home/bob",
+            "head -n 3 /etc/passwd",
+            "head -n 3 /etc/shadow"
+          ],
+          "indices": [
+            "`ls -l /home`, puis `cd /home/bob`.",
+            "`head -n 3` sur chacun des deux fichiers.",
+            "ls -l /home ; cd /home/bob ; head -n 3 /etc/passwd ; head -n 3 /etc/shadow"
+          ],
+          "notions": [
+            "permissions",
+            "utilisateurs-unix"
+          ],
+          "explication": "Chaque dossier personnel est en `750` : tu n'es ni Bob ni dans son groupe, tu es « autre ». `/etc/passwd` (`644`) est lisible par tous ; les empreintes sont dans `/etc/shadow` (`640`, groupe `shadow`)."
+        },
+        {
+          "id": "u06-b1-q7",
+          "type": "terminal",
+          "question": "Crée `/tmp/jde-note.txt` (`Hi from jde`) pour ton camarade, puis **retire** aux autres le droit de le lire",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "ssh",
+            "sudo": false,
+            "groupes": [
+              "jde"
+            ],
+            "umask": "002",
+            "autresUtilisateurs": [
+              "alice",
+              "bob",
+              "eve"
+            ],
+            "fichiers": {
+              "permissions/": {}
+            },
+            "cwd": "permissions"
+          },
+          "objectifs": [
+            {
+              "texte": "`/tmp/jde-note.txt` existe",
+              "contenu": "/tmp/jde-note.txt",
+              "contient": "Hi from jde"
+            },
+            {
+              "texte": "Les autres ne peuvent plus le lire",
+              "mode": "/tmp/jde-note.txt",
+              "valeur": "660"
+            }
+          ],
+          "solution": [
+            "echo \"Hi from jde\" > /tmp/jde-note.txt",
+            "chmod o-r /tmp/jde-note.txt"
+          ],
+          "indices": [
+            "Le nom commence par ton nom d'utilisateur : tout le monde voit les noms dans `/tmp`.",
+            "`o` (autres), `-r`.",
+            "chmod o-_ /tmp/jde-note.txt"
+          ],
+          "notions": [
+            "chmod"
+          ],
+          "explication": "Ton camarade est « autre » pour ton fichier : il perd l'accès sans que tu aies besoin de savoir qui il est. N'oublie pas `rm /tmp/jde-note.txt` à la fin."
+        },
+        {
+          "id": "u06-b1-q8",
+          "type": "predire",
+          "question": "Ton fichier est maintenant `-rw-rw---- jde jde … /tmp/jde-note.txt`. **Bob** tape :",
+          "code": [
+            "bob$> cat /tmp/jde-note.txt"
+          ],
+          "choix": [
+            "cat: /tmp/jde-note.txt: Permission denied",
+            "Hi from jde"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "permissions"
+          ],
+          "explication": "Refusé : Bob n'est ni `jde` ni dans le groupe `jde` : il est « autre », et les autres n'ont plus rien (`---`)."
+        },
+        {
+          "id": "u06-b1-q9",
+          "type": "qcm",
+          "question": "Qui peut changer les permissions de `notes.txt`, à `jde` ?",
+          "choix": [
+            "`jde` et `root`",
+            "Tout le groupe `jde`",
+            "N'importe qui, s'il a `w`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "chmod"
+          ],
+          "explication": "Seul le **propriétaire** (`jde`) ou `root`. Être propriétaire ne dispense pas des permissions, mais permet de les changer."
+        }
+      ],
+      "seuil": 0.8
+    }
+  ]
+}
