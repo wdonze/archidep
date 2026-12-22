@@ -15,12 +15,12 @@
       "schema": {
         "titre": "Trois générations",
         "largeur": 480,
-        "hauteur": 250,
+        "hauteur": 290,
         "noeuds": [
           {
             "id": "loc",
             "x": 70,
-            "y": 60,
+            "y": 70,
             "icone": "pc",
             "label": "Local",
             "sous": "RCS, 1982"
@@ -28,7 +28,7 @@
           {
             "id": "srv",
             "x": 240,
-            "y": 60,
+            "y": 70,
             "icone": "serveur",
             "label": "Central",
             "couleur": "gold",
@@ -36,8 +36,8 @@
           },
           {
             "id": "a",
-            "x": 140,
-            "y": 165,
+            "x": 80,
+            "y": 210,
             "icone": "depot",
             "label": "Toi",
             "couleur": "ok",
@@ -46,8 +46,8 @@
           },
           {
             "id": "b",
-            "x": 340,
-            "y": 165,
+            "x": 400,
+            "y": 210,
             "icone": "depot",
             "label": "Collègue",
             "couleur": "ok",
@@ -56,12 +56,13 @@
           },
           {
             "id": "c",
-            "x": 410,
-            "y": 60,
+            "x": 240,
+            "y": 210,
             "icone": "depot",
             "label": "GitHub",
             "couleur": "ok",
-            "cache": true
+            "cache": true,
+            "sous": "historique"
           }
         ],
         "liens": [
@@ -71,13 +72,13 @@
             "style": "pointille"
           },
           {
-            "de": "b",
-            "a": "c",
+            "de": "c",
+            "a": "b",
             "style": "pointille"
           },
           {
-            "de": "a",
-            "a": "b",
+            "de": "loc",
+            "a": "srv",
             "style": "pointille"
           }
         ],
@@ -122,7 +123,7 @@
             ]
           },
           {
-            "texte": "On échange quand on veut, avec qui on veut.",
+            "texte": "On échange quand on veut, avec qui on veut (souvent via un dépôt partagé comme GitHub).",
             "de": "a",
             "a": "c",
             "paquet": "commits",
@@ -412,51 +413,54 @@
       "schema": {
         "titre": "Avance rapide ou commit de fusion",
         "largeur": 480,
-        "hauteur": 240,
+        "hauteur": 290,
         "noeuds": [
           {
             "id": "anc",
             "x": 60,
-            "y": 120,
+            "y": 150,
             "icone": "image",
-            "label": "Ancêtre",
-            "sous": "3947df4"
+            "label": "3947df4",
+            "sous": "ancêtre commun"
           },
           {
             "id": "m",
-            "x": 190,
-            "y": 60,
+            "x": 175,
+            "y": 80,
             "icone": "image",
-            "label": "main",
+            "label": "b85d48f",
             "couleur": "prim",
-            "sous": "b85d48f"
+            "sous": "main",
+            "etiquette": "haut"
           },
           {
             "id": "fix",
-            "x": 310,
-            "y": 60,
+            "x": 295,
+            "y": 80,
             "icone": "image",
-            "label": "fix-typo",
+            "label": "27d2a53",
             "couleur": "gold",
-            "sous": "27d2a53"
+            "sous": "fix-typo",
+            "etiquette": "haut"
           },
           {
             "id": "ct",
-            "x": 250,
-            "y": 190,
+            "x": 235,
+            "y": 220,
             "icone": "image",
-            "label": "contact",
+            "label": "54bd3ee",
             "couleur": "teal",
-            "sous": "54bd3ee"
+            "sous": "contact-page"
           },
           {
             "id": "mg",
-            "x": 420,
-            "y": 120,
+            "x": 415,
+            "y": 150,
             "icone": "branche",
             "label": "Fusion",
             "couleur": "ok",
-            "cache": true
+            "cache": true,
+            "sous": "main · 2 parents"
           }
         ],
         "liens": [
@@ -485,7 +489,7 @@
         ],
         "etapes": [
           {
-            "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+            "texte": "Chaque rond est un commit (son hash), et en petit les **marque-pages** (branches). Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
             "actifs": [
               "m",
               "fix"
@@ -498,7 +502,7 @@
             "paquet": "main →",
             "sous": {
               "m": "",
-              "fix": "main"
+              "fix": "fix-typo · main"
             }
           },
           {
@@ -524,7 +528,10 @@
             "couleur": "ok",
             "montre": [
               "mg"
-            ]
+            ],
+            "sous": {
+              "fix": "fix-typo"
+            }
           }
         ]
       },
@@ -588,12 +595,12 @@
           "schema": {
             "titre": "Trois générations",
             "largeur": 480,
-            "hauteur": 250,
+            "hauteur": 290,
             "noeuds": [
               {
                 "id": "loc",
                 "x": 70,
-                "y": 60,
+                "y": 70,
                 "icone": "pc",
                 "label": "Local",
                 "sous": "RCS, 1982"
@@ -601,7 +608,7 @@
               {
                 "id": "srv",
                 "x": 240,
-                "y": 60,
+                "y": 70,
                 "icone": "serveur",
                 "label": "Central",
                 "couleur": "gold",
@@ -609,8 +616,8 @@
               },
               {
                 "id": "a",
-                "x": 140,
-                "y": 165,
+                "x": 80,
+                "y": 210,
                 "icone": "depot",
                 "label": "Toi",
                 "couleur": "ok",
@@ -619,8 +626,8 @@
               },
               {
                 "id": "b",
-                "x": 340,
-                "y": 165,
+                "x": 400,
+                "y": 210,
                 "icone": "depot",
                 "label": "Collègue",
                 "couleur": "ok",
@@ -629,12 +636,13 @@
               },
               {
                 "id": "c",
-                "x": 410,
-                "y": 60,
+                "x": 240,
+                "y": 210,
                 "icone": "depot",
                 "label": "GitHub",
                 "couleur": "ok",
-                "cache": true
+                "cache": true,
+                "sous": "historique"
               }
             ],
             "liens": [
@@ -644,13 +652,13 @@
                 "style": "pointille"
               },
               {
-                "de": "b",
-                "a": "c",
+                "de": "c",
+                "a": "b",
                 "style": "pointille"
               },
               {
-                "de": "a",
-                "a": "b",
+                "de": "loc",
+                "a": "srv",
                 "style": "pointille"
               }
             ],
@@ -695,7 +703,7 @@
                 ]
               },
               {
-                "texte": "On échange quand on veut, avec qui on veut.",
+                "texte": "On échange quand on veut, avec qui on veut (souvent via un dépôt partagé comme GitHub).",
                 "de": "a",
                 "a": "c",
                 "paquet": "commits",
@@ -993,33 +1001,34 @@
           "question": "Touche le **point unique de panne**",
           "schema": {
             "largeur": 480,
-            "hauteur": 200,
+            "hauteur": 215,
             "noeuds": [
               {
                 "id": "a",
                 "x": 70,
-                "y": 135,
+                "y": 150,
                 "icone": "pc",
                 "label": "Ana"
               },
               {
                 "id": "s",
                 "x": 240,
-                "y": 45,
+                "y": 65,
                 "icone": "serveur",
-                "label": "Serveur SVN"
+                "label": "Serveur SVN",
+                "etiquette": "haut"
               },
               {
                 "id": "b",
                 "x": 410,
-                "y": 135,
+                "y": 150,
                 "icone": "pc",
                 "label": "Bo"
               },
               {
                 "id": "c",
                 "x": 240,
-                "y": 135,
+                "y": 150,
                 "icone": "pc",
                 "label": "Cy"
               }
@@ -2091,51 +2100,54 @@
           "schema": {
             "titre": "Avance rapide ou commit de fusion",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 290,
             "noeuds": [
               {
                 "id": "anc",
                 "x": 60,
-                "y": 120,
+                "y": 150,
                 "icone": "image",
-                "label": "Ancêtre",
-                "sous": "3947df4"
+                "label": "3947df4",
+                "sous": "ancêtre commun"
               },
               {
                 "id": "m",
-                "x": 190,
-                "y": 60,
+                "x": 175,
+                "y": 80,
                 "icone": "image",
-                "label": "main",
+                "label": "b85d48f",
                 "couleur": "prim",
-                "sous": "b85d48f"
+                "sous": "main",
+                "etiquette": "haut"
               },
               {
                 "id": "fix",
-                "x": 310,
-                "y": 60,
+                "x": 295,
+                "y": 80,
                 "icone": "image",
-                "label": "fix-typo",
+                "label": "27d2a53",
                 "couleur": "gold",
-                "sous": "27d2a53"
+                "sous": "fix-typo",
+                "etiquette": "haut"
               },
               {
                 "id": "ct",
-                "x": 250,
-                "y": 190,
+                "x": 235,
+                "y": 220,
                 "icone": "image",
-                "label": "contact",
+                "label": "54bd3ee",
                 "couleur": "teal",
-                "sous": "54bd3ee"
+                "sous": "contact-page"
               },
               {
                 "id": "mg",
-                "x": 420,
-                "y": 120,
+                "x": 415,
+                "y": 150,
                 "icone": "branche",
                 "label": "Fusion",
                 "couleur": "ok",
-                "cache": true
+                "cache": true,
+                "sous": "main · 2 parents"
               }
             ],
             "liens": [
@@ -2164,7 +2176,7 @@
             ],
             "etapes": [
               {
-                "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+                "texte": "Chaque rond est un commit (son hash), et en petit les **marque-pages** (branches). Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
                 "actifs": [
                   "m",
                   "fix"
@@ -2177,7 +2189,7 @@
                 "paquet": "main →",
                 "sous": {
                   "m": "",
-                  "fix": "main"
+                  "fix": "fix-typo · main"
                 }
               },
               {
@@ -2203,7 +2215,10 @@
                 "couleur": "ok",
                 "montre": [
                   "mg"
-                ]
+                ],
+                "sous": {
+                  "fix": "fix-typo"
+                }
               }
             ]
           },
@@ -2401,7 +2416,7 @@
         {
           "id": "u03-l4-e4",
           "type": "terminal",
-          "question": "Clone le blog, crée en local les branches `titre` et `photos`, reviens sur `main`, puis fusionne `titre` et ensuite `photos` dans `main`",
+          "question": "Clone le blog (`https://github.com/moi/blog.git`), crée en local les branches `titre` et `photos`, reviens sur `main`, puis fusionne `titre` et ensuite `photos` dans `main`",
           "etat": {
             "cwd": "projets",
             "fichiers": {
@@ -4283,51 +4298,54 @@
           "schema": {
             "titre": "Avance rapide ou commit de fusion",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 290,
             "noeuds": [
               {
                 "id": "anc",
                 "x": 60,
-                "y": 120,
+                "y": 150,
                 "icone": "image",
-                "label": "Ancêtre",
-                "sous": "3947df4"
+                "label": "3947df4",
+                "sous": "ancêtre commun"
               },
               {
                 "id": "m",
-                "x": 190,
-                "y": 60,
+                "x": 175,
+                "y": 80,
                 "icone": "image",
-                "label": "main",
+                "label": "b85d48f",
                 "couleur": "prim",
-                "sous": "b85d48f"
+                "sous": "main",
+                "etiquette": "haut"
               },
               {
                 "id": "fix",
-                "x": 310,
-                "y": 60,
+                "x": 295,
+                "y": 80,
                 "icone": "image",
-                "label": "fix-typo",
+                "label": "27d2a53",
                 "couleur": "gold",
-                "sous": "27d2a53"
+                "sous": "fix-typo",
+                "etiquette": "haut"
               },
               {
                 "id": "ct",
-                "x": 250,
-                "y": 190,
+                "x": 235,
+                "y": 220,
                 "icone": "image",
-                "label": "contact",
+                "label": "54bd3ee",
                 "couleur": "teal",
-                "sous": "54bd3ee"
+                "sous": "contact-page"
               },
               {
                 "id": "mg",
-                "x": 420,
-                "y": 120,
+                "x": 415,
+                "y": 150,
                 "icone": "branche",
                 "label": "Fusion",
                 "couleur": "ok",
-                "cache": true
+                "cache": true,
+                "sous": "main · 2 parents"
               }
             ],
             "liens": [
@@ -4356,7 +4374,7 @@
             ],
             "etapes": [
               {
-                "texte": "Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
+                "texte": "Chaque rond est un commit (son hash), et en petit les **marque-pages** (branches). Sur `main`, `git merge fix-typo` : `fix-typo` est **juste devant** `main`.",
                 "actifs": [
                   "m",
                   "fix"
@@ -4369,7 +4387,7 @@
                 "paquet": "main →",
                 "sous": {
                   "m": "",
-                  "fix": "main"
+                  "fix": "fix-typo · main"
                 }
               },
               {
@@ -4395,7 +4413,10 @@
                 "couleur": "ok",
                 "montre": [
                   "mg"
-                ]
+                ],
+                "sous": {
+                  "fix": "fix-typo"
+                }
               }
             ]
           }
