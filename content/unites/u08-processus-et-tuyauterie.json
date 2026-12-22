@@ -410,7 +410,7 @@
       "schema": {
         "titre": "Brancher deux processus",
         "largeur": 480,
-        "hauteur": 300,
+        "hauteur": 330,
         "noeuds": [
           {
             "id": "ls",
@@ -440,7 +440,7 @@
           {
             "id": "err",
             "x": 260,
-            "y": 250,
+            "y": 245,
             "icone": "terminal",
             "label": "Écran",
             "sous": "erreurs de ls",
@@ -478,7 +478,7 @@
             "texte": "`ls` écrit un nom par ligne… mais **pas à l'écran** : dans le tuyau.",
             "de": "ls",
             "a": "wc",
-            "paquet": "a.txt b.txt c.txt",
+            "paquet": "a.txt b.txt…",
             "montre": [
               "wc"
             ]
@@ -945,8 +945,8 @@
             "noeuds": [
               {
                 "id": "ps",
-                "x": 400,
-                "y": 210,
+                "x": 408,
+                "y": 215,
                 "icone": "terminal",
                 "label": "ps -ef --forest",
                 "sous": "PID 6731 · PPID 6654"
@@ -954,7 +954,7 @@
               {
                 "id": "bash",
                 "x": 240,
-                "y": 210,
+                "y": 215,
                 "icone": "terminal",
                 "label": "-bash",
                 "sous": "PID 6654 · PPID 6653",
@@ -962,8 +962,8 @@
               },
               {
                 "id": "sess",
-                "x": 80,
-                "y": 210,
+                "x": 72,
+                "y": 215,
                 "icone": "cadenas",
                 "label": "sshd-session jde",
                 "sous": "PID 6653 · PPID 6596",
@@ -971,31 +971,34 @@
               },
               {
                 "id": "priv",
-                "x": 80,
-                "y": 70,
+                "x": 72,
+                "y": 100,
                 "icone": "cadenas",
                 "label": "sshd-session [priv]",
                 "sous": "PID 6596 · PPID 888",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "sshd",
                 "x": 240,
-                "y": 70,
+                "y": 100,
                 "icone": "serveur",
                 "label": "sshd",
                 "sous": "PID 888 · PPID 1",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "init",
-                "x": 400,
-                "y": 70,
+                "x": 408,
+                "y": 100,
                 "icone": "engrenage",
                 "label": "init (systemd)",
                 "sous": "PID 1",
                 "couleur": "gold",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               }
             ],
             "liens": [
@@ -2189,7 +2192,7 @@
         {
           "id": "u08-l4-e4",
           "type": "terminal",
-          "question": "Même recherche, mais cette fois envoie **seulement les erreurs** dans `erreurs.txt`",
+          "question": "Relance la même recherche (`KbdInteractiveAuthentication`, récursivement dans `/etc/ssh`), mais cette fois envoie **seulement les erreurs** dans `erreurs.txt`",
           "etat": {
             "utilisateur": "jde",
             "hote": "jde-srv",
@@ -2577,7 +2580,7 @@
           "schema": {
             "titre": "Brancher deux processus",
             "largeur": 480,
-            "hauteur": 300,
+            "hauteur": 330,
             "noeuds": [
               {
                 "id": "ls",
@@ -2607,7 +2610,7 @@
               {
                 "id": "err",
                 "x": 260,
-                "y": 250,
+                "y": 245,
                 "icone": "terminal",
                 "label": "Écran",
                 "sous": "erreurs de ls",
@@ -2645,7 +2648,7 @@
                 "texte": "`ls` écrit un nom par ligne… mais **pas à l'écran** : dans le tuyau.",
                 "de": "ls",
                 "a": "wc",
-                "paquet": "a.txt b.txt c.txt",
+                "paquet": "a.txt b.txt…",
                 "montre": [
                   "wc"
                 ]
@@ -5707,8 +5710,8 @@
             "noeuds": [
               {
                 "id": "ps",
-                "x": 400,
-                "y": 210,
+                "x": 408,
+                "y": 215,
                 "icone": "terminal",
                 "label": "ps -ef --forest",
                 "sous": "PID 6731 · PPID 6654"
@@ -5716,7 +5719,7 @@
               {
                 "id": "bash",
                 "x": 240,
-                "y": 210,
+                "y": 215,
                 "icone": "terminal",
                 "label": "-bash",
                 "sous": "PID 6654 · PPID 6653",
@@ -5724,8 +5727,8 @@
               },
               {
                 "id": "sess",
-                "x": 80,
-                "y": 210,
+                "x": 72,
+                "y": 215,
                 "icone": "cadenas",
                 "label": "sshd-session jde",
                 "sous": "PID 6653 · PPID 6596",
@@ -5733,31 +5736,34 @@
               },
               {
                 "id": "priv",
-                "x": 80,
-                "y": 70,
+                "x": 72,
+                "y": 100,
                 "icone": "cadenas",
                 "label": "sshd-session [priv]",
                 "sous": "PID 6596 · PPID 888",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "sshd",
                 "x": 240,
-                "y": 70,
+                "y": 100,
                 "icone": "serveur",
                 "label": "sshd",
                 "sous": "PID 888 · PPID 1",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "init",
-                "x": 400,
-                "y": 70,
+                "x": 408,
+                "y": 100,
                 "icone": "engrenage",
                 "label": "init (systemd)",
                 "sous": "PID 1",
                 "couleur": "gold",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               }
             ],
             "liens": [
