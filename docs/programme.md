@@ -133,9 +133,9 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Supports : docs/cours/410-sftp-deployment.md, docs/cours/413-how-to-improve.md, docs/cours/501-git-clone-deployment.md
 - Fiches : deploiement-sftp (transférer des fichiers par SFTP, installer les dépendances, lancer à la main), defauts-deploiement-basique (les défauts listés dans 413 et leurs remèdes du cours), deploiement-git-clone (cloner le dépôt sur le serveur, git pull pour mettre à jour, dépendances installées sur le serveur), mode-dev-vs-prod (npm run dev vs production)
 - Notions des unités précédentes à revoir : ssh-autres-services, git-remote, projet-local, serveur-virtuel
-- Leçons : 1. Déployer à la main par SFTP 2. Ce qui cloche 3. Déployer avec git clone 4. Mettre à jour par git pull
-- Boss : « SFTP deployment » (410) ; « Git clone deployment » (501)
-- État : à écrire
+- Leçons : 1. Déployer à la main par SFTP 2. Ce qui cloche 3. Déployer avec git clone 4. Mettre à jour par git pull 5. Développement ou production
+- Boss : « SFTP deployment » (410, avec la mise à jour du fork par `upstream`) ; « Git clone deployment » (501)
+- État : écrite
 
 ## u11 — Configuration par l'environnement
 - Objectif : la méthodologie Twelve-Factor, les variables d'environnement (lire, définir, lister, supprimer, depuis le code), configurer une application par l'environnement.

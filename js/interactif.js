@@ -644,7 +644,7 @@ class Terminal {
     repo.index = repo.branches[repo.head] ? { ...repo.commits[repo.branches[repo.head]].arbre } : {};
     for (const [nom, url] of Object.entries(g.remotes || {})) repo.remotes[nom] = url;
   }
-  /* "git": { "clone": url, "depuis": "id" (sinon la branche du dépôt distant), "dossier", "commits": [{ message, fichiers }] (commits locaux, pas encore poussés) } :
+  /* "git": { "clone": url, "depuis": "id" (sinon la branche du dépôt distant), "dossier", "commits": [{ message, fichiers }] (commits locaux, pas encore poussés), "modifies": { fichier: contenu } (non validés) } :
      un clone fait plus tôt ; le dépôt distant a pu avancer depuis (les collègues ont poussé) */
   cloneDepuisSpec(m, g, dir){
     const src = this.remotes[g.clone]; if (!src) throw new Error("dépôt distant inconnu : " + g.clone);
@@ -659,6 +659,8 @@ class Terminal {
       const id = this.creerCommit(repo, c.message, { ...acc }); if (c.auteur) repo.commits[id].auteur = c.auteur;
     }
     const sauve = this.m; this.m = m; this.extraire(repo, repo.branches[head]); this.m = sauve;
+    // "modifies": { "server.js": "…" } : des changements faits sur place, ni indexés ni validés
+    for (const [f, v] of Object.entries(g.modifies || {})) ecrireFichier(m.fs, dir + "/" + f, Array.isArray(v) ? v.join("\n") + "\n" : String(v), m.util);
   }
   creerCommit(repo, message, arbre, parents){
     const pere = parents || (repo.branches[repo.head] ? [repo.branches[repo.head]] : []);
@@ -686,7 +688,7 @@ class Terminal {
     const bas = ligne.trim().match(/^@([1-9])$/); if (bas && this.sessions.length > 1) return this.basculer(+bas[1] - 1);
     if (this.fg) {   // un programme au premier plan a le terminal : il lit ce qu'on tape ; Ctrl-C (ou sa touche pour quitter) l'arrête
       this.commandes.push(ligne);
-      if (ligne.trim() === "^C" || (this.fg.quitter && ligne.trim() === this.fg.quitter)) { const pids = this.fg.pids; const m = this.m; for (let i = m.processus.length - 1; i >= 0; i--) if (pids.includes(m.processus[i].pid)) m.processus.splice(i, 1); this.fg = null; this.statut = 130; }
+      if (ligne.trim() === "^C" || (this.fg.quitter && ligne.trim() === this.fg.quitter)) { const pids = this.fg.pids; const m = this.m; for (let i = m.processus.length - 1; i >= 0; i--) if (pids.includes(m.processus[i].pid)) m.processus.splice(i, 1); for (let i = m.ecoute.length - 1; i >= 0; i--) if (pids.includes(m.ecoute[i].pid)) m.ecoute.splice(i, 1); this.fg = null; this.statut = 130; }
       return [];
     }
     if (this.heredoc) {
@@ -857,7 +859,7 @@ class Terminal {
     // sorties prévues par le contenu (dig, curl, docker…) : { "commande": "regex", "sortie": [...] }
     // "erreur": true (sur stderr, code 1), "stderr": true (sur stderr, code 0, pas en rouge : le bilan de time), "code": n
     // "si": { "service": "postgresql", "actif": true } ou { "existe": "chemin" } / { "absent": "chemin" } : la sortie ne vaut que dans cet état
-    const vaut = c => !c || ((c.utilisateur === undefined || (c.utilisateur === "root") === (this.m.util === "root")) && (c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
+    const vaut = c => !c || ((c.utilisateur === undefined || (c.utilisateur === "root" ? this.m.util === "root" : this.m.util === c.utilisateur)) && (c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
     for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); if (s.premierPlan) this.premierPlan(s.premierPlan, args.join(" ")); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur || s.stderr ? 1 : 0, ...(s.stderr && !s.erreur ? { neutre:1 } : {}) })), code: s.code ?? (s.erreur ? 1 : 0) }; }
     const m = this.m;
     switch (cmd) {
@@ -929,12 +931,13 @@ class Terminal {
           const n = this.n(c);
           if (!n) { res.push({ t:`ls: impossible d'accéder à '${c}': Aucun fichier ou dossier de ce type`, err:1 }); continue; }
           if (n.type === "d" && !this.peut(n, "r")) { res.push({ t:`ls: impossible d'ouvrir le répertoire '${c}': Permission non accordée`, err:1 }); continue; }
-          let noms = n.type === "d" ? Object.keys(n.enfants).sort() : [c];
-          if (n.type === "d" && !opts.includes("a")) noms = noms.filter(x => !x.startsWith("."));
-          if (n.type === "d" && opts.includes("a")) noms = [".", "..", ...noms];
-          if (cibles.length > 1 && n.type === "d") res.push({ t:`${c}:` });
-          const ent = x => x === "." ? n : x === ".." ? noeudDe(m.fs, this.abs(c + "/..")) : n.type === "d" ? n.enfants[x] : n;
-          if (opts.includes("l")) { if (n.type === "d") res.push({ t:`total ${noms.length * 4}` }); noms.forEach(x => { const e = ent(x); res.push({ t: ligneLs(e, x, opts.includes("h")), cls: e.type === "d" ? "dir" : (e.mode & 0o111) ? "exe" : "" }); }); }
+          const dossier = n.type === "d" && !opts.includes("d");   // ls -d : le dossier lui-même, pas son contenu
+          let noms = dossier ? Object.keys(n.enfants).sort() : [c];
+          if (dossier && !opts.includes("a")) noms = noms.filter(x => !x.startsWith("."));
+          if (dossier && opts.includes("a")) noms = [".", "..", ...noms];
+          if (cibles.length > 1 && dossier) res.push({ t:`${c}:` });
+          const ent = x => !dossier ? n : x === "." ? n : x === ".." ? noeudDe(m.fs, this.abs(c + "/..")) : n.enfants[x];
+          if (opts.includes("l")) { if (dossier) res.push({ t:`total ${noms.length * 4}` }); noms.forEach(x => { const e = ent(x); res.push({ t: ligneLs(e, x, opts.includes("h")), cls: e.type === "d" ? "dir" : (e.mode & 0o111) ? "exe" : "" }); }); }
           else if (noms.length && unParLigne) noms.forEach(x => res.push({ t:x }));
           else if (noms.length) res.push({ t: noms.join("  "), noms: noms.map(x => [x, ent(x)?.type === "d" ? "dir" : (ent(x)?.mode & 0o111) && ent(x)?.type === "f" ? "exe" : ""]) });
         }
@@ -1097,6 +1100,7 @@ class Terminal {
         return ok();
       }
       case "sudo": {
+        while (a[0] === "-E") a.shift();   // -E : garder les variables d'environnement (sans effet ici)
         if (!a.length) return ko("usage: sudo commande");
         if (!m.sudo || !m.groupes.includes("sudo")) return ko(`${m.util} n'est pas dans le fichier sudoers. Cet incident sera signalé.`);
         if (a[0] === "-l") return ok(`User ${m.util} may run the following commands on ${m.nom}:`, "    (ALL : ALL) ALL", ...(m.sudoSansMotDePasse !== false ? ["    (ALL) NOPASSWD: ALL"] : []));
@@ -1166,7 +1170,7 @@ class Terminal {
           if (!vises.length) { if (cmd === "kill") res.push({ t:`bash: kill: (${cible}) - Aucun processus de ce type`, err:1 }); continue; }
           for (const v of vises) {
             if (v.user !== m.util && m.util !== "root") { res.push({ t:`bash: kill: (${v.pid}) - Opération non permise`, err:1 }); continue; }
-            m.processus.splice(m.processus.indexOf(v), 1);
+            m.processus.splice(m.processus.indexOf(v), 1); m.ecoute = m.ecoute.filter(e => e.pid !== v.pid);
           }
         }
         return { sortie:res, code: res.length ? 1 : 0 };
@@ -1200,6 +1204,7 @@ class Terminal {
     if (e.service) for (const [n, v] of Object.entries(e.service)) m.services[n] = { ...(m.services[n] || {}), ...v };
     if (e.processus) m.processus.push(...cloner(e.processus));
     if (e.env) Object.assign(m.env, e.env);
+    if (e.ecoute) m.ecoute.push(...cloner(e.ecoute));
   }
   /* changer d'utilisateur sur la machine courante (su, sudo -i) ; exit revient */
   devenir(u, login){
@@ -1290,6 +1295,8 @@ class Terminal {
   premierPlan(pp, cmdLigne){
     const m = this.m; let pere = m.bashPid; const pids = [];
     for (const x of pp.processus || [{ cmd:cmdLigne }]) { const pid = this.nouveauPid(); m.processus.push({ pid, ppid:x.parent === "precedent" || x.parent === undefined ? pere : m.bashPid, user:x.user || m.util, tty:m.tty, stime:"19:48", cmd:x.cmd }); pids.push(pid); pere = pid; }
+    // "ecoute": [{ "adresse": "*", "port": 3000, "processus": "node-MainThread" }] : le dernier processus écoute tant qu'il tourne
+    for (const e of pp.ecoute || []) m.ecoute.push({ user:m.util, ...e, pid:pids[pids.length - 1], temporaire:true });
     this.fg = { pids, quitter: pp.quitter };
   }
   /* ps, ps -f, ps -ef, ps -ef --forest, ps -f -u jde, ps aux */
@@ -1355,7 +1362,7 @@ class Terminal {
     const pad = (x, n) => String(x).padEnd(n), padG = (x, n) => String(x).padStart(n);
     const port = p => opts.includes("n") ? p : (NOMS[p] || p), proc = e => opts.includes("p") && (root || e.user === m.util) ? `users:(("${e.processus}",pid=${e.pid || 1000},fd=3))` : "";
     const out = [`${pad("State", 8)}${pad("Recv-Q", 8)}${pad("Send-Q", 8)}${padG("Local Address:Port", 20)}  ${padG("Peer Address:Port", 18)} Process`];
-    if (opts.includes("l")) for (const e of this.ecoutes()) { const v6 = e.adresse.startsWith("["); out.push(`${pad("LISTEN", 8)}${pad(0, 8)}${pad(e.backlog || 128, 8)}${padG(e.adresse + ":" + port(e.port), 20)}  ${padG(v6 ? "[::]:*" : "0.0.0.0:*", 18)} ${proc(e)}`.trimEnd()); }
+    if (opts.includes("l")) for (const e of this.ecoutes()) { const v6 = e.adresse.startsWith("["); out.push(`${pad("LISTEN", 8)}${pad(0, 8)}${pad(e.backlog || 128, 8)}${padG(e.adresse + ":" + port(e.port), 20)}  ${padG(v6 ? "[::]:*" : e.adresse === "*" ? "*:*" : "0.0.0.0:*", 18)} ${proc(e)}`.trimEnd()); }
     else out.push(`${pad("ESTAB", 8)}${pad(0, 8)}${pad(0, 8)}${padG(m.ipPrivee + ":" + port(22), 20)}  ${padG("85.218.44.12:53422", 18)}`);
     return { sortie:out.map(t => ({ t })), code:0 };
   }
@@ -1486,7 +1493,10 @@ class Terminal {
       const url = r.find(x => !x.startsWith("-")); const src = this.remotes[url];
       if (!src) return ko(`fatal: le dépôt '${url}' n'existe pas`, 128);
       const nom = r.filter(x => !x.startsWith("-"))[1] || url.replace(/\.git$/, "").split(/[/:]/).pop();
-      const dir = this.abs(nom); if (noeudDe(m.fs, dir)) return ko(`fatal: le chemin de destination '${nom}' existe déjà et n'est pas un répertoire vide.`, 128);
+      const dir = this.abs(nom), deja = noeudDe(m.fs, dir);
+      if (deja && (deja.type !== "d" || Object.keys(deja.enfants).length)) return ko(`fatal: le chemin de destination '${nom}' existe déjà et n'est pas un répertoire vide.`, 128);
+      if (deja && !this.peut(deja, "w")) return { sortie:[{ t:`Clonage dans '${nom}'...` }, { t:`${dir}/.git: Permission non accordée`, err:1 }], code:128 };
+      if (!deja) { const par = noeudDe(m.fs, dir.replace(/\/[^/]+$/, "") || "/"); if (par && !this.peut(par, "w")) return ko(`fatal: impossible de créer le répertoire de travail '${nom}': Permission non accordée`, 128); }
       const n = mkdirP(m.fs, dir, m.util); n.enfants[".git"] = creerNoeud("d", { proprio:m.util });
       const repo = { dir, commits:cloner(src.commits), branches:{ ...src.branches }, head:src.head || "main", index:{}, ordre:Object.keys(src.commits), remotes:{ origin:url }, distant:{} };
       for (const [b, c] of Object.entries(src.branches)) repo.distant["origin/" + b] = c;
@@ -1673,8 +1683,15 @@ class Terminal {
     if (!cible) return { sortie:[{ t:`merge: ${b} - pas une chose que l'on peut fusionner`, err:1 }], code:1 };
     const ici = repo.branches[repo.head];
     if (ici === cible || this.ancetre(repo, cible, ici)) return ok("Déjà à jour.");
+    // comme git : une modification locale non validée d'un fichier que la fusion changerait bloque tout ; les autres sont gardées
+    const H = ici ? repo.commits[ici].arbre : {}, Cb = repo.commits[cible].arbre, T = gitFichiersTravail(m.fs, noeudDe(m.fs, repo.dir));
+    const locales = Object.keys(H).filter(f => T[f] !== H[f] || (repo.index[f] !== undefined && repo.index[f] !== H[f]));
+    const bloquees = locales.filter(f => Cb[f] !== H[f]);
+    if (bloquees.length) return { sortie:[{ t:"error: Vos modifications locales aux fichiers suivants seraient écrasées par la fusion :", err:1 }, ...bloquees.map(f => ({ t:`\t${f}`, err:1 })), { t:"Veuillez valider ou remiser vos modifications avant la fusion.", err:1 }, { t:"Abandon", err:1 }], code:1 };
+    const garder = Object.fromEntries(locales.map(f => [f, T[f]]));
+    const remettre = () => { for (const [f, c] of Object.entries(garder)) if (c !== undefined) ecrireFichier(m.fs, repo.dir + "/" + f, c, m.util); };
     const stat = (a, c) => { const A = repo.commits[a].arbre, C = repo.commits[c].arbre; const fs = Object.keys({ ...A, ...C }).filter(f => A[f] !== C[f]).sort(); return fs.map(f => ({ t:` ${f} | modifié` })); };
-    if (!ici || (this.ancetre(repo, ici, cible) && !r.includes("--no-ff"))) { repo.branches[repo.head] = cible; this.extraire(repo, cible); return ok(`Mise à jour ${ici || "0000000"}..${cible}`, "Avance rapide", ...(ici ? stat(ici, cible) : [])); }
+    if (!ici || (this.ancetre(repo, ici, cible) && !r.includes("--no-ff"))) { repo.branches[repo.head] = cible; this.extraire(repo, cible); remettre(); return ok(`Mise à jour ${ici || "0000000"}..${cible}`, "Avance rapide", ...(ici ? stat(ici, cible) : [])); }
     const base = this.baseCommune(repo, ici, cible); const A = repo.commits[ici].arbre, B = repo.commits[cible].arbre, O = base ? repo.commits[base].arbre : {};
     const res = {}, conflits = [], fusionnes = [];
     for (const f of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(O)])) {
