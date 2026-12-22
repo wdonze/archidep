@@ -4,8 +4,8 @@
    Chargé après questions.js. Tout est piloté par le contenu (JSON) :
    - carte ou fiche : "schema": {…}  → schéma animé, pas à pas (◀ ▶, lecture automatique)
    - carte : "terminal": {…}        → bac à sable de terminal (suggestions cliquables, objectifs facultatifs)
-   - carte : "widget": "permissions" | "binaire" (+ "mode" / "valeur")
-   - exercices : "terminal", "schema-pointer", "schema-completer", "permissions", "binaire"
+   - carte : "widget": "permissions" | "binaire" | "portes" | "machine" (+ "mode" / "valeur" / "memoire")
+   - exercices : "terminal", "schema-pointer", "schema-completer", "permissions", "binaire", "portes", "machine"
    Voir docs/format-contenu.md § « Module interactif ».
    ===================================================================== */
 
@@ -220,35 +220,152 @@ Q.permissions = (q, onChange) => {
 };
 
 /* ---------------- binaire : 8 bits ---------------- */
+/* couleur 8 bits : 3 bits de rouge, 3 de vert, 2 de bleu */
+const couleur332 = v => `rgb(${Math.round(((v >> 5) & 7) * 255 / 7)},${Math.round(((v >> 2) & 7) * 255 / 7)},${Math.round((v & 3) * 255 / 3)})`;
 function octetInteractif(opts){
   let v = opts.valeur || 0;
-  const el = h(`<div class="octet"><div class="oct-bits">${[7,6,5,4,3,2,1,0].map(i => `<button type="button" class="oct-b" data-i="${i}" aria-label="bit de poids ${2 ** i}"><b>0</b><span>${2 ** i}</span></button>`).join("")}</div><div class="oct-lect"></div></div>`);
+  const groupe = i => !opts.couleur ? "" : i >= 5 ? " oct-r" : i >= 2 ? " oct-v" : " oct-bl";
+  const el = h(`<div class="octet"><div class="oct-bits">${[7,6,5,4,3,2,1,0].map(i => `<button type="button" class="oct-b${groupe(i)}" data-i="${i}" aria-label="bit de poids ${2 ** i}"><b>0</b><span>${2 ** i}</span></button>`).join("")}</div><div class="oct-lect"></div></div>`);
   const maj = () => {
     el.querySelectorAll(".oct-b").forEach(b => { const on = (v >> +b.dataset.i) & 1; b.classList.toggle("on", !!on); b.querySelector("b").textContent = on; b.setAttribute("aria-pressed", !!on); });
     const lect = [];
     if (opts.cache !== "decimal") lect.push(["décimal", String(v)]);
     if (opts.hex) lect.push(["hexadécimal", "0x" + v.toString(16).toUpperCase().padStart(2, "0")]);
     if (opts.ascii) lect.push(["caractère ASCII", v >= 32 && v < 127 ? `'${String.fromCharCode(v)}'` : "(non imprimable)"]);
-    el.querySelector(".oct-lect").innerHTML = lect.map(([n, t]) => `<div class="perm-l"><span>${n}</span><code>${esc(t)}</code></div>`).join("") + `<div class="oct-calc">${[7,6,5,4,3,2,1,0].filter(i => (v >> i) & 1).map(i => 2 ** i).join(" + ") || "0"}${opts.cache !== "decimal" ? ` = ${v}` : ""}</div>`;
+    const nuances = [];
+    if (opts.gris) nuances.push(["niveau de gris", `rgb(${v},${v},${v})`, `${v} sur 255`]);
+    if (opts.couleur) { const b = v.toString(2).padStart(8, "0"); nuances.push(["couleur 8 bits", couleur332(v), `R ${b.slice(0, 3)} · V ${b.slice(3, 6)} · B ${b.slice(6)}`]); }
+    el.querySelector(".oct-lect").innerHTML = lect.map(([n, t]) => `<div class="perm-l"><span>${n}</span><code>${esc(t)}</code></div>`).join("")
+      + nuances.map(([n, c, t]) => `<div class="perm-l"><span>${n}</span><i class="oct-nuance" style="background:${c}"></i><code>${esc(t)}</code></div>`).join("") + `<div class="oct-calc">${[7,6,5,4,3,2,1,0].filter(i => (v >> i) & 1).map(i => 2 ** i).join(" + ") || "0"}${opts.cache !== "decimal" ? ` = ${v}` : ""}</div>`;
     opts.onChange?.();
   };
   el.addEventListener("click", e => { const b = e.target.closest(".oct-b"); if (!b || el.classList.contains("verrou")) return; v ^= 1 << +b.dataset.i; maj(); });
   maj();
   return { el, valeur:() => v, regler(x){ v = x; maj(); }, verrouiller(){ el.classList.add("verrou"); el.querySelectorAll(".oct-b").forEach(b => b.disabled = true); } };
 }
-/* exercice « binaire » : "attendu": 42 (le nombre à coder en allumant les bits) ; "ascii": true, "hex": true */
+/* exercice « binaire » : "attendu": 42 (le nombre à coder en allumant les bits) ;
+   "lectures": ["decimal", "hex", "ascii", "gris", "couleur"] (ce qui s'affiche pendant qu'on joue ; défaut : rien, il faut calculer) ;
+   "modele": "gris" | "couleur" | "ascii" (la cible est montrée comme une nuance ou un caractère, pas comme un nombre) */
 Q.binaire = (q, onChange) => {
   let touche = false;
-  const o = octetInteractif({ valeur:q.depart || 0, cache:"decimal", hex:false, ascii:false, onChange:() => { touche = true; onChange(); } });
+  const L = q.lectures || [];
+  const o = octetInteractif({ valeur:q.depart || 0, cache:L.includes("decimal") ? null : "decimal", hex:L.includes("hex"), ascii:L.includes("ascii"), gris:L.includes("gris"), couleur:L.includes("couleur") || q.modele === "couleur", onChange:() => { touche = true; onChange(); } });
   touche = false;
-  return { el:o.el, ready:() => touche,
-    resoudre(){ o.regler(q.attendu); onChange(); },
-    check(){ o.verrouiller(); const ok = o.valeur() === q.attendu; return { ok, answer:`${q.attendu} = ${q.attendu.toString(2).padStart(8, "0")}` }; } };
+  const a = q.attendu, modele = q.modele === "gris" ? `rgb(${a},${a},${a})` : q.modele === "couleur" ? couleur332(a) : null;
+  const el = h(`<div class="ex-binaire">${modele ? `<div class="oct-modele"><span>À obtenir</span><i class="oct-nuance grand" style="background:${modele}"></i></div>` : q.modele === "ascii" ? `<div class="oct-modele"><span>À obtenir</span><code class="oct-car">${esc(String.fromCharCode(a))}</code></div>` : ""}</div>`);
+  el.appendChild(o.el);
+  return { el, ready:() => touche,
+    resoudre(){ o.regler(a); onChange(); },
+    check(){ o.verrouiller(); const ok = o.valeur() === a; return { ok, answer:`${a} = ${a.toString(2).padStart(8, "0")}` }; } };
+};
+
+/* ---------------- portes logiques : interrupteurs A et B ---------------- */
+/* "mode": "et" (une lampe : A ET B), "xor" (A OU B, pas les deux), "additionneur" (SOMME = XOR, RETENUE = ET) */
+function portesInteractif(opts){
+  let a = opts.a || 0, b = opts.b || 0;
+  const mode = opts.mode || "additionneur";
+  const sorties = () => mode === "et" ? [["lampe", "A ET B", a & b]] : mode === "xor" ? [["lampe", "A XOR B", a ^ b]] : [["somme", "SOMME (XOR)", a ^ b], ["retenue", "RETENUE (ET)", a & b]];
+  const el = h(`<div class="portes"><div class="portes-in">${["A", "B"].map(n => `<button type="button" class="porte-int" data-n="${n}" aria-pressed="false"><span class="porte-lev"></span><b>${n}</b><small>0</small></button>`).join("")}</div><div class="portes-fil">⟶</div><div class="portes-out"></div><div class="portes-calc"></div></div>`);
+  const maj = () => {
+    el.querySelectorAll(".porte-int").forEach(x => { const v = x.dataset.n === "A" ? a : b; x.classList.toggle("on", !!v); x.setAttribute("aria-pressed", !!v); x.querySelector("small").textContent = v ? "1 (courant)" : "0"; });
+    el.querySelector(".portes-out").innerHTML = sorties().map(([, n, v]) => `<div class="porte-lampe${v ? " on" : ""}"><i></i><b>${v}</b><span>${n}</span></div>`).join("");
+    el.querySelector(".portes-calc").textContent = mode === "additionneur" ? `${a} + ${b} = ${(a & b)}${a ^ b} en binaire (${a + b} en décimal)` : "";
+    opts.onChange?.();
+  };
+  el.addEventListener("click", e => { const x = e.target.closest(".porte-int"); if (!x || el.classList.contains("verrou")) return; if (x.dataset.n === "A") a ^= 1; else b ^= 1; maj(); });
+  maj();
+  return { el, sorties:() => Object.fromEntries(sorties().map(([k, , v]) => [k, v])), entrees:() => ({ a, b }), regler(x, y){ a = x; b = y; maj(); }, verrouiller(){ el.classList.add("verrou"); el.querySelectorAll(".porte-int").forEach(x => x.disabled = true); } };
+}
+/* exercice « portes » : "mode", "attendu": { "somme": 0, "retenue": 1 } (ou { "lampe": 1 }) : régler A et B pour obtenir ces sorties */
+Q.portes = (q, onChange) => {
+  let touche = false;
+  const p = portesInteractif({ mode:q.mode, a:q.depart?.[0], b:q.depart?.[1], onChange:() => { touche = true; onChange(); } });
+  touche = false;
+  const bon = () => { const s = p.sorties(); return Object.entries(q.attendu).every(([k, v]) => s[k] === v); };
+  return { el:p.el, ready:() => touche,
+    resoudre(){ for (const [x, y] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { p.regler(x, y); if (bon()) break; } onChange(); },
+    check(){ p.verrouiller(); const ok = bon(); return { ok, answer:Object.entries(q.attendu).map(([k, v]) => `${k} = ${v}`).join(", ") }; } };
+};
+
+/* ---------------- la machine 8 bits du cours (411) : 16 cases de mémoire, un accumulateur ---------------- */
+/* instructions : 4 bits d'opération + 4 bits d'adresse */
+const OPS_MACHINE = { LOAD:1, ADD:2, SUB:3, STORE:4, JUMP:6, JUMPZ:8, HALT:15 };
+const NOM_OP = Object.fromEntries(Object.entries(OPS_MACHINE).map(([k, v]) => [v, k]));
+const octetDe = x => { if (typeof x === "number") return x & 255; const [op, ad] = String(x).trim().toUpperCase().split(/\s+/); return OPS_MACHINE[op] !== undefined ? (OPS_MACHINE[op] << 4) | ((+ad || 0) & 15) : (+x || 0) & 255; };
+const bits8 = v => v.toString(2).padStart(8, "0");
+const lireInstr = v => { const n = NOM_OP[v >> 4]; return !n ? null : n === "HALT" ? "HALT" : `${n} ${v & 15}`; };
+function machineNeuve(memoire){ return { mem:Array.from({ length:16 }, (_, i) => octetDe(memoire[i] ?? 0)), pc:0, ir:0, acc:0, zero:false, fin:false, phase:0, tics:0, lu:null, ecrit:null, texte:"Le compteur de programme est à 0 : prêt à commencer." }; }
+/* un tic d'horloge : fetch, decode ou execute */
+function ticMachine(M){
+  if (M.fin) return M;
+  M.tics++; M.lu = M.ecrit = null;
+  if (M.phase === 0) { M.lu = M.pc; M.ir = M.mem[M.pc]; M.pc = (M.pc + 1) & 15; M.phase = 1; M.texte = `**Fetch** : la mémoire envoie la case ${M.lu} (\`${bits8(M.ir)}\`) au registre d'instruction ; le compteur passe à ${M.pc}.`; return M; }
+  const op = NOM_OP[M.ir >> 4], ad = M.ir & 15;
+  if (M.phase === 1) { M.phase = 2; if (!op) { M.fin = true; M.texte = `**Decode** : \`${bits8(M.ir)}\` n'est pas une instruction connue : la machine s'arrête.`; return M; } M.texte = `**Decode** : 4 bits d'opération \`${bits8(M.ir).slice(0, 4)}\` = **${op}**${op === "HALT" ? "" : `, 4 bits d'adresse \`${bits8(M.ir).slice(4)}\` = **${ad}**`}.`; return M; }
+  M.phase = 0;
+  if (op === "LOAD") { M.lu = ad; M.acc = M.mem[ad]; M.texte = `**Execute** : la case ${ad} va dans l'accumulateur, qui vaut **${M.acc}**.`; }
+  else if (op === "ADD" || op === "SUB") { M.lu = ad; const avant = M.acc; M.acc = (op === "ADD" ? M.acc + M.mem[ad] : M.acc - M.mem[ad] + 256) & 255; M.zero = M.acc === 0; M.texte = `**Execute** : l'ALU calcule ${avant} ${op === "ADD" ? "+" : "−"} ${M.mem[ad]} = **${M.acc}**${M.zero ? " : le fil zéro s'allume" : ""}.`; }
+  else if (op === "STORE") { M.ecrit = ad; M.mem[ad] = M.acc; M.texte = `**Execute** : l'accumulateur (${M.acc}) est écrit dans la case **${ad}**.`; }
+  else if (op === "JUMP") { M.pc = ad; M.texte = `**Execute** : saut ! Le compteur de programme prend **${ad}**.`; }
+  else if (op === "JUMPZ") { if (M.zero) { M.pc = ad; M.texte = `**Execute** : le fil zéro est allumé : saut, le compteur prend **${ad}**.`; } else M.texte = `**Execute** : le fil zéro est éteint : pas de saut, le compteur reste à ${M.pc}.`; }
+  else { M.fin = true; M.texte = `**Execute** : HALT, la machine s'arrête.`; }
+  return M;
+}
+function executerMachine(memoire, max = 3000){ const M = machineNeuve(memoire); while (!M.fin && M.tics < max) ticMachine(M); return M; }
+/* opts : memoire (16 valeurs : nombres ou "LOAD 14"), programme (nombre de cases à lire comme instructions, pour toi seulement), trous, choix, onChange */
+function machineInteractive(opts){
+  let memoire = [...opts.memoire], M = machineNeuve(memoire);
+  const trous = new Set(opts.trous || []), choisi = {};
+  const el = h(`<div class="machine"><div class="mach-regs"></div><div class="mach-mem" role="group" aria-label="Mémoire : 16 cases"></div><div class="mach-recit" aria-live="polite"></div>
+    <div class="mach-btns"><button type="button" class="btn ghost" data-a="raz" aria-label="Recommencer">↺</button><button type="button" class="btn ghost" data-a="tic">Tic</button><button type="button" class="btn ghost" data-a="instr">1 instruction</button><button type="button" class="btn ghost" data-a="tout">Jusqu'au bout</button></div></div>`);
+  const prog = opts.programme ?? 0, PH = ["Fetch", "Decode", "Execute"];
+  const dessiner = () => {
+    const ins = lireInstr(M.ir);
+    el.querySelector(".mach-regs").innerHTML = [["Compteur (PC)", M.pc, ""], ["Instruction", bits8(M.ir), M.tics ? ins || "?" : ""], ["Accumulateur", bits8(M.acc), String(M.acc)], ["Fil zéro", M.zero ? "1" : "0", ""], ["Horloge", `${M.tics} tic${M.tics > 1 ? "s" : ""}`, M.fin ? "arrêtée" : `prochain : ${PH[M.phase]}`]]
+      .map(([n, v, s]) => `<div class="mach-reg"><span>${n}</span><b>${v}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>`).join("");
+    el.querySelector(".mach-mem").innerHTML = M.mem.map((v, i) => {
+      const cls = [i === M.pc && !M.fin ? "pc" : "", i === M.lu ? "lu" : "", i === M.ecrit ? "ecrit" : "", trous.has(i) ? "trou" : ""].join(" ");
+      const lect = i < prog ? lireInstr(v) || String(v) : String(v);
+      const corps = trous.has(i) && M.tics === 0 ? `<select data-i="${i}" aria-label="Case ${i}"><option value="">?</option>${(opts.choix || []).map(c => `<option${choisi[i] === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>` : `<code>${bits8(v)}</code><small>${esc(lect)}</small>`;
+      return `<div class="mach-c ${cls}"><span class="mach-ad">${i}</span>${corps}</div>`;
+    }).join("");
+    el.querySelector(".mach-recit").innerHTML = rich(M.texte);
+  };
+  const raz = () => { memoire = opts.memoire.map((x, i) => trous.has(i) ? (choisi[i] ?? 0) : x); M = machineNeuve(memoire); dessiner(); };
+  el.addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; if (s.value) choisi[+s.dataset.i] = s.value; else delete choisi[+s.dataset.i]; raz(); opts.onChange?.(); });
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if (!b || el.classList.contains("verrou")) return;
+    const a = b.dataset.a;
+    if (a === "raz") return raz();
+    if (trous.size && [...trous].some(i => choisi[i] === undefined)) { M.texte = "Remplis d'abord les cases marquées **?**."; return dessiner(); }
+    if (a === "tic") ticMachine(M);
+    else if (a === "instr") { do ticMachine(M); while (!M.fin && M.phase !== 0); }
+    else { let n = 0; while (!M.fin && n++ < 3000) ticMachine(M); if (!M.fin) M.texte = "Après 3000 tics, la machine tourne encore : une boucle sans fin ?"; }
+    dessiner();
+  });
+  dessiner();
+  return { el, choisi, complet:() => [...trous].every(i => choisi[i] !== undefined), regler(sol){ Object.assign(choisi, sol); raz(); }, verrouiller(){ el.classList.add("verrou"); el.querySelectorAll("select").forEach(s => s.disabled = true); } };
+}
+/* exercice « machine » : "memoire" (16 valeurs), "programme" (cases lues comme instructions), "trous": [3, 5], "choix": ["LOAD 13", …],
+   "attendu": { "14": 8 } (valeurs des cases quand la machine s'arrête), "solution": { "3": "LOAD 13", "5": "STORE 13" } (tests seulement) */
+Q.machine = (q, onChange) => {
+  const m = machineInteractive({ memoire:q.memoire, programme:q.programme, trous:q.trous, choix:q.choix, onChange });
+  return { el:m.el, ready:() => m.complet(),
+    resoudre(){ m.regler(q.solution || {}); onChange(); },
+    check(){
+      m.verrouiller();
+      const R = executerMachine(q.memoire.map((x, i) => m.choisi[i] ?? x));
+      const ok = R.fin && Object.entries(q.attendu).every(([c, v]) => R.mem[+c] === v);
+      const attendu = Object.entries(q.attendu).map(([c, v]) => `case ${c} = ${v}`).join(", ");
+      return { ok, answer:`Attendu : ${attendu}`, detailHTML: ok ? "" : !R.fin ? "<p>La machine ne s'arrête jamais : elle tourne en rond.</p>" : `<p>À l'arrêt : ${Object.keys(q.attendu).map(c => `case ${c} = ${R.mem[+c]}`).join(", ")}.</p>` };
+    } };
 };
 
 function widgetHTML(c){
   if (c.widget === "permissions") return grillePermissions({ mode:c.mode || "644", fichier:c.fichier, dossier:c.dossier }).el;
-  if (c.widget === "binaire") return octetInteractif({ valeur:c.valeur || 0, hex:c.hex !== false, ascii:c.ascii !== false }).el;
+  if (c.widget === "binaire") return octetInteractif({ valeur:c.valeur || 0, hex:c.hex !== false, ascii:c.ascii !== false, gris:!!c.gris, couleur:!!c.couleur }).el;
+  if (c.widget === "portes") return portesInteractif({ mode:c.mode }).el;
+  if (c.widget === "machine") return machineInteractive({ memoire:c.memoire, programme:c.programme }).el;
   return null;
 }
 
@@ -738,9 +855,10 @@ class Terminal {
     const opts = a.filter(x => /^-[a-zA-Z]/.test(x)).join("").replace(/-/g, ""), pos = a.filter(x => !/^-[a-zA-Z]/.test(x) && !/^--/.test(x));
     const lignesDe = t => t.replace(/\n$/, "").split("\n");
     // sorties prévues par le contenu (dig, curl, docker…) : { "commande": "regex", "sortie": [...] }
+    // "erreur": true (sur stderr, code 1), "stderr": true (sur stderr, code 0, pas en rouge : le bilan de time), "code": n
     // "si": { "service": "postgresql", "actif": true } ou { "existe": "chemin" } / { "absent": "chemin" } : la sortie ne vaut que dans cet état
     const vaut = c => !c || ((c.utilisateur === undefined || (c.utilisateur === "root") === (this.m.util === "root")) && (c.service === undefined || !!this.m.services[c.service]?.actif === (c.actif !== false)) && (c.existe === undefined || !!this.n(c.existe)) && (c.absent === undefined || !this.n(c.absent)));
-    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); if (s.premierPlan) this.premierPlan(s.premierPlan, args.join(" ")); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur ? 1 : 0 })), code: s.erreur ? 1 : 0 }; }
+    for (const s of this.m.sorties) if (new RegExp(s.commande).test(args.join(" ")) && vaut(s.si)) { if (s.effet) this.effet(s.effet); if (s.premierPlan) this.premierPlan(s.premierPlan, args.join(" ")); return { sortie: lignes(s.sortie).split("\n").map(t => ({ t, err: s.erreur || s.stderr ? 1 : 0, ...(s.stderr && !s.erreur ? { neutre:1 } : {}) })), code: s.code ?? (s.erreur ? 1 : 0) }; }
     const m = this.m;
     switch (cmd) {
       case "pwd": return ok(m.cwd);
@@ -1752,7 +1870,7 @@ function terminalUI(spec, opts = {}){
     for (const l of out) {
       if (l.clear) { hist.innerHTML = ""; continue; }
       if (l.noms) hist.insertAdjacentHTML("beforeend", `<div class="tl">${l.noms.map(([n, c]) => `<span class="${c}">${esc(n)}</span>`).join("  ")}</div>`);
-      else hist.insertAdjacentHTML("beforeend", `<div class="tl ${l.err ? "err" : ""} ${l.cls || ""}">${esc(l.t) || "&nbsp;"}</div>`);
+      else hist.insertAdjacentHTML("beforeend", `<div class="tl ${l.err && !l.neutre ? "err" : ""} ${l.cls || ""}">${esc(l.t) || "&nbsp;"}</div>`);
     }
   };
   const SYM = ["/", "~", "-", "|", ">", ".", "$", "\"", "Tab", "↑"], SYM_ED = { nano:["^X", "^O", "^K", "^U"], vim:["Esc", ":", "i"] };
@@ -1918,4 +2036,4 @@ function enrichirCarte(art, c){
   if (c.widget) { const w = widgetHTML(c); if (w) art.appendChild(w); }
   if (c.terminal) { const ui = terminalUI(c.terminal, { objectifs:c.terminal.objectifs, suggestions:c.terminal.suggestions }); art.appendChild(ui.el); }
 }
-Object.assign(KIND_NAME, { terminal:"Dans le terminal", "schema-pointer":"Touche le schéma", "schema-completer":"Complète le schéma", permissions:"Règle les permissions", binaire:"Allume les bits" });
+Object.assign(KIND_NAME, { terminal:"Dans le terminal", "schema-pointer":"Touche le schéma", "schema-completer":"Complète le schéma", permissions:"Règle les permissions", binaire:"Allume les bits", portes:"Actionne les interrupteurs", machine:"Programme la machine" });

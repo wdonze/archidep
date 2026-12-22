@@ -6,7 +6,7 @@
 
 Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exercices interactifs, XP, séries de jours, badges, défi du jour et révisions espacées (les notions ratées reviennent vite, les autres de plus en plus rarement). Elle s'installe sur le téléphone et marche hors connexion ; la progression reste dans le navigateur.
 
-**20 unités · 100 leçons · 559 questions · 118 fiches de théorie · 14 boss** (les exercices du cours).
+**20 unités · 100 leçons · 631 questions · 118 fiches de théorie · 16 boss** (les exercices du cours).
 
 ## Les unités
 
@@ -20,7 +20,7 @@ Une appli façon Duolingo pour réviser le cours : leçons de cinq minutes, exer
 | 6 | **Unix : fichiers, utilisateurs et permissions**<br><sub>Unix Basics · Unix Permissions</sub> | Se repérer dans l'arborescence Unix, comprendre utilisateurs, groupes et root, utiliser sudo, lire et changer les permissions. | Exercice « Unix Permissions » (403) : Read and write your own file, Directories, Execute a script, Where you are “other”, Decide what others can read |
 | 7 | **Réseau Unix et TCP**<br><sub>Unix Networking · Make TCP connections</sub> | Lire une adresse IP, savoir quel programme écoute sur quel port, utiliser ip, ping, ss et nc, ouvrir une connexion TCP et parler HTTP à la main. | Exercice « Make TCP connections » (407) : Establish a bi-directional TCP connection, Talk HTTP to Google |
 | 8 | **Processus et tuyauterie Unix**<br><sub>Unix Processes · Unix plumbing · Watch your processes</sub> | Distinguer programme et processus, remonter l'arbre des processus avec ps, lire un code de sortie, rediriger stdin, stdout et stderr, et enchaîner des commandes avec des tuyaux. | Exercice « Unix plumbing » (409) : Where does each line go?, Did it work?, Pipe the song, Pipe your server's users, Who is knocking at your door?, Discard the errors<br>Exercice « Watch your processes » (412) : Watch a process start and die, Climb the process tree, Two shells, two memories, Which computer runs this? |
-| 9 | **Comment marche un ordinateur** |  | — |
+| 9 | **Comment marche un ordinateur**<br><sub>How a computer works · Watch your processes</sub> | Comprendre ce que fait physiquement une machine qui exécute un programme : le binaire, la mémoire, l'horloge, les instructions, le démarrage, le système d'exploitation ; et ce que sont les processus de ton déploiement. | Support « How a computer works » (411) : The machine, A particular place at a particular time, Your deployment on the machine<br>Exercice « Watch your processes » (412) : Describe your server, Where does the time go?, Take turns on the processor |
 | 10 | **Premiers déploiements : SFTP puis Git** |  | — |
 | 11 | **Configuration par l'environnement** |  | — |
 | 12 | **Gérer les processus : signaux et systemd** |  | — |

@@ -82,7 +82,7 @@ async function testerTout(filtreUnite){
           const avant = q.objectifs.filter(ob => objectifAtteint(t, ob)).length;
           if (avant === q.objectifs.length) erreurs.push(`${o} : tous les objectifs sont déjà remplis avant la moindre commande`);
           const sorties = [];
-          for (const c of Array.isArray(q.solution) ? q.solution : lignes(q.solution).split("\n").filter(Boolean)) { const r = t.executer(c); const errs = r.filter(l => l.err).map(l => l.t); if (errs.length && !q.erreursAttendues) avert.push(`${o} : la solution « ${c} » affiche une erreur : ${errs[0]}`); sorties.push(...r.map(l => l.t)); }
+          for (const c of Array.isArray(q.solution) ? q.solution : lignes(q.solution).split("\n").filter(Boolean)) { const r = t.executer(c); const errs = r.filter(l => l.err && !l.neutre).map(l => l.t); if (errs.length && !q.erreursAttendues) avert.push(`${o} : la solution « ${c} » affiche une erreur : ${errs[0]}`); sorties.push(...r.map(l => l.t)); }
           const manque = q.objectifs.filter(ob => !objectifAtteint(t, ob));
           if (manque.length) erreurs.push(`${o} : la SOLUTION ne remplit pas : ${manque.map(m => m.texte).join(" | ")}`);
         }

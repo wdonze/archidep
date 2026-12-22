@@ -153,7 +153,12 @@ Un petit Linux en mémoire : fichiers, droits, variables, tubes et redirections,
 ### Widgets et exercices de manipulation
 ```json
 carte : { "titre": "…", "texte": "…", "widget": "permissions", "mode": "644", "fichier": "index.html" }    // grille rwx qui affiche ls -l, l'octal, la commande chmod
-carte : { "titre": "…", "texte": "…", "widget": "binaire", "valeur": 65 }                                  // 8 bits cliquables : décimal, hexa, ASCII
+carte : { "titre": "…", "texte": "…", "widget": "binaire", "valeur": 65, "gris": true, "couleur": true }   // 8 bits cliquables : décimal, hexa, ASCII (+ niveau de gris, couleur 8 bits R3 V3 B2)
+carte : { "titre": "…", "texte": "…", "widget": "portes", "mode": "et" | "xor" | "additionneur" }        // interrupteurs A et B, lampes (somme = XOR, retenue = ET)
+carte : { "titre": "…", "texte": "…", "widget": "machine", "memoire": [16 cases : nombres ou "LOAD 14"], "programme": 9 }   // la machine 8 bits du 411 : PC, registre d'instruction, accumulateur, fil zéro, horloge ; boutons Tic / 1 instruction / Jusqu'au bout
 { "id": "…", "type": "permissions", "question": "Règle `rwxr-x---`", "attendu": "750", "depart": "644", "cache": "octal" | "symbolique", "fichier": "app.sh", "dossier": false, "notions": […], "explication": "…" }
-{ "id": "…", "type": "binaire", "question": "Code **42**", "attendu": 42, "notions": […], "explication": "…" }
+{ "id": "…", "type": "binaire", "question": "Code **42**", "attendu": 42, "depart": 0, "lectures": ["decimal", "hex", "ascii", "gris", "couleur"], "modele": "gris" | "couleur" | "ascii", "notions": […], "explication": "…" }
+{ "id": "…", "type": "portes", "question": "Somme 0, retenue 1", "mode": "additionneur", "attendu": { "somme": 0, "retenue": 1 }, "depart": [1, 1] }   // ou { "lampe": 1 } en mode et / xor
+{ "id": "…", "type": "machine", "question": "Complète la boucle", "memoire": [16 cases], "programme": 9, "trous": [6, 7], "choix": ["JUMP 0", "JUMPZ 8", …], "attendu": { "14": 15 }, "solution": { "6": "JUMPZ 8", "7": "JUMP 0" } }
 ```
+`binaire` : `lectures` = ce qui s'affiche pendant qu'on joue (défaut : rien, il faut calculer) ; `modele` montre la cible comme une nuance ou un caractère. `machine` : instructions `LOAD x` `STORE x` `ADD x` `SUB x` `JUMP x` `JUMPZ x` `HALT` (4 bits d'opération, 4 d'adresse) ; l'élève choisit le contenu des `trous` parmi `choix`, peut faire tourner la machine, et c'est juste si elle s'arrête avec les valeurs `attendu` (une boucle sans fin est signalée). Sorties scénarisées du terminal : `"stderr": true` (lignes sur stderr, pas en rouge, code 0 : le bilan de `time`), `"code": n`.

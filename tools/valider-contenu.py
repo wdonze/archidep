@@ -26,9 +26,9 @@ TYPES = {
     "ecrire": ["question", "tests", "solution"], "boss": ["titre", "enonce", "tests", "solution", "indices"],
     # module interactif (js/interactif.js) : utilisables dans tout cours
     "terminal": ["question", "objectifs", "solution"], "schema-pointer": ["question", "schema", "bonnes"],
-    "schema-completer": ["question", "schema"], "permissions": ["question", "attendu"], "binaire": ["question", "attendu"],
+    "schema-completer": ["question", "schema"], "permissions": ["question", "attendu"], "binaire": ["question", "attendu"], "portes": ["question", "attendu"], "machine": ["question", "memoire", "attendu"],
 }
-WIDGETS = {"permissions", "binaire"}
+WIDGETS = {"permissions", "binaire", "portes", "machine"}
 OBJECTIFS = {"cwd", "existe", "absent", "contenu", "mode", "proprio", "commande", "sortie", "env", "hote", "utilisateur", "processusAbsent", "service", "git", "nc"}
 
 def verifier_schema(sc, ou, etapes=True):
@@ -187,6 +187,12 @@ def verifier_question(q, ou):
         if not q.get("objectifs"): E(f"{ou} : terminal sans objectifs")
         if not q.get("indices"): W(f"{ou} : terminal sans indices")
     if t == "permissions" and not re.fullmatch(r"[0-7]{3}", str(q.get("attendu", ""))): E(f"{ou} : « attendu » doit être un mode octal à 3 chiffres (\"750\")")
+    if t == "machine":
+        if len(q.get("memoire", [])) != 16: E(f"{ou} : « memoire » doit avoir 16 cases")
+        for c, v in (q.get("solution") or {}).items():
+            if v not in q.get("choix", []): E(f"{ou} : la solution « {v} » (case {c}) n'est pas dans « choix »")
+        if set(map(int, (q.get("solution") or {}).keys())) != set(q.get("trous", [])): E(f"{ou} : « solution » doit remplir exactement les « trous »")
+    if t == "portes" and q.get("mode", "additionneur") not in ("et", "xor", "additionneur"): E(f"{ou} : « mode » : et, xor ou additionneur")
     if t == "binaire" and not (isinstance(q.get("attendu"), int) and 0 <= q["attendu"] <= 255): E(f"{ou} : « attendu » doit être un entier de 0 à 255")
 
 for chemin, u in unites:

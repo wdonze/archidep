@@ -126,7 +126,7 @@ Chaque fichier `docs/cours/NNN-*.md` qui n'est pas une page de théorie est un e
 - Notions des unités précédentes à revoir : processus, flux-standard, ports
 - Leçons : 1. Tout est nombre 2. Calculer avec des interrupteurs 3. Mémoire et horloge 4. Le processeur obéit 5. Le système d'exploitation et tes processus
 - Boss : étude de cas « Ton déploiement, sur la machine » (section du 411) ; reprendre aussi « Describe your server » et « Where does the time go? » (412 : lscpu, free -h, df -h, time), pas faits dans u08
-- État : à écrire
+- État : écrite
 
 ## u10 — Premiers déploiements : SFTP puis Git
 - Objectif : déployer Guess It à la main par SFTP, voir ses défauts, puis déployer avec git clone sur le serveur.

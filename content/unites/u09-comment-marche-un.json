@@ -1,99 +1,3565 @@
 {
   "id": "u09",
   "titre": "Comment marche un ordinateur",
-  "sousTitre": "",
-  "objectif": "",
-  "icone": "01",
+  "sousTitre": "How a computer works · Watch your processes",
+  "objectif": "Comprendre ce que fait physiquement une machine qui exécute un programme : le binaire, la mémoire, l'horloge, les instructions, le démarrage, le système d'exploitation ; et ce que sont les processus de ton déploiement.",
+  "icone": "🧮",
   "fiches": [
     {
       "id": "binaire",
-      "titre": "Binaire",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Compter en binaire",
+      "icone": "puce",
+      "resume": "Tout ce qu'un ordinateur garde est fait de bits (0 ou 1). 8 bits = 1 octet : 256 valeurs, de 0 à 255. En binaire, chaque position vaut le double de celle de droite.",
+      "texte": "Un **bit** vaut 0 ou 1. **8 bits** font un **octet**, l'unité de la mémoire : 2⁸ = **256** combinaisons, de `00000000` à `11111111`.\n\n| Position | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |\n|---|---|---|---|---|---|---|---|---|\n| Bit | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 1 |\n\n`01001011` = 64 + 8 + 2 + 1 = **75**.\n\n**Dans l'autre sens** : prends la plus grande valeur qui rentre, mets un 1, soustrais, recommence. 75 = 64 + 11 ; 11 = 8 + 3 ; 3 = 2 + 1.",
+      "pieges": [
+        "Oublier que la position de droite vaut 1 (pas 0).",
+        "Un octet va jusqu'à **255**, pas 256 : il y a 256 valeurs en comptant 0."
+      ]
     },
     {
       "id": "octet-interpretations",
-      "titre": "Octet interpretations",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Le même octet, lu autrement",
+      "icone": "image",
+      "resume": "Rien dans les bits ne dit ce qu'ils veulent dire : c'est le programme qui les lit qui leur donne un sens (nombre, gris, couleur, lettre, instruction).",
+      "texte": "Le même octet `01001011` peut être :\n- le **nombre** 75 ;\n- un **niveau de gris** (0 noir, 255 blanc) : un gris foncé ;\n- une **couleur 8 bits** : 3 bits de rouge, 3 de vert, 2 de bleu ;\n- un **caractère** : en **ASCII**, 75 est `K` (UTF-8, l'encodage du web, garde les mêmes 128 premiers caractères) ;\n- une **instruction** pour le processeur.\n\nUne **image** est une grille de **pixels**, donc une liste de nombres ; une **vidéo**, une suite d'images.",
+      "pieges": [
+        "Croire que les bits « savent » ce qu'ils sont : c'est le programme qui les lit qui décide."
+      ]
     },
     {
       "id": "arithmetique-binaire",
-      "titre": "Arithmetique binaire",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Calculer avec des interrupteurs",
+      "icone": "eclair",
+      "resume": "Traiter des données, c'est calculer : majuscule = −32, inverser un gris = 255 − valeur. On additionne en binaire colonne par colonne, avec une retenue ; des interrupteurs suffisent.",
+      "texte": "L'ordinateur ne connaît que des nombres, mais tout est nombre, donc **calculer suffit** :\n- passer `k` (107) en `K` (75) : **soustraire 32** (un seul bit change) ;\n- **inverser** une image en gris : 255 − chaque pixel ;\n- **éclaircir** : ajouter la même quantité à chaque pixel ;\n- **fondu au noir** : multiplier par une fraction de plus en plus petite.\n\n**Addition binaire** : comme en décimal, de droite à gauche ; 1 + 1 = `10` : on écrit 0, on **retient** 1.\n\n| A | B | Somme | Retenue |\n|---|---|---|---|\n| 0 | 0 | 0 | 0 |\n| 0 | 1 | 1 | 0 |\n| 1 | 0 | 1 | 0 |\n| 1 | 1 | 0 | 1 |\n\nDans la machine, il n'y a que des **interrupteurs commandés par du courant** (1 = courant, 0 = pas de courant). Câblés ensemble, ils font des **portes logiques** : la somme est un **XOR** (l'un ou l'autre, pas les deux), la retenue un **ET**.",
+      "pieges": [
+        "Pas besoin de retenir comment on câble les portes ni leurs symboles : ce qui compte, c'est que des circuits simples suffisent à calculer, très vite."
+      ]
     },
     {
       "id": "memoire-horloge",
-      "titre": "Memoire horloge",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "La mémoire et l'horloge",
+      "icone": "memoire",
+      "resume": "La mémoire est une rangée de cases (1 octet chacune), chacune avec son adresse ; on y accède directement (RAM). L'horloge bat la mesure : des milliards de tics par seconde (GHz).",
+      "texte": "La **mémoire** est une longue rangée de **cases**, d'un octet chacune, numérotées : l'**adresse**. Le processeur lit ou écrit une case en donnant son adresse, **dans n'importe quel ordre** : c'est le *random access* de la **RAM**.\n\nLe nombre de bits d'une adresse fixe le nombre de cases : 4 bits → 2⁴ = **16** cases ; 32 bits → 4 294 967 296 octets (**4 Gio**) ; 64 bits → bien plus qu'aucun ordinateur n'en a.\n\nL'**horloge** passe de 0 à 1 à un rythme régulier : à chaque **tic**, tous les composants prennent leur nouvelle valeur **ensemble**. **3 GHz** = 3 milliards de tics par seconde.",
+      "pieges": [
+        "La mémoire ne sait pas quelles cases sont des instructions et lesquelles sont des données : ce ne sont que des bits."
+      ]
     },
     {
       "id": "processeur-instructions",
-      "titre": "Processeur instructions",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Le processeur obéit",
+      "icone": "puce",
+      "resume": "Un programme est une suite d'instructions (des nombres) en mémoire. Le processeur répète : lire (fetch), décoder (decode), exécuter (execute). Il ne décide rien : le programme décide.",
+      "texte": "La machine du cours : 16 cases de mémoire, des instructions de 8 bits (4 bits d'**opération**, 4 bits d'**adresse**), un registre, l'**accumulateur** (`acc`).\n\n| Instruction | Bits | Effet |\n|---|---|---|\n| `LOAD x` | `0001 xxxx` | mémoire[x] → acc |\n| `STORE x` | `0100 xxxx` | acc → mémoire[x] |\n| `ADD x` | `0010 xxxx` | acc + mémoire[x] → acc |\n| `SUB x` | `0011 xxxx` | acc − mémoire[x] → acc |\n| `JUMP x` | `0110 xxxx` | aller à l'instruction x |\n| `JUMPZ x` | `1000 xxxx` | si acc = 0, aller à x |\n| `HALT` | `1111 0000` | stop |\n\nLe **compteur de programme** garde l'adresse de la prochaine instruction. Pour chacune : **fetch**, **decode**, **execute**. Trois briques suffisent à tout programme : **séquence**, **sélection** (`if` = un saut conditionnel), **itération** (boucle = sauts).\n\nTu écris du **code source** ; un **compilateur** le traduit en instructions (C, Go, Rust, Java, Erlang), ou un **interpréteur**, lui-même fait d'instructions, le lit et fait ce qu'il dit (Python, PHP, Ruby, Bash).",
+      "pieges": [
+        "Le processeur n'a aucune intelligence : même `JUMPZ`, qui « choisit », suit une décision écrite dans le programme."
+      ]
     },
     {
       "id": "os-processus",
-      "titre": "Os processus",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Le système d'exploitation et les processus",
+      "icone": "engrenage",
+      "resume": "La RAM est volatile, le stockage persistant : un programme doit être copié en mémoire pour tourner. Le démarrage est une chaîne de programmes jusqu'à init. L'OS isole les processus, cache le matériel (appels système) et gère les droits.",
+      "analogie": "Le **restaurant** : le programme est la **recette** rangée dans le livre (le stockage) ; le processus, le **cuisinier** qui la suit en cuisine (la mémoire) ; le système d'exploitation, le **gérant** qui attribue les postes et empêche les cuisiniers de piocher dans le plan de travail des autres.",
+      "texte": "**Mémoire (RAM)** : volatile, perdue sans courant. **Stockage** (disque, SSD) : persistant. Le processeur ne lit pas le stockage directement : un programme est d'abord **copié en mémoire**.\n\n**Démarrage** : firmware (UEFI) → bootloader (GRUB) → noyau (Linux) → **init** (PID 1) → tout le reste. Pas besoin de retenir les noms : c'est une chaîne de programmes ordinaires.\n\nLe **système d'exploitation** :\n- lance les programmes comme **processus isolés** : aucun ne lit la mémoire d'un autre ;\n- cache le matériel derrière des **appels système** (fichiers, dossiers, *sockets*) ;\n- décide **qui peut faire quoi** (utilisateurs, groupes, permissions).\n\nLe shell, `ls`, `ssh` ne sont **pas** le système d'exploitation : ce sont des programmes ordinaires qui font des appels système.\n\nDes processus isolés communiquent par des **canaux** fournis par l'OS : **fichiers**, **tubes** (`|`), **sockets** (réseau, même en local), **mémoire partagée**.",
+      "schema": {
+        "titre": "Le démarrage : une chaîne de programmes",
+        "largeur": 480,
+        "hauteur": 320,
+        "zones": [
+          {
+            "x": 130,
+            "y": 15,
+            "l": 340,
+            "h": 295,
+            "label": "Mémoire (RAM)",
+            "couleur": "teal"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "fw",
+            "x": 60,
+            "y": 80,
+            "icone": "puce",
+            "label": "Firmware",
+            "sous": "UEFI, carte mère",
+            "couleur": "gold"
+          },
+          {
+            "id": "dk",
+            "x": 60,
+            "y": 235,
+            "icone": "disque",
+            "label": "Stockage",
+            "sous": "disque, SSD"
+          },
+          {
+            "id": "bl",
+            "x": 210,
+            "y": 80,
+            "icone": "fichier",
+            "label": "Bootloader",
+            "sous": "GRUB",
+            "cache": true
+          },
+          {
+            "id": "k",
+            "x": 390,
+            "y": 80,
+            "icone": "engrenage",
+            "label": "Noyau",
+            "sous": "Linux",
+            "cache": true
+          },
+          {
+            "id": "init",
+            "x": 210,
+            "y": 225,
+            "icone": "engrenage",
+            "label": "init",
+            "sous": "PID 1 (systemd)",
+            "cache": true
+          },
+          {
+            "id": "svc",
+            "x": 390,
+            "y": 225,
+            "icone": "serveur",
+            "label": "Services",
+            "sous": "SSH, web, appli",
+            "cache": true
+          }
+        ],
+        "liens": [
+          {
+            "de": "dk",
+            "a": "bl",
+            "style": "pointille"
+          },
+          {
+            "de": "dk",
+            "a": "init",
+            "style": "pointille"
+          },
+          {
+            "de": "bl",
+            "a": "k"
+          },
+          {
+            "de": "k",
+            "a": "init"
+          },
+          {
+            "de": "init",
+            "a": "svc"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "On allume : la **mémoire est vide**. Elle perd tout sans courant (elle est *volatile*). Les programmes dorment sur le **stockage**.",
+            "actifs": [
+              "dk"
+            ]
+          },
+          {
+            "texte": "Le processeur commence par le **firmware**, sur une puce de la carte mère.",
+            "actifs": [
+              "fw"
+            ]
+          },
+          {
+            "texte": "Le firmware fait **copier** le bootloader du stockage vers la mémoire, puis saute à sa première instruction.",
+            "de": "dk",
+            "a": "bl",
+            "paquet": "bootloader",
+            "montre": [
+              "bl"
+            ]
+          },
+          {
+            "texte": "Le bootloader fait copier le **noyau** (le cœur du système d'exploitation), puis lui passe la main.",
+            "de": "bl",
+            "a": "k",
+            "paquet": "noyau",
+            "montre": [
+              "bl",
+              "k"
+            ]
+          },
+          {
+            "texte": "Le noyau prépare la machine, puis **libère** la mémoire du bootloader : il ne sert plus.",
+            "actifs": [
+              "k"
+            ],
+            "cache": [
+              "bl"
+            ]
+          },
+          {
+            "texte": "Le noyau fait copier **init** et le lance : le **premier processus**, PID 1.",
+            "de": "k",
+            "a": "init",
+            "paquet": "init",
+            "montre": [
+              "init"
+            ]
+          },
+          {
+            "texte": "init démarre **tout le reste** : le serveur SSH, le serveur web, ton application.",
+            "de": "init",
+            "a": "svc",
+            "paquet": "démarre",
+            "montre": [
+              "init",
+              "svc"
+            ]
+          },
+          {
+            "texte": "Pas de magie : une **chaîne** de programmes ordinaires, chacun copiant le suivant en mémoire avant de lui passer la main.",
+            "actifs": [
+              "fw",
+              "k",
+              "init",
+              "svc"
+            ],
+            "montre": [
+              "init",
+              "svc"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Croire que deux processus du même programme partagent leur mémoire : chacun a la sienne."
+      ]
     },
     {
       "id": "deploiement-machine",
-      "titre": "Deploiement machine",
-      "resume": "À écrire.",
-      "texte": "À écrire."
+      "titre": "Ton déploiement, sur la machine",
+      "icone": "serveur",
+      "resume": "Un schéma d'architecture dessine des processus et leurs connexions. Derrière chaque boîte : des instructions dans la mémoire d'UN ordinateur, exécutées par SON processeur. Toujours se demander : quel ordinateur, quelle mémoire, quand ?",
+      "texte": "Derrière le schéma de ton déploiement :\n- une **boîte de processus** = les instructions et données d'un programme dans la mémoire d'**un** ordinateur ; quand elle « travaille », un processeur de cet ordinateur exécute ses instructions ; quand elle **attend**, elle n'utilise **aucun** processeur ;\n- les **deux côtés** du réseau = deux ordinateurs, chacun son processeur, sa mémoire, son système d'exploitation ;\n- une **connexion** = un canal fourni par l'OS : une **socket**. Guess It parle à PostgreSQL par `localhost:5432`.\n\nUn site web est un **assemblage de processus** sur des ordinateurs différents : le navigateur (client) chez toi, Node.js et PostgreSQL (serveur) sur ta machine virtuelle.\n\n**Toujours** : sur quel ordinateur ça tourne, dans quelle mémoire, sur quel processeur, et **quand** ? Un programme arrêté ne tourne nulle part, même s'il en existe des copies.",
+      "schema": {
+        "titre": "Ton déploiement, sur la machine",
+        "largeur": 480,
+        "hauteur": 330,
+        "zones": [
+          {
+            "x": 10,
+            "y": 15,
+            "l": 150,
+            "h": 300,
+            "label": "Ton ordinateur",
+            "couleur": "prim"
+          },
+          {
+            "x": 185,
+            "y": 15,
+            "l": 285,
+            "h": 300,
+            "label": "Ton serveur",
+            "couleur": "teal"
+          }
+        ],
+        "noeuds": [
+          {
+            "id": "nav",
+            "x": 85,
+            "y": 90,
+            "icone": "navigateur",
+            "label": "Navigateur",
+            "sous": "Firefox, Chrome…"
+          },
+          {
+            "id": "term",
+            "x": 85,
+            "y": 240,
+            "icone": "terminal",
+            "label": "Terminal",
+            "sous": "ssh"
+          },
+          {
+            "id": "gi",
+            "x": 265,
+            "y": 90,
+            "icone": "app",
+            "label": "Guess It",
+            "sous": "node, :3000",
+            "couleur": "gold"
+          },
+          {
+            "id": "pg",
+            "x": 400,
+            "y": 90,
+            "icone": "bdd",
+            "label": "PostgreSQL",
+            "sous": ":5432"
+          },
+          {
+            "id": "sh",
+            "x": 265,
+            "y": 240,
+            "icone": "terminal",
+            "label": "Shell",
+            "sous": "-bash"
+          }
+        ],
+        "liens": [
+          {
+            "de": "nav",
+            "a": "gi",
+            "label": "HTTP"
+          },
+          {
+            "de": "gi",
+            "a": "pg"
+          },
+          {
+            "de": "term",
+            "a": "sh",
+            "label": "SSH"
+          },
+          {
+            "de": "sh",
+            "a": "gi",
+            "style": "pointille"
+          }
+        ],
+        "etapes": [
+          {
+            "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000.",
+            "de": "sh",
+            "a": "gi",
+            "paquet": "npm run dev"
+          },
+          {
+            "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 de l'IP publique du serveur et envoie une requête HTTP.",
+            "de": "nav",
+            "a": "gi",
+            "paquet": "GET /"
+          },
+          {
+            "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur.",
+            "actifs": [
+              "gi"
+            ]
+          },
+          {
+            "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête.",
+            "de": "gi",
+            "a": "pg",
+            "paquet": "SELECT …"
+          },
+          {
+            "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur.",
+            "actifs": [
+              "pg"
+            ]
+          },
+          {
+            "texte": "Les lignes du classement reviennent à Guess It, qui construit la page HTML.",
+            "de": "pg",
+            "a": "gi",
+            "paquet": "lignes",
+            "couleur": "ok"
+          },
+          {
+            "texte": "La page repart par la connexion vers ton navigateur.",
+            "de": "gi",
+            "a": "nav",
+            "paquet": "HTML",
+            "couleur": "ok"
+          },
+          {
+            "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire.",
+            "actifs": [
+              "nav"
+            ]
+          }
+        ]
+      },
+      "pieges": [
+        "Croire que le navigateur « est sur le serveur » : il tourne sur ton ordinateur, et parle au serveur par le réseau."
+      ]
     }
   ],
   "lecons": [
     {
       "id": "u09-l1",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Tout est nombre",
+      "duree": 8,
+      "notions": [
+        "binaire",
+        "octet-interpretations"
+      ],
+      "cartes": [
+        {
+          "titre": "Des 0 et des 1",
+          "texte": "Tout ce qu'un ordinateur garde (textes, photos, programmes) est fait de **bits** : 0 ou 1. **8 bits** font un **octet**.\n\nTouche les bits pour les allumer : chaque position vaut le **double** de celle de droite.",
+          "widget": "binaire",
+          "valeur": 0,
+          "hex": false,
+          "ascii": false,
+          "fiche": "binaire"
+        },
+        {
+          "titre": "Compter en binaire",
+          "texte": "`01001011` : des 1 aux positions 64, 8, 2 et 1, donc **64 + 8 + 2 + 1 = 75**.\n\nDans l'autre sens : prends la plus grande valeur qui rentre, mets un 1, soustrais, recommence. 75 = 64 + 11 ; 11 = 8 + 3 ; 3 = 2 + 1.\n\nUn octet va de **0** (`00000000`) à **255** (`11111111`) : 256 valeurs.",
+          "fiche": "binaire"
+        },
+        {
+          "titre": "Le même octet, cinq lectures",
+          "texte": "**Rien dans les bits ne dit ce qu'ils veulent dire.** Le même octet est un nombre, un gris, une couleur, une lettre… selon le programme qui le lit.\n\nJoue avec les bits : regarde les cinq lectures changer ensemble. Les couleurs au-dessus des bits montrent le rouge (3 bits), le vert (3) et le bleu (2).",
+          "widget": "binaire",
+          "valeur": 75,
+          "hex": false,
+          "ascii": true,
+          "gris": true,
+          "couleur": true,
+          "fiche": "octet-interpretations"
+        },
+        {
+          "titre": "Une image, une liste de nombres",
+          "texte": "Une **image** est une grille de **pixels**, chacun une couleur, donc un nombre. Une image de 10 × 8 pixels en couleur 8 bits : 80 pixels, **80 octets**. En couleur moderne sur **24 bits** (8 bits de rouge, de vert et de bleu), 3 octets par pixel : **240 octets**.\n\nUne **vidéo** : une suite d'images, assez rapide pour que l'œil voie du mouvement. Une liste de nombres plus longue.",
+          "fiche": "octet-interpretations"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u09-l1-e1",
+          "type": "binaire",
+          "question": "Code **42** en binaire : allume les bons bits",
+          "attendu": 42,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "42 = 32 + 8 + 2 : `00101010`."
+        },
+        {
+          "id": "u09-l1-e2",
+          "type": "qcm",
+          "question": "Combien vaut `00101101` ?",
+          "choix": [
+            "45",
+            "90",
+            "29",
+            "101101"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "32 + 8 + 4 + 1 = **45**."
+        },
+        {
+          "id": "u09-l1-e3",
+          "type": "binaire",
+          "question": "Allume les bits pour obtenir ce caractère (en ASCII)",
+          "attendu": 75,
+          "modele": "ascii",
+          "lectures": [
+            "ascii"
+          ],
+          "notions": [
+            "octet-interpretations",
+            "binaire"
+          ],
+          "explication": "`K` vaut 75 en ASCII : `01001011`. Les majuscules se suivent : `A` = 65, `B` = 66…"
+        },
+        {
+          "id": "u09-l1-e4",
+          "type": "binaire",
+          "question": "Allume les bits pour obtenir ce **rouge** pur (couleur 8 bits : 3 bits de rouge, 3 de vert, 2 de bleu)",
+          "attendu": 224,
+          "modele": "couleur",
+          "lectures": [
+            "couleur"
+          ],
+          "notions": [
+            "octet-interpretations"
+          ],
+          "explication": "Tout le rouge (`111`), pas de vert (`000`), pas de bleu (`00`) : `11100000`, c'est-à-dire 224."
+        },
+        {
+          "id": "u09-l1-e5",
+          "type": "vf",
+          "question": "En regardant les bits d'un octet, on peut savoir s'il représente une lettre ou une couleur.",
+          "bonne": false,
+          "notions": [
+            "octet-interpretations"
+          ],
+          "explication": "Faux : **rien dans les bits** ne le dit. C'est le programme qui lit l'octet qui lui donne un sens."
+        },
+        {
+          "id": "u09-l1-e6",
+          "type": "qcm",
+          "question": "Quel est le plus grand nombre qu'un octet peut contenir ?",
+          "choix": [
+            "255",
+            "256",
+            "8",
+            "128"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "`11111111` = 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = **255** (256 valeurs en comptant 0)."
+        },
+        {
+          "id": "u09-l1-e7",
+          "type": "qcm",
+          "question": "Une image de 20 × 10 pixels, en couleur 24 bits. Combien d'octets ?",
+          "choix": [
+            "600",
+            "200",
+            "24",
+            "4800"
+          ],
+          "bonne": 0,
+          "notions": [
+            "octet-interpretations"
+          ],
+          "explication": "200 pixels × 3 octets (rouge, vert, bleu) = **600 octets**."
+        },
+        {
+          "id": "u09-l1-e8",
+          "type": "assoc",
+          "question": "L'octet `01000001` (65), lu par différents programmes",
+          "paires": [
+            [
+              "comme un nombre",
+              "65"
+            ],
+            [
+              "comme un caractère ASCII",
+              "`A`"
+            ],
+            [
+              "comme un niveau de gris",
+              "un gris foncé"
+            ],
+            [
+              "comme une couleur 8 bits",
+              "un violet foncé (R 010 · V 000 · B 01)"
+            ]
+          ],
+          "notions": [
+            "octet-interpretations"
+          ],
+          "explication": "Un seul octet, quatre lectures : c'est le programme qui décide."
+        }
+      ]
     },
     {
       "id": "u09-l2",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Calculer avec des interrupteurs",
+      "duree": 9,
+      "notions": [
+        "arithmetique-binaire"
+      ],
+      "cartes": [
+        {
+          "titre": "Traiter des données, c'est calculer",
+          "texte": "L'ordinateur ne sait pas ce qu'est une lettre. Mais `K` vaut 75 et `k` vaut 107 : passer de l'une à l'autre, c'est **ajouter 32**. En binaire, 32 est **un seul bit**.\n\nAllume et éteins le bit **32** : la lettre change de casse.\n\nInverser une image en gris = **255 − chaque pixel**. L'éclaircir = **ajouter** à chaque pixel. Tout programme revient à des calculs comme ceux-là.",
+          "widget": "binaire",
+          "valeur": 75,
+          "hex": false,
+          "ascii": true,
+          "fiche": "arithmetique-binaire"
+        },
+        {
+          "titre": "Additionner en binaire",
+          "texte": "Comme en décimal : colonne par colonne, de droite à gauche. Mais **1 + 1 = `10`** : on écrit 0 et on **retient** 1.\n\n```\n  111     retenues\n  0101    5\n+ 0011    3\n------\n  1000    8\n```\n\n| A | B | Somme | Retenue |\n|---|---|---|---|\n| 0 | 0 | 0 | 0 |\n| 0 | 1 | 1 | 0 |\n| 1 | 0 | 1 | 0 |\n| 1 | 1 | 0 | 1 |",
+          "fiche": "arithmetique-binaire"
+        },
+        {
+          "titre": "Des interrupteurs commandés par du courant",
+          "texte": "Dans un ordinateur, pas de magie : des **interrupteurs** (aujourd'hui des transistors, des milliards sur une puce). **1 = courant**, **0 = pas de courant**.\n\nDeux interrupteurs **à la suite** font un **ET** : la lampe ne s'allume que si A **et** B sont à 1. Essaie !",
+          "widget": "portes",
+          "mode": "et",
+          "astuce": "Le binaire, c'est parce que « courant » et « pas de courant » se distinguent facilement. Dix niveaux de courant, un par chiffre décimal, ce serait bien plus fragile.",
+          "fiche": "arithmetique-binaire"
+        },
+        {
+          "titre": "Additionner deux bits",
+          "texte": "La **somme** est un **XOR** (A ou B, mais pas les deux), la **retenue** un **ET**. Ensemble, elles additionnent deux bits. Une de ces petites machines par colonne, et tu as un **additionneur**.\n\nMets A et B à 1 : la somme retombe à 0, la retenue s'allume.",
+          "widget": "portes",
+          "mode": "additionneur",
+          "astuce": "Pas besoin de retenir les symboles des portes ni leur câblage : ce qui compte, c'est que de simples circuits suffisent à calculer.",
+          "fiche": "arithmetique-binaire"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u09-l2-e1",
+          "type": "binaire",
+          "question": "Change la casse : transforme ce `m` (109) en `M`",
+          "attendu": 77,
+          "modele": "ascii",
+          "lectures": [
+            "ascii"
+          ],
+          "depart": 109,
+          "notions": [
+            "arithmetique-binaire",
+            "octet-interpretations"
+          ],
+          "explication": "`M` = 109 − 32 = **77**. Un seul bit change : celui qui vaut 32."
+        },
+        {
+          "id": "u09-l2-e2",
+          "type": "qcm",
+          "question": "On **inverse** une image en niveaux de gris. Un pixel vaut 200 (gris clair). Que devient-il ?",
+          "choix": [
+            "55",
+            "200",
+            "-200",
+            "255"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "255 − 200 = **55** : un gris foncé. Le clair devient foncé."
+        },
+        {
+          "id": "u09-l2-e3",
+          "type": "predire",
+          "question": "**Prédis** le résultat de cette addition binaire",
+          "code": [
+            "  0110    (6)",
+            "+ 0011    (3)",
+            "------"
+          ],
+          "choix": [
+            "  1001",
+            "  0111",
+            "  1101",
+            "  0101"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "Colonne de droite : 0 + 1 = 1 ; puis 1 + 1 = `10` (0, retenue 1) ; puis 1 + 0 + 1 = `10` (0, retenue 1) ; puis 0 + 0 + 1 = 1. **`1001`** = 9 (6 + 3)."
+        },
+        {
+          "id": "u09-l2-e4",
+          "type": "portes",
+          "question": "Règle A et B pour que la **somme** soit 0 et la **retenue** 1",
+          "mode": "additionneur",
+          "attendu": {
+            "somme": 0,
+            "retenue": 1
+          },
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "Seul 1 + 1 donne une retenue : `10` en binaire."
+        },
+        {
+          "id": "u09-l2-e5",
+          "type": "portes",
+          "question": "Allume la lampe de cette porte **XOR**",
+          "mode": "xor",
+          "attendu": {
+            "lampe": 1
+          },
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "XOR, « ou exclusif » : **un seul** des deux à 1. Les deux à 1 ? La lampe s'éteint."
+        },
+        {
+          "id": "u09-l2-e6",
+          "type": "qcm",
+          "question": "En binaire, `1 + 1` = ?",
+          "choix": [
+            "`10`",
+            "`2`",
+            "`11`",
+            "`0`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "`10` : 2 en décimal. On écrit 0, on retient 1."
+        },
+        {
+          "id": "u09-l2-e7",
+          "type": "qcm",
+          "question": "Pourquoi les ordinateurs comptent-ils en binaire ?",
+          "choix": [
+            "Deux états (courant ou pas) se distinguent facilement",
+            "Le binaire prend moins de place que le décimal",
+            "C'est une convention de l'ASCII"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "« Courant » et « pas de courant » sont faciles à distinguer ; dix niveaux de courant, beaucoup moins."
+        },
+        {
+          "id": "u09-l2-e8",
+          "type": "tri",
+          "question": "Quel calcul fait chaque traitement ?",
+          "categories": [
+            "Additionner / soustraire",
+            "Multiplier"
+          ],
+          "items": [
+            [
+              "mettre une lettre en minuscule",
+              0
+            ],
+            [
+              "éclaircir une photo",
+              0
+            ],
+            [
+              "inverser une image en gris",
+              0
+            ],
+            [
+              "faire un fondu au noir dans une vidéo",
+              1
+            ]
+          ],
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "Casse : ±32. Inversion : 255 − v. Éclaircir : + une quantité. Fondu au noir : × une fraction qui diminue."
+        }
+      ]
     },
     {
       "id": "u09-l3",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Mémoire et horloge",
+      "duree": 8,
+      "notions": [
+        "memoire-horloge"
+      ],
+      "cartes": [
+        {
+          "titre": "Des cases numérotées",
+          "texte": "La **mémoire** est une rangée de **cases** d'un octet, chacune avec son numéro : son **adresse**. Ici, une toute petite mémoire de **16 cases** (0 à 15).\n\nAppuie sur **Instruction** plusieurs fois : le processeur lit la case 12 (5), lui ajoute la case 13 (2) et **écrit** le résultat dans la case 14. Les cases lues s'allument en jaune, la case écrite en vert.",
+          "widget": "machine",
+          "memoire": [
+            "LOAD 12",
+            "ADD 13",
+            "STORE 14",
+            "HALT",
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0,
+            0
+          ],
+          "programme": 4,
+          "fiche": "memoire-horloge"
+        },
+        {
+          "titre": "Combien de cases ?",
+          "texte": "Le processeur atteint **directement** n'importe quelle case par son adresse, dans n'importe quel ordre : c'est le *random access* de la **RAM**.\n\nLe nombre de bits d'une adresse fixe le nombre de cases :\n- 4 bits → 2⁴ = **16** cases (notre machine) ;\n- 32 bits → **4 Gio** ;\n- 64 bits → bien plus qu'aucun ordinateur n'en a.",
+          "fiche": "memoire-horloge"
+        },
+        {
+          "titre": "L'horloge bat la mesure",
+          "texte": "L'**horloge** passe de 0 à 1 à un rythme régulier. À chaque **tic**, tous les composants prennent leur nouvelle valeur **en même temps** : chaque étape est prête avant que la suivante ne s'en serve.\n\nDans la machine, une instruction prend **3 tics** : *fetch*, *decode*, *execute*. Reviens à la carte précédente et appuie sur **Tic** pour les voir un par un.\n\nUn processeur à **3 GHz** : 3 milliards de tics par seconde.",
+          "fiche": "memoire-horloge"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u09-l3-e1",
+          "type": "qcm",
+          "question": "Une machine a des adresses de **4 bits**. Combien de cases de mémoire peut-elle atteindre ?",
+          "choix": [
+            "16",
+            "4",
+            "8",
+            "256"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "2⁴ = **16** adresses : de `0000` à `1111`."
+        },
+        {
+          "id": "u09-l3-e2",
+          "type": "qcm",
+          "question": "Et avec des adresses de **8 bits** ?",
+          "choix": [
+            "256",
+            "255",
+            "64",
+            "16"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge",
+            "binaire"
+          ],
+          "explication": "2⁸ = **256** adresses, comme les 256 valeurs d'un octet."
+        },
+        {
+          "id": "u09-l3-e3",
+          "type": "machine",
+          "question": "Complète le programme pour que le résultat (5 + 2) soit **rangé dans la case 14**. Essaie avec **Jusqu'au bout** avant de valider",
+          "memoire": [
+            "LOAD 12",
+            "ADD 13",
+            0,
+            "HALT",
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0,
+            0
+          ],
+          "programme": 4,
+          "trous": [
+            2
+          ],
+          "choix": [
+            "STORE 12",
+            "STORE 13",
+            "STORE 14",
+            "LOAD 14"
+          ],
+          "attendu": {
+            "14": 7
+          },
+          "solution": {
+            "2": "STORE 14"
+          },
+          "notions": [
+            "memoire-horloge",
+            "processeur-instructions"
+          ],
+          "explication": "`STORE 14` écrit l'accumulateur (7) dans la case 14."
+        },
+        {
+          "id": "u09-l3-e4",
+          "type": "qcm",
+          "question": "Que veut dire le « random access » de RAM ?",
+          "choix": [
+            "On atteint n'importe quelle case directement, par son adresse",
+            "Les données sont rangées au hasard",
+            "La mémoire choisit la case libre"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "N'importe quelle case est atteinte **directement** par son adresse, dans n'importe quel ordre."
+        },
+        {
+          "id": "u09-l3-e5",
+          "type": "vf",
+          "question": "La mémoire sait quelles cases contiennent des instructions et lesquelles contiennent des données.",
+          "bonne": false,
+          "notions": [
+            "memoire-horloge",
+            "octet-interpretations"
+          ],
+          "explication": "Faux : pour elle, ce ne sont que des **bits**. Une case devient une instruction quand le processeur l'utilise comme telle."
+        },
+        {
+          "id": "u09-l3-e6",
+          "type": "qcm",
+          "question": "Un processeur à **2,8 GHz**, c'est…",
+          "choix": [
+            "2,8 milliards de tics d'horloge par seconde",
+            "2,8 Go de mémoire",
+            "2,8 milliards d'octets lus par seconde"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "Giga = milliard : **2,8 milliards de tics** d'horloge par seconde."
+        },
+        {
+          "id": "u09-l3-e7",
+          "type": "qcm",
+          "question": "À quoi sert l'horloge ?",
+          "choix": [
+            "À garder tous les composants au même pas",
+            "À donner l'heure au système d'exploitation",
+            "À compter les instructions"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "Elle garde tout **au pas** : à chaque tic, les composants prennent leur nouvelle valeur ensemble."
+        }
+      ]
     },
     {
       "id": "u09-l4",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Le processeur obéit",
+      "duree": 10,
+      "notions": [
+        "processeur-instructions"
+      ],
+      "cartes": [
+        {
+          "titre": "Un programme, ce sont des nombres",
+          "texte": "Chaque **instruction** est un nombre rangé en mémoire. Ici, 8 bits : **4 bits d'opération** et **4 bits d'adresse**.\n\n| Instruction | Bits | Effet |\n|---|---|---|\n| `LOAD x` | `0001 xxxx` | mémoire[x] → acc |\n| `STORE x` | `0100 xxxx` | acc → mémoire[x] |\n| `ADD x` | `0010 xxxx` | acc + mémoire[x] → acc |\n| `SUB x` | `0011 xxxx` | acc − mémoire[x] → acc |\n| `JUMP x` | `0110 xxxx` | aller à l'instruction x |\n| `JUMPZ x` | `1000 xxxx` | si acc = 0, aller à x |\n| `HALT` | `1111 0000` | stop |\n\n`acc`, l'**accumulateur**, est un **registre** : une petite mémoire dans le processeur.",
+          "fiche": "processeur-instructions"
+        },
+        {
+          "titre": "Fetch, decode, execute",
+          "texte": "Cette machine ne sait pas multiplier : pour faire **4 × 2**, le programme ajoute 4 **deux fois**, en décomptant un compteur (case 13) jusqu'à 0.\n\nAppuie sur **Tic** : le **compteur de programme** (PC) indique la prochaine instruction ; le processeur la **lit** (fetch), la **décode**, l'**exécute**. Puis recommence. Le résultat arrive dans la case 14.",
+          "widget": "machine",
+          "memoire": [
+            "LOAD 14",
+            "ADD 12",
+            "STORE 14",
+            "LOAD 13",
+            "SUB 15",
+            "STORE 13",
+            "JUMPZ 8",
+            "JUMP 0",
+            "HALT",
+            0,
+            0,
+            0,
+            4,
+            2,
+            0,
+            1
+          ],
+          "programme": 9,
+          "fiche": "processeur-instructions"
+        },
+        {
+          "titre": "Trois briques suffisent",
+          "texte": "- **Séquence** : les instructions s'exécutent l'une après l'autre.\n- **Sélection** : `JUMPZ` saute ou non selon le dernier résultat. Chaque `if` est une sélection.\n- **Itération** : `JUMP` revient en arrière. Chaque boucle est une itération.\n\nLe processeur n'a **aucune intelligence** : il ne choisit rien. La décision est écrite dans le **programme** ; il l'exécute.",
+          "fiche": "processeur-instructions"
+        },
+        {
+          "titre": "Du code source aux instructions",
+          "texte": "Tu écris du **code source**, fait pour les humains. Le processeur n'en comprend rien : il faut des instructions.\n\n- Un **compilateur** traduit le programme en instructions d'un jeu d'instructions précis (C, Go, Rust, Java, Erlang).\n- Un **interpréteur** est lui-même un programme, qui lit ton code comme des données et fait ce qu'il dit (Python, PHP, Ruby, Bash).\n\nDans les deux cas, ce que le processeur exécute, ce sont des **instructions**.",
+          "fiche": "processeur-instructions"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u09-l4-e1",
+          "type": "ordre",
+          "question": "Remets dans l'ordre le cycle du processeur, pour **une** instruction",
+          "items": [
+            "**Fetch** : lire la case indiquée par le compteur de programme",
+            "Le compteur de programme avance d'une case",
+            "**Decode** : séparer l'opération et l'adresse",
+            "**Execute** : faire ce que dit l'instruction"
+          ],
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Lire l'instruction à l'adresse du compteur, la décoder, l'exécuter ; puis on recommence avec la suivante."
+        },
+        {
+          "id": "u09-l4-e2",
+          "type": "qcm",
+          "question": "Que signifie l'instruction `0010 1100` ?",
+          "choix": [
+            "`ADD 12`",
+            "`LOAD 12`",
+            "`ADD 3`",
+            "`STORE 44`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processeur-instructions",
+            "binaire"
+          ],
+          "explication": "`0010` = ADD ; `1100` = 8 + 4 = 12. **ADD 12** : ajouter la case 12 à l'accumulateur."
+        },
+        {
+          "id": "u09-l4-e3",
+          "type": "predire",
+          "question": "**Prédis** ce que contient la case 14 quand la machine s'arrête (case 12 = 9, case 13 = 4)",
+          "code": [
+            "0: LOAD 12",
+            "1: SUB 13",
+            "2: STORE 14",
+            "3: HALT",
+            "…",
+            "12: 9",
+            "13: 4"
+          ],
+          "choix": [
+            "5",
+            "13",
+            "9",
+            "4"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "LOAD 12 : acc = 9. SUB 13 : acc = 9 − 4 = 5. STORE 14 : la case 14 reçoit **5**."
+        },
+        {
+          "id": "u09-l4-e4",
+          "type": "machine",
+          "question": "Ce programme doit calculer **5 × 3** dans la case 14, mais les deux sauts de la boucle manquent. Complète-les",
+          "memoire": [
+            "LOAD 14",
+            "ADD 12",
+            "STORE 14",
+            "LOAD 13",
+            "SUB 15",
+            "STORE 13",
+            0,
+            0,
+            "HALT",
+            0,
+            0,
+            0,
+            5,
+            3,
+            0,
+            1
+          ],
+          "programme": 9,
+          "trous": [
+            6,
+            7
+          ],
+          "choix": [
+            "JUMP 0",
+            "JUMP 8",
+            "JUMPZ 0",
+            "JUMPZ 8",
+            "HALT"
+          ],
+          "attendu": {
+            "14": 15
+          },
+          "solution": {
+            "6": "JUMPZ 8",
+            "7": "JUMP 0"
+          },
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "`JUMPZ 8` sort de la boucle quand le compteur atteint 0 (vers `HALT`) ; `JUMP 0` revient au début de la boucle sinon."
+        },
+        {
+          "id": "u09-l4-e5",
+          "type": "assoc",
+          "question": "Associe chaque brique à ce qui la réalise dans la machine",
+          "paires": [
+            [
+              "Séquence",
+              "le compteur de programme avance case après case"
+            ],
+            [
+              "Sélection (`if`)",
+              "`JUMPZ` : sauter ou non selon le résultat"
+            ],
+            [
+              "Itération (boucle)",
+              "`JUMP` : revenir à une instruction précédente"
+            ]
+          ],
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Séquence : le compteur avance. Sélection : un saut conditionnel. Itération : un saut en arrière."
+        },
+        {
+          "id": "u09-l4-e6",
+          "type": "tri",
+          "question": "Compilé ou interprété ?",
+          "categories": [
+            "Compilé",
+            "Interprété"
+          ],
+          "items": [
+            [
+              "C",
+              0
+            ],
+            [
+              "Rust",
+              0
+            ],
+            [
+              "Go",
+              0
+            ],
+            [
+              "Python",
+              1
+            ],
+            [
+              "PHP",
+              1
+            ],
+            [
+              "Bash",
+              1
+            ]
+          ],
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "C, Go, Rust, Java, Erlang : compilés. Python, PHP, Ruby, Bash : interprétés (selon le cours)."
+        },
+        {
+          "id": "u09-l4-e7",
+          "type": "qcm",
+          "question": "Avec `JUMPZ`, qui décide de sauter ou non ?",
+          "choix": [
+            "Le programme, qui a prévu le saut",
+            "Le processeur, selon ce qui lui semble le mieux",
+            "La mémoire"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Le **programme** : la décision est écrite dedans. Le processeur ne fait que l'exécuter, sans aucune intelligence."
+        },
+        {
+          "id": "u09-l4-e8",
+          "type": "vf",
+          "question": "Une machine qui ne sait faire que LOAD, STORE, ADD, SUB, des sauts et HALT peut quand même multiplier.",
+          "bonne": true,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Vrai : en **additionnant plusieurs fois**, avec une boucle. Un compilateur ferait pareil pour un processeur sans multiplication."
+        }
+      ]
     },
     {
       "id": "u09-l5",
-      "titre": "",
-      "duree": 5,
-      "notions": [],
-      "cartes": [],
-      "exercices": []
+      "titre": "Le système d'exploitation et tes processus",
+      "duree": 10,
+      "notions": [
+        "os-processus",
+        "deploiement-machine"
+      ],
+      "cartes": [
+        {
+          "titre": "Démarrer, c'est copier",
+          "texte": "**Comment lire le schéma** : à gauche, le **stockage** (persistant) et le firmware ; à droite, la **mémoire** (volatile). Appuie sur ▶.",
+          "schema": {
+            "titre": "Le démarrage : une chaîne de programmes",
+            "largeur": 480,
+            "hauteur": 320,
+            "zones": [
+              {
+                "x": 130,
+                "y": 15,
+                "l": 340,
+                "h": 295,
+                "label": "Mémoire (RAM)",
+                "couleur": "teal"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "fw",
+                "x": 60,
+                "y": 80,
+                "icone": "puce",
+                "label": "Firmware",
+                "sous": "UEFI, carte mère",
+                "couleur": "gold"
+              },
+              {
+                "id": "dk",
+                "x": 60,
+                "y": 235,
+                "icone": "disque",
+                "label": "Stockage",
+                "sous": "disque, SSD"
+              },
+              {
+                "id": "bl",
+                "x": 210,
+                "y": 80,
+                "icone": "fichier",
+                "label": "Bootloader",
+                "sous": "GRUB",
+                "cache": true
+              },
+              {
+                "id": "k",
+                "x": 390,
+                "y": 80,
+                "icone": "engrenage",
+                "label": "Noyau",
+                "sous": "Linux",
+                "cache": true
+              },
+              {
+                "id": "init",
+                "x": 210,
+                "y": 225,
+                "icone": "engrenage",
+                "label": "init",
+                "sous": "PID 1 (systemd)",
+                "cache": true
+              },
+              {
+                "id": "svc",
+                "x": 390,
+                "y": 225,
+                "icone": "serveur",
+                "label": "Services",
+                "sous": "SSH, web, appli",
+                "cache": true
+              }
+            ],
+            "liens": [
+              {
+                "de": "dk",
+                "a": "bl",
+                "style": "pointille"
+              },
+              {
+                "de": "dk",
+                "a": "init",
+                "style": "pointille"
+              },
+              {
+                "de": "bl",
+                "a": "k"
+              },
+              {
+                "de": "k",
+                "a": "init"
+              },
+              {
+                "de": "init",
+                "a": "svc"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "On allume : la **mémoire est vide**. Elle perd tout sans courant (elle est *volatile*). Les programmes dorment sur le **stockage**.",
+                "actifs": [
+                  "dk"
+                ]
+              },
+              {
+                "texte": "Le processeur commence par le **firmware**, sur une puce de la carte mère.",
+                "actifs": [
+                  "fw"
+                ]
+              },
+              {
+                "texte": "Le firmware fait **copier** le bootloader du stockage vers la mémoire, puis saute à sa première instruction.",
+                "de": "dk",
+                "a": "bl",
+                "paquet": "bootloader",
+                "montre": [
+                  "bl"
+                ]
+              },
+              {
+                "texte": "Le bootloader fait copier le **noyau** (le cœur du système d'exploitation), puis lui passe la main.",
+                "de": "bl",
+                "a": "k",
+                "paquet": "noyau",
+                "montre": [
+                  "bl",
+                  "k"
+                ]
+              },
+              {
+                "texte": "Le noyau prépare la machine, puis **libère** la mémoire du bootloader : il ne sert plus.",
+                "actifs": [
+                  "k"
+                ],
+                "cache": [
+                  "bl"
+                ]
+              },
+              {
+                "texte": "Le noyau fait copier **init** et le lance : le **premier processus**, PID 1.",
+                "de": "k",
+                "a": "init",
+                "paquet": "init",
+                "montre": [
+                  "init"
+                ]
+              },
+              {
+                "texte": "init démarre **tout le reste** : le serveur SSH, le serveur web, ton application.",
+                "de": "init",
+                "a": "svc",
+                "paquet": "démarre",
+                "montre": [
+                  "init",
+                  "svc"
+                ]
+              },
+              {
+                "texte": "Pas de magie : une **chaîne** de programmes ordinaires, chacun copiant le suivant en mémoire avant de lui passer la main.",
+                "actifs": [
+                  "fw",
+                  "k",
+                  "init",
+                  "svc"
+                ],
+                "montre": [
+                  "init",
+                  "svc"
+                ]
+              }
+            ]
+          },
+          "fiche": "os-processus"
+        },
+        {
+          "titre": "Le gérant du restaurant",
+          "texte": "Le **système d'exploitation** gère la machine pour tous les autres programmes :\n- il les lance comme **processus isolés** : aucun ne lit la mémoire d'un autre ;\n- il cache le matériel derrière des **appels système** : fichiers, dossiers, *sockets* ;\n- il décide **qui peut faire quoi** (utilisateurs, permissions).\n\nPour se parler, des processus isolés passent par des **canaux** de l'OS : **fichiers**, **tubes**, **sockets**, **mémoire partagée**.",
+          "analogie": "Le **gérant** du restaurant attribue les postes, garde le livre de recettes (le stockage) et empêche chaque cuisinier de piocher dans le plan de travail des autres. Pour se passer un plat, ils utilisent le passe-plat (un canal).",
+          "fiche": "os-processus"
+        },
+        {
+          "titre": "Ton déploiement, sur la machine",
+          "texte": "**Comment lire le schéma** : à gauche, **ton ordinateur** ; à droite, **ton serveur**. Chaque boîte est un **processus**. Appuie sur ▶ et demande-toi, à chaque étape : **quel** ordinateur travaille ?",
+          "schema": {
+            "titre": "Ton déploiement, sur la machine",
+            "largeur": 480,
+            "hauteur": 330,
+            "zones": [
+              {
+                "x": 10,
+                "y": 15,
+                "l": 150,
+                "h": 300,
+                "label": "Ton ordinateur",
+                "couleur": "prim"
+              },
+              {
+                "x": 185,
+                "y": 15,
+                "l": 285,
+                "h": 300,
+                "label": "Ton serveur",
+                "couleur": "teal"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "nav",
+                "x": 85,
+                "y": 90,
+                "icone": "navigateur",
+                "label": "Navigateur",
+                "sous": "Firefox, Chrome…"
+              },
+              {
+                "id": "term",
+                "x": 85,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "ssh"
+              },
+              {
+                "id": "gi",
+                "x": 265,
+                "y": 90,
+                "icone": "app",
+                "label": "Guess It",
+                "sous": "node, :3000",
+                "couleur": "gold"
+              },
+              {
+                "id": "pg",
+                "x": 400,
+                "y": 90,
+                "icone": "bdd",
+                "label": "PostgreSQL",
+                "sous": ":5432"
+              },
+              {
+                "id": "sh",
+                "x": 265,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Shell",
+                "sous": "-bash"
+              }
+            ],
+            "liens": [
+              {
+                "de": "nav",
+                "a": "gi",
+                "label": "HTTP"
+              },
+              {
+                "de": "gi",
+                "a": "pg"
+              },
+              {
+                "de": "term",
+                "a": "sh",
+                "label": "SSH"
+              },
+              {
+                "de": "sh",
+                "a": "gi",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000.",
+                "de": "sh",
+                "a": "gi",
+                "paquet": "npm run dev"
+              },
+              {
+                "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 de l'IP publique du serveur et envoie une requête HTTP.",
+                "de": "nav",
+                "a": "gi",
+                "paquet": "GET /"
+              },
+              {
+                "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur.",
+                "actifs": [
+                  "gi"
+                ]
+              },
+              {
+                "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête.",
+                "de": "gi",
+                "a": "pg",
+                "paquet": "SELECT …"
+              },
+              {
+                "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur.",
+                "actifs": [
+                  "pg"
+                ]
+              },
+              {
+                "texte": "Les lignes du classement reviennent à Guess It, qui construit la page HTML.",
+                "de": "pg",
+                "a": "gi",
+                "paquet": "lignes",
+                "couleur": "ok"
+              },
+              {
+                "texte": "La page repart par la connexion vers ton navigateur.",
+                "de": "gi",
+                "a": "nav",
+                "paquet": "HTML",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire.",
+                "actifs": [
+                  "nav"
+                ]
+              }
+            ]
+          },
+          "fiche": "deploiement-machine"
+        },
+        {
+          "titre": "Regarde-les tourner",
+          "texte": "Sur le serveur, Guess It et PostgreSQL tournent. Retrouve-les dans l'arbre des processus, puis vois sur quel port chacun **écoute**.",
+          "terminal": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ],
+            "suggestions": [
+              "ps -ef --forest",
+              "sudo ss -tlpn"
+            ]
+          },
+          "fiche": "deploiement-machine"
+        }
+      ],
+      "exercices": [
+        {
+          "id": "u09-l5-e1",
+          "type": "ordre",
+          "question": "Remets le démarrage dans l'ordre",
+          "items": [
+            "Le firmware (UEFI), sur la carte mère",
+            "Le bootloader (GRUB)",
+            "Le noyau (Linux)",
+            "init, PID 1",
+            "Les services : SSH, web, ton application"
+          ],
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "Chaque programme fait copier le suivant en mémoire, puis lui passe la main."
+        },
+        {
+          "id": "u09-l5-e2",
+          "type": "tri",
+          "question": "Perdu ou gardé quand on coupe le courant ?",
+          "categories": [
+            "Perdu (volatile)",
+            "Gardé (persistant)"
+          ],
+          "items": [
+            [
+              "la RAM",
+              0
+            ],
+            [
+              "l'accumulateur du processeur",
+              0
+            ],
+            [
+              "le SSD",
+              1
+            ],
+            [
+              "le fichier `server.js`",
+              1
+            ],
+            [
+              "une variable de shell",
+              0
+            ]
+          ],
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "La mémoire et les registres sont **volatiles** ; le stockage (disque, SSD) est **persistant**."
+        },
+        {
+          "id": "u09-l5-e3",
+          "type": "tri",
+          "question": "Deux processus veulent échanger des données. Possible ?",
+          "categories": [
+            "Oui, c'est un canal de l'OS",
+            "Non, impossible"
+          ],
+          "items": [
+            [
+              "l'un écrit un fichier, l'autre le lit",
+              0
+            ],
+            [
+              "`ps -ef | grep node`",
+              0
+            ],
+            [
+              "une connexion à `localhost:5432`",
+              0
+            ],
+            [
+              "lire directement la mémoire de l'autre",
+              1
+            ],
+            [
+              "une zone de mémoire partagée, demandée à l'OS",
+              0
+            ]
+          ],
+          "notions": [
+            "os-processus",
+            "flux-standard"
+          ],
+          "explication": "Les processus sont isolés : ils passent par un **canal** de l'OS (fichier, tube, socket, mémoire partagée), jamais en lisant la mémoire de l'autre."
+        },
+        {
+          "id": "u09-l5-e4",
+          "type": "schema-pointer",
+          "question": "Touche le processus dont les instructions sont exécutées par le processeur **de ton ordinateur**",
+          "schema": {
+            "titre": "Ton déploiement, sur la machine",
+            "largeur": 480,
+            "hauteur": 330,
+            "zones": [
+              {
+                "x": 10,
+                "y": 15,
+                "l": 150,
+                "h": 300,
+                "label": "Ton ordinateur",
+                "couleur": "prim"
+              },
+              {
+                "x": 185,
+                "y": 15,
+                "l": 285,
+                "h": 300,
+                "label": "Ton serveur",
+                "couleur": "teal"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "nav",
+                "x": 85,
+                "y": 90,
+                "icone": "navigateur",
+                "label": "Navigateur",
+                "sous": "Firefox, Chrome…"
+              },
+              {
+                "id": "term",
+                "x": 85,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "ssh"
+              },
+              {
+                "id": "gi",
+                "x": 265,
+                "y": 90,
+                "icone": "app",
+                "label": "Guess It",
+                "sous": "node, :3000",
+                "couleur": "gold"
+              },
+              {
+                "id": "pg",
+                "x": 400,
+                "y": 90,
+                "icone": "bdd",
+                "label": "PostgreSQL",
+                "sous": ":5432"
+              },
+              {
+                "id": "sh",
+                "x": 265,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Shell",
+                "sous": "-bash"
+              }
+            ],
+            "liens": [
+              {
+                "de": "nav",
+                "a": "gi",
+                "label": "HTTP"
+              },
+              {
+                "de": "gi",
+                "a": "pg"
+              },
+              {
+                "de": "term",
+                "a": "sh",
+                "label": "SSH"
+              },
+              {
+                "de": "sh",
+                "a": "gi",
+                "style": "pointille"
+              }
+            ]
+          },
+          "bonnes": [
+            "nav",
+            "term"
+          ],
+          "multi": true,
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Le **navigateur** (et ton terminal) tournent chez toi ; Guess It, PostgreSQL et le shell tournent sur le serveur."
+        },
+        {
+          "id": "u09-l5-e5",
+          "type": "qcm",
+          "question": "Comment Guess It parle-t-il à PostgreSQL, sur le même serveur ?",
+          "choix": [
+            "Par une socket, vers localhost:5432",
+            "En lisant la mémoire de PostgreSQL",
+            "Par un fichier partagé"
+          ],
+          "bonne": 0,
+          "notions": [
+            "deploiement-machine",
+            "ports"
+          ],
+          "explication": "Par une **socket** : l'URL de la base dit `localhost:5432`, l'adresse de bouclage, qui ne quitte pas le serveur."
+        },
+        {
+          "id": "u09-l5-e6",
+          "type": "terminal",
+          "question": "Trouve sur quel **port** écoute le processus de PostgreSQL",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "La ligne de PostgreSQL",
+              "sortie": "127\\.0\\.0\\.1:5432.*postgres"
+            }
+          ],
+          "solution": [
+            "sudo ss -tlpn"
+          ],
+          "indices": [
+            "La commande qui liste les ports en écoute (unité 7).",
+            "`ss -tlpn`, avec `sudo` pour voir les processus des autres.",
+            "sudo ss -____"
+          ],
+          "notions": [
+            "deploiement-machine",
+            "ports"
+          ],
+          "explication": "PostgreSQL écoute sur `127.0.0.1:5432` : seulement en local. Guess It écoute sur le port 3000 de toutes les adresses."
+        },
+        {
+          "id": "u09-l5-e7",
+          "type": "vf",
+          "question": "Le shell et `ls` font partie du système d'exploitation.",
+          "bonne": false,
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "Faux : ce sont des programmes **ordinaires**, qui font des **appels système**, comme ceux que tu écris."
+        },
+        {
+          "id": "u09-l5-e8",
+          "type": "qcm",
+          "question": "Guess It attend une requête, sans que personne ne visite le site. Il utilise le processeur…",
+          "choix": [
+            "pas du tout",
+            "à 100 %",
+            "un peu, pour vérifier s'il y a une requête"
+          ],
+          "bonne": 0,
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Un processus qui **attend** n'utilise **aucun** processeur : rien à exécuter tant que rien n'arrive."
+        }
+      ]
     }
   ],
-  "jeux": [],
+  "jeux": [
+    {
+      "id": "u09-jeu",
+      "titre": "Le compteur fou",
+      "description": "Binaire, mémoire, instructions et démarrage : au plus vite !",
+      "tours": 10,
+      "questions": [
+        {
+          "id": "u09-jeu-q1",
+          "type": "qcm",
+          "question": "`00000101` = ?",
+          "choix": [
+            "5",
+            "101",
+            "3"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "4 + 1."
+        },
+        {
+          "id": "u09-jeu-q2",
+          "type": "qcm",
+          "question": "`10000000` = ?",
+          "choix": [
+            "128",
+            "1",
+            "256"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "Le bit de gauche vaut 128."
+        },
+        {
+          "id": "u09-jeu-q3",
+          "type": "qcm",
+          "question": "`11111111` = ?",
+          "choix": [
+            "255",
+            "256",
+            "8"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "Le maximum d'un octet."
+        },
+        {
+          "id": "u09-jeu-q4",
+          "type": "qcm",
+          "question": "16 en binaire ?",
+          "choix": [
+            "`00010000`",
+            "`00001111`",
+            "`00010110`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "Un seul bit : celui qui vaut 16."
+        },
+        {
+          "id": "u09-jeu-q5",
+          "type": "qcm",
+          "question": "Combien de bits dans un octet ?",
+          "choix": [
+            "8",
+            "16",
+            "2"
+          ],
+          "bonne": 0,
+          "notions": [
+            "binaire"
+          ],
+          "explication": "8 bits."
+        },
+        {
+          "id": "u09-jeu-q6",
+          "type": "qcm",
+          "question": "`a` vaut 97. Et `A` ?",
+          "choix": [
+            "65",
+            "129",
+            "96"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire",
+            "octet-interpretations"
+          ],
+          "explication": "97 − 32."
+        },
+        {
+          "id": "u09-jeu-q7",
+          "type": "qcm",
+          "question": "Gris 0, c'est…",
+          "choix": [
+            "noir",
+            "blanc",
+            "gris moyen"
+          ],
+          "bonne": 0,
+          "notions": [
+            "octet-interpretations"
+          ],
+          "explication": "0 noir, 255 blanc."
+        },
+        {
+          "id": "u09-jeu-q8",
+          "type": "qcm",
+          "question": "`1 + 1` en binaire ?",
+          "choix": [
+            "`10`",
+            "`2`",
+            "`11`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "0, retenue 1."
+        },
+        {
+          "id": "u09-jeu-q9",
+          "type": "qcm",
+          "question": "La retenue de deux bits, c'est quelle porte ?",
+          "choix": [
+            "ET",
+            "XOR",
+            "NON"
+          ],
+          "bonne": 0,
+          "notions": [
+            "arithmetique-binaire"
+          ],
+          "explication": "1 seulement si les deux sont à 1."
+        },
+        {
+          "id": "u09-jeu-q10",
+          "type": "qcm",
+          "question": "Adresses de 4 bits : combien de cases ?",
+          "choix": [
+            "16",
+            "4",
+            "8"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "2⁴."
+        },
+        {
+          "id": "u09-jeu-q11",
+          "type": "qcm",
+          "question": "`0001 0101` ?",
+          "choix": [
+            "`LOAD 5`",
+            "`STORE 5`",
+            "`ADD 5`"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "0001 = LOAD, 0101 = 5."
+        },
+        {
+          "id": "u09-jeu-q12",
+          "type": "qcm",
+          "question": "Le registre de calcul de la machine ?",
+          "choix": [
+            "l'accumulateur",
+            "le compteur de programme",
+            "la case 0"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "acc."
+        },
+        {
+          "id": "u09-jeu-q13",
+          "type": "qcm",
+          "question": "Le premier processus lancé par le noyau ?",
+          "choix": [
+            "init (PID 1)",
+            "sshd",
+            "bash"
+          ],
+          "bonne": 0,
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "init, PID 1."
+        },
+        {
+          "id": "u09-jeu-q14",
+          "type": "qcm",
+          "question": "Python est…",
+          "choix": [
+            "interprété",
+            "compilé",
+            "un processeur"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Un interpréteur lit le code."
+        },
+        {
+          "id": "u09-jeu-q15",
+          "type": "vf",
+          "question": "La RAM garde ses données sans courant.",
+          "bonne": false,
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "Elle est volatile."
+        },
+        {
+          "id": "u09-jeu-q16",
+          "type": "vf",
+          "question": "Un processus qui attend n'utilise pas le processeur.",
+          "bonne": true,
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Rien à exécuter."
+        },
+        {
+          "id": "u09-jeu-q17",
+          "type": "vf",
+          "question": "Le navigateur affiche la page avec le processeur du serveur.",
+          "bonne": false,
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Avec celui de ton ordinateur."
+        }
+      ]
+    }
+  ],
   "quiz": {
-    "titre": "Quiz : Comment marche un ordinateur",
-    "questions": []
+    "titre": "Quiz : comment marche un ordinateur",
+    "questions": [
+      {
+        "id": "u09-quiz-q1",
+        "type": "binaire",
+        "question": "Code **100** en binaire",
+        "attendu": 100,
+        "notions": [
+          "binaire"
+        ],
+        "explication": "100 = 64 + 32 + 4 : `01100100`."
+      },
+      {
+        "id": "u09-quiz-q2",
+        "type": "qcm",
+        "question": "Combien vaut `01010101` ?",
+        "choix": [
+          "85",
+          "170",
+          "55",
+          "101"
+        ],
+        "bonne": 0,
+        "notions": [
+          "binaire"
+        ],
+        "explication": "64 + 16 + 4 + 1 = **85**."
+      },
+      {
+        "id": "u09-quiz-q3",
+        "type": "qcm",
+        "question": "Le même octet peut être un nombre, une couleur ou une lettre. Qui décide ?",
+        "choix": [
+          "Le programme qui le lit",
+          "Le premier bit de l'octet",
+          "La mémoire"
+        ],
+        "bonne": 0,
+        "notions": [
+          "octet-interpretations"
+        ],
+        "explication": "Le **programme** qui le lit. Les bits ne disent rien d'eux-mêmes."
+      },
+      {
+        "id": "u09-quiz-q4",
+        "type": "binaire",
+        "question": "Allume les bits pour obtenir ce gris",
+        "attendu": 128,
+        "modele": "gris",
+        "lectures": [
+          "gris"
+        ],
+        "notions": [
+          "octet-interpretations",
+          "binaire"
+        ],
+        "explication": "Le gris du milieu : **128** = `10000000`."
+      },
+      {
+        "id": "u09-quiz-q5",
+        "type": "predire",
+        "question": "**Prédis** la somme binaire",
+        "code": [
+          "  0101",
+          "+ 0011",
+          "------"
+        ],
+        "choix": [
+          "  1000",
+          "  0110",
+          "  1111",
+          "  0100"
+        ],
+        "bonne": 0,
+        "mono": true,
+        "notions": [
+          "arithmetique-binaire"
+        ],
+        "explication": "1 + 1 = 0 retenue 1 ; 0 + 1 + 1 = 0 retenue 1 ; 1 + 0 + 1 = 0 retenue 1 ; 0 + 0 + 1 = 1. **`1000`** = 8 (5 + 3)."
+      },
+      {
+        "id": "u09-quiz-q6",
+        "type": "portes",
+        "question": "Règle A et B pour que la somme **et** la retenue soient à 0",
+        "mode": "additionneur",
+        "attendu": {
+          "somme": 0,
+          "retenue": 0
+        },
+        "depart": [
+          1,
+          1
+        ],
+        "notions": [
+          "arithmetique-binaire"
+        ],
+        "explication": "0 + 0 = 0, sans retenue."
+      },
+      {
+        "id": "u09-quiz-q7",
+        "type": "qcm",
+        "question": "Des adresses de **32 bits** permettent d'atteindre…",
+        "choix": [
+          "4 Gio",
+          "32 octets",
+          "32 Go",
+          "64 Gio"
+        ],
+        "bonne": 0,
+        "notions": [
+          "memoire-horloge"
+        ],
+        "explication": "2³² = 4 294 967 296 octets : **4 Gio**."
+      },
+      {
+        "id": "u09-quiz-q8",
+        "type": "machine",
+        "question": "Complète : ce programme doit calculer **9 − 4** et ranger le résultat dans la case 14",
+        "memoire": [
+          0,
+          "SUB 13",
+          0,
+          "HALT",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          4,
+          0,
+          0
+        ],
+        "programme": 4,
+        "trous": [
+          0,
+          2
+        ],
+        "choix": [
+          "LOAD 12",
+          "LOAD 13",
+          "STORE 12",
+          "STORE 14",
+          "ADD 13"
+        ],
+        "attendu": {
+          "14": 5
+        },
+        "solution": {
+          "0": "LOAD 12",
+          "2": "STORE 14"
+        },
+        "notions": [
+          "processeur-instructions",
+          "memoire-horloge"
+        ],
+        "explication": "Charger 9, soustraire 4, ranger 5 dans la case 14, s'arrêter."
+      },
+      {
+        "id": "u09-quiz-q9",
+        "type": "qcm",
+        "question": "Que fait le processeur à l'étape **fetch** ?",
+        "choix": [
+          "Il lit l'instruction indiquée par le compteur de programme",
+          "Il calcule le résultat",
+          "Il écrit l'accumulateur en mémoire"
+        ],
+        "bonne": 0,
+        "notions": [
+          "processeur-instructions"
+        ],
+        "explication": "Il lit en mémoire l'instruction à l'adresse du compteur de programme."
+      },
+      {
+        "id": "u09-quiz-q10",
+        "type": "qcm",
+        "question": "Un `while` de JavaScript devient, en instructions…",
+        "choix": [
+          "des sauts (JUMPZ, JUMP)",
+          "une instruction WHILE",
+          "des STORE"
+        ],
+        "bonne": 0,
+        "notions": [
+          "processeur-instructions"
+        ],
+        "explication": "Des **sauts** : un saut conditionnel pour sortir, un saut pour revenir au début."
+      },
+      {
+        "id": "u09-quiz-q11",
+        "type": "ordre",
+        "question": "Le démarrage d'un serveur",
+        "items": [
+          "firmware",
+          "bootloader",
+          "noyau",
+          "init",
+          "serveur SSH"
+        ],
+        "notions": [
+          "os-processus"
+        ],
+        "explication": "Firmware, bootloader, noyau, init, services."
+      },
+      {
+        "id": "u09-quiz-q12",
+        "type": "qcm",
+        "question": "Pourquoi faut-il copier un programme du disque vers la mémoire avant de l'exécuter ?",
+        "choix": [
+          "Le processeur ne lit ses instructions qu'en mémoire",
+          "Pour le protéger des virus",
+          "Pour le compresser"
+        ],
+        "bonne": 0,
+        "notions": [
+          "os-processus"
+        ],
+        "explication": "Le processeur ne lit ses instructions **qu'en mémoire**, par adresse ; il ne peut pas lire le stockage directement."
+      },
+      {
+        "id": "u09-quiz-q13",
+        "type": "qcm",
+        "question": "Révision : deux terminaux, deux shells. `answer=42` dans le premier. Le second…",
+        "choix": [
+          "n'a pas la variable",
+          "a aussi answer=42",
+          "plante"
+        ],
+        "bonne": 0,
+        "notions": [
+          "processus",
+          "os-processus"
+        ],
+        "explication": "Deux processus, deux mémoires isolées : le second n'a pas la variable."
+      },
+      {
+        "id": "u09-quiz-q14",
+        "type": "tri",
+        "question": "Révision : quel canal de l'OS ?",
+        "categories": [
+          "Tube",
+          "Fichier",
+          "Socket"
+        ],
+        "items": [
+          [
+            "`cat corbeau.txt | wc -l`",
+            0
+          ],
+          [
+            "`echo $answer > answer.txt`",
+            1
+          ],
+          [
+            "Guess It → `localhost:5432`",
+            2
+          ],
+          [
+            "navigateur → port 3000",
+            2
+          ]
+        ],
+        "notions": [
+          "os-processus",
+          "flux-standard"
+        ],
+        "explication": "`|` est un tube ; `>` un fichier ; `localhost:5432` une socket."
+      },
+      {
+        "id": "u09-quiz-q15",
+        "type": "qcm",
+        "question": "Révision : `ss -tlpn` montre `127.0.0.1:5432`. Depuis ton ordinateur, peux-tu t'y connecter ?",
+        "choix": [
+          "Non : il n'écoute que sur le serveur lui-même",
+          "Oui, avec l'IP publique",
+          "Oui, avec ssh"
+        ],
+        "bonne": 0,
+        "notions": [
+          "ports",
+          "deploiement-machine"
+        ],
+        "explication": "Non : `127.0.0.1` est l'adresse de **bouclage** du serveur ; elle n'écoute que pour les processus du serveur lui-même."
+      },
+      {
+        "id": "u09-quiz-q16",
+        "type": "vf",
+        "question": "Un site web est un assemblage de processus sur plusieurs ordinateurs, qui communiquent.",
+        "bonne": true,
+        "notions": [
+          "deploiement-machine"
+        ],
+        "explication": "Vrai : le navigateur chez toi, Node.js et PostgreSQL sur le serveur, reliés par des sockets."
+      }
+    ]
   },
-  "boss": []
+  "boss": [
+    {
+      "id": "u09-b1",
+      "titre": "Ton déploiement, sur la machine",
+      "source": "Support « How a computer works » (411) : The machine, A particular place at a particular time, Your deployment on the machine",
+      "notions": [
+        "processeur-instructions",
+        "memoire-horloge",
+        "os-processus",
+        "deploiement-machine"
+      ],
+      "enonce": "Deux parties. D'abord, la **machine de la présentation** et son programme : multiplier **3 par 2** en ajoutant 3 deux fois. Ensuite, ton **déploiement SFTP** de Guess It : quels processus, sur quel ordinateur, reliés comment.\n\nÀ chaque étape, demande-toi : **sur quel ordinateur**, dans **quelle mémoire**, exécuté par **quel processeur**, et **quand** ?",
+      "cartes": [
+        {
+          "titre": "La machine de la présentation",
+          "texte": "Les cases 0 à 8 contiennent le programme, les cases 12 à 15 ses données : 3 (case 12), le compteur 2 (case 13), le résultat 0 (case 14), et 1 (case 15). Fais-la tourner avec **Tic** ou **Instruction**.",
+          "widget": "machine",
+          "memoire": [
+            "LOAD 14",
+            "ADD 12",
+            "STORE 14",
+            "LOAD 13",
+            "SUB 15",
+            "STORE 13",
+            "JUMPZ 8",
+            "JUMP 0",
+            "HALT",
+            0,
+            0,
+            0,
+            3,
+            2,
+            0,
+            1
+          ],
+          "programme": 9
+        },
+        {
+          "titre": "Rappel : le déploiement",
+          "texte": "Appuie sur ▶.",
+          "schema": {
+            "titre": "Ton déploiement, sur la machine",
+            "largeur": 480,
+            "hauteur": 330,
+            "zones": [
+              {
+                "x": 10,
+                "y": 15,
+                "l": 150,
+                "h": 300,
+                "label": "Ton ordinateur",
+                "couleur": "prim"
+              },
+              {
+                "x": 185,
+                "y": 15,
+                "l": 285,
+                "h": 300,
+                "label": "Ton serveur",
+                "couleur": "teal"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "nav",
+                "x": 85,
+                "y": 90,
+                "icone": "navigateur",
+                "label": "Navigateur",
+                "sous": "Firefox, Chrome…"
+              },
+              {
+                "id": "term",
+                "x": 85,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "ssh"
+              },
+              {
+                "id": "gi",
+                "x": 265,
+                "y": 90,
+                "icone": "app",
+                "label": "Guess It",
+                "sous": "node, :3000",
+                "couleur": "gold"
+              },
+              {
+                "id": "pg",
+                "x": 400,
+                "y": 90,
+                "icone": "bdd",
+                "label": "PostgreSQL",
+                "sous": ":5432"
+              },
+              {
+                "id": "sh",
+                "x": 265,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Shell",
+                "sous": "-bash"
+              }
+            ],
+            "liens": [
+              {
+                "de": "nav",
+                "a": "gi",
+                "label": "HTTP"
+              },
+              {
+                "de": "gi",
+                "a": "pg"
+              },
+              {
+                "de": "term",
+                "a": "sh",
+                "label": "SSH"
+              },
+              {
+                "de": "sh",
+                "a": "gi",
+                "style": "pointille"
+              }
+            ],
+            "etapes": [
+              {
+                "texte": "Tu tapes `npm run dev` : ton **shell**, sur le serveur, démarre Guess It, qui **écoute** sur le port 3000.",
+                "de": "sh",
+                "a": "gi",
+                "paquet": "npm run dev"
+              },
+              {
+                "texte": "Ton **navigateur**, sur **ton** ordinateur, se connecte au port 3000 de l'IP publique du serveur et envoie une requête HTTP.",
+                "de": "nav",
+                "a": "gi",
+                "paquet": "GET /"
+              },
+              {
+                "texte": "Guess It **travaille** : le processeur **du serveur** exécute les instructions de Node.js, depuis la mémoire du serveur.",
+                "actifs": [
+                  "gi"
+                ]
+              },
+              {
+                "texte": "Il lui faut le classement : il se connecte à PostgreSQL, sur le port 5432, et envoie sa requête.",
+                "de": "gi",
+                "a": "pg",
+                "paquet": "SELECT …"
+              },
+              {
+                "texte": "PostgreSQL **travaille** ; pendant ce temps, Guess It **attend**, sans utiliser le processeur.",
+                "actifs": [
+                  "pg"
+                ]
+              },
+              {
+                "texte": "Les lignes du classement reviennent à Guess It, qui construit la page HTML.",
+                "de": "pg",
+                "a": "gi",
+                "paquet": "lignes",
+                "couleur": "ok"
+              },
+              {
+                "texte": "La page repart par la connexion vers ton navigateur.",
+                "de": "gi",
+                "a": "nav",
+                "paquet": "HTML",
+                "couleur": "ok"
+              },
+              {
+                "texte": "Ton navigateur affiche la page : cette fois, c'est le processeur **de ton ordinateur** qui travaille, depuis **sa** mémoire.",
+                "actifs": [
+                  "nav"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "u09-b1-q1",
+          "type": "machine",
+          "question": "Le programme de la présentation a perdu trois instructions : celles qui **décomptent** le compteur (case 13). Complète-les pour que la case 14 reçoive 3 × 2",
+          "memoire": [
+            "LOAD 14",
+            "ADD 12",
+            "STORE 14",
+            0,
+            0,
+            0,
+            "JUMPZ 8",
+            "JUMP 0",
+            "HALT",
+            0,
+            0,
+            0,
+            3,
+            2,
+            0,
+            1
+          ],
+          "programme": 9,
+          "trous": [
+            3,
+            4,
+            5
+          ],
+          "choix": [
+            "LOAD 12",
+            "LOAD 13",
+            "SUB 12",
+            "SUB 15",
+            "STORE 13",
+            "STORE 15",
+            "ADD 15"
+          ],
+          "attendu": {
+            "14": 6,
+            "13": 0
+          },
+          "solution": {
+            "3": "LOAD 13",
+            "4": "SUB 15",
+            "5": "STORE 13"
+          },
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Charger le compteur (`LOAD 13`), lui soustraire 1 (`SUB 15`), le ranger (`STORE 13`). Quand il atteint 0, le fil zéro s'allume et `JUMPZ 8` sort de la boucle."
+        },
+        {
+          "id": "u09-b1-q2",
+          "type": "predire",
+          "question": "La machine arrive pour la première fois à `JUMP 0` (case 7). **Prédis** ce que contiennent alors les cases 13 et 14",
+          "code": [
+            "case 13 (compteur) = ?",
+            "case 14 (résultat) = ?"
+          ],
+          "choix": [
+            "13 → 1, 14 → 3",
+            "13 → 2, 14 → 0",
+            "13 → 0, 14 → 6",
+            "13 → 1, 14 → 6"
+          ],
+          "bonne": 0,
+          "mono": true,
+          "notions": [
+            "processeur-instructions",
+            "memoire-horloge"
+          ],
+          "explication": "Premier tour : 0 + 3 = 3 rangé en case 14 ; le compteur 2 − 1 = 1 rangé en case 13. Pas encore 0 : `JUMPZ` ne saute pas, `JUMP 0` repart pour un tour."
+        },
+        {
+          "id": "u09-b1-q3",
+          "type": "qcm",
+          "question": "Combien de tics d'horloge pour tout le programme, jusqu'au `HALT` compris ? (3 tics par instruction)",
+          "choix": [
+            "48",
+            "27",
+            "16",
+            "9"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge",
+            "processeur-instructions"
+          ],
+          "explication": "Premier tour : 8 instructions (cases 0 à 7). Second tour : 7 (cases 0 à 6), puis `HALT`. **16 instructions × 3 tics = 48 tics.** Vérifie avec **Jusqu'au bout** sur la carte."
+        },
+        {
+          "id": "u09-b1-q4",
+          "type": "assoc",
+          "question": "Dans la multiplication, qui joue quel rôle ?",
+          "paires": [
+            [
+              "Séquence",
+              "cases 0 à 5, l'une après l'autre"
+            ],
+            [
+              "Sélection",
+              "`JUMPZ 8` : sortir si le compteur vaut 0"
+            ],
+            [
+              "Itération",
+              "`JUMP 0` : retourner au début"
+            ]
+          ],
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "Le corps de la boucle est une **séquence** ; `JUMPZ 8` est la **sélection** (sortir ou non) ; `JUMP 0` l'**itération** (recommencer). Ensemble, ils font le `while (counter !== 0)`."
+        },
+        {
+          "id": "u09-b1-q5",
+          "type": "qcm",
+          "question": "La case 12 contient `00000011` (le nombre 3). Que se passerait-il si le compteur de programme arrivait jusqu'à elle ?",
+          "choix": [
+            "Ses bits seraient lus comme une instruction",
+            "La mémoire refuserait : c'est une donnée",
+            "Le processeur sauterait par-dessus"
+          ],
+          "bonne": 0,
+          "notions": [
+            "octet-interpretations",
+            "memoire-horloge"
+          ],
+          "explication": "La mémoire ne sait pas ce qui est instruction ou donnée : les mêmes bits seraient **lus comme une instruction**. (Ici, `0000` n'en est pas une : la machine s'arrêterait.)"
+        },
+        {
+          "id": "u09-b1-q6",
+          "type": "ordre",
+          "question": "Ton déploiement : remets dans l'ordre ce qui se passe quand tu ouvres la page",
+          "items": [
+            "Ton shell, sur le serveur, lance `npm run dev`",
+            "Ton navigateur se connecte au port 3000 et envoie une requête HTTP",
+            "Guess It se connecte à PostgreSQL (port 5432) et envoie sa requête",
+            "PostgreSQL renvoie les lignes du classement",
+            "Guess It construit la page HTML et la renvoie",
+            "Ton navigateur affiche la page"
+          ],
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Le shell lance Guess It ; ton navigateur se connecte et demande la page ; Guess It interroge PostgreSQL ; la réponse remonte jusqu'à ton écran."
+        },
+        {
+          "id": "u09-b1-q7",
+          "type": "tri",
+          "question": "Quel processeur exécute les instructions ?",
+          "categories": [
+            "Celui de ton ordinateur",
+            "Celui du serveur"
+          ],
+          "items": [
+            [
+              "afficher la page",
+              0
+            ],
+            [
+              "exécuter le JavaScript de `server.js`",
+              1
+            ],
+            [
+              "lancer la requête SQL du classement",
+              1
+            ],
+            [
+              "lire `npm run dev` et démarrer Node.js",
+              1
+            ],
+            [
+              "chiffrer ce que tu tapes dans ton terminal `ssh`",
+              0
+            ]
+          ],
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Le navigateur et le client `ssh` tournent chez toi ; le shell, Node.js et PostgreSQL sur le serveur."
+        },
+        {
+          "id": "u09-b1-q8",
+          "type": "schema-completer",
+          "question": "Dessine l'état final de ton déploiement : remets chaque processus à sa place",
+          "schema": {
+            "titre": "Dessine ton déploiement",
+            "largeur": 480,
+            "hauteur": 330,
+            "zones": [
+              {
+                "x": 10,
+                "y": 15,
+                "l": 150,
+                "h": 300,
+                "label": "Ton ordinateur",
+                "couleur": "prim"
+              },
+              {
+                "x": 185,
+                "y": 15,
+                "l": 285,
+                "h": 300,
+                "label": "Ton serveur",
+                "couleur": "teal"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "nav",
+                "x": 85,
+                "y": 90,
+                "icone": "navigateur",
+                "label": "Navigateur",
+                "sous": "Firefox, Chrome…",
+                "trou": true
+              },
+              {
+                "id": "term",
+                "x": 85,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "ssh"
+              },
+              {
+                "id": "gi",
+                "x": 265,
+                "y": 90,
+                "icone": "app",
+                "label": "Guess It",
+                "sous": "node, :3000",
+                "couleur": "gold",
+                "trou": true
+              },
+              {
+                "id": "pg",
+                "x": 400,
+                "y": 90,
+                "icone": "bdd",
+                "label": "PostgreSQL",
+                "sous": ":5432",
+                "trou": true
+              },
+              {
+                "id": "sh",
+                "x": 265,
+                "y": 240,
+                "icone": "terminal",
+                "label": "Shell",
+                "sous": "-bash"
+              }
+            ],
+            "liens": [
+              {
+                "de": "nav",
+                "a": "gi",
+                "label": "HTTP"
+              },
+              {
+                "de": "gi",
+                "a": "pg"
+              },
+              {
+                "de": "term",
+                "a": "sh",
+                "label": "SSH"
+              },
+              {
+                "de": "sh",
+                "a": "gi",
+                "style": "pointille"
+              }
+            ]
+          },
+          "intrus": [
+            "nginx",
+            "Docker"
+          ],
+          "notions": [
+            "deploiement-machine"
+          ],
+          "explication": "Le navigateur chez toi ; Guess It (Node.js) et PostgreSQL sur le serveur, reliés par des connexions."
+        },
+        {
+          "id": "u09-b1-q9",
+          "type": "terminal",
+          "question": "Sur le serveur, vérifie que Guess It est bien **sous ton shell** et PostgreSQL **sous init**, puis vois sur quels ports ils écoutent",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "L'arbre des processus",
+              "sortie": "\\\\_ /usr/bin/node server\\.js"
+            },
+            {
+              "texte": "Les ports en écoute, avec les processus",
+              "sortie": "0\\.0\\.0\\.0:3000.*node"
+            }
+          ],
+          "solution": [
+            "ps -ef --forest",
+            "sudo ss -tlpn"
+          ],
+          "indices": [
+            "Deux commandes : l'arbre des processus, puis les ports en écoute.",
+            "`ps -ef --forest`, puis `sudo ss -tlpn`.",
+            "ps -ef --______ ; sudo ss -____"
+          ],
+          "notions": [
+            "deploiement-machine",
+            "processus",
+            "ports"
+          ],
+          "explication": "Guess It (`node server.js`) pend sous `npm run dev`, sous ton `-bash` ; PostgreSQL pend sous init (PID 1). Le premier écoute sur `0.0.0.0:3000` (toutes les adresses), le second seulement sur `127.0.0.1:5432`."
+        },
+        {
+          "id": "u09-b1-q10",
+          "type": "qcm",
+          "question": "Dans un schéma d'architecture, une **connexion** entre deux processus, c'est…",
+          "choix": [
+            "une socket, un canal fourni par l'OS",
+            "un fil qui relie les deux mémoires",
+            "un processus de plus"
+          ],
+          "bonne": 0,
+          "notions": [
+            "deploiement-machine",
+            "os-processus"
+          ],
+          "explication": "Un **canal fourni par le système d'exploitation** : une socket. Entre ton ordinateur et le serveur, les octets passent par les contrôleurs réseau des deux machines."
+        },
+        {
+          "id": "u09-b1-q11",
+          "type": "qcm",
+          "question": "Tu fermes ta connexion SSH : Guess It s'arrête, PostgreSQL continue. Pourquoi ?",
+          "choix": [
+            "Guess It est sous ton shell, PostgreSQL sous init",
+            "PostgreSQL est plus important",
+            "Guess It a planté"
+          ],
+          "bonne": 0,
+          "notions": [
+            "processus",
+            "os-processus"
+          ],
+          "explication": "Guess It est un **descendant de ton shell**, qui s'arrête avec ta session. PostgreSQL a été lancé par **init** : il ne dépend d'aucune session."
+        }
+      ],
+      "seuil": 0.8
+    },
+    {
+      "id": "u09-b2",
+      "titre": "Décris ton serveur",
+      "source": "Exercice « Watch your processes » (412) : Describe your server, Where does the time go?, Take turns on the processor",
+      "notions": [
+        "memoire-horloge",
+        "processeur-instructions",
+        "os-processus",
+        "deploiement-machine"
+      ],
+      "enonce": "Tu refais les dernières parties de **Watch your processes** sur le serveur de **jde** : décrire la machine avec `lscpu`, `free -h` et `df -h /`, puis mesurer **où passe le temps** avec `time`.\n\nAvant chaque commande, **prédis** ce que tu vas voir.",
+      "cartes": [
+        {
+          "titre": "Lire une description",
+          "texte": "Chaque chiffre de la description d'un ordinateur appartient à une partie de la machine : le **processeur** (jeu d'instructions, taille des mots, horloge, cœurs, caches), la **mémoire**, le **stockage**."
+        },
+        {
+          "titre": "Où passe le temps ?",
+          "texte": "`time commande` donne trois durées :\n- `real` : le temps passé sur une horloge, du début à la fin ;\n- `user` : le temps où le processeur exécutait les instructions **du programme** ;\n- `sys` : le temps où il exécutait les instructions **du noyau**, pour le programme (appels système).\n\nLe reste de `real`, le processus **attendait**."
+        }
+      ],
+      "questions": [
+        {
+          "id": "u09-b2-q1",
+          "type": "terminal",
+          "question": "Décris ton serveur : affiche son **processeur**, sa **mémoire** (lisible par un humain) et l'espace de la **racine** du disque (lisible par un humain)",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ],
+            "swap": true,
+            "sorties": [
+              {
+                "commande": "^lscpu$",
+                "sortie": [
+                  "Architecture:             x86_64",
+                  "  CPU op-mode(s):         32-bit, 64-bit",
+                  "CPU(s):                   1",
+                  "  Model name:             Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                  "Virtualization features:",
+                  "  Hypervisor vendor:      Microsoft",
+                  "  Virtualization type:    full",
+                  "Caches (sum of all):",
+                  "  L1d:                    48 KiB (1 instance)",
+                  "  L1i:                    32 KiB (1 instance)",
+                  "  L2:                     1.3 MiB (1 instance)",
+                  "  L3:                     48 MiB (1 instance)"
+                ]
+              },
+              {
+                "commande": "^df -h /$",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "/dev/root        28G  5.1G   23G  18% /"
+                ]
+              },
+              {
+                "commande": "^time sleep 2$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m2.003s",
+                  "user    0m0.001s",
+                  "sys     0m0.002s"
+                ]
+              },
+              {
+                "commande": "^time timeout 10 sha256sum /dev/zero$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m10.006s",
+                  "user    0m9.678s",
+                  "sys     0m0.304s"
+                ]
+              },
+              {
+                "commande": "^time ls -R /usr",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m14.900s",
+                  "user    0m0.241s",
+                  "sys     0m0.518s"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Le processeur",
+              "sortie": "^Architecture: +x86_64$"
+            },
+            {
+              "texte": "La mémoire",
+              "sortie": "^Mem: "
+            },
+            {
+              "texte": "Le disque",
+              "sortie": "^/dev/root +28G"
+            }
+          ],
+          "solution": [
+            "lscpu",
+            "free -h",
+            "df -h /"
+          ],
+          "indices": [
+            "Trois commandes : `lscpu`, `free`, `df`.",
+            "`-h` (*human*) pour des tailles lisibles ; `df` sur `/`.",
+            "lscpu ; free -_ ; df -_ /"
+          ],
+          "notions": [
+            "memoire-horloge",
+            "os-processus"
+          ],
+          "explication": "`lscpu` ne fait qu'afficher des informations sur le processeur ; `free -h` la mémoire et le swap ; `df -h /` le disque."
+        },
+        {
+          "id": "u09-b2-q2",
+          "type": "assoc",
+          "question": "À quelle partie de la machine appartient chaque chiffre ?",
+          "paires": [
+            [
+              "`Architecture: x86_64`",
+              "le jeu d'instructions du processeur, 64 bits"
+            ],
+            [
+              "`CPU(s): 1`",
+              "le nombre de cœurs"
+            ],
+            [
+              "`L1d`, `L2`, `L3`",
+              "les caches, petites mémoires rapides dans le processeur"
+            ],
+            [
+              "`Mem:` de `free -h`",
+              "la mémoire (RAM)"
+            ],
+            [
+              "`Size` de `df -h /`",
+              "le stockage, où restent les fichiers"
+            ]
+          ],
+          "notions": [
+            "memoire-horloge",
+            "processeur-instructions"
+          ],
+          "explication": "`x86_64` : le jeu d'instructions (64 bits). `CPU(s)` : les cœurs. `L1d`, `L2`, `L3` : les caches du processeur. `Mem` : la mémoire (RAM). `Size` de `df` : le stockage."
+        },
+        {
+          "id": "u09-b2-q3",
+          "type": "qcm",
+          "question": "`@ 2.80GHz` à la fin du nom du processeur, c'est…",
+          "choix": [
+            "la vitesse de son horloge",
+            "la taille de sa mémoire",
+            "son nombre de cœurs"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge"
+          ],
+          "explication": "La vitesse de son **horloge** : 2,8 milliards de tics par seconde."
+        },
+        {
+          "id": "u09-b2-q4",
+          "type": "qcm",
+          "question": "`Hypervisor vendor: Microsoft` veut dire que…",
+          "choix": [
+            "ton serveur est une machine virtuelle",
+            "Windows est installé dessus",
+            "Microsoft a fabriqué le processeur"
+          ],
+          "bonne": 0,
+          "notions": [
+            "os-processus",
+            "serveur-virtuel"
+          ],
+          "explication": "Ton serveur est une **machine virtuelle** : c'est le logiciel d'Azure, pas une puce sur une carte mère, qui fournit son firmware et son matériel."
+        },
+        {
+          "id": "u09-b2-q5",
+          "type": "qcm",
+          "question": "Moins de 1 Gio de mémoire, environ 28 Go de disque. Qu'est-ce que ça implique ?",
+          "choix": [
+            "Ce qui tourne doit tenir en mémoire, les fichiers restent sur le disque",
+            "Le disque sert de mémoire, la RAM ne compte pas",
+            "On ne peut installer que 1 Gio de programmes"
+          ],
+          "bonne": 0,
+          "notions": [
+            "memoire-horloge",
+            "deploiement-machine"
+          ],
+          "explication": "Tous les programmes **qui tournent** (Guess It et PostgreSQL compris) doivent tenir dans moins de 1 Gio de mémoire ; leurs fichiers, eux, restent sur le disque, bien plus grand."
+        },
+        {
+          "id": "u09-b2-q6",
+          "type": "terminal",
+          "question": "Mesure combien de temps prend `sleep 2`, en mettant `time` devant",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ],
+            "swap": true,
+            "sorties": [
+              {
+                "commande": "^lscpu$",
+                "sortie": [
+                  "Architecture:             x86_64",
+                  "  CPU op-mode(s):         32-bit, 64-bit",
+                  "CPU(s):                   1",
+                  "  Model name:             Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                  "Virtualization features:",
+                  "  Hypervisor vendor:      Microsoft",
+                  "  Virtualization type:    full",
+                  "Caches (sum of all):",
+                  "  L1d:                    48 KiB (1 instance)",
+                  "  L1i:                    32 KiB (1 instance)",
+                  "  L2:                     1.3 MiB (1 instance)",
+                  "  L3:                     48 MiB (1 instance)"
+                ]
+              },
+              {
+                "commande": "^df -h /$",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "/dev/root        28G  5.1G   23G  18% /"
+                ]
+              },
+              {
+                "commande": "^time sleep 2$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m2.003s",
+                  "user    0m0.001s",
+                  "sys     0m0.002s"
+                ]
+              },
+              {
+                "commande": "^time timeout 10 sha256sum /dev/zero$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m10.006s",
+                  "user    0m9.678s",
+                  "sys     0m0.304s"
+                ]
+              },
+              {
+                "commande": "^time ls -R /usr",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m14.900s",
+                  "user    0m0.241s",
+                  "sys     0m0.518s"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Le bilan de `time`",
+              "sortie": "^real +0m2"
+            }
+          ],
+          "solution": [
+            "time sleep 2"
+          ],
+          "indices": [
+            "`time` se met **devant** la commande.",
+            "time sleep 2",
+            "____ sleep 2"
+          ],
+          "notions": [
+            "processeur-instructions"
+          ],
+          "explication": "`real` : 2 secondes. Mais `user` et `sys` : quelques millièmes."
+        },
+        {
+          "id": "u09-b2-q7",
+          "type": "qcm",
+          "question": "`sleep 2` a duré 2 secondes, mais `user` et `sys` ne font que quelques millièmes. Pourquoi ?",
+          "choix": [
+            "Un processus qui attend n'utilise pas le processeur",
+            "time est imprécis",
+            "Le processeur est très rapide"
+          ],
+          "bonne": 0,
+          "notions": [
+            "deploiement-machine",
+            "os-processus"
+          ],
+          "explication": "`sleep` a **attendu** : un processus qui attend n'utilise **pas** le processeur."
+        },
+        {
+          "id": "u09-b2-q8",
+          "type": "terminal",
+          "question": "Donne du travail au processeur : mesure `timeout 10 sha256sum /dev/zero` (10 secondes de calcul), puis `ls -R /usr > /dev/null` (lister tous les fichiers de `/usr`)",
+          "etat": {
+            "utilisateur": "jde",
+            "hote": "jde-srv",
+            "processus": [
+              {
+                "pid": 951,
+                "user": "postgres",
+                "cmd": "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main"
+              },
+              {
+                "pid": 960,
+                "ppid": 951,
+                "user": "postgres",
+                "cmd": "postgres: 16/main: checkpointer"
+              },
+              {
+                "pid": 12305,
+                "ppid": "shell",
+                "user": "jde",
+                "cmd": "npm run dev",
+                "tty": "pts/0"
+              },
+              {
+                "pid": 12328,
+                "ppid": 12305,
+                "user": "jde",
+                "cmd": "/usr/bin/node server.js",
+                "tty": "pts/0"
+              }
+            ],
+            "ecoute": [
+              {
+                "adresse": "127.0.0.1",
+                "port": 5432,
+                "processus": "postgres",
+                "user": "postgres",
+                "pid": 951
+              },
+              {
+                "adresse": "0.0.0.0",
+                "port": 3000,
+                "processus": "node",
+                "user": "jde",
+                "pid": 12328
+              }
+            ],
+            "swap": true,
+            "sorties": [
+              {
+                "commande": "^lscpu$",
+                "sortie": [
+                  "Architecture:             x86_64",
+                  "  CPU op-mode(s):         32-bit, 64-bit",
+                  "CPU(s):                   1",
+                  "  Model name:             Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                  "Virtualization features:",
+                  "  Hypervisor vendor:      Microsoft",
+                  "  Virtualization type:    full",
+                  "Caches (sum of all):",
+                  "  L1d:                    48 KiB (1 instance)",
+                  "  L1i:                    32 KiB (1 instance)",
+                  "  L2:                     1.3 MiB (1 instance)",
+                  "  L3:                     48 MiB (1 instance)"
+                ]
+              },
+              {
+                "commande": "^df -h /$",
+                "sortie": [
+                  "Filesystem      Size  Used Avail Use% Mounted on",
+                  "/dev/root        28G  5.1G   23G  18% /"
+                ]
+              },
+              {
+                "commande": "^time sleep 2$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m2.003s",
+                  "user    0m0.001s",
+                  "sys     0m0.002s"
+                ]
+              },
+              {
+                "commande": "^time timeout 10 sha256sum /dev/zero$",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m10.006s",
+                  "user    0m9.678s",
+                  "sys     0m0.304s"
+                ]
+              },
+              {
+                "commande": "^time ls -R /usr",
+                "stderr": true,
+                "sortie": [
+                  "",
+                  "real    0m14.900s",
+                  "user    0m0.241s",
+                  "sys     0m0.518s"
+                ]
+              }
+            ]
+          },
+          "objectifs": [
+            {
+              "texte": "Le calcul",
+              "sortie": "^user +0m9"
+            },
+            {
+              "texte": "La liste des fichiers",
+              "sortie": "^sys +0m0\\.518s$"
+            },
+            {
+              "texte": "La liste jetée dans /dev/null",
+              "commande": "> ?/dev/null"
+            }
+          ],
+          "solution": [
+            "time timeout 10 sha256sum /dev/zero",
+            "time ls -R /usr > /dev/null"
+          ],
+          "indices": [
+            "`time` devant chaque commande.",
+            "La redirection `> /dev/null` jette la liste ; le bilan de `time` s'affiche quand même (il passe par stderr).",
+            "time timeout 10 sha256sum /dev/zero ; time ls -R /usr > _________"
+          ],
+          "notions": [
+            "processeur-instructions",
+            "redirections"
+          ],
+          "explication": "`sha256sum` : `user` ≈ `real`, le processeur calculait tout le temps. `ls -R` : `sys` plus grand que `user`, et `real` bien plus long que les deux."
+        },
+        {
+          "id": "u09-b2-q9",
+          "type": "assoc",
+          "question": "Où est passé le temps ?",
+          "paires": [
+            [
+              "`user`",
+              "le processeur exécute les instructions du programme"
+            ],
+            [
+              "`sys`",
+              "le processeur exécute les instructions du noyau, pour le programme"
+            ],
+            [
+              "`real` − (`user` + `sys`)",
+              "le processus attend (le disque, une connexion…)"
+            ]
+          ],
+          "notions": [
+            "processeur-instructions",
+            "os-processus"
+          ],
+          "explication": "`user` : les instructions du programme (les calculs de `sha256sum`). `sys` : celles du noyau, pour lui (`ls` demande au noyau de lire les dossiers). Le reste : le processus attendait (le disque, ou rien du tout pour `sleep`)."
+        },
+        {
+          "id": "u09-b2-q10",
+          "type": "qcm",
+          "question": "Ton serveur a **1 cœur**. Tu lances `time timeout 10 sha256sum /dev/zero` dans **deux** terminaux en même temps. Que montre chacun ?",
+          "choix": [
+            "real ≈ 10 s, user ≈ 5 s",
+            "real ≈ 10 s, user ≈ 10 s",
+            "real ≈ 20 s, user ≈ 10 s",
+            "real ≈ 5 s, user ≈ 5 s"
+          ],
+          "bonne": 0,
+          "notions": [
+            "os-processus",
+            "processeur-instructions"
+          ],
+          "explication": "`real` reste à 10 s (`timeout` arrête chacun au bout de 10 s), mais `user` tombe à **environ 5 s** : un cœur n'exécute qu'un processus à la fois ; le noyau les fait **se relayer**."
+        },
+        {
+          "id": "u09-b2-q11",
+          "type": "qcm",
+          "question": "Avec **autant de cœurs** que de processus occupés…",
+          "choix": [
+            "ils tournent en parallèle, chacun a tout son temps de processeur",
+            "ils se relaient quand même",
+            "ils vont deux fois plus vite chacun"
+          ],
+          "bonne": 0,
+          "notions": [
+            "os-processus"
+          ],
+          "explication": "Ils tournent **en parallèle**, un par cœur, et chacun a le processeur pendant les 10 secondes. Plus de cœurs n'aide que s'il y a du travail pour chacun."
+        }
+      ],
+      "seuil": 0.8
+    }
+  ]
 }
