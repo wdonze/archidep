@@ -152,9 +152,9 @@
         "hauteur": 260,
         "zones": [
           {
-            "x": 20,
+            "x": 12,
             "y": 20,
-            "l": 440,
+            "l": 456,
             "h": 220,
             "label": "Ce que le fournisseur gère",
             "couleur": "gold"
@@ -163,7 +163,7 @@
         "noeuds": [
           {
             "id": "iaas",
-            "x": 75,
+            "x": 88,
             "y": 140,
             "icone": "serveur",
             "label": "IaaS",
@@ -171,7 +171,7 @@
           },
           {
             "id": "paas",
-            "x": 185,
+            "x": 192,
             "y": 140,
             "icone": "engrenage",
             "label": "PaaS",
@@ -179,7 +179,7 @@
           },
           {
             "id": "faas",
-            "x": 295,
+            "x": 296,
             "y": 140,
             "icone": "eclair",
             "label": "FaaS",
@@ -187,7 +187,7 @@
           },
           {
             "id": "saas",
-            "x": 405,
+            "x": 400,
             "y": 140,
             "icone": "app",
             "label": "SaaS",
@@ -290,7 +290,7 @@
       "schema": {
         "titre": "Où une appli peut craquer",
         "largeur": 480,
-        "hauteur": 240,
+        "hauteur": 260,
         "noeuds": [
           {
             "id": "att",
@@ -396,13 +396,13 @@
       "schema": {
         "titre": "Ton serveur dans le cloud",
         "largeur": 480,
-        "hauteur": 290,
+        "hauteur": 300,
         "zones": [
           {
             "x": 200,
             "y": 20,
             "l": 265,
-            "h": 250,
+            "h": 268,
             "label": "Azure",
             "couleur": "gold"
           }
@@ -428,16 +428,17 @@
           {
             "id": "vm",
             "x": 400,
-            "y": 105,
+            "y": 120,
             "icone": "serveur",
             "label": "Ta VM",
             "couleur": "ok",
-            "sous": "Ubuntu"
+            "sous": "Ubuntu",
+            "etiquette": "haut"
           },
           {
             "id": "ip",
             "x": 400,
-            "y": 200,
+            "y": 212,
             "icone": "globe",
             "label": "IP publique",
             "cache": true,
@@ -1130,9 +1131,9 @@
             "hauteur": 260,
             "zones": [
               {
-                "x": 20,
+                "x": 12,
                 "y": 20,
-                "l": 440,
+                "l": 456,
                 "h": 220,
                 "label": "Ce que le fournisseur gère",
                 "couleur": "gold"
@@ -1141,7 +1142,7 @@
             "noeuds": [
               {
                 "id": "iaas",
-                "x": 75,
+                "x": 88,
                 "y": 140,
                 "icone": "serveur",
                 "label": "IaaS",
@@ -1149,7 +1150,7 @@
               },
               {
                 "id": "paas",
-                "x": 185,
+                "x": 192,
                 "y": 140,
                 "icone": "engrenage",
                 "label": "PaaS",
@@ -1157,7 +1158,7 @@
               },
               {
                 "id": "faas",
-                "x": 295,
+                "x": 296,
                 "y": 140,
                 "icone": "eclair",
                 "label": "FaaS",
@@ -1165,7 +1166,7 @@
               },
               {
                 "id": "saas",
-                "x": 405,
+                "x": 400,
                 "y": 140,
                 "icone": "app",
                 "label": "SaaS",
@@ -1539,13 +1540,13 @@
           "schema": {
             "titre": "Ton serveur dans le cloud",
             "largeur": 480,
-            "hauteur": 290,
+            "hauteur": 300,
             "zones": [
               {
                 "x": 200,
                 "y": 20,
                 "l": 265,
-                "h": 250,
+                "h": 268,
                 "label": "Azure",
                 "couleur": "gold"
               }
@@ -1571,16 +1572,17 @@
               {
                 "id": "vm",
                 "x": 400,
-                "y": 105,
+                "y": 120,
                 "icone": "serveur",
                 "label": "Ta VM",
                 "couleur": "ok",
-                "sous": "Ubuntu"
+                "sous": "Ubuntu",
+                "etiquette": "haut"
               },
               {
                 "id": "ip",
                 "x": 400,
-                "y": 200,
+                "y": 212,
                 "icone": "globe",
                 "label": "IP publique",
                 "cache": true,
@@ -1997,7 +1999,7 @@
           "question": "Le pare-feu de ta VM : touche **tous** les ports à ouvrir pour le cours",
           "schema": {
             "largeur": 480,
-            "hauteur": 200,
+            "hauteur": 220,
             "noeuds": [
               {
                 "id": "p22",
@@ -3331,7 +3333,7 @@
           "schema": {
             "titre": "Où une appli peut craquer",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 260,
             "noeuds": [
               {
                 "id": "att",
@@ -4630,13 +4632,13 @@
           "schema": {
             "titre": "Ton serveur dans le cloud",
             "largeur": 480,
-            "hauteur": 290,
+            "hauteur": 300,
             "zones": [
               {
                 "x": 200,
                 "y": 20,
                 "l": 265,
-                "h": 250,
+                "h": 268,
                 "label": "Azure",
                 "couleur": "gold"
               }
@@ -4662,16 +4664,17 @@
               {
                 "id": "vm",
                 "x": 400,
-                "y": 105,
+                "y": 120,
                 "icone": "serveur",
                 "label": "Ta VM",
                 "couleur": "ok",
-                "sous": "Ubuntu"
+                "sous": "Ubuntu",
+                "etiquette": "haut"
               },
               {
                 "id": "ip",
                 "x": 400,
-                "y": 200,
+                "y": 212,
                 "icone": "globe",
                 "label": "IP publique",
                 "cache": true,
@@ -5746,7 +5749,7 @@
           "schema": {
             "titre": "Où une appli peut craquer",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 260,
             "noeuds": [
               {
                 "id": "att",
