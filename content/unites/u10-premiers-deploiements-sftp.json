@@ -15,21 +15,21 @@
       "schema": {
         "titre": "Comment les fichiers sont arrivés",
         "largeur": 480,
-        "hauteur": 320,
+        "hauteur": 335,
         "zones": [
           {
             "x": 10,
             "y": 15,
-            "l": 135,
-            "h": 290,
+            "l": 125,
+            "h": 305,
             "label": "Ton ordinateur",
             "couleur": "prim"
           },
           {
-            "x": 160,
+            "x": 182,
             "y": 15,
-            "l": 310,
-            "h": 290,
+            "l": 288,
+            "h": 305,
             "label": "Ton serveur",
             "couleur": "teal"
           }
@@ -37,7 +37,7 @@
         "noeuds": [
           {
             "id": "term",
-            "x": 75,
+            "x": 72,
             "y": 80,
             "icone": "terminal",
             "label": "Terminal",
@@ -45,7 +45,7 @@
           },
           {
             "id": "cli",
-            "x": 75,
+            "x": 72,
             "y": 240,
             "icone": "dossier",
             "label": "Client SFTP",
@@ -53,8 +53,8 @@
           },
           {
             "id": "sshd",
-            "x": 250,
-            "y": 150,
+            "x": 255,
+            "y": 140,
             "icone": "serveur",
             "label": "sshd",
             "sous": ":22"
@@ -69,8 +69,8 @@
           },
           {
             "id": "sftp",
-            "x": 285,
-            "y": 255,
+            "x": 325,
+            "y": 252,
             "icone": "engrenage",
             "label": "sftp-server",
             "sous": "2e session",
@@ -78,8 +78,8 @@
           },
           {
             "id": "disk",
-            "x": 415,
-            "y": 255,
+            "x": 418,
+            "y": 190,
             "icone": "disque",
             "label": "Disque",
             "sous": "~/recettes-app",
@@ -315,11 +315,12 @@
           {
             "id": "gh",
             "x": 240,
-            "y": 60,
+            "y": 85,
             "icone": "depot",
             "label": "GitHub",
             "sous": "le dépôt",
-            "couleur": "gold"
+            "couleur": "gold",
+            "etiquette": "haut"
           },
           {
             "id": "pc",
@@ -341,10 +342,11 @@
           {
             "id": "npm",
             "x": 400,
-            "y": 60,
+            "y": 85,
             "icone": "nuage",
             "label": "Registre npm",
-            "sous": "les dépendances"
+            "sous": "les dépendances",
+            "etiquette": "haut"
           }
         ],
         "liens": [
@@ -562,21 +564,21 @@
           "schema": {
             "titre": "Qu'est-ce qui tourne ?",
             "largeur": 480,
-            "hauteur": 310,
+            "hauteur": 330,
             "zones": [
               {
                 "x": 10,
                 "y": 15,
-                "l": 130,
-                "h": 280,
+                "l": 120,
+                "h": 300,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 160,
+                "x": 170,
                 "y": 15,
-                "l": 310,
-                "h": 280,
+                "l": 300,
+                "h": 300,
                 "label": "Ton serveur",
                 "couleur": "teal"
               }
@@ -584,43 +586,45 @@
             "noeuds": [
               {
                 "id": "term",
-                "x": 75,
-                "y": 220,
+                "x": 70,
+                "y": 235,
                 "icone": "terminal",
                 "label": "Terminal",
                 "sous": "ssh"
               },
               {
                 "id": "sh",
-                "x": 240,
-                "y": 220,
+                "x": 250,
+                "y": 235,
                 "icone": "terminal",
                 "label": "Shell",
                 "sous": "-bash"
               },
               {
                 "id": "apt",
-                "x": 240,
-                "y": 80,
+                "x": 250,
+                "y": 115,
                 "icone": "engrenage",
                 "label": "apt",
                 "sous": "installe",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "pg",
-                "x": 390,
-                "y": 80,
+                "x": 395,
+                "y": 115,
                 "icone": "bdd",
                 "label": "PostgreSQL",
                 "sous": ":5432 + socket",
                 "couleur": "gold",
-                "cache": true
+                "cache": true,
+                "etiquette": "haut"
               },
               {
                 "id": "node",
-                "x": 390,
-                "y": 220,
+                "x": 395,
+                "y": 235,
                 "icone": "fichier",
                 "label": "Node.js",
                 "sous": "des fichiers",
@@ -1142,21 +1146,21 @@
           "schema": {
             "titre": "Comment les fichiers sont arrivés",
             "largeur": 480,
-            "hauteur": 320,
+            "hauteur": 335,
             "zones": [
               {
                 "x": 10,
                 "y": 15,
-                "l": 135,
-                "h": 290,
+                "l": 125,
+                "h": 305,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 160,
+                "x": 182,
                 "y": 15,
-                "l": 310,
-                "h": 290,
+                "l": 288,
+                "h": 305,
                 "label": "Ton serveur",
                 "couleur": "teal"
               }
@@ -1164,7 +1168,7 @@
             "noeuds": [
               {
                 "id": "term",
-                "x": 75,
+                "x": 72,
                 "y": 80,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -1172,7 +1176,7 @@
               },
               {
                 "id": "cli",
-                "x": 75,
+                "x": 72,
                 "y": 240,
                 "icone": "dossier",
                 "label": "Client SFTP",
@@ -1180,8 +1184,8 @@
               },
               {
                 "id": "sshd",
-                "x": 250,
-                "y": 150,
+                "x": 255,
+                "y": 140,
                 "icone": "serveur",
                 "label": "sshd",
                 "sous": ":22"
@@ -1196,8 +1200,8 @@
               },
               {
                 "id": "sftp",
-                "x": 285,
-                "y": 255,
+                "x": 325,
+                "y": 252,
                 "icone": "engrenage",
                 "label": "sftp-server",
                 "sous": "2e session",
@@ -1205,8 +1209,8 @@
               },
               {
                 "id": "disk",
-                "x": 415,
-                "y": 255,
+                "x": 418,
+                "y": 190,
                 "icone": "disque",
                 "label": "Disque",
                 "sous": "~/recettes-app",
@@ -5723,7 +5727,7 @@
         {
           "id": "u10-l2-e3",
           "type": "terminal",
-          "question": "Trouve, dans l'arbre de ses processus, le programme qui surveille les fichiers de l'appli de Léa",
+          "question": "Trouve, dans l'arbre des processus de Léa (utilisateur `lea`), le programme qui surveille les fichiers de son appli",
           "etat": {
             "utilisateur": "lea",
             "hote": "lea-srv",
@@ -6664,11 +6668,12 @@
               {
                 "id": "gh",
                 "x": 240,
-                "y": 60,
+                "y": 85,
                 "icone": "depot",
                 "label": "GitHub",
                 "sous": "le dépôt",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "pc",
@@ -6690,10 +6695,11 @@
               {
                 "id": "npm",
                 "x": 400,
-                "y": 60,
+                "y": 85,
                 "icone": "nuage",
                 "label": "Registre npm",
-                "sous": "les dépendances"
+                "sous": "les dépendances",
+                "etiquette": "haut"
               }
             ],
             "liens": [
@@ -12760,13 +12766,13 @@
           "schema": {
             "titre": "git pull et le fichier modifié",
             "largeur": 480,
-            "hauteur": 300,
+            "hauteur": 315,
             "zones": [
               {
                 "x": 170,
                 "y": 15,
                 "l": 300,
-                "h": 275,
+                "h": 290,
                 "label": "Ton serveur : /srv/recettes",
                 "couleur": "teal"
               }
@@ -12775,7 +12781,7 @@
               {
                 "id": "gh",
                 "x": 80,
-                "y": 145,
+                "y": 160,
                 "icone": "depot",
                 "label": "GitHub",
                 "sous": "nouveau commit",
@@ -12784,7 +12790,7 @@
               {
                 "id": "readme",
                 "x": 260,
-                "y": 65,
+                "y": 92,
                 "icone": "fichier",
                 "label": "README.md",
                 "sous": "pas modifié"
@@ -12792,7 +12798,7 @@
               {
                 "id": "srv",
                 "x": 260,
-                "y": 220,
+                "y": 230,
                 "icone": "fichier",
                 "label": "server.js",
                 "sous": "mot de passe",
@@ -12801,7 +12807,7 @@
               {
                 "id": "git",
                 "x": 400,
-                "y": 145,
+                "y": 160,
                 "icone": "branche",
                 "label": "Git",
                 "sous": "vérifie"
@@ -17147,7 +17153,7 @@
           "schema": {
             "titre": "Développement ou production",
             "largeur": 480,
-            "hauteur": 280,
+            "hauteur": 305,
             "noeuds": [
               {
                 "id": "f",
@@ -20709,21 +20715,21 @@
           "schema": {
             "titre": "Comment les fichiers sont arrivés",
             "largeur": 480,
-            "hauteur": 320,
+            "hauteur": 335,
             "zones": [
               {
                 "x": 10,
                 "y": 15,
-                "l": 135,
-                "h": 290,
+                "l": 125,
+                "h": 305,
                 "label": "Ton ordinateur",
                 "couleur": "prim"
               },
               {
-                "x": 160,
+                "x": 182,
                 "y": 15,
-                "l": 310,
-                "h": 290,
+                "l": 288,
+                "h": 305,
                 "label": "Ton serveur",
                 "couleur": "teal"
               }
@@ -20731,7 +20737,7 @@
             "noeuds": [
               {
                 "id": "term",
-                "x": 75,
+                "x": 72,
                 "y": 80,
                 "icone": "terminal",
                 "label": "Terminal",
@@ -20739,7 +20745,7 @@
               },
               {
                 "id": "cli",
-                "x": 75,
+                "x": 72,
                 "y": 240,
                 "icone": "dossier",
                 "label": "Client SFTP",
@@ -20747,8 +20753,8 @@
               },
               {
                 "id": "sshd",
-                "x": 250,
-                "y": 150,
+                "x": 255,
+                "y": 140,
                 "icone": "serveur",
                 "label": "sshd",
                 "sous": ":22"
@@ -20763,8 +20769,8 @@
               },
               {
                 "id": "sftp",
-                "x": 285,
-                "y": 255,
+                "x": 325,
+                "y": 252,
                 "icone": "engrenage",
                 "label": "sftp-server",
                 "sous": "2e session",
@@ -20772,8 +20778,8 @@
               },
               {
                 "id": "disk",
-                "x": 415,
-                "y": 255,
+                "x": 418,
+                "y": 190,
                 "icone": "disque",
                 "label": "Disque",
                 "sous": "~/recettes-app",
@@ -25048,11 +25054,12 @@
               {
                 "id": "gh",
                 "x": 240,
-                "y": 60,
+                "y": 85,
                 "icone": "depot",
                 "label": "GitHub",
                 "sous": "le dépôt",
-                "couleur": "gold"
+                "couleur": "gold",
+                "etiquette": "haut"
               },
               {
                 "id": "pc",
@@ -25074,10 +25081,11 @@
               {
                 "id": "npm",
                 "x": 400,
-                "y": 60,
+                "y": 85,
                 "icone": "nuage",
                 "label": "Registre npm",
-                "sous": "les dépendances"
+                "sous": "les dépendances",
+                "etiquette": "haut"
               }
             ],
             "liens": [
