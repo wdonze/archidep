@@ -49,6 +49,8 @@ python3 -m http.server 8765        # puis http://localhost:8765/
 python3 tools/valider-contenu.py && python3 tools/tester-exercices.py && python3 tools/test-parcours.py
 ```
 
+Pour les corrections locales : `python3 tools/tester-exercices.py --unite uNN --question ID` (id exact), ou `--modifies HEAD` pour les unités modifiées. Avant publication, relancer les tests complets ci-dessus.
+
 Le contenu est en JSON dans `content/` (une unité par fichier), le format dans `docs/format-contenu.md`, le programme dans `docs/programme.md`.
 
 ---
