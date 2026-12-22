@@ -15,29 +15,30 @@
       "schema": {
         "titre": "Un dépôt, plusieurs copies",
         "largeur": 480,
-        "hauteur": 240,
+        "hauteur": 260,
         "noeuds": [
           {
             "id": "gh",
             "x": 240,
-            "y": 55,
+            "y": 75,
             "icone": "nuage",
             "label": "GitHub",
             "couleur": "gold",
-            "sous": "lea/recettes-app"
+            "sous": "lea/recettes-app",
+            "etiquette": "haut"
           },
           {
             "id": "lea",
-            "x": 80,
-            "y": 175,
+            "x": 95,
+            "y": 180,
             "icone": "pc",
             "label": "Léa",
             "sous": "tout l'historique"
           },
           {
             "id": "max",
-            "x": 400,
-            "y": 175,
+            "x": 385,
+            "y": 180,
             "icone": "pc",
             "label": "Max",
             "sous": "tout l'historique"
@@ -150,7 +151,7 @@
           },
           {
             "id": "gh",
-            "x": 400,
+            "x": 385,
             "y": 120,
             "icone": "nuage",
             "label": "GitHub",
@@ -166,6 +167,16 @@
           {
             "de": "max",
             "a": "c1"
+          },
+          {
+            "de": "lea",
+            "a": "gh",
+            "style": "pointille"
+          },
+          {
+            "de": "max",
+            "a": "gh",
+            "style": "pointille"
           }
         ],
         "etapes": [
@@ -194,7 +205,7 @@
             "paquet": "push ✗",
             "couleur": "ko",
             "sous": {
-              "gh": "refuse : (fetch first)"
+              "gh": "refusé (fetch first)"
             }
           },
           {
@@ -241,12 +252,12 @@
       "schema": {
         "titre": "fetch, merge, pull",
         "largeur": 480,
-        "hauteur": 240,
+        "hauteur": 275,
         "noeuds": [
           {
             "id": "gh",
-            "x": 70,
-            "y": 120,
+            "x": 65,
+            "y": 140,
             "icone": "nuage",
             "label": "GitHub",
             "couleur": "gold",
@@ -255,24 +266,25 @@
           {
             "id": "om",
             "x": 240,
-            "y": 55,
+            "y": 75,
             "icone": "branche",
             "label": "origin/main",
             "couleur": "teal",
-            "sous": "ton relevé"
+            "sous": "ton relevé",
+            "etiquette": "haut"
           },
           {
             "id": "m",
             "x": 240,
-            "y": 185,
+            "y": 205,
             "icone": "branche",
             "label": "main",
             "sous": "ta branche"
           },
           {
             "id": "f",
-            "x": 410,
-            "y": 185,
+            "x": 405,
+            "y": 205,
             "icone": "fichier",
             "label": "Fichiers",
             "sous": "ta copie"
@@ -389,7 +401,7 @@
       "schema": {
         "titre": "Un conflit, ligne par ligne",
         "largeur": 480,
-        "hauteur": 280,
+        "hauteur": 300,
         "noeuds": [
           {
             "id": "o",
@@ -420,7 +432,7 @@
           {
             "id": "r",
             "x": 240,
-            "y": 215,
+            "y": 225,
             "icone": "fichier",
             "label": "Résultat",
             "couleur": "ko",
@@ -525,29 +537,31 @@
       "schema": {
         "titre": "Fork, collaborateurs, clones",
         "largeur": 480,
-        "hauteur": 260,
+        "hauteur": 290,
         "noeuds": [
           {
             "id": "orig",
-            "x": 80,
-            "y": 55,
+            "x": 85,
+            "y": 85,
             "icone": "nuage",
             "label": "Original",
-            "sous": "ecole/recettes-app"
+            "sous": "ecole/recettes-app",
+            "etiquette": "haut"
           },
           {
             "id": "fork",
             "x": 330,
-            "y": 55,
+            "y": 85,
             "icone": "nuage",
             "label": "Fork de Léa",
             "couleur": "gold",
-            "sous": "lea/recettes-app"
+            "sous": "lea/recettes-app",
+            "etiquette": "haut"
           },
           {
             "id": "lea",
             "x": 230,
-            "y": 195,
+            "y": 210,
             "icone": "pc",
             "label": "Léa",
             "cache": true,
@@ -555,8 +569,8 @@
           },
           {
             "id": "max",
-            "x": 410,
-            "y": 195,
+            "x": 400,
+            "y": 210,
             "icone": "pc",
             "label": "Max",
             "couleur": "teal",
@@ -771,29 +785,30 @@
           "schema": {
             "titre": "Un dépôt, plusieurs copies",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 260,
             "noeuds": [
               {
                 "id": "gh",
                 "x": 240,
-                "y": 55,
+                "y": 75,
                 "icone": "nuage",
                 "label": "GitHub",
                 "couleur": "gold",
-                "sous": "lea/recettes-app"
+                "sous": "lea/recettes-app",
+                "etiquette": "haut"
               },
               {
                 "id": "lea",
-                "x": 80,
-                "y": 175,
+                "x": 95,
+                "y": 180,
                 "icone": "pc",
                 "label": "Léa",
                 "sous": "tout l'historique"
               },
               {
                 "id": "max",
-                "x": 400,
-                "y": 175,
+                "x": 385,
+                "y": 180,
                 "icone": "pc",
                 "label": "Max",
                 "sous": "tout l'historique"
@@ -1205,12 +1220,12 @@
           "schema": {
             "titre": "fetch, merge, pull",
             "largeur": 480,
-            "hauteur": 240,
+            "hauteur": 275,
             "noeuds": [
               {
                 "id": "gh",
-                "x": 70,
-                "y": 120,
+                "x": 65,
+                "y": 140,
                 "icone": "nuage",
                 "label": "GitHub",
                 "couleur": "gold",
@@ -1219,24 +1234,25 @@
               {
                 "id": "om",
                 "x": 240,
-                "y": 55,
+                "y": 75,
                 "icone": "branche",
                 "label": "origin/main",
                 "couleur": "teal",
-                "sous": "ton relevé"
+                "sous": "ton relevé",
+                "etiquette": "haut"
               },
               {
                 "id": "m",
                 "x": 240,
-                "y": 185,
+                "y": 205,
                 "icone": "branche",
                 "label": "main",
                 "sous": "ta branche"
               },
               {
                 "id": "f",
-                "x": 410,
-                "y": 185,
+                "x": 405,
+                "y": 205,
                 "icone": "fichier",
                 "label": "Fichiers",
                 "sous": "ta copie"
@@ -1787,7 +1803,7 @@
               },
               {
                 "id": "gh",
-                "x": 400,
+                "x": 385,
                 "y": 120,
                 "icone": "nuage",
                 "label": "GitHub",
@@ -1803,6 +1819,16 @@
               {
                 "de": "max",
                 "a": "c1"
+              },
+              {
+                "de": "lea",
+                "a": "gh",
+                "style": "pointille"
+              },
+              {
+                "de": "max",
+                "a": "gh",
+                "style": "pointille"
               }
             ],
             "etapes": [
@@ -1831,7 +1857,7 @@
                 "paquet": "push ✗",
                 "couleur": "ko",
                 "sous": {
-                  "gh": "refuse : (fetch first)"
+                  "gh": "refusé (fetch first)"
                 }
               },
               {
@@ -1859,7 +1885,7 @@
           "schema": {
             "titre": "Un conflit, ligne par ligne",
             "largeur": 480,
-            "hauteur": 280,
+            "hauteur": 300,
             "noeuds": [
               {
                 "id": "o",
@@ -1890,7 +1916,7 @@
               {
                 "id": "r",
                 "x": 240,
-                "y": 215,
+                "y": 225,
                 "icone": "fichier",
                 "label": "Résultat",
                 "couleur": "ko",
@@ -2402,29 +2428,31 @@
           "schema": {
             "titre": "Fork, collaborateurs, clones",
             "largeur": 480,
-            "hauteur": 260,
+            "hauteur": 290,
             "noeuds": [
               {
                 "id": "orig",
-                "x": 80,
-                "y": 55,
+                "x": 85,
+                "y": 85,
                 "icone": "nuage",
                 "label": "Original",
-                "sous": "ecole/recettes-app"
+                "sous": "ecole/recettes-app",
+                "etiquette": "haut"
               },
               {
                 "id": "fork",
                 "x": 330,
-                "y": 55,
+                "y": 85,
                 "icone": "nuage",
                 "label": "Fork de Léa",
                 "couleur": "gold",
-                "sous": "lea/recettes-app"
+                "sous": "lea/recettes-app",
+                "etiquette": "haut"
               },
               {
                 "id": "lea",
                 "x": 230,
-                "y": 195,
+                "y": 210,
                 "icone": "pc",
                 "label": "Léa",
                 "cache": true,
@@ -2432,8 +2460,8 @@
               },
               {
                 "id": "max",
-                "x": 410,
-                "y": 195,
+                "x": 400,
+                "y": 210,
                 "icone": "pc",
                 "label": "Max",
                 "couleur": "teal",
@@ -2759,26 +2787,28 @@
           "question": "Touche le dépôt que **Max** doit cloner",
           "schema": {
             "largeur": 480,
-            "hauteur": 180,
+            "hauteur": 220,
             "noeuds": [
               {
                 "id": "orig",
                 "x": 90,
-                "y": 70,
+                "y": 80,
                 "icone": "nuage",
-                "label": "ecole/recettes-app"
+                "label": "ecole/recettes-app",
+                "etiquette": "haut"
               },
               {
                 "id": "fork",
                 "x": 330,
-                "y": 70,
+                "y": 80,
                 "icone": "nuage",
-                "label": "lea/recettes-app"
+                "label": "lea/recettes-app",
+                "etiquette": "haut"
               },
               {
                 "id": "max",
                 "x": 330,
-                "y": 150,
+                "y": 165,
                 "icone": "pc",
                 "label": "PC de Max"
               }
@@ -4124,29 +4154,31 @@
           "schema": {
             "titre": "Fork, collaborateurs, clones",
             "largeur": 480,
-            "hauteur": 260,
+            "hauteur": 290,
             "noeuds": [
               {
                 "id": "orig",
-                "x": 80,
-                "y": 55,
+                "x": 85,
+                "y": 85,
                 "icone": "nuage",
-                "label": "ArchiDep/guessit-ex",
-                "sous": "ecole/recettes-app"
+                "label": "Original",
+                "sous": "ArchiDep/guessit-ex",
+                "etiquette": "haut"
               },
               {
                 "id": "fork",
                 "x": 330,
-                "y": 55,
+                "y": 85,
                 "icone": "nuage",
                 "label": "Fork d'Alice",
                 "couleur": "gold",
-                "sous": "alice/guessit-ex"
+                "sous": "alice/guessit-ex",
+                "etiquette": "haut"
               },
               {
                 "id": "lea",
                 "x": 230,
-                "y": 195,
+                "y": 210,
                 "icone": "pc",
                 "label": "Alice",
                 "cache": true,
@@ -4154,8 +4186,8 @@
               },
               {
                 "id": "max",
-                "x": 410,
-                "y": 195,
+                "x": 400,
+                "y": 210,
                 "icone": "pc",
                 "label": "Bob",
                 "couleur": "teal",
