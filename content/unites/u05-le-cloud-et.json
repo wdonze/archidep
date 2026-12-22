@@ -614,7 +614,7 @@
       "icone": "serveur",
       "resume": "Une VM Ubuntu sur Azure : petite taille, ta clé publique pour te connecter, ports 22, 80, 443, 3000 et 3001 ouverts au pare-feu, puis un nom d'hôte et du swap.",
       "analogie": "Tu **loues un appartement** dans l'immeuble d'Azure : tu choisis la taille (et le loyer), tu donnes la **clé** de ta porte (ta clé publique), et le gardien (le pare-feu) ne laisse passer que par les portes que tu as ouvertes.",
-      "texte": "**Créer la VM** (portail Azure, *Virtual machines*) :\n- une **région autorisée** pour toi (*Policy → Assignments → Allowed resource deployment regions* : la liste est différente pour chaque étudiant) ;\n- l'image **Ubuntu 26.04** (x64) et la taille **B1s** ou **B2ats_v2** : coût **sous 20 $/mois** (ou 0,025 $/heure), sinon tes crédits gratuits n'iront pas jusqu'à la fin du cours ;\n- **compte administrateur** : ton nom d'utilisateur du cours (lettres, chiffres, tirets ; **ni espace, ni accent, ni point, ni `_`** : il fait partie du sous-domaine de ton serveur) et l'authentification par **clé publique SSH** (colle le contenu de `~/.ssh/id_ed25519.pub`) ;\n- **pare-feu** (*security group*) : ports **22** (SSH), **80** (HTTP), **443** (HTTPS), **3000** et **3001** (exercices). Un port fermé ici, et rien n'arrive jusqu'à ta VM.\n\n**Se connecter** : `ssh lea@20.71.12.34` (l'IP publique de la VM), sans mot de passe : Azure a mis ta clé publique dans `~/.ssh/authorized_keys`. Pour éviter une attaque de l'homme du milieu, compare l'**empreinte** de la clé du serveur avec celle de la console série d'Azure.\n\n**Configurer** :\n- `echo \"<clé du prof>\" | sudo tee --append \"$HOME/.ssh/authorized_keys\"` : les enseignants peuvent t'aider ;\n- `sudo hostname lea.archidep7.ch` **et** `echo \"lea.archidep7.ch\" | sudo tee /etc/hostname` (sinon le nom est perdu au redémarrage), puis `sudo reboot` ;\n- **swap** : 2 Go de mémoire de secours sur le disque : `sudo fallocate -l 2G /swapfile`, `sudo chmod 600 /swapfile`, `sudo mkswap /swapfile`, `sudo swapon /swapfile`, puis `echo \"/swapfile none swap sw 0 0\" | sudo tee -a /etc/fstab` pour qu'il revienne au démarrage. `free -h` vérifie.\n\n**Raccourci** : dans `~/.ssh/config` **sur ton ordinateur**, un bloc `Host archidep` / `HostName …` / `User …`, puis `ssh archidep`.",
+      "texte": "**Créer la VM** (portail Azure, *Virtual machines*) :\n- une **région autorisée** pour toi (*Policy → Assignments → Allowed resource deployment regions* : la liste est différente pour chaque étudiant) ;\n- l'image **Ubuntu 26.04** (x64) et la taille **B1s** ou **B2ats_v2** : coût **sous 20 $/mois** (ou 0,025 $/heure), sinon tes crédits gratuits n'iront pas jusqu'à la fin du cours ;\n- **compte administrateur** : ton nom d'utilisateur du cours (lettres, chiffres, tirets ; **ni espace, ni accent, ni point, ni `_`** : il fait partie du sous-domaine de ton serveur) et l'authentification par **clé publique SSH** (colle le contenu de `~/.ssh/id_ed25519.pub`) ;\n- **pare-feu** (*security group*) : ports **22** (SSH), **80** (HTTP), **443** (HTTPS), **3000** et **3001** (exercices). Un port fermé ici, et rien n'arrive jusqu'à ta VM.\n\n**Se connecter** : `ssh lea@203.0.113.34` (l'IP publique de la VM), sans mot de passe : Azure a mis ta clé publique dans `~/.ssh/authorized_keys`. Pour éviter une attaque de l'homme du milieu, compare l'**empreinte** de la clé du serveur avec celle de la console série d'Azure.\n\n**Configurer** :\n- `echo \"<clé du prof>\" | sudo tee --append \"$HOME/.ssh/authorized_keys\"` : les enseignants peuvent t'aider ;\n- `sudo hostname lea.archidep7.ch` **et** `echo \"lea.archidep7.ch\" | sudo tee /etc/hostname` (sinon le nom est perdu au redémarrage), puis `sudo reboot` ;\n- **swap** : 2 Go de mémoire de secours sur le disque : `sudo fallocate -l 2G /swapfile`, `sudo chmod 600 /swapfile`, `sudo mkswap /swapfile`, `sudo swapon /swapfile`, puis `echo \"/swapfile none swap sw 0 0\" | sudo tee -a /etc/fstab` pour qu'il revienne au démarrage. `free -h` vérifie.\n\n**Raccourci** : dans `~/.ssh/config` **sur ton ordinateur**, un bloc `Host archidep` / `HostName …` / `User …`, puis `ssh archidep`.",
       "schema": {
         "titre": "Ton serveur dans le cloud",
         "largeur": 480,
@@ -664,7 +664,7 @@
             "icone": "globe",
             "label": "IP publique",
             "cache": true,
-            "sous": "20.71.12.34"
+            "sous": "203.0.113.34"
           }
         ],
         "liens": [
@@ -713,7 +713,7 @@
             ]
           },
           {
-            "texte": "Tu te connectes : `ssh lea@20.71.12.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
+            "texte": "Tu te connectes : `ssh lea@203.0.113.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
             "de": "pc",
             "a": "vm",
             "paquet": "ssh :22",
@@ -746,7 +746,7 @@
             },
             {
               "label": "Ta VM",
-              "sous": "Ubuntu, IP publique 20.71.12.34"
+              "sous": "Ubuntu, IP publique 203.0.113.34"
             }
           ],
           "etapes": [
@@ -771,7 +771,7 @@
             {
               "de": 0,
               "a": 1,
-              "message": "ssh lea@20.71.12.34 (port 22)",
+              "message": "ssh lea@203.0.113.34 (port 22)",
               "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
             },
             {
@@ -1254,26 +1254,26 @@
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 80$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 80 port [tcp/http] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 80 port [tcp/http] succeeded!"
                 ]
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 21$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 21 port [tcp/ftp] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 21 port [tcp/ftp] succeeded!"
                 ]
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 5432$",
                 "sortie": [
-                  "nc: connect to quiz.example.ch (185.98.1.1) port 5432 (tcp) failed: Connection refused"
+                  "nc: connect to quiz.example.ch (192.0.2.11) port 5432 (tcp) failed: Connection refused"
                 ],
                 "erreur": true
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 22$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 22 port [tcp/ssh] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 22 port [tcp/ssh] succeeded!"
                 ]
               },
               {
@@ -1326,26 +1326,26 @@
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 80$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 80 port [tcp/http] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 80 port [tcp/http] succeeded!"
                 ]
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 21$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 21 port [tcp/ftp] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 21 port [tcp/ftp] succeeded!"
                 ]
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 5432$",
                 "sortie": [
-                  "nc: connect to quiz.example.ch (185.98.1.1) port 5432 (tcp) failed: Connection refused"
+                  "nc: connect to quiz.example.ch (192.0.2.11) port 5432 (tcp) failed: Connection refused"
                 ],
                 "erreur": true
               },
               {
                 "commande": "^nc -zv quiz\\.example\\.ch 22$",
                 "sortie": [
-                  "Connection to quiz.example.ch (185.98.1.1) 22 port [tcp/ssh] succeeded!"
+                  "Connection to quiz.example.ch (192.0.2.11) 22 port [tcp/ssh] succeeded!"
                 ]
               },
               {
@@ -2129,7 +2129,7 @@
                 "icone": "globe",
                 "label": "IP publique",
                 "cache": true,
-                "sous": "20.71.12.34"
+                "sous": "203.0.113.34"
               }
             ],
             "liens": [
@@ -2178,7 +2178,7 @@
                 ]
               },
               {
-                "texte": "Tu te connectes : `ssh lea@20.71.12.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
+                "texte": "Tu te connectes : `ssh lea@203.0.113.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
                 "de": "pc",
                 "a": "vm",
                 "paquet": "ssh :22",
@@ -2211,7 +2211,7 @@
                 },
                 {
                   "label": "Ta VM",
-                  "sous": "Ubuntu, IP publique 20.71.12.34"
+                  "sous": "Ubuntu, IP publique 203.0.113.34"
                 }
               ],
               "etapes": [
@@ -2236,7 +2236,7 @@
                 {
                   "de": 0,
                   "a": 1,
-                  "message": "ssh lea@20.71.12.34 (port 22)",
+                  "message": "ssh lea@203.0.113.34 (port 22)",
                   "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
                 },
                 {
@@ -2288,7 +2288,7 @@
             "machines": {
               "ArchiDep": {
                 "utilisateur": "lea",
-                "ip": "20.71.12.34",
+                "ip": "203.0.113.34",
                 "motDePasse": false,
                 "groupes": [
                   "lea",
@@ -2412,7 +2412,7 @@
             },
             "suggestions": [
               "cat ~/.ssh/id_ed25519.pub",
-              "ssh lea@20.71.12.34",
+              "ssh lea@203.0.113.34",
               "hostname",
               "cat ~/.ssh/authorized_keys",
               "exit"
@@ -2431,7 +2431,7 @@
         {
           "id": "u05-l3-e1",
           "type": "terminal",
-          "question": "Affiche ta clé **publique** (celle que tu colles dans Azure), puis connecte-toi à ta VM (`lea`, `20.71.12.34`)",
+          "question": "Affiche ta clé **publique** (celle que tu colles dans Azure), puis connecte-toi à ta VM (`lea`, `203.0.113.34`)",
           "etat": {
             "utilisateur": "lea",
             "hote": "laptop",
@@ -2449,7 +2449,7 @@
             "machines": {
               "ArchiDep": {
                 "utilisateur": "lea",
-                "ip": "20.71.12.34",
+                "ip": "203.0.113.34",
                 "motDePasse": false,
                 "groupes": [
                   "lea",
@@ -2584,7 +2584,7 @@
           ],
           "solution": [
             "cat ~/.ssh/id_ed25519.pub",
-            "ssh lea@20.71.12.34"
+            "ssh lea@203.0.113.34"
           ],
           "indices": [
             "La clé publique finit par `.pub`.",
@@ -2887,7 +2887,7 @@
         {
           "id": "u05-l3-e6",
           "type": "terminal",
-          "question": "Connecte-toi à ta VM (`ssh lea@20.71.12.34`), renomme-la `lea.archidep7.ch` **tout de suite et pour de bon**, redémarre-la, reconnecte-toi et vérifie que le nom a tenu",
+          "question": "Connecte-toi à ta VM (`ssh lea@203.0.113.34`), renomme-la `lea.archidep7.ch` **tout de suite et pour de bon**, redémarre-la, reconnecte-toi et vérifie que le nom a tenu",
           "etat": {
             "utilisateur": "lea",
             "hote": "laptop",
@@ -2905,7 +2905,7 @@
             "machines": {
               "ArchiDep": {
                 "utilisateur": "lea",
-                "ip": "20.71.12.34",
+                "ip": "203.0.113.34",
                 "motDePasse": false,
                 "groupes": [
                   "lea",
@@ -3045,17 +3045,17 @@
             }
           ],
           "solution": [
-            "ssh lea@20.71.12.34",
+            "ssh lea@203.0.113.34",
             "sudo hostname lea.archidep7.ch",
             "echo \"lea.archidep7.ch\" | sudo tee /etc/hostname",
             "sudo reboot",
-            "ssh lea@20.71.12.34",
+            "ssh lea@203.0.113.34",
             "hostname"
           ],
           "indices": [
             "Une fois connecté, `sudo hostname …` change le nom **maintenant**.",
             "Pour qu'il survive au redémarrage : `echo \"…\" | sudo tee /etc/hostname`. Puis `sudo reboot`, et reconnecte-toi.",
-            "sudo hostname lea.archidep7.ch ; echo \"lea.archidep7.ch\" | sudo tee /etc/______ ; sudo reboot ; ssh lea@20.71.12.34 ; hostname"
+            "sudo hostname lea.archidep7.ch ; echo \"lea.archidep7.ch\" | sudo tee /etc/______ ; sudo reboot ; ssh lea@203.0.113.34 ; hostname"
           ],
           "notions": [
             "serveur-virtuel"
@@ -3454,7 +3454,7 @@
         },
         {
           "titre": "Sans mot de passe ?",
-          "texte": "Tu n'as **jamais** choisi de mot de passe : seulement donné ta clé publique à Azure. Azure a donc réglé `sudo` **sans mot de passe** (`NOPASSWD`). Pratique, mais : **qui peut se connecter comme toi peut devenir root**. Ta clé privée, et tout terminal resté ouvert, valent les clés de tout l'immeuble.",
+          "texte": "Tu n'as **jamais** choisi de mot de passe : seulement donné ta clé publique à Azure. Azure a donc réglé `sudo` **sans mot de passe** (`NOPASSWD`). Pratique, mais : **qui peut se connecter comme toi peut devenir root**. Ta clé privée, et tout terminal resté ouvert, valent les clés de tout l'immeuble. Sur un vrai serveur de production, on durcit ce réglage : chaque compte administrateur a un mot de passe, et `sudo` le demande.",
           "astuce": "Sur un vrai serveur de production, on donne un mot de passe à chaque administrateur, et `sudo` le demande.",
           "fiche": "decouvrir-serveur"
         }
@@ -3854,7 +3854,7 @@
         {
           "id": "u05-l4-e7",
           "type": "terminal",
-          "question": "Demande au serveur **sa propre** adresse IP. Est-ce celle que tu tapes dans `ssh` (`20.71.12.34`) ?",
+          "question": "Demande au serveur **sa propre** adresse IP. Est-ce celle que tu tapes dans `ssh` (`203.0.113.34`) ?",
           "etat": {
             "utilisateur": "lea",
             "groupes": [
@@ -4828,7 +4828,7 @@
       {
         "id": "u05-quiz-q5",
         "type": "terminal",
-        "question": "Connecte-toi à ta VM (`lea`, `20.71.12.34`) et ajoute la clé des enseignants (ci-dessous) à ton `~/.ssh/authorized_keys`, **sans effacer la tienne**",
+        "question": "Connecte-toi à ta VM (`lea`, `203.0.113.34`) et ajoute la clé des enseignants (ci-dessous) à ton `~/.ssh/authorized_keys`, **sans effacer la tienne**",
         "enonce": "```\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOvqijz9czJd80ujna0JsLPkxi7X0EKuPrK7vebg7oJk archidep\n```",
         "etat": {
           "utilisateur": "lea",
@@ -4847,7 +4847,7 @@
           "machines": {
             "ArchiDep": {
               "utilisateur": "lea",
-              "ip": "20.71.12.34",
+              "ip": "203.0.113.34",
               "motDePasse": false,
               "groupes": [
                 "lea",
@@ -4985,11 +4985,11 @@
           }
         ],
         "solution": [
-          "ssh lea@20.71.12.34",
+          "ssh lea@203.0.113.34",
           "echo \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOvqijz9czJd80ujna0JsLPkxi7X0EKuPrK7vebg7oJk archidep\" | sudo tee -a \"$HOME/.ssh/authorized_keys\""
         ],
         "indices": [
-          "D'abord `ssh lea@20.71.12.34`.",
+          "D'abord `ssh lea@203.0.113.34`.",
           "Puis `echo \"…\" | sudo tee -a …`.",
           "echo \"ssh-ed25519 … archidep\" | sudo tee -_ \"$HOME/.ssh/authorized_keys\""
         ],
@@ -5243,7 +5243,7 @@
       {
         "id": "u05-quiz-q11",
         "type": "qcm",
-        "question": "`ip address` affiche `inet 10.0.0.4` sous `eth0`, mais tu te connectes à `20.71.12.34`. Pourquoi ?",
+        "question": "`ip address` affiche `inet 10.0.0.4` sous `eth0`, mais tu te connectes à `203.0.113.34`. Pourquoi ?",
         "choix": [
           "L'IP publique est gérée par Azure ; le serveur ne connaît que son adresse privée",
           "Tu t'es trompé de serveur",
@@ -5424,7 +5424,7 @@
                 "icone": "globe",
                 "label": "IP publique",
                 "cache": true,
-                "sous": "20.71.12.34"
+                "sous": "203.0.113.34"
               }
             ],
             "liens": [
@@ -5473,7 +5473,7 @@
                 ]
               },
               {
-                "texte": "Tu te connectes : `ssh lea@20.71.12.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
+                "texte": "Tu te connectes : `ssh lea@203.0.113.34`. Le port 22 est ouvert, ta clé est reconnue : tu es dedans.",
                 "de": "pc",
                 "a": "vm",
                 "paquet": "ssh :22",
@@ -5506,7 +5506,7 @@
                 },
                 {
                   "label": "Ta VM",
-                  "sous": "Ubuntu, IP publique 20.71.12.34"
+                  "sous": "Ubuntu, IP publique 203.0.113.34"
                 }
               ],
               "etapes": [
@@ -5531,7 +5531,7 @@
                 {
                   "de": 0,
                   "a": 1,
-                  "message": "ssh lea@20.71.12.34 (port 22)",
+                  "message": "ssh lea@203.0.113.34 (port 22)",
                   "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
                 },
                 {
@@ -6866,7 +6866,7 @@
               },
               "gallery": {
                 "utilisateur": "gallery",
-                "ip": "20.105.33.7",
+                "ip": "198.51.100.33",
                 "motDePasse": false,
                 "groupes": [
                   "gallery",
@@ -7075,7 +7075,7 @@
         {
           "id": "u05-b2-q4",
           "type": "terminal",
-          "question": "Tu as deux serveurs : ton serveur principal (`jde@87.65.43.210`) et la VM de la galerie (`20.105.33.7`, utilisateur `gallery`). Connecte-toi au **bon** pour installer la galerie, et vérifie où tu es",
+          "question": "Tu as deux serveurs : ton serveur principal (`jde@87.65.43.210`) et la VM de la galerie (`198.51.100.33`, utilisateur `gallery`). Connecte-toi au **bon** pour installer la galerie, et vérifie où tu es",
           "etat": {
             "utilisateur": "jde",
             "hote": "laptop",
@@ -7231,7 +7231,7 @@
               },
               "gallery": {
                 "utilisateur": "gallery",
-                "ip": "20.105.33.7",
+                "ip": "198.51.100.33",
                 "motDePasse": false,
                 "groupes": [
                   "gallery",
@@ -7365,13 +7365,13 @@
             }
           ],
           "solution": [
-            "ssh gallery@20.105.33.7",
+            "ssh gallery@198.51.100.33",
             "hostname"
           ],
           "indices": [
             "L'utilisateur de la galerie s'appelle `gallery`.",
-            "`ssh gallery@20.105.33.7`, puis `hostname`.",
-            "ssh _______@20.105.33.7 ; hostname"
+            "`ssh gallery@198.51.100.33`, puis `hostname`.",
+            "ssh _______@198.51.100.33 ; hostname"
           ],
           "notions": [
             "serveur-virtuel"

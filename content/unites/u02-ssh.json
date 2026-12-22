@@ -622,7 +622,7 @@
       "icone": "bouclier",
       "resume": "Symétrique : une clé partagée. Asymétrique : une paire publique / privée. Signature : on signe avec la privée, on vérifie avec la publique.",
       "analogie": "Symétrique : un coffre dont Alice et Bob ont **le même double** de clé. Asymétrique : le **cadenas ouvert** (publique) que tout le monde peut fermer, la **clé** (privée) que seul son propriétaire a.",
-      "texte": "- **Chiffrement symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide, mais il faut partager la clé.\n- **Chiffrement asymétrique** (RSA, Ed25519) : une **paire**. Chiffré avec la **publique**, seul le détenteur de la **privée** peut déchiffrer. On ne déchiffre pas avec la publique, ni avec une autre privée.\n- **Signature** : faite avec la **privée**, vérifiée par n'importe qui avec la **publique**. Si le message change d'une lettre, la vérification échoue.\n- **Empreinte** (*hash*) : un résumé court et unique d'une donnée, comme le `SHA256:…` d'une clé.\n\nSSH combine tout : un échange **Diffie-Hellman** pour s'accorder sur une clé **symétrique** secrète (le canal chiffré), et des **signatures** pour prouver l'identité du serveur, puis la tienne.",
+      "texte": "- **Chiffrement symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide, mais il faut partager la clé.\n- **Chiffrement asymétrique** (RSA) : une **paire**. Chiffré avec la **publique**, seul le détenteur de la **privée** peut déchiffrer. On ne déchiffre pas avec la publique, ni avec une autre privée.\n- **Signature** (RSA, Ed25519) : faite avec la **privée**, vérifiée par n'importe qui avec la **publique**. Ed25519, l'algorithme de tes clés SSH, est asymétrique lui aussi, mais il ne sert **qu'à signer**, pas à chiffrer. Si le message change d'une lettre, la vérification échoue.\n- **Empreinte** (*hash*) : un résumé court et unique d'une donnée, comme le `SHA256:…` d'une clé.\n\nSSH combine tout : un échange **Diffie-Hellman** pour s'accorder sur une clé **symétrique** secrète (le canal chiffré), et des **signatures** pour prouver l'identité du serveur, puis la tienne.",
       "schema": {
         "titre": "Symétrique ou asymétrique ?",
         "largeur": 480,
@@ -728,7 +728,7 @@
             ]
           },
           {
-            "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
+            "texte": "**Asymétrique** (RSA) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
             "de": "b",
             "a": "pub",
             "paquet": "publie",
@@ -750,7 +750,7 @@
             ]
           },
           {
-            "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
+            "texte": "**Signature** (RSA, ou Ed25519 qui ne sait que signer) : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
             "de": "b",
             "a": "a",
             "paquet": "signé ✍",
@@ -812,7 +812,7 @@
               "de": 2,
               "a": 1,
               "message": "publie sa clé publique (cadenas ouvert)",
-              "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
+              "texte": "**Asymétrique** (RSA) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
             },
             {
               "de": 0,
@@ -824,7 +824,7 @@
               "de": 2,
               "a": 0,
               "message": "message signé avec la privée de Bob",
-              "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
+              "texte": "**Signature** (RSA, ou Ed25519 qui ne sait que signer) : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
             },
             {
               "de": 0,
@@ -3113,7 +3113,7 @@
                 ]
               },
               {
-                "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
+                "texte": "**Asymétrique** (RSA) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
                 "de": "b",
                 "a": "pub",
                 "paquet": "publie",
@@ -3135,7 +3135,7 @@
                 ]
               },
               {
-                "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
+                "texte": "**Signature** (RSA, ou Ed25519 qui ne sait que signer) : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
                 "de": "b",
                 "a": "a",
                 "paquet": "signé ✍",
@@ -3197,7 +3197,7 @@
                   "de": 2,
                   "a": 1,
                   "message": "publie sa clé publique (cadenas ouvert)",
-                  "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
+                  "texte": "**Asymétrique** (RSA) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
                 },
                 {
                   "de": 0,
@@ -3209,7 +3209,7 @@
                   "de": 2,
                   "a": 0,
                   "message": "message signé avec la privée de Bob",
-                  "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
+                  "texte": "**Signature** (RSA, ou Ed25519 qui ne sait que signer) : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
                 },
                 {
                   "de": 0,
@@ -3443,7 +3443,7 @@
           "notions": [
             "cryptographie"
           ],
-          "explication": "Symétrique : une seule clé partagée (AES). Asymétrique : une paire publique / privée (RSA, Ed25519), qui sert aussi à signer."
+          "explication": "Symétrique : une seule clé partagée (AES). Asymétrique : une paire publique / privée (RSA, Ed25519). RSA chiffre et signe ; Ed25519, l'algorithme de tes clés SSH, ne fait que signer."
         },
         {
           "id": "u02-l5-e2",

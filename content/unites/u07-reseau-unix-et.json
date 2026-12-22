@@ -9,9 +9,9 @@
       "id": "adresse-ip",
       "titre": "Adresses IP",
       "icone": "courrier",
-      "resume": "Une adresse IP identifie une machine sur un réseau : IPv4 (`20.199.45.17`) ou IPv6 (`fe80::…`) ; `127.0.0.1` est la machine elle-même ; une adresse privée ne sert que dans son réseau local.",
+      "resume": "Une adresse IP identifie une machine sur un réseau : IPv4 (`198.51.100.17`) ou IPv6 (`fe80::…`) ; `127.0.0.1` est la machine elle-même ; une adresse privée ne sert que dans son réseau local.",
       "analogie": "La **poste** : l'adresse IP est l'adresse de l'**immeuble**. Sans elle, le facteur ne sait pas où livrer.",
-      "texte": "**IPv4** : 4 nombres de 0 à 255 séparés par des points (`20.199.45.17`), soit 4 octets. **IPv6** : 8 groupes hexadécimaux séparés par `:` (`fe80::45f:44ff:fe85:3692`, `::` remplace une suite de zéros).\n\n**Adresses à connaître** :\n- `127.0.0.1` (IPv6 : `::1`) : l'**interface de bouclage** `lo` (*loopback*), la machine elle-même, sans passer par le réseau ; on l'appelle aussi `localhost` ;\n- **privées** : `10.x.x.x`, `172.16.x.x` à `172.31.x.x`, `192.168.x.x` : valables seulement dans un réseau local (ta maison, le réseau d'Azure) ;\n- **publiques** : toutes les autres, joignables depuis Internet.\n\n**Ton serveur Azure** a deux adresses. `ip address` montre l'adresse **privée** de son interface `eth0` (par ex. `10.0.0.4`). L'adresse **publique** (celle que tu donnes à `ssh`) appartient à Azure, qui fait suivre le courrier au serveur : elle n'apparaît **pas** dans `ip address`.\n\nUn nom de domaine (`google.com`) est traduit en adresse IP par le **DNS**, l'annuaire d'Internet (unité 13).",
+      "texte": "**IPv4** : 4 nombres de 0 à 255 séparés par des points (`198.51.100.17`), soit 4 octets. **IPv6** : 8 groupes hexadécimaux séparés par `:` (`fe80::45f:44ff:fe85:3692`, `::` remplace une suite de zéros).\n\n**Adresses à connaître** :\n- `127.0.0.1` (IPv6 : `::1`) : l'**interface de bouclage** `lo` (*loopback*), la machine elle-même, sans passer par le réseau ; on l'appelle aussi `localhost` ;\n- **privées** : `10.x.x.x`, `172.16.x.x` à `172.31.x.x`, `192.168.x.x` : valables seulement dans un réseau local (ta maison, le réseau d'Azure) ;\n- **publiques** : toutes les autres, joignables depuis Internet.\n- **réservées aux exemples** : `192.0.2.x`, `198.51.100.x`, `203.0.113.x` ne sont attribuées à personne. Les exemples de ce cours les utilisent comme si c'étaient des adresses publiques.\n\n**Ton serveur Azure** a deux adresses. `ip address` montre l'adresse **privée** de son interface `eth0` (par ex. `10.0.0.4`). L'adresse **publique** (celle que tu donnes à `ssh`) appartient à Azure, qui fait suivre le courrier au serveur : elle n'apparaît **pas** dans `ip address`.\n\nUn nom de domaine (`google.com`) est traduit en adresse IP par le **DNS**, l'annuaire d'Internet (unité 13).",
       "schema": {
         "titre": "Adresse publique, adresse privée",
         "largeur": 480,
@@ -41,7 +41,7 @@
             "y": 150,
             "icone": "bouclier",
             "label": "Pare-feu",
-            "sous": "20.199.45.17"
+            "sous": "198.51.100.17"
           },
           {
             "id": "vm",
@@ -79,13 +79,13 @@
             ]
           },
           {
-            "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `20.199.45.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
+            "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `198.51.100.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
             "actifs": [
               "fw"
             ],
             "de": "pc",
             "a": "fw",
-            "paquet": "20.199.45.17:22"
+            "paquet": "198.51.100.17:22"
           },
           {
             "texte": "Azure fait suivre ce courrier à l'adresse privée du serveur. Comme le **concierge** qui distribue le courrier de l'immeuble.",
@@ -115,7 +115,7 @@
           "elements": [
             {
               "label": "Client",
-              "sous": "Vise 20.199.45.17:3000 (IP publique)"
+              "sous": "Vise 198.51.100.17:3000 (IP publique)"
             },
             {
               "label": "Azure",
@@ -252,7 +252,7 @@
             "y": 20,
             "l": 215,
             "h": 350,
-            "label": "Serveur 20.199.45.17",
+            "label": "Serveur 198.51.100.17",
             "couleur": "ok"
           }
         ],
@@ -306,13 +306,13 @@
         ],
         "etapes": [
           {
-            "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste.",
+            "texte": "Ton serveur a une **adresse IP** : `198.51.100.17`. C'est l'adresse de l'**immeuble** pour la poste.",
             "actifs": [
               "pc"
             ]
           },
           {
-            "texte": "Une lettre adressée à `20.199.45.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
+            "texte": "Une lettre adressée à `198.51.100.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
             "de": "pc",
             "a": "ssh",
             "paquet": ":22"
@@ -373,19 +373,19 @@
             {
               "de": 0,
               "a": 0,
-              "message": "courrier pour 20.199.45.17",
-              "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste."
+              "message": "courrier pour 198.51.100.17",
+              "texte": "Ton serveur a une **adresse IP** : `198.51.100.17`. C'est l'adresse de l'**immeuble** pour la poste."
             },
             {
               "de": 0,
               "a": 1,
-              "message": "20.199.45.17, port 22",
+              "message": "198.51.100.17, port 22",
               "texte": "Une lettre adressée au **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH."
             },
             {
               "de": 0,
               "a": 2,
-              "message": "20.199.45.17, port 80",
+              "message": "198.51.100.17, port 80",
               "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme."
             },
             {
@@ -424,7 +424,7 @@
       "icone": "terminal",
       "resume": "`ip address` (interfaces et adresses), `ping` (la machine répond-elle ?), `ss -tlpn` (qui écoute sur quel port), `nc` (ouvrir une connexion TCP, tester un port).",
       "analogie": "Les outils du **facteur** : l'annuaire de l'immeuble (`ip`), la sonnette (`ping`), la liste des boîtes aux lettres relevées (`ss`), et le téléphone direct (`nc`).",
-      "texte": "**`ip address`** (ou `ip a`) : les interfaces réseau et leurs adresses (`lo`, `eth0`).\n\n**`ping -c 1 google.com`** : envoie un message (protocole **ICMP**, couche 3) et mesure le temps d'aller-retour (`rtt`, *round-trip time*). Montre aussi l'adresse IP du nom. Le nom vient du **sonar**. `-c 1` (*count*) : un seul envoi ; sans `-c`, ping continue jusqu'à `Ctrl-C`.\n\n**`ss -tlpn`** (*socket statistics*) : les **sockets** ouverts, c'est-à-dire les bouts de connexions (adresse + port). `-t` TCP, `-l` seulement ceux qui écoutent (*listening*), `-p` le processus (avec `sudo` pour tous les voir), `-n` numéros de ports au lieu de noms (`22` au lieu de `ssh`). L'ancienne commande est `netstat`.\n\n**`nc`** (*netcat*) lit et écrit sur des connexions TCP :\n- `nc -zv -w 2 google.com 80` : le port répond-il ? (`-z` ferme tout de suite, `-v` bavard, `-w 2` attend 2 s au plus) ;\n- `nc -l 3000` : **écoute** sur le port 3000 (serveur) ;\n- `nc 20.71.3.9 3000` : **se connecte** (client). `Ctrl-C` ferme.",
+      "texte": "**`ip address`** (ou `ip a`) : les interfaces réseau et leurs adresses (`lo`, `eth0`).\n\n**`ping -c 1 google.com`** : envoie un message (protocole **ICMP**, couche 3) et mesure le temps d'aller-retour (`rtt`, *round-trip time*). Montre aussi l'adresse IP du nom. Le nom vient du **sonar**. `-c 1` (*count*) : un seul envoi ; sans `-c`, ping continue jusqu'à `Ctrl-C`.\n\n**`ss -tlpn`** (*socket statistics*) : les **sockets** ouverts, c'est-à-dire les bouts de connexions (adresse + port). `-t` TCP, `-l` seulement ceux qui écoutent (*listening*), `-p` le processus (avec `sudo` pour tous les voir), `-n` numéros de ports au lieu de noms (`22` au lieu de `ssh`). L'ancienne commande est `netstat`.\n\n**`nc`** (*netcat*) lit et écrit sur des connexions TCP :\n- `nc -zv -w 2 google.com 80` : le port répond-il ? (`-z` ferme tout de suite, `-v` bavard, `-w 2` attend 2 s au plus) ;\n- `nc -l 3000` : **écoute** sur le port 3000 (serveur) ;\n- `nc 203.0.113.39 3000` : **se connecte** (client). `Ctrl-C` ferme.",
       "exemples": [
         {
           "code": [
@@ -446,7 +446,7 @@
       "icone": "tuyau",
       "resume": "Une connexion TCP commence toujours pareil : un processus écoute sur un port, un autre se connecte à une adresse et ce port. Ensuite, les données circulent dans les deux sens, toutes, dans l'ordre.",
       "analogie": "Le **recommandé** : chaque lettre est numérotée et suivie ; ce qui se perd est renvoyé, et tout arrive dans l'ordre.",
-      "texte": "**Serveur** : le processus qui **écoute** (`nc -l 3000`). **Client** : celui qui **se connecte** (`nc 20.71.3.9 3000`). La flèche part de celui qui a ouvert la connexion.\n\nUne fois la connexion ouverte, elle est **bidirectionnelle** : les deux côtés peuvent envoyer. Elle est **fiable** : TCP numérote les données, redemande ce qui manque et les remet dans l'ordre.\n\n**Pour que ça marche, trois conditions** :\n1. la bonne **adresse** : la **publique** du serveur, pas la privée de `ip address` ;\n2. le **pare-feu** laisse passer le port (sinon : `timed out`) ;\n3. un processus **écoute** sur ce port (sinon : `Connection refused`).\n\n**Couches** : IP (3) amène les paquets à une adresse, TCP (4) fournit la connexion vers un port, HTTP (7) est ce qu'on se dit dessus.",
+      "texte": "**Serveur** : le processus qui **écoute** (`nc -l 3000`). **Client** : celui qui **se connecte** (`nc 203.0.113.39 3000`). La flèche part de celui qui a ouvert la connexion.\n\nUne fois la connexion ouverte, elle est **bidirectionnelle** : les deux côtés peuvent envoyer. Elle est **fiable** : TCP numérote les données, redemande ce qui manque et les remet dans l'ordre.\n\n**Pour que ça marche, trois conditions** :\n1. la bonne **adresse** : la **publique** du serveur, pas la privée de `ip address` ;\n2. le **pare-feu** laisse passer le port (sinon : `timed out`) ;\n3. un processus **écoute** sur ce port (sinon : `Connection refused`).\n\n**Couches** : IP (3) amène les paquets à une adresse, TCP (4) fournit la connexion vers un port, HTTP (7) est ce qu'on se dit dessus.",
       "schema": {
         "titre": "Une connexion TCP",
         "largeur": 480,
@@ -458,7 +458,7 @@
             "y": 120,
             "icone": "serveur",
             "label": "Serveur d'Alice",
-            "sous": "nc 20.71.3.9 3000"
+            "sous": "nc 203.0.113.39 3000"
           },
           {
             "id": "net",
@@ -500,7 +500,7 @@
             ]
           },
           {
-            "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+            "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
             "de": "a",
             "a": "b",
             "paquet": "connexion",
@@ -545,7 +545,7 @@
           "elements": [
             {
               "label": "Serveur d'Alice",
-              "sous": "nc 20.71.3.9 3000 (client)"
+              "sous": "nc 203.0.113.39 3000 (client)"
             },
             {
               "label": "Serveur de Bob",
@@ -563,7 +563,7 @@
               "de": 0,
               "a": 1,
               "message": "connexion au port 3000",
-              "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+              "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
             },
             {
               "de": 1,
@@ -590,7 +590,7 @@
         {
           "code": [
             "bob$>   nc -l 3000",
-            "alice$> nc 20.71.3.9 3000",
+            "alice$> nc 203.0.113.39 3000",
             "bob$>   Hello        (s'affiche chez Alice)",
             "alice$> World        (s'affiche chez Bob)"
           ],
@@ -848,7 +848,7 @@
                 "y": 20,
                 "l": 215,
                 "h": 350,
-                "label": "Serveur 20.199.45.17",
+                "label": "Serveur 198.51.100.17",
                 "couleur": "ok"
               }
             ],
@@ -902,13 +902,13 @@
             ],
             "etapes": [
               {
-                "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste.",
+                "texte": "Ton serveur a une **adresse IP** : `198.51.100.17`. C'est l'adresse de l'**immeuble** pour la poste.",
                 "actifs": [
                   "pc"
                 ]
               },
               {
-                "texte": "Une lettre adressée à `20.199.45.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
+                "texte": "Une lettre adressée à `198.51.100.17` **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH.",
                 "de": "pc",
                 "a": "ssh",
                 "paquet": ":22"
@@ -969,19 +969,19 @@
                 {
                   "de": 0,
                   "a": 0,
-                  "message": "courrier pour 20.199.45.17",
-                  "texte": "Ton serveur a une **adresse IP** : `20.199.45.17`. C'est l'adresse de l'**immeuble** pour la poste."
+                  "message": "courrier pour 198.51.100.17",
+                  "texte": "Ton serveur a une **adresse IP** : `198.51.100.17`. C'est l'adresse de l'**immeuble** pour la poste."
                 },
                 {
                   "de": 0,
                   "a": 1,
-                  "message": "20.199.45.17, port 22",
+                  "message": "198.51.100.17, port 22",
                   "texte": "Une lettre adressée au **port 22** arrive dans la **boîte aux lettres 22** : celle de `sshd`, le serveur SSH."
                 },
                 {
                   "de": 0,
                   "a": 2,
-                  "message": "20.199.45.17, port 80",
+                  "message": "198.51.100.17, port 80",
                   "texte": "Même immeuble, autre boîte : le **port 80** est celle du serveur web. L'adresse choisit la machine, le **port** choisit le programme."
                 },
                 {
@@ -1004,7 +1004,7 @@
         },
         {
           "titre": "Lire une adresse IP",
-          "texte": "**IPv4** : 4 nombres de **0 à 255** (`20.199.45.17`). **IPv6** : 8 groupes hexadécimaux (`fe80::45f:44ff:fe85:3692`).\n\n- `127.0.0.1` (`::1`) : **la machine elle-même** (*localhost*) ;\n- `10.…`, `172.16.…` à `172.31.…`, `192.168.…` : **privées**, valables dans un réseau local ;\n- les autres : **publiques**.",
+          "texte": "**IPv4** : 4 nombres de **0 à 255** (`198.51.100.17`). **IPv6** : 8 groupes hexadécimaux (`fe80::45f:44ff:fe85:3692`).\n\n- `127.0.0.1` (`::1`) : **la machine elle-même** (*localhost*) ;\n- `10.…`, `172.16.…` à `172.31.…`, `192.168.…` : **privées**, valables dans un réseau local ;\n- les autres : **publiques**, à part quelques plages réservées. Par exemple `198.51.100.…` et `203.0.113.…` sont **réservées aux exemples** de documentation : celles de ce cours ne mènent à aucune vraie machine.",
           "astuce": "Chez toi, ton ordinateur a sûrement une adresse en `192.168.…` : c'est ta box qui a l'adresse publique.",
           "fiche": "adresse-ip"
         },
@@ -1081,7 +1081,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1106,7 +1106,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -1183,7 +1183,7 @@
               1
             ],
             [
-              "`20.199.45.17`",
+              "`8.8.8.8`",
               2
             ],
             [
@@ -1194,7 +1194,7 @@
           "notions": [
             "adresse-ip"
           ],
-          "explication": "`127.0.0.1` est la machine elle-même ; `10.…`, `172.16–31.…` et `192.168.…` sont privées ; les autres, publiques."
+          "explication": "`127.0.0.1` est la machine elle-même ; `10.…`, `172.16–31.…` et `192.168.…` sont privées ; les autres (ici `8.8.8.8`, le DNS de Google) sont publiques, sauf quelques plages réservées."
         },
         {
           "id": "u07-l1-e3",
@@ -1280,7 +1280,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1305,7 +1305,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -1361,7 +1361,7 @@
                 "y": 20,
                 "l": 215,
                 "h": 350,
-                "label": "Serveur 20.199.45.17",
+                "label": "Serveur 198.51.100.17",
                 "couleur": "ok"
               }
             ],
@@ -1521,7 +1521,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1546,7 +1546,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -1628,7 +1628,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1653,7 +1653,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -1734,7 +1734,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1759,7 +1759,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -1843,7 +1843,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -1868,7 +1868,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -2008,7 +2008,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -2034,7 +2034,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -2128,7 +2128,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -2153,7 +2153,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -2206,11 +2206,11 @@
           "type": "predire",
           "question": "Le serveur **existe**, mais personne n'écoute sur le port 3001. **Prédis**",
           "code": [
-            "$> nc -zv -w 2 20.71.3.9 3001"
+            "$> nc -zv -w 2 203.0.113.39 3001"
           ],
           "choix": [
-            "nc: connect to 20.71.3.9 port 3001 (tcp) failed: Connection refused",
-            "Connection to 20.71.3.9 3001 port [tcp/*] succeeded!"
+            "nc: connect to 203.0.113.39 port 3001 (tcp) failed: Connection refused",
+            "Connection to 203.0.113.39 3001 port [tcp/*] succeeded!"
           ],
           "bonne": 0,
           "mono": true,
@@ -2243,7 +2243,7 @@
                 "y": 120,
                 "icone": "serveur",
                 "label": "Serveur d'Alice",
-                "sous": "nc 20.71.3.9 3000"
+                "sous": "nc 203.0.113.39 3000"
               },
               {
                 "id": "net",
@@ -2285,7 +2285,7 @@
                 ]
               },
               {
-                "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+                "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
                 "de": "a",
                 "a": "b",
                 "paquet": "connexion",
@@ -2330,7 +2330,7 @@
               "elements": [
                 {
                   "label": "Serveur d'Alice",
-                  "sous": "nc 20.71.3.9 3000 (client)"
+                  "sous": "nc 203.0.113.39 3000 (client)"
                 },
                 {
                   "label": "Serveur de Bob",
@@ -2348,7 +2348,7 @@
                   "de": 0,
                   "a": 1,
                   "message": "connexion au port 3000",
-                  "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+                  "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
                 },
                 {
                   "de": 1,
@@ -2376,7 +2376,7 @@
         },
         {
           "titre": "Client ou serveur ?",
-          "texte": "Ce n'est pas une question de machine, mais de **rôle** :\n- le **serveur** **écoute** sur un port et attend (`nc -l 3000`) ;\n- le **client** **se connecte** à une adresse et à ce port (`nc 20.71.3.9 3000`).\n\nEnsuite, la connexion est **bidirectionnelle** : chacun tape, l'autre reçoit. `Ctrl-C` la ferme.",
+          "texte": "Ce n'est pas une question de machine, mais de **rôle** :\n- le **serveur** **écoute** sur un port et attend (`nc -l 3000`) ;\n- le **client** **se connecte** à une adresse et à ce port (`nc 203.0.113.39 3000`).\n\nEnsuite, la connexion est **bidirectionnelle** : chacun tape, l'autre reçoit. `Ctrl-C` la ferme.",
           "astuce": "Dans le terminal simulé, le bouton **^C** fait `Ctrl-C`.",
           "fiche": "tcp"
         },
@@ -2447,7 +2447,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -2464,7 +2464,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Alice",
-                "ip": "20.199.45.17",
+                "ip": "198.51.100.17",
                 "dit": [
                   "World",
                   "On a réussi !"
@@ -2487,7 +2487,7 @@
           "question": "Remets dans l'ordre une conversation `nc` entre Bob (serveur) et Alice",
           "items": [
             "Bob lance `nc -l 3000`",
-            "Alice lance `nc 20.71.3.9 3000`",
+            "Alice lance `nc 203.0.113.39 3000`",
             "Bob tape `Hello` et Entrée",
             "`Hello` s'affiche chez Alice",
             "Alice répond `World`",
@@ -2566,7 +2566,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -2583,7 +2583,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Alice",
-                "ip": "20.199.45.17",
+                "ip": "198.51.100.17",
                 "dit": [
                   "World",
                   "On a réussi !"
@@ -2628,7 +2628,7 @@
         {
           "id": "u07-l3-e3",
           "type": "terminal",
-          "question": "Tu es **Alice**. Bob écoute sur le port **3000** de son serveur (`20.71.3.9`). Connecte-toi, lis son message, réponds `World`, puis ferme",
+          "question": "Tu es **Alice**. Bob écoute sur le port **3000** de son serveur (`203.0.113.39`). Connecte-toi, lis son message, réponds `World`, puis ferme",
           "etat": {
             "utilisateur": "alice",
             "hote": "alice-srv",
@@ -2693,7 +2693,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -2718,7 +2718,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -2740,14 +2740,14 @@
             }
           ],
           "solution": [
-            "nc 20.71.3.9 3000",
+            "nc 203.0.113.39 3000",
             "World",
             "^C"
           ],
           "indices": [
             "Le client donne l'**adresse** puis le **port**.",
-            "`nc 20.71.3.9 3000`, puis tape `World` et Entrée.",
-            "nc 20.71.3.9 ____ ; World ; ^C"
+            "`nc 203.0.113.39 3000`, puis tape `World` et Entrée.",
+            "nc 203.0.113.39 ____ ; World ; ^C"
           ],
           "notions": [
             "tcp",
@@ -2809,7 +2809,7 @@
                 "x": 80,
                 "y": 90,
                 "icone": "serveur",
-                "label": "nc 20.71.3.9 3000",
+                "label": "nc 203.0.113.39 3000",
                 "trou": true
               },
               {
@@ -2840,13 +2840,13 @@
             ]
           },
           "intrus": [
-            "nc -l 20.71.3.9",
-            "ssh 20.71.3.9"
+            "nc -l 203.0.113.39",
+            "ssh 203.0.113.39"
           ],
           "notions": [
             "tcp"
           ],
-          "explication": "Bob écoute (`nc -l 3000`), Alice se connecte (`nc 20.71.3.9 3000`)."
+          "explication": "Bob écoute (`nc -l 3000`), Alice se connecte (`nc 203.0.113.39 3000`)."
         }
       ]
     },
@@ -3131,7 +3131,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -3156,7 +3156,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -3286,7 +3286,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -3311,7 +3311,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -3413,7 +3413,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -3438,7 +3438,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -3563,7 +3563,7 @@
                 "y": 150,
                 "icone": "bouclier",
                 "label": "Pare-feu",
-                "sous": "20.199.45.17"
+                "sous": "198.51.100.17"
               },
               {
                 "id": "vm",
@@ -3601,13 +3601,13 @@
                 ]
               },
               {
-                "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `20.199.45.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
+                "texte": "De l'extérieur, on joint le serveur par son adresse **publique** `198.51.100.17` (celle de `ssh`), qui ne figure **pas** dans `ip address`.",
                 "actifs": [
                   "fw"
                 ],
                 "de": "pc",
                 "a": "fw",
-                "paquet": "20.199.45.17:22"
+                "paquet": "198.51.100.17:22"
               },
               {
                 "texte": "Azure fait suivre ce courrier à l'adresse privée du serveur. Comme le **concierge** qui distribue le courrier de l'immeuble.",
@@ -3637,7 +3637,7 @@
               "elements": [
                 {
                   "label": "Client",
-                  "sous": "Vise 20.199.45.17:3000 (IP publique)"
+                  "sous": "Vise 198.51.100.17:3000 (IP publique)"
                 },
                 {
                   "label": "Azure",
@@ -3815,7 +3815,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -3840,16 +3840,16 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
               }
             },
             "suggestions": [
-              "nc -zv -w 2 20.71.3.9 3000",
-              "nc -zv -w 2 20.71.3.9 3001",
-              "nc -zv -w 2 20.71.3.9 4000"
+              "nc -zv -w 2 203.0.113.39 3000",
+              "nc -zv -w 2 203.0.113.39 3001",
+              "nc -zv -w 2 203.0.113.39 4000"
             ]
           },
           "fiche": "commandes-reseau"
@@ -3888,7 +3888,7 @@
         {
           "id": "u07-l5-e2",
           "type": "terminal",
-          "question": "Bob t'a donné l'adresse que montre **son** `ip address` : `10.1.0.7`. Essaie de te connecter à son port 3000, constate l'échec, puis connecte-toi à son adresse **publique** `20.71.3.9`",
+          "question": "Bob t'a donné l'adresse que montre **son** `ip address` : `10.1.0.7`. Essaie de te connecter à son port 3000, constate l'échec, puis connecte-toi à son adresse **publique** `203.0.113.39`",
           "etat": {
             "utilisateur": "alice",
             "hote": "alice-srv",
@@ -3953,7 +3953,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -3978,7 +3978,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -3997,11 +3997,11 @@
           ],
           "solution": [
             "nc 10.1.0.7 3000",
-            "nc 20.71.3.9 3000"
+            "nc 203.0.113.39 3000"
           ],
           "indices": [
             "`nc <adresse> 3000`, deux fois.",
-            "D'abord `10.1.0.7`, puis `20.71.3.9`.",
+            "D'abord `10.1.0.7`, puis `203.0.113.39`.",
             "nc 10.1.0.7 3000 ; nc __.__.__.__ 3000"
           ],
           "notions": [
@@ -4078,7 +4078,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -4104,7 +4104,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Bob",
-                "ip": "20.71.3.9",
+                "ip": "203.0.113.39",
                 "dit": [
                   "World"
                 ]
@@ -4180,7 +4180,7 @@
                 "y": 150,
                 "icone": "bouclier",
                 "label": "Pare-feu",
-                "sous": "20.199.45.17",
+                "sous": "198.51.100.17",
                 "cache": false
               },
               {
@@ -4227,11 +4227,11 @@
           "type": "predire",
           "question": "Port 3000 ouvert au pare-feu, mais `nc -l 3000` n'est **pas** lancé sur le serveur de Bob. **Prédis**",
           "code": [
-            "$> nc 20.71.3.9 3000"
+            "$> nc 203.0.113.39 3000"
           ],
           "choix": [
-            "nc: connect to 20.71.3.9 port 3000 (tcp) failed: Connection refused",
-            "nc: connect to 20.71.3.9 port 3000 (tcp) timed out",
+            "nc: connect to 203.0.113.39 port 3000 (tcp) failed: Connection refused",
+            "nc: connect to 203.0.113.39 port 3000 (tcp) timed out",
             "(la connexion s'ouvre)"
           ],
           "bonne": 0,
@@ -4244,7 +4244,7 @@
         {
           "id": "u07-l5-e7",
           "type": "vf",
-          "question": "Si `ping 20.71.3.9` répond, alors `nc 20.71.3.9 3000` marchera forcément.",
+          "question": "Si `ping 203.0.113.39` répond, alors `nc 203.0.113.39 3000` marchera forcément.",
           "bonne": false,
           "notions": [
             "commandes-reseau",
@@ -4640,7 +4640,7 @@
                 }
               }
             },
-            "20.71.3.9": {
+            "203.0.113.39": {
               "ports": {
                 "3000": {
                   "pair": "Bob",
@@ -4665,7 +4665,7 @@
           "ncEntrant": {
             "3000": {
               "pair": "Bob",
-              "ip": "20.71.3.9",
+              "ip": "203.0.113.39",
               "dit": [
                 "World"
               ]
@@ -4774,7 +4774,7 @@
                 }
               }
             },
-            "20.71.3.9": {
+            "203.0.113.39": {
               "ports": {
                 "3000": {
                   "pair": "Bob",
@@ -4799,7 +4799,7 @@
           "ncEntrant": {
             "3000": {
               "pair": "Bob",
-              "ip": "20.71.3.9",
+              "ip": "203.0.113.39",
               "dit": [
                 "World"
               ]
@@ -4828,9 +4828,9 @@
       {
         "id": "u07-quiz-q7",
         "type": "qcm",
-        "question": "Dans `nc -l 3000` / `nc 20.71.3.9 3000`, le **client** est…",
+        "question": "Dans `nc -l 3000` / `nc 203.0.113.39 3000`, le **client** est…",
         "choix": [
-          "celui qui lance `nc 20.71.3.9 3000`",
+          "celui qui lance `nc 203.0.113.39 3000`",
           "celui qui lance `nc -l 3000`",
           "Internet"
         ],
@@ -4845,11 +4845,11 @@
         "type": "predire",
         "question": "Personne n'écoute sur le port 3001, mais le pare-feu le laisse passer. **Prédis**",
         "code": [
-          "$> nc -zv -w 2 20.71.3.9 3001"
+          "$> nc -zv -w 2 203.0.113.39 3001"
         ],
         "choix": [
-          "nc: connect to 20.71.3.9 port 3001 (tcp) failed: Connection refused",
-          "Connection to 20.71.3.9 3001 port [tcp/*] succeeded!"
+          "nc: connect to 203.0.113.39 port 3001 (tcp) failed: Connection refused",
+          "Connection to 203.0.113.39 3001 port [tcp/*] succeeded!"
         ],
         "bonne": 0,
         "mono": true,
@@ -4926,7 +4926,7 @@
                 }
               }
             },
-            "20.71.3.9": {
+            "203.0.113.39": {
               "ports": {
                 "3000": {
                   "pair": "Bob",
@@ -4951,7 +4951,7 @@
           "ncEntrant": {
             "3000": {
               "pair": "Bob",
-              "ip": "20.71.3.9",
+              "ip": "203.0.113.39",
               "dit": [
                 "World"
               ]
@@ -5068,7 +5068,7 @@
       {
         "id": "u07-quiz-q15",
         "type": "qcm",
-        "question": "Révision : `ssh jde@20.199.45.17` se connecte à quel port, par défaut ?",
+        "question": "Révision : `ssh jde@198.51.100.17` se connecte à quel port, par défaut ?",
         "choix": [
           "22",
           "80",
@@ -5110,7 +5110,7 @@
         "commandes-reseau",
         "adresse-ip"
       ],
-      "enonce": "Tu vas établir une **connexion TCP brute** entre deux serveurs du cours, puis envoyer **à la main** une requête HTTP à un serveur web, comme le fait ton navigateur.\n\nTon partenaire et toi êtes **Bob** et **Alice**. Alice a besoin de l'adresse IP **publique** du serveur de Bob : ici, `20.71.3.9`. Tu joueras les deux rôles.",
+      "enonce": "Tu vas établir une **connexion TCP brute** entre deux serveurs du cours, puis envoyer **à la main** une requête HTTP à un serveur web, comme le fait ton navigateur.\n\nTon partenaire et toi êtes **Bob** et **Alice**. Alice a besoin de l'adresse IP **publique** du serveur de Bob : ici, `203.0.113.39`. Tu joueras les deux rôles.",
       "cartes": [
         {
           "titre": "Rappel",
@@ -5126,7 +5126,7 @@
                 "y": 120,
                 "icone": "serveur",
                 "label": "Serveur d'Alice",
-                "sous": "nc 20.71.3.9 3000"
+                "sous": "nc 203.0.113.39 3000"
               },
               {
                 "id": "net",
@@ -5168,7 +5168,7 @@
                 ]
               },
               {
-                "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
+                "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**.",
                 "de": "a",
                 "a": "b",
                 "paquet": "connexion",
@@ -5213,7 +5213,7 @@
               "elements": [
                 {
                   "label": "Serveur d'Alice",
-                  "sous": "nc 20.71.3.9 3000 (client)"
+                  "sous": "nc 203.0.113.39 3000 (client)"
                 },
                 {
                   "label": "Serveur de Bob",
@@ -5231,7 +5231,7 @@
                   "de": 0,
                   "a": 1,
                   "message": "connexion au port 3000",
-                  "texte": "Alice lance `nc 20.71.3.9 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
+                  "texte": "Alice lance `nc 203.0.113.39 3000` : son netcat **se connecte** au port 3000 de Bob. Celui qui se connecte est le **client**."
                 },
                 {
                   "de": 1,
@@ -5273,7 +5273,7 @@
             "ncEntrant": {
               "3000": {
                 "pair": "Alice",
-                "ip": "20.199.45.17",
+                "ip": "198.51.100.17",
                 "dit": [
                   "World"
                 ]
@@ -5317,7 +5317,7 @@
         {
           "id": "u07-b1-q2",
           "type": "terminal",
-          "question": "**Alice** : connecte-toi au port 3000 du serveur de Bob (`20.71.3.9`). Lis son `Hello`, réponds `World`, puis ferme",
+          "question": "**Alice** : connecte-toi au port 3000 du serveur de Bob (`203.0.113.39`). Lis son `Hello`, réponds `World`, puis ferme",
           "etat": {
             "utilisateur": "alice",
             "hote": "alice-srv",
@@ -5343,7 +5343,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",
@@ -5372,14 +5372,14 @@
             }
           ],
           "solution": [
-            "nc 20.71.3.9 3000",
+            "nc 203.0.113.39 3000",
             "World",
             "^C"
           ],
           "indices": [
             "`nc`, l'adresse de Bob, le port.",
-            "`nc 20.71.3.9 3000`, puis `World` et Entrée.",
-            "nc 20.71.3.9 3000 ; _____ ; ^C"
+            "`nc 203.0.113.39 3000`, puis `World` et Entrée.",
+            "nc 203.0.113.39 3000 ; _____ ; ^C"
           ],
           "notions": [
             "tcp"
@@ -5389,7 +5389,7 @@
         {
           "id": "u07-b1-q3",
           "type": "qcm",
-          "question": "`ip address` sur le serveur de Bob montre `10.1.0.7`. Pourquoi Alice a-t-elle utilisé `20.71.3.9` ?",
+          "question": "`ip address` sur le serveur de Bob montre `10.1.0.7`. Pourquoi Alice a-t-elle utilisé `203.0.113.39` ?",
           "choix": [
             "`10.1.0.7` est privée : injoignable depuis Internet",
             "`10.1.0.7` est réservée à SSH",
@@ -5447,7 +5447,7 @@
                   }
                 }
               },
-              "20.71.3.9": {
+              "203.0.113.39": {
                 "ports": {
                   "3000": {
                     "pair": "Bob",

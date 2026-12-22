@@ -1006,7 +1006,7 @@
       "icone": "app",
       "resume": "Une appli a besoin de plus que son code : un runtime (Node.js), ses dépendances (`npm ci`), et souvent un serveur de base de données (PostgreSQL).",
       "analogie": "La recette ne suffit pas : il faut la cuisine (le runtime), les ingrédients (les dépendances) et le frigo, qui vit sa propre vie (la base de données).",
-      "texte": "- **Runtime** : **Node.js** exécute `server.js`. `node --version` vérifie la version.\n- **Dépendances** : listées dans le dépôt (`package-lock.json`) mais **pas stockées** dedans. `npm ci` les télécharge dans `node_modules`, que le `.gitignore` ignore.\n- **Base de données** : **PostgreSQL** est un **serveur**, un processus qui **écoute sur un port** (5432) et attend des connexions. L'appli est son **client**, même sur le même ordinateur. `nc -zv localhost 5432` vérifie qu'un serveur répond.\n- **URL de connexion** : tout ce qu'il faut pour joindre une base : `postgresql://utilisateur:motdepasse@hôte:port/base`.\n- **Un utilisateur par appli** : le **superutilisateur** sert **une fois**, pour créer un utilisateur qui ne possède que la base de l'appli. Si l'appli se fait pirater, les dégâts s'arrêtent là.\n- **Lancer** : `npm run dev`, puis `http://localhost:3000` dans le navigateur. `Ctrl-C` l'arrête.",
+      "texte": "- **Runtime** : **Node.js** exécute `server.js`. `node --version` vérifie la version.\n- **Dépendances** : listées dans le dépôt (`package-lock.json`) mais **pas stockées** dedans. `npm ci` les télécharge dans `node_modules`, que le `.gitignore` ignore.\n- **Base de données** : **PostgreSQL** est un **serveur**, un processus qui **écoute sur un port** (5432) et attend des connexions. L'appli est son **client**, même sur le même ordinateur. `nc -zv localhost 5432` vérifie qu'un serveur répond.\n- **URL de connexion** : tout ce qu'il faut pour joindre une base : `postgresql://utilisateur:motdepasse@hôte:port/base`.\n- **Un utilisateur par appli** : le **superutilisateur** sert **une fois**, pour créer un utilisateur qui ne possède que la base de l'appli. Si l'appli se fait pirater, les dégâts s'arrêtent là. Avec Docker Desktop, `POSTGRES_USER` fait de `guessit` le superutilisateur du serveur du conteneur ; mais ce serveur ne contient **que** la base de Guess It, donc l'appli n'atteint toujours pas les bases de tes autres projets.\n- **Lancer** : `npm run dev`, puis `http://localhost:3000` dans le navigateur. `Ctrl-C` l'arrête.",
       "schema": {
         "titre": "Ce qu'il faut pour faire tourner l'appli",
         "largeur": 480,
@@ -5853,7 +5853,7 @@
         },
         {
           "titre": "Deux chemins pour PostgreSQL",
-          "texte": "- **Docker Desktop** : un conteneur `guessit-db`, port **5434** sur ton ordinateur (5432 dans le conteneur, pour éviter un conflit avec un autre PostgreSQL).\n- **Un serveur installé** (avec `apt` dans le WSL ou sous Linux) : port **5432**, et `schema.sql` crée l'utilisateur, la base et la table.",
+          "texte": "- **Docker Desktop** : un conteneur `guessit-db` (image `postgres:18`), port **5434** sur ton ordinateur (5432 dans le conteneur, pour éviter un conflit avec un autre PostgreSQL). Trois variables d'environnement, données au lancement, créent l'utilisateur et la base : `POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD`. Il ne reste qu'à créer la **table** (le `CREATE TABLE` de `schema.sql`). Ne supprime pas le conteneur : sa base partirait avec lui.\n- **Un serveur installé** (avec `apt` dans le WSL ou sous Linux) : port **5432**, et `schema.sql` crée l'utilisateur, la base et la table.",
           "astuce": "Le mot de passe va dans une URL : choisis-le avec seulement des lettres, des chiffres et des tirets."
         }
       ],
@@ -5885,7 +5885,7 @@
                   "psql (18.1)",
                   "Type \"help\" for help.",
                   "",
-                  "guessit=>"
+                  "guessit=#"
                 ]
               },
               {
@@ -5904,7 +5904,7 @@
             },
             {
               "texte": "Tu es connecté à `guessit`",
-              "sortie": "^guessit=>"
+              "sortie": "^guessit=#"
             }
           ],
           "solution": [
@@ -5919,7 +5919,7 @@
           "notions": [
             "projet-local"
           ],
-          "explication": "`-h 127.0.0.1` force `psql` à passer par le réseau, vers le port donné par `-p` : celui que Docker Desktop transmet au conteneur."
+          "explication": "`-h 127.0.0.1` force `psql` à passer par le réseau, vers le port donné par `-p` : celui que Docker Desktop transmet au conteneur. Le prompt finit par `#` : avec Docker, `POSTGRES_USER` fait de `guessit` le **superutilisateur** de ce serveur, qui ne contient que la base de Guess It."
         },
         {
           "id": "u04-b2-q2",

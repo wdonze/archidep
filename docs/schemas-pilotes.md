@@ -36,7 +36,7 @@ Les cinq pilotes ont été relus à 320, 390 et 680 px, en clair et en sombre : 
 3. Migrer les fiches correspondantes puis les autres cartes par famille ; garder les anciens identifiants et le nombre de cartes.
 4. Ne pas migrer les questions SVG cliquables avec ce format sans ajouter un contrat de réponse testé.
 5. Pour le modèle commun, reporter le moteur CSS/JS et le validateur ; utiliser des exemples génériques plutôt que les données ArchiDep.
-6. Appliquer séparément les corrections de contenu de l'audit (Ed25519, plages IP réservées, PostgreSQL Docker, sécurité, ordre SFTP) ; cette branche ne refond pas les dix unités.
+6. ✅ Corrections de contenu de l'audit, faites en décembre 2026 contre les supports : Ed25519 ne fait que signer (le chiffrement asymétrique du cours, c'est RSA) ; adresses inventées passées dans les plages réservées à la documentation (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`), signalées dans la fiche « adresse IP », et un vrai exemple public (`8.8.8.8`) dans le tri ; PostgreSQL sous Docker Desktop (variables `POSTGRES_*`, table seule à créer, prompt `#` du superutilisateur du conteneur) ; `sudo` sans mot de passe : le durcissement conseillé en production ; SFTP dans l'ordre du schéma du cours (nouvelle session, `sshd` qui retourne attendre, puis `server.js`, `schema.sql`, `node_modules`).
 
 ## Tests
 ```sh

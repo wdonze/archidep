@@ -185,6 +185,10 @@
               "sous": "serveur SSH, port 22"
             },
             {
+              "label": "Nouvelle session",
+              "sous": "sur le serveur"
+            },
+            {
               "label": "sftp-server",
               "sous": "sur le serveur"
             },
@@ -195,46 +199,70 @@
           ],
           "etapes": [
             {
+              "de": 0,
+              "a": 2,
+              "message": "session ouverte ; PostgreSQL tourne",
+              "texte": "Ton terminal est toujours connecté au serveur en SSH, et PostgreSQL tourne. Tu vas téléverser l'appli depuis ton ordinateur."
+            },
+            {
               "de": 1,
               "a": 1,
               "message": "ouvre le client SFTP",
-              "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+              "texte": "Tu ouvres ton **client SFTP** : WinSCP sous Windows, Cyberduck sous macOS."
             },
             {
               "de": 1,
               "a": 2,
               "message": "connexion au port 22 (ta clé)",
-              "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+              "texte": "Il se connecte au **port 22**, où écoute le serveur SSH, comme ton client SSH l'a fait : **SFTP passe par SSH**."
             },
             {
               "de": 2,
               "a": 3,
-              "message": "nouvelle session : lance sftp-server",
-              "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+              "message": "accepte : nouvelle session SSH",
+              "texte": "Le serveur SSH accepte et ouvre une **nouvelle session**. Celle de ton terminal est toujours là : `sshd` n'est pas bloqué par une connexion."
             },
             {
-              "de": 1,
-              "a": 3,
-              "message": "server.js, schema.sql…",
-              "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
-            },
-            {
-              "de": 1,
-              "a": 3,
-              "message": "node_modules (des centaines de fichiers)",
-              "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+              "de": 2,
+              "a": 2,
+              "message": "retourne attendre sur le port 22",
+              "texte": "Il confie la connexion à la nouvelle session, et retourne **attendre** sur le port 22."
             },
             {
               "de": 3,
               "a": 4,
+              "message": "lance sftp-server (pas un shell)",
+              "texte": "La session lance `sftp-server` plutôt qu'un shell : c'est un client SFTP qui se connecte, pas un humain."
+            },
+            {
+              "de": 1,
+              "a": 4,
+              "message": "server.js",
+              "texte": "Tu glisses le dossier de l'appli sur le serveur. Les fichiers voyagent sur la connexion : `server.js`, l'application…"
+            },
+            {
+              "de": 1,
+              "a": 4,
+              "message": "schema.sql",
+              "texte": "…`schema.sql`, la structure de sa base…"
+            },
+            {
+              "de": 1,
+              "a": 4,
+              "message": "node_modules (des centaines de fichiers)",
+              "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+            },
+            {
+              "de": 4,
+              "a": 5,
               "message": "écrit les fichiers",
               "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
             },
             {
               "de": 1,
               "a": 2,
-              "message": "fin de session",
-              "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+              "message": "fin de connexion",
+              "texte": "Tu fermes le client : sa connexion se ferme, sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et ton terminal est toujours connecté."
             }
           ]
         }
@@ -1015,7 +1043,7 @@
               ],
               "etapes": [
                 {
-                  "commande": "ssh lea@20.71.12.34",
+                  "commande": "ssh lea@203.0.113.34",
                   "valeurs": [
                     "pas installé… c'est un programme du système",
                     "pas installé",
@@ -1680,6 +1708,10 @@
                   "sous": "serveur SSH, port 22"
                 },
                 {
+                  "label": "Nouvelle session",
+                  "sous": "sur le serveur"
+                },
+                {
                   "label": "sftp-server",
                   "sous": "sur le serveur"
                 },
@@ -1690,46 +1722,70 @@
               ],
               "etapes": [
                 {
+                  "de": 0,
+                  "a": 2,
+                  "message": "session ouverte ; PostgreSQL tourne",
+                  "texte": "Ton terminal est toujours connecté au serveur en SSH, et PostgreSQL tourne. Tu vas téléverser l'appli depuis ton ordinateur."
+                },
+                {
                   "de": 1,
                   "a": 1,
                   "message": "ouvre le client SFTP",
-                  "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+                  "texte": "Tu ouvres ton **client SFTP** : WinSCP sous Windows, Cyberduck sous macOS."
                 },
                 {
                   "de": 1,
                   "a": 2,
                   "message": "connexion au port 22 (ta clé)",
-                  "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+                  "texte": "Il se connecte au **port 22**, où écoute le serveur SSH, comme ton client SSH l'a fait : **SFTP passe par SSH**."
                 },
                 {
                   "de": 2,
                   "a": 3,
-                  "message": "nouvelle session : lance sftp-server",
-                  "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+                  "message": "accepte : nouvelle session SSH",
+                  "texte": "Le serveur SSH accepte et ouvre une **nouvelle session**. Celle de ton terminal est toujours là : `sshd` n'est pas bloqué par une connexion."
                 },
                 {
-                  "de": 1,
-                  "a": 3,
-                  "message": "server.js, schema.sql…",
-                  "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
-                },
-                {
-                  "de": 1,
-                  "a": 3,
-                  "message": "node_modules (des centaines de fichiers)",
-                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                  "de": 2,
+                  "a": 2,
+                  "message": "retourne attendre sur le port 22",
+                  "texte": "Il confie la connexion à la nouvelle session, et retourne **attendre** sur le port 22."
                 },
                 {
                   "de": 3,
                   "a": 4,
+                  "message": "lance sftp-server (pas un shell)",
+                  "texte": "La session lance `sftp-server` plutôt qu'un shell : c'est un client SFTP qui se connecte, pas un humain."
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "server.js",
+                  "texte": "Tu glisses le dossier de l'appli sur le serveur. Les fichiers voyagent sur la connexion : `server.js`, l'application…"
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "schema.sql",
+                  "texte": "…`schema.sql`, la structure de sa base…"
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "node_modules (des centaines de fichiers)",
+                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                },
+                {
+                  "de": 4,
+                  "a": 5,
                   "message": "écrit les fichiers",
                   "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
                 },
                 {
                   "de": 1,
                   "a": 2,
-                  "message": "fin de session",
-                  "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+                  "message": "fin de connexion",
+                  "texte": "Tu fermes le client : sa connexion se ferme, sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et ton terminal est toujours connecté."
                 }
               ]
             }
@@ -21592,6 +21648,10 @@
                   "sous": "serveur SSH, port 22"
                 },
                 {
+                  "label": "Nouvelle session",
+                  "sous": "sur le serveur"
+                },
+                {
                   "label": "sftp-server",
                   "sous": "sur le serveur"
                 },
@@ -21602,46 +21662,70 @@
               ],
               "etapes": [
                 {
+                  "de": 0,
+                  "a": 2,
+                  "message": "session ouverte ; PostgreSQL tourne",
+                  "texte": "Ton terminal est toujours connecté au serveur en SSH, et PostgreSQL tourne. Tu vas téléverser l'appli depuis ton ordinateur."
+                },
+                {
                   "de": 1,
                   "a": 1,
                   "message": "ouvre le client SFTP",
-                  "texte": "Ton terminal est toujours connecté en SSH. Tu ouvres ton **client SFTP** (Cyberduck ou WinSCP)."
+                  "texte": "Tu ouvres ton **client SFTP** : WinSCP sous Windows, Cyberduck sous macOS."
                 },
                 {
                   "de": 1,
                   "a": 2,
                   "message": "connexion au port 22 (ta clé)",
-                  "texte": "Il se connecte au **port 22**, comme ton terminal l'a fait : **SFTP passe par SSH**."
+                  "texte": "Il se connecte au **port 22**, où écoute le serveur SSH, comme ton client SSH l'a fait : **SFTP passe par SSH**."
                 },
                 {
                   "de": 2,
                   "a": 3,
-                  "message": "nouvelle session : lance sftp-server",
-                  "texte": "Le serveur SSH ouvre une **nouvelle session** et y lance `sftp-server`, pas un shell : c'est un programme qui se connecte, pas un humain. Ta session de terminal est toujours là."
+                  "message": "accepte : nouvelle session SSH",
+                  "texte": "Le serveur SSH accepte et ouvre une **nouvelle session**. Celle de ton terminal est toujours là : `sshd` n'est pas bloqué par une connexion."
                 },
                 {
-                  "de": 1,
-                  "a": 3,
-                  "message": "server.js, schema.sql…",
-                  "texte": "Tu glisses le dossier de l'appli : `server.js`, `schema.sql`…"
-                },
-                {
-                  "de": 1,
-                  "a": 3,
-                  "message": "node_modules (des centaines de fichiers)",
-                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                  "de": 2,
+                  "a": 2,
+                  "message": "retourne attendre sur le port 22",
+                  "texte": "Il confie la connexion à la nouvelle session, et retourne **attendre** sur le port 22."
                 },
                 {
                   "de": 3,
                   "a": 4,
+                  "message": "lance sftp-server (pas un shell)",
+                  "texte": "La session lance `sftp-server` plutôt qu'un shell : c'est un client SFTP qui se connecte, pas un humain."
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "server.js",
+                  "texte": "Tu glisses le dossier de l'appli sur le serveur. Les fichiers voyagent sur la connexion : `server.js`, l'application…"
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "schema.sql",
+                  "texte": "…`schema.sql`, la structure de sa base…"
+                },
+                {
+                  "de": 1,
+                  "a": 4,
+                  "message": "node_modules (des centaines de fichiers)",
+                  "texte": "…et `node_modules`, ses dépendances : des **centaines** de petits fichiers, qui prennent du temps."
+                },
+                {
+                  "de": 4,
+                  "a": 5,
                   "message": "écrit les fichiers",
                   "texte": "`sftp-server` écrit les fichiers sur le **disque du serveur**, dans le dossier choisi."
                 },
                 {
                   "de": 1,
                   "a": 2,
-                  "message": "fin de session",
-                  "texte": "Tu fermes le client : sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et les fichiers sont là."
+                  "message": "fin de connexion",
+                  "texte": "Tu fermes le client : sa connexion se ferme, sa session et `sftp-server` s'arrêtent. `sshd` attend toujours sur le port 22, et ton terminal est toujours connecté."
                 }
               ]
             }
