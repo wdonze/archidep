@@ -31,6 +31,7 @@ Taille : 3 à 5 fiches, 3 à 5 leçons (4 à 6 cartes, 5 à 8 exercices variés)
 
 { "id": "u05-jeu", "titre": "…", "description": "…", "tours": 10, "questions": [ … ] }   // "badge" + "seuilBadge" facultatifs
 ```
+Parcours essentiel (facultatif) : `"role": "pratique"` (ou `"banque"`) sur un exercice de leçon le retire du chemin (renfort après une erreur, défi du jour) ; `"jeuxFacultatifs": true` dans l'unité ; `"quiz": { "tirage": 12 }`. Détails : `docs/format-contenu.md` § « Parcours essentiel ».
 
 ## Types sans code (tout cours)
 

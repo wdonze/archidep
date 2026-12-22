@@ -4,7 +4,9 @@
    ===================================================================== */
 
 /* ---------------- runner de session ---------------- */
-/* steps : [{kind:"carte", carte}, {kind:"q", q}] ; opts : {title, requeue, onEnd(result)} */
+/* steps : [{kind:"carte", carte}, {kind:"q", q}] ; opts : {title, requeue, renfort(q, vues), onEnd(result)}
+   renfort : après une erreur, une autre question de la même notion, posée tout de suite (au plus 2 par notion),
+   puis la question ratée revient à la fin (requeue). Les renforts ne comptent pas dans le score. */
 let nettoyerSession = null;
 const MODE_TEST = /[?&]test\b/.test(location.search);
 const BRAVO = ["Bien joué !", "Excellent !", "Parfait !", "Bravo !", "Ça compile dans ta tête !", "Impeccable !"];
@@ -24,13 +26,14 @@ function runSession(steps, opts){
     fn();
   };
   let idx = 0, answered = 0, correct = 0, bonus = 0, current = null, sheet = null, sheetObs = null, retried = new Set(), results = [], occupe = false;
+  const vues = new Set(steps.filter(s => s.kind === "q").map(s => s.q.id)), renforts = {};
   const qTotal = steps.filter(s => s.kind === "q").length;
   nettoyerSession = () => { current?.cleanup?.(); current = null; sheetObs?.disconnect(); };
   ses.querySelector("[data-signaler]").onclick = () => { const st = queue[idx]; signaler(st ? (st.kind === "carte" ? st.carte : st.q) : null); };
   ses.querySelector("[data-quit]").onclick = () => confirmBox("Quitter la session ?", "Les XP de cette session seront perdus. Ton travail en cours reste gardé en brouillon.", "Quitter", () => { closeSession(); render(); });
 
   let pMax = 0;
-  function progress(fait = 0){ pMax = Math.max(pMax, Math.min(1, (idx + fait) / Math.max(total, queue.length))); bar.style.width = (pMax * 100) + "%"; count.textContent = !qTotal ? "" : queue[idx]?.retry ? "reprise" : `${Math.min(answered, qTotal)}/${qTotal}`; }
+  function progress(fait = 0){ pMax = Math.max(pMax, Math.min(1, (idx + fait) / Math.max(total, queue.length))); bar.style.width = (pMax * 100) + "%"; count.textContent = !qTotal ? "" : queue[idx]?.renfort ? "renfort" : queue[idx]?.retry ? "reprise" : `${Math.min(answered, qTotal)}/${qTotal}`; }
   function retirerFeuille(){ sheet?.remove(); sheet = null; sheetObs?.disconnect(); sheetObs = null; ses.querySelector(".s-body").style.paddingBottom = ""; }
   function show(){
     current?.cleanup?.(); retirerFeuille();
@@ -58,7 +61,7 @@ function runSession(steps, opts){
     }
     const q = st.q;
     const titre = q.question || q.titre || "";
-    const box = h(`<div><div class="qkind">${q.id ? `<span class="ref-num">n° ${esc(q.id)}</span>` : ""}${esc(KIND_NAME[q.type] || "")}${q.source ? `<span class="qsource">· ${esc(q.source)}</span>` : ""}${st.retry ? " · nouvelle chance" : ""}</div>${titre ? `<h2 class="qtitle">${richInline(titre)}</h2>` : ""}${q.consigne ? `<p class="consigne">${richInline(q.consigne)}</p>` : ""}</div>`);
+    const box = h(`<div><div class="qkind">${q.id ? `<span class="ref-num">n° ${esc(q.id)}</span>` : ""}${esc(KIND_NAME[q.type] || "")}${q.source ? `<span class="qsource">· ${esc(q.source)}</span>` : ""}${st.renfort ? " · renfort" : st.retry ? " · nouvelle chance" : ""}</div>${titre ? `<h2 class="qtitle">${richInline(titre)}</h2>` : ""}${q.consigne ? `<p class="consigne">${richInline(q.consigne)}</p>` : ""}</div>`);
     main.appendChild(box);
     foot.innerHTML = `<button class="btn ok" data-check disabled>Vérifier</button>`;
     const btn = foot.querySelector("[data-check]");
@@ -101,6 +104,11 @@ function runSession(steps, opts){
     if (!opts.apercu) noterNotions(q, r.ok && essais === 1 && !indices);
     if (!opts.apercu && q.id && q.type !== "boss") { const i = ST.erreurs.indexOf(q.id); if (r.ok && essais === 1 && i >= 0) ST.erreurs.splice(i, 1); if ((!r.ok || essais > 1) && i < 0) ST.erreurs.push(q.id); if (ST.erreurs.length > 80) ST.erreurs.shift(); }
     save();
+    if (!r.ok && opts.renfort && !st.renfort) {
+      const n = (q.notions || []).find(x => (renforts[x] || 0) < 2) ?? (q.notions?.length ? null : "");
+      const alt = n !== null ? opts.renfort(q, vues) : null;
+      if (alt) { vues.add(alt.id); for (const x of alt.notions || []) renforts[x] = (renforts[x] || 0) + 1; queue.splice(idx + 1, 0, { kind:"q", q:alt, retry:true, renfort:true }); }
+    }
     if (!r.ok && !cur?.code && opts.requeue && !retried.has(q)) { retried.add(q); queue.push({ kind:"q", q, retry:true }); }
     const corps = `${!r.ok && r.answer ? `<p class="answer">Bonne réponse : ${richInline(r.answer)}</p>` : ""}${!r.ok && r.answerHTML ? `<p class="answer">Bonne réponse :</p>${r.answerHTML}` : ""}${r.detailHTML && r.ok ? r.detailHTML : ""}${r.passe ? `<p>Pas de souci : cet exercice reviendra dans ton défi du jour. Relis la fiche de la notion avant.</p>` : ""}${q.explication && (r.ok || !cur?.code) ? `<div class="rich">${rich(q.explication)}</div>` : ""}${!r.ok && q.notions?.length ? `<p class="note" style="margin-top:6px">Revoir : ${q.notions.filter(n => FICHES[n]).map(n => `<button type="button" class="fl" data-fiche="${esc(n)}">${esc(FICHES[n].titre)}</button>`).join(", ")}</p>` : ""}`;
     const s = feuille(r.ok, r.ok ? (essais > 1 ? "Ça y est !" : pick(BRAVO)) : r.passe ? "On passe pour l'instant" : "Pas tout à fait", corps, `<button class="btn ${r.ok ? "ok" : "ko"} block" data-cont>Continuer</button>`);
@@ -140,14 +148,39 @@ function startStep(u, step){
   if (step.startsWith("jeu:")) return startGame(u, step.slice(4));
   if (step.startsWith("boss:")) return startBoss(u, step.slice(5));
   const l = u.lecons.find(x => x.id === step);
-  const steps = [...l.cartes.map(c => ({ kind:"carte", carte:c })), ...l.exercices.map(q => ({ kind:"q", q }))];
-  runSession(steps, { title:l.titre, requeue:true, onEnd:r => {
+  const steps = [...l.cartes.map(c => ({ kind:"carte", carte:c })), ...exercicesEssentiels(l).map(q => ({ kind:"q", q }))];
+  runSession(steps, { title:l.titre, requeue:true, renfort:(q, vues) => questionRenfort(u, l, q, vues), onEnd:r => {
     const first = !ST.done[l.id]; ST.done[l.id] = todayStr();
     // les notions de la leçon entrent dans la répétition espacée
     for (const n of l.notions || []) if (!ST.notions[n]) ST.notions[n] = { b:1, due:plusJours(1), vu:0, rate:0 };
     const xp = (first ? 15 : 5) + r.correct * 2; gainXP(xp);
     return { title:"Leçon terminée !", text: first ? `« ${l.titre} » : c'est dans la boîte.` : "Révision faite, ça rentre !", xp, mood: r.correct === r.total ? "wow" : "happy" };
   }});
+}
+/* Parcours essentiel (facultatif, par exercice) : "role": "essentiel" (défaut), "pratique" ou "banque".
+   Une leçon ne pose que ses essentiels ; les autres servent de renfort après une erreur, et au défi du jour. */
+const estEssentiel = q => !q.role || q.role === "essentiel";
+const exercicesEssentiels = l => l.exercices.filter(estEssentiel);
+function questionRenfort(u, l, q, vues){
+  const memeNotion = x => x !== q && !vues.has(x.id) && x.type !== "boss" && !TYPES_CODE.has(x.type) && (x.notions || []).some(n => (q.notions || []).includes(n));
+  const lecon = l.exercices.filter(x => !estEssentiel(x) && memeNotion(x));
+  const ailleurs = [...u.jeux.flatMap(g => g.questions), ...u.lecons.filter(x => x !== l && ST.done[x.id]).flatMap(x => x.exercices.filter(y => !estEssentiel(y)))].filter(memeNotion);
+  return pick(lecon.filter(x => x.role === "pratique")) || pick(lecon) || pick(ailleurs) || null;
+}
+/* quiz tiré (facultatif) : "quiz": { "tirage": 12 } pose 12 questions, au moins une par notion des leçons de l'unité
+   (les essentielles d'abord), dans l'ordre du quiz ; sans "tirage", toutes les questions */
+function questionsQuiz(u){
+  const qs = u.quiz.questions, n = u.quiz.tirage;
+  if (!n || n >= qs.length) return qs;
+  const choisies = new Set();
+  const notions = shuffle([...new Set(u.lecons.flatMap(l => l.notions || []))]);
+  for (const no of notions) {
+    if ([...choisies].some(q => q.notions?.includes(no))) continue;
+    const c = qs.filter(q => !choisies.has(q) && q.notions?.includes(no));
+    const q = pick(c.filter(estEssentiel)) || pick(c); if (q && choisies.size < n) choisies.add(q);
+  }
+  for (const q of shuffle(qs.filter(q => !choisies.has(q)))) { if (choisies.size >= n) break; choisies.add(q); }
+  return qs.filter(q => choisies.has(q));
 }
 function startGame(u, gid){
   const g = u.jeux.find(x => x.id === gid);
@@ -163,7 +196,7 @@ function startGame(u, gid){
 }
 function startQuiz(u){
   const seuil = D.config.seuilValidation;
-  runSession(u.quiz.questions.map(q => ({ kind:"q", q })), { title:u.quiz.titre || `Quiz : ${u.titre}`, onEnd:r => {
+  runSession(questionsQuiz(u).map(q => ({ kind:"q", q })), { title:u.quiz.titre || `Quiz : ${u.titre}`, onEnd:r => {
     const pct = r.correct / r.total; const pass = pct >= seuil;
     const prev = ST.quiz[u.id] || { best:0, passed:false };
     const firstPass = pass && !prev.passed;
@@ -208,7 +241,8 @@ function toutesLesQuestions(){
   const out = [];
   for (const u of D.unites) {
     u.lecons.forEach(l => l.exercices.forEach(q => out.push({ q, u, ouvert:!!ST.done[l.id] })));
-    u.jeux.forEach(g => g.questions.forEach(q => out.push({ q, u, ouvert:!!ST.done[`jeu:${g.id}`] })));
+    const leconsFaites = u.lecons.every(l => ST.done[l.id]);
+    u.jeux.forEach(g => g.questions.forEach(q => out.push({ q, u, ouvert:!!ST.done[`jeu:${g.id}`] || leconsFaites })));
     u.quiz.questions.forEach(q => out.push({ q, u, ouvert:!!ST.quiz[u.id] }));
     u.boss.filter(b => b.questions).forEach(b => b.questions.forEach(q => out.push({ q, u, ouvert:!!ST.boss[b.id]?.fait })));
   }
@@ -347,13 +381,14 @@ function viewHome(){
     el.appendChild(p);
   }
   if (proposerInstall()) setTimeout(() => { if (proposerInstall() && VIEW === "home" && !document.querySelector("body > .session, body > .modal-bg, body > .drawer")) aideInstall(true); }, 900);
-  // un boss ne bloque jamais la suite : une étape s'ouvre quand l'étape précédente qui n'est pas un boss est faite
-  const estBoss = s => s.startsWith("boss:");
-  const precedentFait = (u, i) => { if (MODE_DIEU) return true; for (let j = i - 1; j >= 0; j--) if (!estBoss(u.parcours[j])) return noeudFait(u, u.parcours[j]); return true; };
+  // un boss ne bloque jamais la suite (ni un mini-jeu si jeuxFacultatifs, dans l'unité ou config.json) : une étape s'ouvre quand
+  // l'étape précédente qui n'est pas facultative est faite
+  const estBoss = (s, u) => s.startsWith("boss:") || (!!(u.jeuxFacultatifs ?? D.config.jeuxFacultatifs) && s.startsWith("jeu:"));
+  const precedentFait = (u, i) => { if (MODE_DIEU) return true; for (let j = i - 1; j >= 0; j--) if (!estBoss(u.parcours[j], u)) return noeudFait(u, u.parcours[j]); return true; };
   // l'étape en cours (« Continuer », bouton « Reprendre ») : la première leçon, le premier jeu ou quiz à faire ;
   // un boss seulement s'il ne reste rien d'autre (un boss sauté ne retient pas l'élève en arrière)
   const ouvrables = D.unites.filter(uniteOuverte).flatMap(u => u.parcours.map((s, i) => ({ u, s, i }))).filter(({ u, s, i }) => !noeudFait(u, s) && precedentFait(u, i));
-  const courant = ouvrables.find(x => !estBoss(x.s)) || ouvrables[0] || null;
+  const courant = ouvrables.find(x => !estBoss(x.s, x.u)) || ouvrables[0] || null;
   D.unites.forEach((u, ui) => {
     const ouverte = uniteOuverte(u);
     const [c1, c2] = COULEURS_UNITE[ui % COULEURS_UNITE.length];

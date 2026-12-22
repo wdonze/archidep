@@ -135,6 +135,47 @@ try:
             pg.click("[data-cont]"); pg.click("[data-done]")
             pg.wait_for_selector(".unit-head")
 
+        # 1 bis. parcours essentiel (unités avec "role" / "jeuxFacultatifs" / quiz.tirage) : leçon courte, renfort, jeu sauté, quiz tiré
+        ue = pg.evaluate("""() => { const u = D.unites.find(u => u.lecons.some(l => l.exercices.some(q => q.role))); if (!u) return null;
+            const l = u.lecons.find(l => l.exercices.some(q => q.role && q.role !== 'essentiel'));
+            return { u:u.id, l:l.id, ess:exercicesEssentiels(l).length, jeux:!!u.jeuxFacultatifs && u.jeux.length > 0, tirage:u.quiz.tirage || 0 }; }""")
+        if ue:
+            # leçon : seulement les essentiels
+            pg.evaluate("(r) => startStep(D.unites.find(u => u.id === r.u), r.l)", ue)
+            while pg.query_selector("[data-next]") and not pg.query_selector("[data-check]"): pg.click("[data-next]")
+            n = pg.inner_text(".s-count")
+            if n != f"0/{ue['ess']}": problemes.append(f"parcours essentiel : {ue['l']} affiche {n} au lieu de 0/{ue['ess']}")
+            pg.evaluate("() => { closeSession(); render(); }")
+            # renfort : un qcm raté de la notion d'un exercice « pratique » amène cet autre exercice, puis le raté revient
+            r = pg.evaluate("""(r) => { const u = D.unites.find(x => x.id === r.u), l = u.lecons.find(x => x.id === r.l);
+                const p = l.exercices.find(q => q.role === 'pratique' && !TYPES_CODE.has(q.type));
+                const q = { id:'demo-renfort', type:'qcm', question:'Démo', choix:['juste', 'faux'], bonne:0, notions:p.notions.slice(0, 1), explication:'demo' };
+                runSession([{ kind:'q', q }], { title:'démo', apercu:true, requeue:true, renfort:(x, vues) => questionRenfort(u, l, x, vues), onEnd:() => ({}) });
+                return p.notions[0]; }""", ue)
+            pg.click('.choice[data-i="1"]'); pg.click("[data-check]"); pg.wait_for_selector(".sheet.ko"); pg.click("[data-cont]")
+            info = pg.evaluate("() => ({ kind: document.querySelector('.qkind')?.textContent || '', notions: document.querySelector('.qkind .ref-num')?.textContent || '' })")
+            if "renfort" not in info["kind"]: problemes.append(f"parcours essentiel : pas de renfort après une erreur ({info['kind']})")
+            ref = info["notions"].replace("n° ", "").strip()
+            ok = pg.evaluate("([ref, n]) => D.unites.flatMap(u => [...u.lecons.flatMap(l => l.exercices), ...u.jeux.flatMap(g => g.questions)]).some(q => q.id === ref && q.notions?.includes(n))", [ref, r])
+            if not ok: problemes.append(f"parcours essentiel : le renfort {ref} n'est pas sur la notion {r}")
+            pg.evaluate("() => { closeSession(); render(); }")
+            if ue["tirage"]:
+                t = pg.evaluate("""(r) => { const u = D.unites.find(x => x.id === r.u), qs = questionsQuiz(u);
+                    const notions = [...new Set(u.lecons.flatMap(l => l.notions || []))].filter(n => u.quiz.questions.some(q => q.notions?.includes(n)));
+                    return { n: qs.length, manque: notions.filter(n => !qs.some(q => q.notions?.includes(n))) }; }""", ue)
+                if t["n"] != ue["tirage"] or t["manque"]: problemes.append(f"quiz tiré : {t['n']} questions, notions manquantes {t['manque']}")
+            if ue["jeux"]:
+                # leçons faites, jeu pas fait : l'étape en cours est le quiz (le jeu ne bloque pas)
+                lab = pg.evaluate("""(r) => { const sauve = JSON.stringify(ST); const u = D.unites.find(x => x.id === r.u);
+                    D.unites.slice(0, D.unites.indexOf(u)).forEach(v => { v.lecons.forEach(l => ST.done[l.id] = todayStr()); v.jeux.forEach(g => ST.done['jeu:' + g.id] = todayStr()); ST.quiz[v.id] = { best:100, passed:true }; });
+                    u.lecons.forEach(l => ST.done[l.id] = todayStr()); render();
+                    const lab = document.querySelector('.node-wrap.has-start .node-label')?.textContent || '';
+                    const quizOuvert = !document.querySelector(`.unit[data-unite="${u.id}"] .node.quiz[disabled]`);
+                    Object.keys(ST).forEach(k => delete ST[k]); Object.assign(ST, JSON.parse(sauve)); save(); render(); return { lab, quizOuvert }; }""", ue)
+                if not lab["lab"].startswith("Quiz") or not lab["quizOuvert"]: problemes.append(f"mini-jeu facultatif : l'étape en cours est « {lab['lab'][:40]} », quiz ouvert : {lab['quizOuvert']}")
+
+            print(f"Parcours essentiel ({ue['u']}) : {ue['l']} en {ue['ess']} exercices, renfort après une erreur" + (f", quiz tiré de {ue['tirage']}" if ue["tirage"] else "") + (", mini-jeu facultatif" if ue["jeux"] else ""))
+
         # 2. tout le parcours, nœud après nœud, jusqu'à la première unité pas encore écrite (quiz vide : on ne pourrait pas la valider)
         ecrites = pg.evaluate("() => { const ids = []; for (const u of D.unites) { if (!u.quiz?.questions?.length) break; ids.push(u.id); } return ids; }")
         if len(ecrites) < pg.evaluate("() => D.unites.length"):
@@ -146,6 +187,12 @@ try:
             label = pg.inner_text(".node-wrap.has-start .node-label").split("\n")[0]
             pg.click(".node-wrap.has-start .node")
             jouer_session(pg, label)
+            sessions += 1
+            pg.wait_for_selector(".unit-head")
+        # les mini-jeux facultatifs (jeuxFacultatifs) : « Continuer » ne les propose pas, on les joue ici
+        for uid, gid in pg.evaluate("(ids) => D.unites.filter(u => ids.includes(u.id)).flatMap(u => u.jeux.filter(g => !ST.done[`jeu:${g.id}`]).map(g => [u.id, g.id]))", ecrites):
+            pg.evaluate("([uid, gid]) => startGame(D.unites.find(u => u.id === uid), gid)", [uid, gid])
+            jouer_session(pg, f"jeu {gid}")
             sessions += 1
             pg.wait_for_selector(".unit-head")
         # les boss pas encore faits des unités écrites (« Continuer » passe devant eux tant que la suite n'est pas finie)

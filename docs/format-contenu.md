@@ -114,6 +114,16 @@ Ajouter un langage ou un module (Python, SQL, terminal simulé…) : voir `docs/
 
 Sans `parcours`, l'ordre est : toutes les leçons, puis les jeux, le quiz, les boss. Chaque nœud s'ouvre quand le précédent est fait ; l'unité suivante s'ouvre quand le quiz est validé.
 
+### Parcours essentiel (facultatif, issue n° 2)
+
+Pour raccourcir le chemin sans rien supprimer :
+
+- **`"role"`** sur un exercice de leçon : `"essentiel"` (défaut), `"pratique"` ou `"banque"`. La leçon ne pose que ses essentiels (5 ou 6 conseillés). Les autres restent dans le défi du jour et servent de **renfort** : après une erreur, la leçon pose tout de suite un autre exercice de la même notion (d'abord un « pratique » de la leçon, puis un « banque », puis une question du mini-jeu ou d'une leçon déjà faite ; jamais un exercice de code ; au plus 2 renforts par notion et par session), puis l'exercice raté revient à la fin. Les renforts ne comptent pas dans le score. La validation exige au moins un essentiel par notion de la leçon.
+- **`"jeuxFacultatifs": true`** (dans l'unité, ou dans `config.json` pour tout le cours) : les mini-jeux ne bloquent plus le quiz, comme les boss ; « Continuer » les saute. Leurs questions entrent dans le défi du jour dès que les leçons de l'unité sont faites.
+- **`"quiz": { "tirage": 12, … }`** : le quiz pose 12 questions, au moins une par notion des leçons (une essentielle d'abord), le reste au hasard, dans l'ordre du quiz. Seuil inchangé (80 % des questions posées).
+
+Les identifiants et la sauvegarde ne changent pas : une leçon déjà faite reste faite.
+
 ---
 
 ## 3. Les fiches de théorie

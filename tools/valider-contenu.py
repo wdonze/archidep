@@ -105,6 +105,7 @@ CODE = {"trous", "corriger", "ecrire", "boss"}
 LANGAGES = {"js": "code-js", "php": "code-php", "java": None, "python": None, "c": None, "cpp": None, "csharp": None, "sql": None, "bash": None}
 MODULES_CONNUS = {"code-js", "dom", "code-php"}
 # types qui évaluent du JavaScript (quel que soit le langage du cours) : module « code-js » ; les pages web : module « dom »
+ROLES = ("essentiel", "pratique", "banque")
 TYPES_JS_SEUL = {"reduce-pas", "filtre-visuel", "map-visuel", "types-chaine", "fisher-yates", "pointer-tableau", "objet"}
 TYPES_CODE_JS = CODE | TYPES_JS_SEUL
 # champs permis dans un cas de test PHP (js/php.js)
@@ -257,11 +258,30 @@ for chemin, u in unites:
             if c.get("widget") and c["widget"] not in WIDGETS: E(f"{nom} · {l['id']} carte {k+1} : widget inconnu {c['widget']}")
         if len(l.get("exercices", [])) < 3: W(f"{nom} · {l['id']} : moins de 3 exercices")
         for q in l.get("exercices", []): verifier_question(q, f"{nom} · {l['id']}")
+        # parcours essentiel : "role" essentiel (défaut) | pratique | banque ; chaque notion de la leçon garde un essentiel
+        exs = l.get("exercices", [])
+        for q in exs:
+            if q.get("role", "essentiel") not in ROLES: E(f"{nom} · {q.get('id')} : role « {q.get('role')} » inconnu ({', '.join(ROLES)})")
+        ess = [q for q in exs if q.get("role", "essentiel") == "essentiel"]
+        if any("role" in q for q in exs):
+            if not ess: E(f"{nom} · {l['id']} : aucun exercice essentiel")
+            for n in l.get("notions", []):
+                if not any(n in q.get("notions", []) for q in ess): E(f"{nom} · {l['id']} : la notion « {n} » n'a aucun exercice essentiel")
+            if len(ess) > 7: W(f"{nom} · {l['id']} : {len(ess)} exercices essentiels (5 ou 6 conseillés)")
     for g in u.get("jeux", []):
         if g.get("badge") and g["badge"] not in ids_badge: E(f"{nom} · jeu {g['id']} : badge inconnu {g['badge']}")
         if g.get("tours", 0) > len(g.get("questions", [])): E(f"{nom} · jeu {g['id']} : plus de tours que de questions")
         for q in g.get("questions", []): verifier_question(q, f"{nom} · jeu {g['id']}")
     qs = u.get("quiz", {}).get("questions", [])
+    tirage = u.get("quiz", {}).get("tirage")
+    if tirage is not None:
+        if not isinstance(tirage, int) or not 1 <= tirage <= len(qs): E(f"{nom} : quiz.tirage doit être un entier de 1 à {len(qs)}")
+        else:
+            manquantes = [n for n in dict.fromkeys(n for l in u.get("lecons", []) for n in l.get("notions", [])) if not any(n in q.get("notions", []) for q in qs)]
+            if manquantes: W(f"{nom} : quiz tiré : aucune question sur {', '.join(manquantes)}")
+            nb = len({n for l in u.get("lecons", []) for n in l.get("notions", [])} - set(manquantes))
+            if nb > tirage: W(f"{nom} : quiz.tirage ({tirage}) < nombre de notions ({nb}) : certaines ne seront pas couvertes")
+    if not isinstance(u.get("jeuxFacultatifs", False), bool): E(f"{nom} : jeuxFacultatifs doit valoir true ou false")
     if not 12 <= len(qs) <= 20: W(f"{nom} : quiz de {len(qs)} questions (15 à 18 conseillé)")
     for q in qs: verifier_question(q, f"{nom} · quiz")
     for b in u.get("boss", []):

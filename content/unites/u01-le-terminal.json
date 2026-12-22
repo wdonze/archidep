@@ -1363,6 +1363,7 @@
       ]
     }
   ],
+  "jeuxFacultatifs": true,
   "lecons": [
     {
       "id": "u01-l1",
@@ -1704,6 +1705,7 @@
         {
           "id": "u01-l1-e4",
           "type": "tri",
+          "role": "pratique",
           "question": "Range chaque phrase : avantage du **terminal** ou de l'**interface graphique** ?",
           "categories": [
             "Terminal (CLI)",
@@ -1766,6 +1768,7 @@
         {
           "id": "u01-l1-e6",
           "type": "vf",
+          "role": "pratique",
           "question": "Pendant qu'une commande s'exécute, ce que tu tapes est lu par le shell.",
           "bonne": false,
           "notions": [
@@ -2048,6 +2051,7 @@
         {
           "id": "u01-l2-e2",
           "type": "tri",
+          "role": "pratique",
           "question": "Option (**comment**) ou valeur (**quoi**) ?",
           "categories": [
             "Option",
@@ -2175,6 +2179,7 @@
         {
           "id": "u01-l2-e6",
           "type": "assoc",
+          "role": "pratique",
           "question": "Dans une page d'aide, que veut dire chaque symbole ?",
           "paires": [
             [
@@ -2687,6 +2692,7 @@
         {
           "id": "u01-l3-e4",
           "type": "predire",
+          "role": "pratique",
           "question": "Qu'affiche le dernier `pwd` ?",
           "code": [
             "$> cd /home/eleve/musique",
@@ -2779,6 +2785,7 @@
         {
           "id": "u01-l3-e7",
           "type": "vf",
+          "role": "pratique",
           "question": "`~/photos` est un chemin absolu.",
           "bonne": true,
           "notions": [
@@ -3086,6 +3093,7 @@
         {
           "id": "u01-l4-e5",
           "type": "parsons",
+          "role": "pratique",
           "question": "Remets dans l'ordre pour créer un dossier `jeu`, y écrire un indice, le copier et lire la copie.",
           "lignes": [
             "mkdir jeu",
@@ -3150,6 +3158,7 @@
         {
           "id": "u01-l4-e7",
           "type": "assoc",
+          "role": "pratique",
           "question": "Associe chaque commande à son effet.",
           "paires": [
             [
@@ -3673,6 +3682,7 @@
         {
           "id": "u01-l5-e1",
           "type": "ordre",
+          "role": "pratique",
           "question": "Vim s'est ouvert tout seul (Git l'a lancé pour toi). Remets dans l'ordre pour en sortir **sans rien enregistrer**.",
           "items": [
             "Appuyer sur `Esc`",
@@ -3835,6 +3845,7 @@
         {
           "id": "u01-l5-e3",
           "type": "terminal",
+          "role": "pratique",
           "question": "Fais de nano l'éditeur par défaut : ajoute `export EDITOR=nano` à `~/.bashrc`, **sans effacer** ce qu'il contient.",
           "notions": [
             "editeur-terminal",
@@ -3873,6 +3884,7 @@
         {
           "id": "u01-l5-e4",
           "type": "schema-pointer",
+          "role": "pratique",
           "question": "Ton PATH contient trois dossiers, dans cet ordre : `/usr/local/bin`, puis `/usr/bin`, puis `~/outils`. Le 2e et le 3e contiennent **tous les deux** un programme `python3`. Touche le dossier dont le shell lancera le `python3`.",
           "schema": {
             "largeur": 480,
@@ -4067,6 +4079,7 @@
         {
           "id": "u01-l5-e8",
           "type": "permissions",
+          "role": "pratique",
           "question": "`meteo` a le mode `644` : `./meteo` répond « Permission denied ». Rends-le exécutable par tout le monde, comme le ferait `chmod +x`.",
           "attendu": "755",
           "depart": "644",
@@ -4418,6 +4431,7 @@
   ],
   "quiz": {
     "titre": "Quiz : Le terminal",
+    "tirage": 12,
     "questions": [
       {
         "id": "u01-quiz-q1",

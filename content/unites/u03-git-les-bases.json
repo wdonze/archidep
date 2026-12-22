@@ -820,6 +820,7 @@
       ]
     }
   ],
+  "jeuxFacultatifs": true,
   "lecons": [
     {
       "id": "u03-l1",
@@ -1385,6 +1386,7 @@
         {
           "id": "u03-l1-e6",
           "type": "vf",
+          "role": "pratique",
           "question": "Si un fichier n'a pas changé, Git le stocke à nouveau dans chaque commit.",
           "bonne": false,
           "notions": [
@@ -1411,6 +1413,7 @@
         {
           "id": "u03-l1-e8",
           "type": "vf",
+          "role": "pratique",
           "question": "Changer une seule lettre du message d'un commit donne un commit différent, avec un autre hash.",
           "bonne": true,
           "notions": [
@@ -1723,6 +1726,7 @@
         {
           "id": "u03-l2-e2",
           "type": "tri",
+          "role": "pratique",
           "question": "Dans quelle partie de `git status` apparaît chaque fichier ?",
           "categories": [
             "Changes to be committed",
@@ -1912,6 +1916,7 @@
         {
           "id": "u03-l2-e7",
           "type": "assoc",
+          "role": "pratique",
           "question": "Quel objet Git est quoi ?",
           "paires": [
             [
@@ -2262,6 +2267,7 @@
         {
           "id": "u03-l3-e6",
           "type": "predire",
+          "role": "pratique",
           "question": "Qu'affiche `git log --oneline` ?",
           "code": [
             "$> git commit -m \"Ajoute les crêpes\"",
@@ -2321,6 +2327,7 @@
         {
           "id": "u03-l3-e8",
           "type": "vf",
+          "role": "pratique",
           "question": "`git status` modifie le dépôt : on ne le lance qu'au besoin.",
           "bonne": false,
           "notions": [
@@ -2894,6 +2901,7 @@
         {
           "id": "u03-l4-e3",
           "type": "qcm",
+          "role": "pratique",
           "question": "Tu es sur `main` et tu tapes `git log --oneline`. Vois-tu le commit « Ajoute la mousse » fait sur `desserts` ?",
           "choix": [
             "Non, il faut `--all` (ou `git graph`)",
@@ -3149,6 +3157,7 @@
         {
           "id": "u03-l4-e8",
           "type": "vf",
+          "role": "pratique",
           "question": "`git switch` peut te faire perdre un fichier commité sur une autre branche.",
           "bonne": false,
           "notions": [
@@ -3507,6 +3516,7 @@
         {
           "id": "u03-l5-e6",
           "type": "assoc",
+          "role": "pratique",
           "question": "Quelle commande pour chaque situation ?",
           "paires": [
             [
@@ -3604,6 +3614,7 @@
         {
           "id": "u03-l5-e8",
           "type": "vf",
+          "role": "pratique",
           "question": "Après `git commit --amend`, le commit garde le même hash.",
           "bonne": false,
           "notions": [
@@ -3847,6 +3858,7 @@
   ],
   "quiz": {
     "titre": "Quiz : Git, les bases",
+    "tirage": 12,
     "questions": [
       {
         "id": "u03-quiz-q1",
