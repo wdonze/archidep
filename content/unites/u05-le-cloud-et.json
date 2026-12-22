@@ -132,7 +132,72 @@
               "fic"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Client",
+              "sous": "ton navigateur"
+            },
+            {
+              "label": "Serveur web",
+              "sous": "partage des pages (HTTP)"
+            },
+            {
+              "label": "Serveur de base de données",
+              "sous": "partage des données (SQL)"
+            },
+            {
+              "label": "Serveur de fichiers",
+              "sous": "partage un disque"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 1,
+              "message": "GET / (je voudrais la page)",
+              "texte": "Un **serveur** partage une ressource ; un **client** la **demande**. Ici, ton navigateur demande une page."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "SELECT … (je voudrais les données)",
+              "texte": "Pour construire la page, le serveur web demande des données à un **serveur de base de données** : il est alors **client** à son tour."
+            },
+            {
+              "de": 2,
+              "a": 1,
+              "message": "les lignes demandées",
+              "texte": "La base répond au serveur web…"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "200 OK + la page",
+              "texte": "… qui répond au navigateur avec la page."
+            },
+            {
+              "de": 0,
+              "a": 3,
+              "message": "photo.jpg ?",
+              "texte": "D'autres serveurs partagent autre chose : un **serveur de fichiers** partage un disque sur le réseau."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "🔔 nouveau message",
+              "texte": "Pas qu'à sens unique : un serveur peut aussi **pousser** des données vers ses clients (une notification, un message de chat)."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "un seul ordinateur peut jouer les trois rôles",
+              "texte": "« Serveur » est un **rôle**, pas une machine : un même ordinateur peut être serveur web, de base de données et de fichiers à la fois."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire qu'un « serveur » est forcément une grosse machine dédiée : c'est un rôle, tenu par un programme.",
@@ -263,7 +328,112 @@
               "iaas": "c'est toi !"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "La formule expliquée",
+          "elements": [
+            {
+              "label": "IaaS",
+              "sous": "Infrastructure"
+            },
+            {
+              "label": "PaaS",
+              "sous": "Platform"
+            },
+            {
+              "label": "FaaS",
+              "sous": "Function"
+            },
+            {
+              "label": "SaaS",
+              "sous": "Software"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "Qui gère quoi ?",
+              "valeurs": [
+                "toi : presque tout",
+                "toi : ton code",
+                "toi : des fonctions",
+                "toi : rien"
+              ],
+              "actifs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "texte": "Les fournisseurs de cloud louent à **différents niveaux**. De IaaS à SaaS, le fournisseur en gère de plus en plus, et toi de moins en moins."
+            },
+            {
+              "commande": "IaaS : Azure, AWS, Google Cloud",
+              "valeurs": [
+                "toi : presque tout",
+                "toi : ton code",
+                "toi : des fonctions",
+                "toi : rien"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "**IaaS** : machines virtuelles, stockage, réseau. Tu loues une **cuisine équipée** : tu installes tout et tu cuisines."
+            },
+            {
+              "commande": "PaaS : Heroku, Render",
+              "valeurs": [
+                "toi : presque tout",
+                "toi : ton code",
+                "toi : des fonctions",
+                "toi : rien"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "**PaaS** : exécution, base, serveur web tout prêts. Tu apportes **ta recette** (ton code), la cuisine tourne toute seule."
+            },
+            {
+              "commande": "FaaS : AWS Lambda",
+              "valeurs": [
+                "toi : presque tout",
+                "toi : ton code",
+                "toi : des fonctions",
+                "toi : rien"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "**FaaS** : tu ne déposes que des **fonctions**, lancées à chaque événement. Un plat à la commande, rien de plus."
+            },
+            {
+              "commande": "SaaS : Gmail, Dropbox, Slack",
+              "valeurs": [
+                "toi : presque tout",
+                "toi : ton code",
+                "toi : des fonctions",
+                "toi : rien"
+              ],
+              "actifs": [
+                3
+              ],
+              "texte": "**SaaS** : une application finie, que tu utilises. Tu **manges au restaurant**."
+            },
+            {
+              "commande": "Ce cours",
+              "valeurs": [
+                "Linux, nginx, ton appli : toi",
+                "—",
+                "—",
+                "—"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Dans ce cours, ton serveur est de l'**IaaS** : Azure te loue une machine virtuelle, et tout le reste (Linux, nginx, ton appli), c'est toi."
+            }
+          ]
+        }
       },
       "pieges": [
         "Ranger Azure seulement en SaaS : Azure vend surtout de l'infrastructure (IaaS), ta VM en est.",
@@ -380,7 +550,59 @@
             "paquet": "fuite",
             "couleur": "ko"
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Attaquant"
+            },
+            {
+              "label": "Appli",
+              "sous": "le code"
+            },
+            {
+              "label": "Serveur",
+              "sous": "la configuration"
+            },
+            {
+              "label": "Données",
+              "sous": "ce qu'il vise"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 1,
+              "a": 1,
+              "message": "OWASP : sécurité ouverte et gratuite",
+              "texte": "L'**OWASP** (*Open Worldwide Application Security Project*) est une fondation à but non lucratif : elle aide à rendre les logiciels **dignes de confiance**. Tout ce qu'elle produit est **gratuit et ouvert**."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "Top 10 : les risques les plus critiques",
+              "texte": "Son **Top 10** est un document de **sensibilisation** : le consensus sur les risques **les plus critiques** des applications web."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "' OR 1=1 --",
+              "texte": "Une faille dans le **code** : par exemple une requête SQL fabriquée avec ce que tape l'utilisateur (une **injection**)."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "connexion au port 5432 ouvert",
+              "texte": "Une faille dans la **configuration** : un port de base de données ouvert sur Internet, un fichier secret lisible par tous, un `sudo` trop généreux."
+            },
+            {
+              "de": 3,
+              "a": 0,
+              "message": "fuite",
+              "texte": "Dans les deux cas, ce que l'attaquant vise, ce sont les **données**. Ce cours te montrera ces risques en vrai, avec des démonstrations."
+            }
+          ]
+        }
       },
       "pieges": [
         "Croire que la sécurité, c'est seulement le code : la **configuration** du serveur compte autant."
@@ -510,7 +732,68 @@
               "ip"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Ton PC",
+              "sous": "clé privée"
+            },
+            {
+              "label": "Pare-feu Azure",
+              "sous": "ports 22, 80, 443 (+ 3000, 3001)"
+            },
+            {
+              "label": "Ta VM",
+              "sous": "Ubuntu, IP publique 20.71.12.34"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 2,
+              "a": 2,
+              "message": "Ubuntu, taille B1s ou B2ats_v2",
+              "texte": "Azure te loue une **machine virtuelle** : un ordinateur simulé, qui partage une vraie machine avec d'autres. Tu choisis l'image (**Ubuntu**) et la taille (petite et pas chère)."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "ta clé publique → ~/.ssh/authorized_keys",
+              "texte": "À la création, tu donnes ta **clé publique** (ton cadenas). Azure la range dans `~/.ssh/authorized_keys` de ton compte administrateur : connexion **sans mot de passe**."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "laisse entrer 22, 80, 443, 3000, 3001",
+              "texte": "Devant la VM, un **pare-feu** (le *security group*) ne laisse entrer que les **ports ouverts** : 22 (SSH), 80 (HTTP), 443 (HTTPS), et 3000, 3001 pour les exercices."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "ssh lea@20.71.12.34 (port 22)",
+              "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "port 22 ouvert : on passe",
+              "texte": "Le port 22 est ouvert : la connexion arrive à la VM, ta clé est reconnue. Tu es dedans."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "connexion au port 5432",
+              "texte": "Un port **fermé** au pare-feu…"
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "bloqué : n'arrive jamais à la VM",
+              "texte": "… et la requête n'arrive **jamais** jusqu'à la VM, même si un programme y écoute."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -647,7 +930,97 @@
               "toi": "à protéger !"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "À regarder",
+          "elements": [
+            {
+              "label": "root",
+              "sous": "le concierge"
+            },
+            {
+              "label": "Toi",
+              "sous": "groupe sudo"
+            },
+            {
+              "label": "www-data",
+              "sous": "un service"
+            },
+            {
+              "label": "/etc/sudoers, /swapfile",
+              "sous": "des coffres"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "cat /etc/passwd",
+              "valeurs": [
+                "toutes les clés",
+                "ton appartement",
+                "ses fichiers",
+                "root seulement"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "Ton serveur est un **immeuble**. **root** est le concierge : il a toutes les clés."
+            },
+            {
+              "commande": "sudo -l",
+              "valeurs": [
+                "toutes les clés",
+                "peut emprunter celles de root",
+                "ses fichiers",
+                "root seulement"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "**Toi**, tu es le seul habitant en chair et en os. Tu es dans le groupe **sudo** : tu peux emprunter les clés du concierge (`sudo`), ici **sans mot de passe**."
+            },
+            {
+              "commande": "grep www-data /etc/passwd",
+              "valeurs": [
+                "toutes les clés",
+                "peut emprunter celles de root",
+                "/usr/sbin/nologin",
+                "root seulement"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "Les autres comptes sont des **services** : ils ne peuvent pas se connecter (`/usr/sbin/nologin`) et n'ont accès qu'à leurs propres fichiers."
+            },
+            {
+              "commande": "ls -l /etc/sudoers /swapfile",
+              "valeurs": [
+                "toutes les clés",
+                "peut emprunter celles de root",
+                "/usr/sbin/nologin",
+                "r--r----- / rw-------"
+              ],
+              "actifs": [
+                3
+              ],
+              "texte": "Certains fichiers sont des **coffres** que seul root peut ouvrir : la liste des administrateurs, et le **swap**, où la mémoire des programmes (mots de passe compris) peut atterrir."
+            },
+            {
+              "commande": "Conclusion",
+              "valeurs": [
+                "toutes les clés",
+                "à protéger !",
+                "/usr/sbin/nologin",
+                "r--r----- / rw-------"
+              ],
+              "actifs": [
+                0,
+                1
+              ],
+              "texte": "Qui peut se connecter **comme toi** peut devenir root. Ta clé privée vaut les clés de tout l'immeuble."
+            }
+          ]
+        }
       },
       "pieges": [
         "`sudo` te demande un mot de passe ? Tu n'es sans doute pas sur **ton** serveur : vérifie avec `hostname`.",
@@ -666,7 +1039,7 @@
       "cartes": [
         {
           "titre": "Qui demande, qui répond",
-          "texte": "**Comment lire le schéma** : à gauche, celui qui **demande** (le client) ; les autres ronds sont des **serveurs**, chacun partage quelque chose. La bulle qui voyage, c'est la demande ou la réponse. Appuie sur ▶.",
+          "texte": "Un client **demande**, des serveurs **répondent**, chacun partage quelque chose. Chaque ligne dit qui demande quoi à qui. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Qui demande, qui répond",
             "largeur": 480,
@@ -787,7 +1160,72 @@
                   "fic"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Client",
+                  "sous": "ton navigateur"
+                },
+                {
+                  "label": "Serveur web",
+                  "sous": "partage des pages (HTTP)"
+                },
+                {
+                  "label": "Serveur de base de données",
+                  "sous": "partage des données (SQL)"
+                },
+                {
+                  "label": "Serveur de fichiers",
+                  "sous": "partage un disque"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "GET / (je voudrais la page)",
+                  "texte": "Un **serveur** partage une ressource ; un **client** la **demande**. Ici, ton navigateur demande une page."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "SELECT … (je voudrais les données)",
+                  "texte": "Pour construire la page, le serveur web demande des données à un **serveur de base de données** : il est alors **client** à son tour."
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "les lignes demandées",
+                  "texte": "La base répond au serveur web…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "200 OK + la page",
+                  "texte": "… qui répond au navigateur avec la page."
+                },
+                {
+                  "de": 0,
+                  "a": 3,
+                  "message": "photo.jpg ?",
+                  "texte": "D'autres serveurs partagent autre chose : un **serveur de fichiers** partage un disque sur le réseau."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "🔔 nouveau message",
+                  "texte": "Pas qu'à sens unique : un serveur peut aussi **pousser** des données vers ses clients (une notification, un message de chat)."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "un seul ordinateur peut jouer les trois rôles",
+                  "texte": "« Serveur » est un **rôle**, pas une machine : un même ordinateur peut être serveur web, de base de données et de fichiers à la fois."
+                }
+              ]
+            }
           },
           "analogie": "Au **restaurant**, tu commandes (client), la cuisine sert (serveur). Et le cuisinier commande lui-même au fournisseur.",
           "fiche": "client-serveur"
@@ -1124,7 +1562,7 @@
       "cartes": [
         {
           "titre": "Quatre niveaux de service",
-          "texte": "**Comment lire le schéma** : chaque rond est une **formule** que vend un fournisseur de cloud. De gauche à droite, le fournisseur en fait de plus en plus pour toi. Appuie sur ▶.",
+          "texte": "Quatre **formules** que vend un fournisseur de cloud. Pour chacune, ce qui reste à ta charge. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Le cloud à la carte",
             "largeur": 480,
@@ -1242,7 +1680,112 @@
                   "iaas": "c'est toi !"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "La formule expliquée",
+              "elements": [
+                {
+                  "label": "IaaS",
+                  "sous": "Infrastructure"
+                },
+                {
+                  "label": "PaaS",
+                  "sous": "Platform"
+                },
+                {
+                  "label": "FaaS",
+                  "sous": "Function"
+                },
+                {
+                  "label": "SaaS",
+                  "sous": "Software"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "Qui gère quoi ?",
+                  "valeurs": [
+                    "toi : presque tout",
+                    "toi : ton code",
+                    "toi : des fonctions",
+                    "toi : rien"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "texte": "Les fournisseurs de cloud louent à **différents niveaux**. De IaaS à SaaS, le fournisseur en gère de plus en plus, et toi de moins en moins."
+                },
+                {
+                  "commande": "IaaS : Azure, AWS, Google Cloud",
+                  "valeurs": [
+                    "toi : presque tout",
+                    "toi : ton code",
+                    "toi : des fonctions",
+                    "toi : rien"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "**IaaS** : machines virtuelles, stockage, réseau. Tu loues une **cuisine équipée** : tu installes tout et tu cuisines."
+                },
+                {
+                  "commande": "PaaS : Heroku, Render",
+                  "valeurs": [
+                    "toi : presque tout",
+                    "toi : ton code",
+                    "toi : des fonctions",
+                    "toi : rien"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "**PaaS** : exécution, base, serveur web tout prêts. Tu apportes **ta recette** (ton code), la cuisine tourne toute seule."
+                },
+                {
+                  "commande": "FaaS : AWS Lambda",
+                  "valeurs": [
+                    "toi : presque tout",
+                    "toi : ton code",
+                    "toi : des fonctions",
+                    "toi : rien"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "**FaaS** : tu ne déposes que des **fonctions**, lancées à chaque événement. Un plat à la commande, rien de plus."
+                },
+                {
+                  "commande": "SaaS : Gmail, Dropbox, Slack",
+                  "valeurs": [
+                    "toi : presque tout",
+                    "toi : ton code",
+                    "toi : des fonctions",
+                    "toi : rien"
+                  ],
+                  "actifs": [
+                    3
+                  ],
+                  "texte": "**SaaS** : une application finie, que tu utilises. Tu **manges au restaurant**."
+                },
+                {
+                  "commande": "Ce cours",
+                  "valeurs": [
+                    "Linux, nginx, ton appli : toi",
+                    "—",
+                    "—",
+                    "—"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Dans ce cours, ton serveur est de l'**IaaS** : Azure te loue une machine virtuelle, et tout le reste (Linux, nginx, ton appli), c'est toi."
+                }
+              ]
+            }
           },
           "analogie": "IaaS : la **cuisine équipée** ; PaaS : tu apportes ta **recette** ; FaaS : un **plat à la commande** ; SaaS : tu **manges au restaurant**.",
           "fiche": "modeles-service"
@@ -1536,7 +2079,7 @@
       "cartes": [
         {
           "titre": "Ton serveur dans le cloud",
-          "texte": "**Comment lire le schéma** : à gauche ton ordinateur ; dans la zone jaune, ce qu'Azure te loue. Le bouclier est le **pare-feu** : il ne laisse passer que les ports ouverts. Appuie sur ▶.",
+          "texte": "Ton ordinateur, le **pare-feu** d'Azure, puis ta machine louée. Le pare-feu ne laisse passer que les ports ouverts. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ton serveur dans le cloud",
             "largeur": 480,
@@ -1654,7 +2197,68 @@
                   "ip"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton PC",
+                  "sous": "clé privée"
+                },
+                {
+                  "label": "Pare-feu Azure",
+                  "sous": "ports 22, 80, 443 (+ 3000, 3001)"
+                },
+                {
+                  "label": "Ta VM",
+                  "sous": "Ubuntu, IP publique 20.71.12.34"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "Ubuntu, taille B1s ou B2ats_v2",
+                  "texte": "Azure te loue une **machine virtuelle** : un ordinateur simulé, qui partage une vraie machine avec d'autres. Tu choisis l'image (**Ubuntu**) et la taille (petite et pas chère)."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "ta clé publique → ~/.ssh/authorized_keys",
+                  "texte": "À la création, tu donnes ta **clé publique** (ton cadenas). Azure la range dans `~/.ssh/authorized_keys` de ton compte administrateur : connexion **sans mot de passe**."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "laisse entrer 22, 80, 443, 3000, 3001",
+                  "texte": "Devant la VM, un **pare-feu** (le *security group*) ne laisse entrer que les **ports ouverts** : 22 (SSH), 80 (HTTP), 443 (HTTPS), et 3000, 3001 pour les exercices."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "ssh lea@20.71.12.34 (port 22)",
+                  "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "port 22 ouvert : on passe",
+                  "texte": "Le port 22 est ouvert : la connexion arrive à la VM, ta clé est reconnue. Tu es dedans."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "connexion au port 5432",
+                  "texte": "Un port **fermé** au pare-feu…"
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "bloqué : n'arrive jamais à la VM",
+                  "texte": "… et la requête n'arrive **jamais** jusqu'à la VM, même si un programme y écoute."
+                }
+              ]
+            }
           },
           "analogie": "Tu **loues un appartement** chez Azure : tu donnes la **clé** de ta porte (ta clé publique), et le gardien (le pare-feu) ne laisse entrer que par les portes que tu as ouvertes.",
           "fiche": "serveur-virtuel"
@@ -2503,7 +3107,7 @@
       "cartes": [
         {
           "titre": "Qui habite ton serveur ?",
-          "texte": "**Comment lire le schéma** : chaque rond est un **compte** (ou un fichier) du serveur ; la flèche `sudo`, c'est toi qui empruntes les clés de root. Appuie sur ▶.",
+          "texte": "Les habitants de l'immeuble (comptes) et ses coffres (fichiers réservés à root). **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Qui habite ton serveur ?",
             "largeur": 480,
@@ -2616,7 +3220,97 @@
                   "toi": "à protéger !"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "À regarder",
+              "elements": [
+                {
+                  "label": "root",
+                  "sous": "le concierge"
+                },
+                {
+                  "label": "Toi",
+                  "sous": "groupe sudo"
+                },
+                {
+                  "label": "www-data",
+                  "sous": "un service"
+                },
+                {
+                  "label": "/etc/sudoers, /swapfile",
+                  "sous": "des coffres"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "cat /etc/passwd",
+                  "valeurs": [
+                    "toutes les clés",
+                    "ton appartement",
+                    "ses fichiers",
+                    "root seulement"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "Ton serveur est un **immeuble**. **root** est le concierge : il a toutes les clés."
+                },
+                {
+                  "commande": "sudo -l",
+                  "valeurs": [
+                    "toutes les clés",
+                    "peut emprunter celles de root",
+                    "ses fichiers",
+                    "root seulement"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "**Toi**, tu es le seul habitant en chair et en os. Tu es dans le groupe **sudo** : tu peux emprunter les clés du concierge (`sudo`), ici **sans mot de passe**."
+                },
+                {
+                  "commande": "grep www-data /etc/passwd",
+                  "valeurs": [
+                    "toutes les clés",
+                    "peut emprunter celles de root",
+                    "/usr/sbin/nologin",
+                    "root seulement"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "Les autres comptes sont des **services** : ils ne peuvent pas se connecter (`/usr/sbin/nologin`) et n'ont accès qu'à leurs propres fichiers."
+                },
+                {
+                  "commande": "ls -l /etc/sudoers /swapfile",
+                  "valeurs": [
+                    "toutes les clés",
+                    "peut emprunter celles de root",
+                    "/usr/sbin/nologin",
+                    "r--r----- / rw-------"
+                  ],
+                  "actifs": [
+                    3
+                  ],
+                  "texte": "Certains fichiers sont des **coffres** que seul root peut ouvrir : la liste des administrateurs, et le **swap**, où la mémoire des programmes (mots de passe compris) peut atterrir."
+                },
+                {
+                  "commande": "Conclusion",
+                  "valeurs": [
+                    "toutes les clés",
+                    "à protéger !",
+                    "/usr/sbin/nologin",
+                    "r--r----- / rw-------"
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ],
+                  "texte": "Qui peut se connecter **comme toi** peut devenir root. Ta clé privée vaut les clés de tout l'immeuble."
+                }
+              ]
+            }
           },
           "analogie": "Ton serveur est un **immeuble** : root est le concierge, tu es le seul habitant, et tu peux lui emprunter ses clés.",
           "fiche": "decouvrir-serveur"
@@ -3329,7 +4023,7 @@
       "cartes": [
         {
           "titre": "Où une appli peut craquer",
-          "texte": "**Comment lire le schéma** : en rouge, l'attaquant ; au milieu, deux portes d'entrée : le **code** de l'appli et la **configuration** du serveur ; à droite, ce qu'il vise. Appuie sur ▶.",
+          "texte": "L'attaquant a deux portes d'entrée : le **code** de l'appli et la **configuration** du serveur. Derrière, ce qu'il vise. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Où une appli peut craquer",
             "largeur": 480,
@@ -3423,7 +4117,59 @@
                 "paquet": "fuite",
                 "couleur": "ko"
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Attaquant"
+                },
+                {
+                  "label": "Appli",
+                  "sous": "le code"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "la configuration"
+                },
+                {
+                  "label": "Données",
+                  "sous": "ce qu'il vise"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "OWASP : sécurité ouverte et gratuite",
+                  "texte": "L'**OWASP** (*Open Worldwide Application Security Project*) est une fondation à but non lucratif : elle aide à rendre les logiciels **dignes de confiance**. Tout ce qu'elle produit est **gratuit et ouvert**."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "Top 10 : les risques les plus critiques",
+                  "texte": "Son **Top 10** est un document de **sensibilisation** : le consensus sur les risques **les plus critiques** des applications web."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "' OR 1=1 --",
+                  "texte": "Une faille dans le **code** : par exemple une requête SQL fabriquée avec ce que tape l'utilisateur (une **injection**)."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "connexion au port 5432 ouvert",
+                  "texte": "Une faille dans la **configuration** : un port de base de données ouvert sur Internet, un fichier secret lisible par tous, un `sudo` trop généreux."
+                },
+                {
+                  "de": 3,
+                  "a": 0,
+                  "message": "fuite",
+                  "texte": "Dans les deux cas, ce que l'attaquant vise, ce sont les **données**. Ce cours te montrera ces risques en vrai, avec des démonstrations."
+                }
+              ]
+            }
           },
           "fiche": "owasp"
         },
@@ -4628,7 +5374,7 @@
       "cartes": [
         {
           "titre": "Le chemin",
-          "texte": "Ta clé publique, le pare-feu, l'IP publique, la connexion. Appuie sur ▶.",
+          "texte": "Ta clé publique, le pare-feu, l'IP publique, la connexion. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Ton serveur dans le cloud",
             "largeur": 480,
@@ -4746,7 +5492,68 @@
                   "ip"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton PC",
+                  "sous": "clé privée"
+                },
+                {
+                  "label": "Pare-feu Azure",
+                  "sous": "ports 22, 80, 443 (+ 3000, 3001)"
+                },
+                {
+                  "label": "Ta VM",
+                  "sous": "Ubuntu, IP publique 20.71.12.34"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "Ubuntu, taille B1s ou B2ats_v2",
+                  "texte": "Azure te loue une **machine virtuelle** : un ordinateur simulé, qui partage une vraie machine avec d'autres. Tu choisis l'image (**Ubuntu**) et la taille (petite et pas chère)."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "ta clé publique → ~/.ssh/authorized_keys",
+                  "texte": "À la création, tu donnes ta **clé publique** (ton cadenas). Azure la range dans `~/.ssh/authorized_keys` de ton compte administrateur : connexion **sans mot de passe**."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "laisse entrer 22, 80, 443, 3000, 3001",
+                  "texte": "Devant la VM, un **pare-feu** (le *security group*) ne laisse entrer que les **ports ouverts** : 22 (SSH), 80 (HTTP), 443 (HTTPS), et 3000, 3001 pour les exercices."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "ssh lea@20.71.12.34 (port 22)",
+                  "texte": "Azure donne à la VM une **adresse IP publique**, celle que tu tapes dans `ssh`."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "port 22 ouvert : on passe",
+                  "texte": "Le port 22 est ouvert : la connexion arrive à la VM, ta clé est reconnue. Tu es dedans."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "connexion au port 5432",
+                  "texte": "Un port **fermé** au pare-feu…"
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "bloqué : n'arrive jamais à la VM",
+                  "texte": "… et la requête n'arrive **jamais** jusqu'à la VM, même si un programme y écoute."
+                }
+              ]
+            }
           }
         },
         {
@@ -5745,7 +6552,7 @@
       "cartes": [
         {
           "titre": "Où une appli peut craquer",
-          "texte": "Code et configuration : les deux portes d'entrée. Appuie sur ▶.",
+          "texte": "Code et configuration : les deux portes d'entrée. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Où une appli peut craquer",
             "largeur": 480,
@@ -5839,7 +6646,59 @@
                 "paquet": "fuite",
                 "couleur": "ko"
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Attaquant"
+                },
+                {
+                  "label": "Appli",
+                  "sous": "le code"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "la configuration"
+                },
+                {
+                  "label": "Données",
+                  "sous": "ce qu'il vise"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "OWASP : sécurité ouverte et gratuite",
+                  "texte": "L'**OWASP** (*Open Worldwide Application Security Project*) est une fondation à but non lucratif : elle aide à rendre les logiciels **dignes de confiance**. Tout ce qu'elle produit est **gratuit et ouvert**."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "Top 10 : les risques les plus critiques",
+                  "texte": "Son **Top 10** est un document de **sensibilisation** : le consensus sur les risques **les plus critiques** des applications web."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "' OR 1=1 --",
+                  "texte": "Une faille dans le **code** : par exemple une requête SQL fabriquée avec ce que tape l'utilisateur (une **injection**)."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "connexion au port 5432 ouvert",
+                  "texte": "Une faille dans la **configuration** : un port de base de données ouvert sur Internet, un fichier secret lisible par tous, un `sudo` trop généreux."
+                },
+                {
+                  "de": 3,
+                  "a": 0,
+                  "message": "fuite",
+                  "texte": "Dans les deux cas, ce que l'attaquant vise, ce sont les **données**. Ce cours te montrera ces risques en vrai, avec des démonstrations."
+                }
+              ]
+            }
           }
         },
         {

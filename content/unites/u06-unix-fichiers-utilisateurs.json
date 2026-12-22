@@ -154,7 +154,93 @@
               "lea": "Notes ≠ notes"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "arbre",
+          "legende": "Ce qu'on y trouve",
+          "statut": "Regarde ici",
+          "elements": [
+            {
+              "id": "r",
+              "label": "/",
+              "sous": "la racine",
+              "niveau": 0
+            },
+            {
+              "id": "etc",
+              "label": "etc",
+              "sous": "configuration",
+              "niveau": 1
+            },
+            {
+              "id": "home",
+              "label": "home",
+              "sous": "les habitants",
+              "niveau": 1
+            },
+            {
+              "id": "lea",
+              "label": "lea",
+              "sous": "ton ~",
+              "niveau": 2
+            },
+            {
+              "id": "var",
+              "label": "var",
+              "sous": "journaux, données",
+              "niveau": 1
+            },
+            {
+              "id": "tmp",
+              "label": "tmp",
+              "sous": "temporaire",
+              "niveau": 1
+            },
+            {
+              "id": "mnt",
+              "label": "mnt",
+              "niveau": 1
+            },
+            {
+              "id": "photos",
+              "label": "photos",
+              "sous": "autre disque, monté ici",
+              "niveau": 2
+            }
+          ],
+          "etapes": [
+            {
+              "actif": "r",
+              "commande": "ls /",
+              "resultat": "bin  etc  home  mnt  tmp  usr  var …",
+              "texte": "Sous Unix, il y a **une seule racine** : `/`. Tout le reste est rangé dessous, comme les étages d'un **immeuble** sous son toit."
+            },
+            {
+              "actif": "etc",
+              "commande": "ls /etc",
+              "resultat": "hostname  passwd  ssh/  nginx/ …",
+              "texte": "Chaque dossier a son rôle, le même sur tous les Unix : `/etc` la configuration, `/home` les habitants, `/var` les journaux et données, `/tmp` le temporaire."
+            },
+            {
+              "actif": "lea",
+              "commande": "echo ~",
+              "resultat": "/home/lea",
+              "texte": "Chaque personne a son appartement dans `/home` : `/home/lea`, c'est ton `~`."
+            },
+            {
+              "actif": "photos",
+              "commande": "df -h",
+              "resultat": "/dev/sdb1  …  /mnt/photos",
+              "texte": "Un autre disque (clé USB, disque réseau) n'a **pas de lettre** comme `D:` sous Windows : il est **monté** sur un dossier, souvent sous `/mnt`. `df -h` les liste."
+            },
+            {
+              "actif": "lea",
+              "commande": "ls ~",
+              "resultat": "Notes.txt  notes.txt",
+              "texte": "Et sous Linux, `Notes.txt` et `notes.txt` sont **deux fichiers différents** : le système de fichiers (ext4) tient compte des majuscules."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -297,7 +383,66 @@
               "zoe"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "lea",
+              "sous": "groupe sudo"
+            },
+            {
+              "label": "/etc/sudoers",
+              "sous": "le registre du concierge"
+            },
+            {
+              "label": "root",
+              "sous": "le concierge"
+            },
+            {
+              "label": "zoe",
+              "sous": "une autre habitante"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 2,
+              "a": 2,
+              "message": "on évite de se connecter en root",
+              "texte": "Se connecter directement en **root**, c'est se promener avec toutes les clés de l'immeuble : une fausse manœuvre et c'est la catastrophe."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "sudo ls /root : ai-je le droit ?",
+              "texte": "`sudo commande` : Léa demande **une** commande en root. Le système vérifie dans `/etc/sudoers` qu'elle est de confiance (groupe `sudo`)."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "oui (%sudo ALL=(ALL:ALL) ALL)",
+              "texte": "C'est le cas. D'habitude, sudo demande le mot de passe **de Léa** (pas celui de root)."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "ls /root, comme si root l'avait tapée",
+              "texte": "La commande tourne **comme si root l'avait tapée**."
+            },
+            {
+              "de": 0,
+              "a": 3,
+              "message": "sudo su -l zoe",
+              "texte": "`sudo su -l zoe` : Léa **devient** Zoé (un vrai shell de connexion, avec son dossier personnel). `exit` la ramène."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "ne se modifie qu'avec visudo",
+              "texte": "`/etc/sudoers` ne se modifie **jamais à la main** : une faute de frappe, et plus personne ne peut utiliser sudo. On passe par `visudo`, qui vérifie avant d'enregistrer."
+            }
+          ]
+        }
       },
       "pieges": [
         "Taper le mot de passe de root à `sudo` : c'est **le tien** qu'il demande.",
@@ -427,7 +572,66 @@
               "o": "u : -w- → bloquée"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "zoe",
+              "sous": "groupe photo, veut lire"
+            },
+            {
+              "label": "Propriétaire",
+              "sous": "u : rw- (lea)"
+            },
+            {
+              "label": "Groupe",
+              "sous": "g : r-- (photo)"
+            },
+            {
+              "label": "Autres",
+              "sous": "o : ---"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "-rw-r----- 1 lea photo … album.txt",
+              "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "es-tu lea ?",
+              "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "non",
+              "texte": "Non, c'est Léa. Question suivante."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "es-tu dans le groupe photo ?",
+              "texte": "« Es-tu dans le **groupe** `photo` ? »"
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+              "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "si u : -w-, lea ne peut plus lire",
+              "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -596,7 +800,95 @@
               "g": "ensemble : 750"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "statut": "À regarder",
+          "elements": [
+            {
+              "label": "Propriétaire",
+              "sous": "u"
+            },
+            {
+              "label": "Groupe",
+              "sous": "g"
+            },
+            {
+              "label": "Autres",
+              "sous": "o"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "rwxr-x---",
+              "valeurs": [
+                "rwx",
+                "r-x",
+                "---"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "9 permissions en tout : `r`, `w`, `x` pour chacune des 3 catégories."
+            },
+            {
+              "commande": "en bits",
+              "valeurs": [
+                "111",
+                "101",
+                "000"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Chaque permission est **allumée (1)** ou **éteinte (0)** : un **bit**."
+            },
+            {
+              "commande": "r = 4, w = 2, x = 1",
+              "valeurs": [
+                "4+2+1",
+                "4+0+1",
+                "0+0+0"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "En base 2, les positions valent **4, 2, 1**. Donc `r` vaut **4**, `w` vaut **2**, `x` vaut **1**."
+            },
+            {
+              "commande": "on additionne",
+              "valeurs": [
+                "7",
+                "5",
+                "0"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "On additionne : `rwx` = **7**, `r-x` = **5**, `---` = **0**."
+            },
+            {
+              "commande": "chmod 750 fichier",
+              "valeurs": [
+                "7",
+                "5",
+                "0"
+              ],
+              "actifs": [
+                0,
+                1,
+                2
+              ],
+              "texte": "Un chiffre octal (0 à 7) = exactement 3 bits. `rwxr-x---` s'écrit donc **`750`**."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -636,7 +928,7 @@
       "cartes": [
         {
           "titre": "Une seule racine",
-          "texte": "**Comment lire le schéma** : chaque rond est un **dossier** ; les traits relient un dossier à ce qu'il contient. En haut, la racine `/`. Appuie sur ▶.",
+          "texte": "L'immeuble des fichiers depuis le toit : la racine `/` et les grands dossiers, chacun avec son rôle. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une seule racine",
             "largeur": 480,
@@ -779,7 +1071,93 @@
                   "lea": "Notes ≠ notes"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "arbre",
+              "legende": "Ce qu'on y trouve",
+              "statut": "Regarde ici",
+              "elements": [
+                {
+                  "id": "r",
+                  "label": "/",
+                  "sous": "la racine",
+                  "niveau": 0
+                },
+                {
+                  "id": "etc",
+                  "label": "etc",
+                  "sous": "configuration",
+                  "niveau": 1
+                },
+                {
+                  "id": "home",
+                  "label": "home",
+                  "sous": "les habitants",
+                  "niveau": 1
+                },
+                {
+                  "id": "lea",
+                  "label": "lea",
+                  "sous": "ton ~",
+                  "niveau": 2
+                },
+                {
+                  "id": "var",
+                  "label": "var",
+                  "sous": "journaux, données",
+                  "niveau": 1
+                },
+                {
+                  "id": "tmp",
+                  "label": "tmp",
+                  "sous": "temporaire",
+                  "niveau": 1
+                },
+                {
+                  "id": "mnt",
+                  "label": "mnt",
+                  "niveau": 1
+                },
+                {
+                  "id": "photos",
+                  "label": "photos",
+                  "sous": "autre disque, monté ici",
+                  "niveau": 2
+                }
+              ],
+              "etapes": [
+                {
+                  "actif": "r",
+                  "commande": "ls /",
+                  "resultat": "bin  etc  home  mnt  tmp  usr  var …",
+                  "texte": "Sous Unix, il y a **une seule racine** : `/`. Tout le reste est rangé dessous, comme les étages d'un **immeuble** sous son toit."
+                },
+                {
+                  "actif": "etc",
+                  "commande": "ls /etc",
+                  "resultat": "hostname  passwd  ssh/  nginx/ …",
+                  "texte": "Chaque dossier a son rôle, le même sur tous les Unix : `/etc` la configuration, `/home` les habitants, `/var` les journaux et données, `/tmp` le temporaire."
+                },
+                {
+                  "actif": "lea",
+                  "commande": "echo ~",
+                  "resultat": "/home/lea",
+                  "texte": "Chaque personne a son appartement dans `/home` : `/home/lea`, c'est ton `~`."
+                },
+                {
+                  "actif": "photos",
+                  "commande": "df -h",
+                  "resultat": "/dev/sdb1  …  /mnt/photos",
+                  "texte": "Un autre disque (clé USB, disque réseau) n'a **pas de lettre** comme `D:` sous Windows : il est **monté** sur un dossier, souvent sous `/mnt`. `df -h` les liste."
+                },
+                {
+                  "actif": "lea",
+                  "commande": "ls ~",
+                  "resultat": "Notes.txt  notes.txt",
+                  "texte": "Et sous Linux, `Notes.txt` et `notes.txt` sont **deux fichiers différents** : le système de fichiers (ext4) tient compte des majuscules."
+                }
+              ]
+            }
           },
           "analogie": "L'**immeuble Linux** : un seul toit (`/`), des étages aux rôles fixes.",
           "fiche": "arborescence-unix"
@@ -1648,7 +2026,7 @@
       "cartes": [
         {
           "titre": "Le passe-partout du concierge",
-          "texte": "**Comment lire le schéma** : à gauche, Léa ; à droite, root, le concierge ; en haut, le registre qui dit qui a le droit d'emprunter ses clés. Appuie sur ▶.",
+          "texte": "Léa, le registre `/etc/sudoers` qui dit qui peut emprunter les clés, et root, le concierge. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "sudo, su : emprunter les clés",
             "largeur": 480,
@@ -1745,7 +2123,66 @@
                   "zoe"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "lea",
+                  "sous": "groupe sudo"
+                },
+                {
+                  "label": "/etc/sudoers",
+                  "sous": "le registre du concierge"
+                },
+                {
+                  "label": "root",
+                  "sous": "le concierge"
+                },
+                {
+                  "label": "zoe",
+                  "sous": "une autre habitante"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "on évite de se connecter en root",
+                  "texte": "Se connecter directement en **root**, c'est se promener avec toutes les clés de l'immeuble : une fausse manœuvre et c'est la catastrophe."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "sudo ls /root : ai-je le droit ?",
+                  "texte": "`sudo commande` : Léa demande **une** commande en root. Le système vérifie dans `/etc/sudoers` qu'elle est de confiance (groupe `sudo`)."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "oui (%sudo ALL=(ALL:ALL) ALL)",
+                  "texte": "C'est le cas. D'habitude, sudo demande le mot de passe **de Léa** (pas celui de root)."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "ls /root, comme si root l'avait tapée",
+                  "texte": "La commande tourne **comme si root l'avait tapée**."
+                },
+                {
+                  "de": 0,
+                  "a": 3,
+                  "message": "sudo su -l zoe",
+                  "texte": "`sudo su -l zoe` : Léa **devient** Zoé (un vrai shell de connexion, avec son dossier personnel). `exit` la ramène."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "ne se modifie qu'avec visudo",
+                  "texte": "`/etc/sudoers` ne se modifie **jamais à la main** : une faute de frappe, et plus personne ne peut utiliser sudo. On passe par `visudo`, qui vérifie avant d'enregistrer."
+                }
+              ]
+            }
           },
           "fiche": "sudo-su"
         },
@@ -2094,7 +2531,7 @@
         },
         {
           "titre": "Une seule serrure essayée",
-          "texte": "**Comment lire le schéma** : à gauche, Zoé qui veut lire ; au milieu, les trois catégories, dans l'ordre où Unix les essaie ; à droite, le fichier. Appuie sur ▶.",
+          "texte": "Zoé veut lire `album.txt`. Unix essaie les trois catégories **dans l'ordre**, et s'arrête à la première qui la concerne. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Quelle serrure s'applique ?",
             "largeur": 480,
@@ -2211,7 +2648,66 @@
                   "o": "u : -w- → bloquée"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "zoe",
+                  "sous": "groupe photo, veut lire"
+                },
+                {
+                  "label": "Propriétaire",
+                  "sous": "u : rw- (lea)"
+                },
+                {
+                  "label": "Groupe",
+                  "sous": "g : r-- (photo)"
+                },
+                {
+                  "label": "Autres",
+                  "sous": "o : ---"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "-rw-r----- 1 lea photo … album.txt",
+                  "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "es-tu lea ?",
+                  "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "non",
+                  "texte": "Non, c'est Léa. Question suivante."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "es-tu dans le groupe photo ?",
+                  "texte": "« Es-tu dans le **groupe** `photo` ? »"
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+                  "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "si u : -w-, lea ne peut plus lire",
+                  "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
+                }
+              ]
+            }
           },
           "fiche": "permissions"
         },
@@ -2638,7 +3134,7 @@
       "cartes": [
         {
           "titre": "rwx en chiffres",
-          "texte": "**Comment lire le schéma** : en haut, les trois groupes de lettres ; en bas, les mêmes en **bits** (1 = allumé), puis en un seul chiffre. Appuie sur ▶.",
+          "texte": "Les trois groupes de lettres, puis les mêmes en **bits** (1 = allumé), puis en un seul chiffre. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "rwx en chiffres",
             "largeur": 480,
@@ -2783,7 +3279,95 @@
                   "g": "ensemble : 750"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "statut": "À regarder",
+              "elements": [
+                {
+                  "label": "Propriétaire",
+                  "sous": "u"
+                },
+                {
+                  "label": "Groupe",
+                  "sous": "g"
+                },
+                {
+                  "label": "Autres",
+                  "sous": "o"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "rwxr-x---",
+                  "valeurs": [
+                    "rwx",
+                    "r-x",
+                    "---"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "9 permissions en tout : `r`, `w`, `x` pour chacune des 3 catégories."
+                },
+                {
+                  "commande": "en bits",
+                  "valeurs": [
+                    "111",
+                    "101",
+                    "000"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Chaque permission est **allumée (1)** ou **éteinte (0)** : un **bit**."
+                },
+                {
+                  "commande": "r = 4, w = 2, x = 1",
+                  "valeurs": [
+                    "4+2+1",
+                    "4+0+1",
+                    "0+0+0"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "En base 2, les positions valent **4, 2, 1**. Donc `r` vaut **4**, `w` vaut **2**, `x` vaut **1**."
+                },
+                {
+                  "commande": "on additionne",
+                  "valeurs": [
+                    "7",
+                    "5",
+                    "0"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "On additionne : `rwx` = **7**, `r-x` = **5**, `---` = **0**."
+                },
+                {
+                  "commande": "chmod 750 fichier",
+                  "valeurs": [
+                    "7",
+                    "5",
+                    "0"
+                  ],
+                  "actifs": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "texte": "Un chiffre octal (0 à 7) = exactement 3 bits. `rwxr-x---` s'écrit donc **`750`**."
+                }
+              ]
+            }
           },
           "fiche": "chmod"
         },
@@ -4009,7 +4593,7 @@
       "cartes": [
         {
           "titre": "Une seule serrure",
-          "texte": "Rappel avant de commencer. Appuie sur ▶.",
+          "texte": "Rappel avant de commencer. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Quelle serrure s'applique ?",
             "largeur": 480,
@@ -4126,7 +4710,66 @@
                   "o": "u : -w- → bloquée"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "zoe",
+                  "sous": "groupe photo, veut lire"
+                },
+                {
+                  "label": "Propriétaire",
+                  "sous": "u : rw- (lea)"
+                },
+                {
+                  "label": "Groupe",
+                  "sous": "g : r-- (photo)"
+                },
+                {
+                  "label": "Autres",
+                  "sous": "o : ---"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "-rw-r----- 1 lea photo … album.txt",
+                  "texte": "Chaque fichier a **un propriétaire** (`lea`), **un groupe** (`photo`) et **trois serrures** : une pour chaque catégorie."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "es-tu lea ?",
+                  "texte": "Zoé veut lire. Unix pose la première question : « es-tu le **propriétaire** ? »"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "non",
+                  "texte": "Non, c'est Léa. Question suivante."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "es-tu dans le groupe photo ?",
+                  "texte": "« Es-tu dans le **groupe** `photo` ? »"
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "oui : serrure r-- (lire ✓, écrire ✗)",
+                  "texte": "Oui ! Unix prend la serrure du groupe, `r--`, et **s'arrête là** : Zoé peut lire, pas écrire. La serrure des **autres** n'est même pas regardée."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "si u : -w-, lea ne peut plus lire",
+                  "texte": "Unix ne vérifie **qu'une seule catégorie**, la **première** qui te concerne. Même pour le propriétaire : si Léa s'enlève `r`, elle ne peut plus lire son fichier, même si son groupe peut."
+                }
+              ]
+            }
           }
         },
         {
