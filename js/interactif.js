@@ -152,11 +152,11 @@ function schemaPresentation(def){
   const p = def.presentation, etapes = p.etapes;
   const interactif = p.type === "reseau" && Array.isArray(p.interrupteurs);
   const el = h('<section class="schema schp" data-presentation="' + esc(p.type) + '" data-n-etapes="' + etapes.length + '">' +
-    '<h4 class="sch-titre">' + esc(def.titre || "Schéma") + '</h4>' +
+    '<h4 class="sch-titre">' + icoSVG("eclair", 18) + esc(def.titre || "Schéma") + '</h4>' +
     (interactif ? '<fieldset class="schp-interrupteurs"><legend>Teste les réglages</legend>' + p.interrupteurs.map((label,i) =>
       '<label><input type="checkbox" data-interrupteur="' + i + '"> ' + esc(label) + '</label>').join('') + '</fieldset>' : '') +
     '<div class="schp-corps"></div><div class="sch-recit" role="status" aria-live="polite"><span class="sch-num"></span><div class="rich"></div></div>' +
-    '<div class="schp-nav"><button type="button" class="btn small ghost" data-p>Précédent</button><button type="button" class="btn small ghost" data-rejouer>Recommencer</button><button type="button" class="btn small" data-s>Suivant</button></div></section>');
+    '<div class="schp-nav"><button type="button" class="btn small ghost" data-p aria-label="Étape précédente">◀</button><button type="button" class="btn small ghost" data-rejouer aria-label="Revenir à la première étape">↺ Début</button><button type="button" class="btn small" data-s aria-label="Étape suivante">Suivant ▶</button></div></section>');
   let k = 0;
   const aller = indice => {
     k = Math.max(0, Math.min(etapes.length - 1, indice));

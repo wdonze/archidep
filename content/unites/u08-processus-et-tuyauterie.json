@@ -2707,7 +2707,7 @@
               ],
               "etapes": [
                 {
-                  "texte": "Le shell branche stdout de ls sur stdin de wc. Les deux processus peuvent travailler en même temps.",
+                  "texte": "Le shell lance `ls -1` et `wc -l` **en même temps**, et branche le tuyau `|` : la **sortie** (stdout) de `ls` devient l'**entrée** (stdin) de `wc`.",
                   "valeurs": [
                     null,
                     null,
@@ -2719,7 +2719,7 @@
                   ]
                 },
                 {
-                  "texte": "ls produit un nom de fichier par ligne et les envoie dans le tube.",
+                  "texte": "`ls -1` écrit un nom par ligne… pas à l'écran : dans le tuyau. `wc` les reçoit sur son entrée.",
                   "valeurs": [
                     "a.txt\nb.txt\nc.txt",
                     "a.txt\nb.txt\nc.txt",
@@ -2731,7 +2731,7 @@
                   ]
                 },
                 {
-                  "texte": "wc lit les trois lignes et écrit leur nombre sur sa sortie standard.",
+                  "texte": "`wc -l` compte les lignes reçues et écrit `3` sur **sa** sortie, qui n'est branchée nulle part : donc l'écran.",
                   "valeurs": [
                     "a.txt\nb.txt\nc.txt",
                     "a.txt\nb.txt\nc.txt",
@@ -2742,7 +2742,7 @@
                   ]
                 },
                 {
-                  "texte": "Dans un autre essai, si ls rencontre une erreur, stderr passe directement à l'écran. Seul stdout emprunte le tube ; ici il est vide.",
+                  "texte": "Autre essai, dans un dossier interdit : l'erreur de `ls` part sur **stderr**, qui ne passe **pas** dans le tuyau. Elle s'affiche à l'écran, et `wc` ne reçoit rien : il compte `0`.",
                   "valeurs": [
                     "(vide)",
                     "(vide)",

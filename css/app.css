@@ -776,7 +776,7 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 /* Présentations pédagogiques : HTML adaptatif, sans coordonnées ni défilement horizontal.
    Couleurs héritées des jetons du cours et du thème sombre. */
 .schp{padding:14px;min-width:0}
-.schp .sch-titre{font-size:16px;margin:0 0 12px}
+.schp .sch-titre{margin:0 0 12px}
 .schp-corps{display:grid;gap:12px;min-width:0}
 .schp-bloc{min-width:0;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);display:grid;gap:6px;overflow-wrap:anywhere}
 .schp-bloc strong{font-size:15px}
@@ -791,7 +791,11 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp-terminal{display:grid;gap:6px;background:var(--term-bg);color:var(--term-ink);border-radius:12px;padding:12px;overflow-wrap:anywhere}
 .schp-terminal code,.schp-donnees,.schp-valeur{font:600 14px/1.5 var(--f-code);white-space:pre-wrap;overflow-wrap:anywhere}
 .schp-terminal small{color:var(--term-dim)}
-.schp-acteurs,.schp-etats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.schp-acteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.schp-etats{display:grid;gap:8px}
+.schp-etats .schp-bloc{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.schp-etats .schp-bloc>strong,.schp-etats .schp-bloc>small,.schp-etats .schp-statut{grid-column:1}
+.schp-etats .schp-valeur{grid-column:2;grid-row:1/span 3;align-self:center;min-width:56px;text-align:center}
 .schp-sequence{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .schp-sequence li{display:flex;align-items:flex-start;gap:8px;padding:9px;border-inline-start:3px solid var(--line)}
 .schp-sequence li[aria-current=step]{background:var(--prim-soft);border-color:var(--prim);border-radius:8px}
@@ -808,8 +812,8 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp-interrupteurs legend{font-weight:800;font-size:14px}
 .schp-interrupteurs label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
 .schp-interrupteurs input{width:20px;height:20px;flex:none;accent-color:var(--prim)}
-.schp-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.schp-nav button{flex:1;min-height:44px;white-space:normal}
+.schp-nav{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:12px}
+.schp-nav .btn{min-height:44px;padding:6px 8px;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:14px}
 .schp-nav button:focus-visible,.schp-interrupteurs input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .schp .sch-recit{margin-top:12px;min-height:0}
 .sch-trajet-actif{pointer-events:none}

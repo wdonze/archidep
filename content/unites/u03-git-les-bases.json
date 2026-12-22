@@ -1207,7 +1207,7 @@
               ],
               "etapes": [
                 {
-                  "texte": "Le fichier est modifié, mais les autres versions n'ont pas changé.",
+                  "texte": "Tu modifies `crepes.txt` : seule ta **copie de travail** change (V2). L'index et le dernier commit (la dernière **photo** de l'album) gardent V1.",
                   "commande": "Modifier crepes.txt",
                   "valeurs": [
                     "V2",
@@ -1219,7 +1219,7 @@
                   ]
                 },
                 {
-                  "texte": "git add prépare le contenu actuel du fichier.",
+                  "texte": "`git add crepes.txt` met V2 dans l'**index** : la photo suivante est **préparée**, pas encore prise.",
                   "commande": "git add crepes.txt",
                   "valeurs": [
                     "V2",
@@ -1231,7 +1231,7 @@
                   ]
                 },
                 {
-                  "texte": "git commit enregistre le contenu préparé dans l'index.",
+                  "texte": "`git commit -m \"Version 2\"` prend la photo : le dernier commit contient maintenant V2, exactement ce qui était dans l'index.",
                   "commande": "git commit -m \"Version 2\"",
                   "valeurs": [
                     "V2",
@@ -1243,7 +1243,7 @@
                   ]
                 },
                 {
-                  "texte": "Une nouvelle modification n'est pas automatiquement préparée.",
+                  "texte": "Tu modifies encore le fichier (V3). Cette fois, rien n'est préparé : sans nouveau `git add`, le prochain commit n'aurait pas V3.",
                   "commande": "Modifier encore crepes.txt",
                   "valeurs": [
                     "V3",
@@ -1255,7 +1255,7 @@
                   ]
                 },
                 {
-                  "texte": "git restore (sans autre option) restaure la copie de travail depuis l'index : attention, la modification non préparée est perdue.",
+                  "texte": "`git restore crepes.txt` remet dans ta copie de travail la version de l'index (V2). Attention : V3 est **perdue**, elle n'était dans aucune photo.",
                   "commande": "git restore crepes.txt",
                   "valeurs": [
                     "V2",

@@ -1750,37 +1750,37 @@
               ],
               "etapes": [
                 {
-                  "texte": "La clé publique a déjà été déposée sur le serveur.",
+                  "texte": "Avant : ta **clé publique** (le cadenas ouvert) a été déposée dans `~/.ssh/authorized_keys` sur le serveur, par exemple avec `ssh-copy-id`.",
                   "de": 1,
                   "a": 1,
                   "message": "Clé publique autorisée"
                 },
                 {
-                  "texte": "Le client ouvre une connexion SSH et propose une authentification par clé.",
+                  "texte": "Tu tapes `ssh alice@web.exemple.ch`. Ton client se connecte et propose : « je peux prouver que j'ai la clé de ce cadenas ».",
                   "de": 0,
                   "a": 1,
                   "message": "Demande d'authentification"
                 },
                 {
-                  "texte": "Le client signe des données liées à cette session avec la clé privée.",
+                  "texte": "Ton client **signe** des données propres à **cette** connexion avec ta **clé privée**. Ça se passe chez toi, rien ne voyage encore.",
                   "de": 0,
                   "a": 0,
                   "message": "Création de la signature"
                 },
                 {
-                  "texte": "Seule la preuve (signature) est envoyée ; la clé privée reste chez toi.",
+                  "texte": "Il n'envoie que la **signature**. La clé privée ne quitte **jamais** ton ordinateur.",
                   "de": 0,
                   "a": 1,
                   "message": "Signature numérique"
                 },
                 {
-                  "texte": "Le serveur vérifie la signature avec la clé publique autorisée.",
+                  "texte": "Le serveur vérifie la signature avec ta clé publique de `authorized_keys`. Seule la clé privée qui va avec ce cadenas peut produire une signature valable.",
                   "de": 1,
                   "a": 1,
                   "message": "Vérification locale"
                 },
                 {
-                  "texte": "Si la preuve est valide, et que les autres règles d'accès sont satisfaites, la connexion est acceptée.",
+                  "texte": "Signature valable : tu es connecté·e, **sans mot de passe**. Une signature volée ne resservirait pas : elle ne vaut que pour cette connexion-là.",
                   "de": 1,
                   "a": 0,
                   "message": "Authentification réussie"

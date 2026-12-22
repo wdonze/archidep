@@ -1824,37 +1824,37 @@
               ],
               "etapes": [
                 {
-                  "texte": "Le shell démarre dans ton dossier personnel, ici /home/eleve. pwd affiche le répertoire courant.",
+                  "texte": "Le shell démarre dans ton **appartement**, ton dossier personnel `/home/eleve`. `pwd` répond à la question « où suis-je ? » : c'est le **répertoire courant**.",
                   "actif": "eleve",
                   "commande": "pwd",
                   "resultat": "/home/eleve"
                 },
                 {
-                  "texte": "Un chemin relatif part du répertoire courant.",
+                  "texte": "`cd musique` : un chemin **relatif** (sans `/` au début) part de là où tu es. Tu descends d'un étage, dans `musique`.",
                   "actif": "musique",
                   "commande": "cd musique",
                   "resultat": "/home/eleve/musique"
                 },
                 {
-                  "texte": "Tu descends encore d'un niveau.",
+                  "texte": "`cd rock` : encore un étage plus bas. Le répertoire courant devient `/home/eleve/musique/rock`.",
                   "actif": "rock",
                   "commande": "cd rock",
                   "resultat": "/home/eleve/musique/rock"
                 },
                 {
-                  "texte": "Chaque .. remonte d'un niveau ; tu remontes deux fois.",
+                  "texte": "`..` veut dire « l'étage du dessus ». `cd ../..` remonte **deux** fois : de `rock` à `musique`, puis à `eleve`.",
                   "actif": "eleve",
                   "commande": "cd ../..",
                   "resultat": "/home/eleve"
                 },
                 {
-                  "texte": "Un chemin absolu commence par /, quel que soit le répertoire courant.",
+                  "texte": "`cd /etc` : un chemin **absolu** commence par `/`, le toit de l'immeuble. Il marche d'où que tu partes.",
                   "actif": "etc",
                   "commande": "cd /etc",
                   "resultat": "/etc"
                 },
                 {
-                  "texte": "cd sans argument retourne dans ton dossier personnel.",
+                  "texte": "`cd` tout seul te ramène chez toi, dans `/home/eleve` (comme `cd ~`).",
                   "actif": "eleve",
                   "commande": "cd",
                   "resultat": "/home/eleve"

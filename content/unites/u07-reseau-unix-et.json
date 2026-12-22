@@ -3170,15 +3170,15 @@
               "elements": [
                 {
                   "label": "Client",
-                  "sous": "Adresse publique : 20.199.45.17:3000"
+                  "sous": "Vise 20.199.45.17:3000 (IP publique)"
                 },
                 {
                   "label": "Azure",
-                  "sous": "Filtrage réseau et traduction d'adresse"
+                  "sous": "Pare-feu, puis renvoi vers l'IP privée"
                 },
                 {
                   "label": "Serveur",
-                  "sous": "Adresse privée : 10.0.0.4:3000"
+                  "sous": "IP privée 10.0.0.4, port 3000"
                 }
               ],
               "interrupteurs": [
@@ -3187,7 +3187,7 @@
               ],
               "etapes": [
                 {
-                  "texte": "Les deux conditions sont réunies : Azure achemine la connexion vers l'application.",
+                  "texte": "Port 3000 **ouvert** au pare-feu et appli **en écoute** : le courrier arrive à la bonne boîte aux lettres. Connexion réussie.",
                   "reglages": [
                     true,
                     true
@@ -3208,7 +3208,7 @@
                   "resultat": "Connexion réussie"
                 },
                 {
-                  "texte": "Le pare-feu laisse passer, mais aucun processus n'écoute : le serveur refuse la connexion.",
+                  "texte": "Le pare-feu laisse passer, mais **personne n'écoute** sur le port 3000 : le serveur répond tout de suite « pas de boîte ici » : `Connection refused`.",
                   "reglages": [
                     true,
                     false
@@ -3229,7 +3229,7 @@
                   "resultat": "Connection refused"
                 },
                 {
-                  "texte": "Le pare-feu Azure ignore le trafic avant qu'il n'atteigne le serveur. Le client attend puis abandonne.",
+                  "texte": "Le pare-feu d'Azure **jette** le paquet sans répondre. Le client attend une réponse qui ne vient jamais, puis abandonne : `Connection timed out`.",
                   "reglages": [
                     false,
                     true
@@ -3250,7 +3250,7 @@
                   "resultat": "Connection timed out"
                 },
                 {
-                  "texte": "Le pare-feu bloque déjà le trafic ; l'état du processus ne change pas le résultat côté client.",
+                  "texte": "Pare-feu fermé **et** appli arrêtée : le paquet est jeté avant même d'atteindre le serveur. Le client voit le même `timed out` : il ne peut pas savoir que l'appli est arrêtée.",
                   "reglages": [
                     false,
                     false
