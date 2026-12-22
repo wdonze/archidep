@@ -48,7 +48,7 @@ const SCH_COUL = { prim:"var(--prim)", ok:"var(--ok)", ko:"var(--ko)", gold:"var
 const coul = c => SCH_COUL[c] || SCH_COUL.prim;
 
 /* ---------------- schéma : dessin ---------------- */
-/* def : { largeur, hauteur, noeuds:[{id,x,y,icone,label,sous,couleur,cache,trou}], liens:[{de,a,label,style:"pointille",couleur,courbe}], zones:[{x,y,l,h,label,couleur}] }
+/* def : { largeur, hauteur, noeuds:[{id,x,y,icone,label,sous,couleur,cache,trou,etiquette:"haut" (texte au-dessus du rond)}], liens:[{de,a,label,style:"pointille",couleur,courbe}], zones:[{x,y,l,h,label,couleur}] }
    opts : { cliquable, etiquettes:{id→texte} (schéma à compléter), visibles:Set } */
 function schemaSVG(def, opts = {}){
   const W = def.largeur || 480, H = def.hauteur || 240;
@@ -72,8 +72,8 @@ function schemaSVG(def, opts = {}){
     return `<g class="sch-noeud ${vis(n) ? "" : "sch-off"} ${trou ? "sch-trou" : ""} ${opts.cliquable || trou ? "sch-clic" : ""}" data-n="${esc(n.id)}" ${opts.cliquable || trou ? `tabindex="0" role="button" aria-label="${esc(trou ? "Case à compléter" + (lab ? " : " + lab : "") : n.label || n.id)}"` : ""} style="--c:${c}">
       ${forme}
       ${trou ? `<text x="${n.x}" y="${n.y + 7}" class="sch-q" fill="${c}">${lab ? "✓" : "?"}</text>` : n.icone && ICO[n.icone] ? `<g transform="translate(${n.x - 14} ${n.y - 14})" style="color:${c}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[n.icone]}</svg></g>` : `<text x="${n.x}" y="${n.y + 7}" class="sch-em">${esc(n.icone || "")}</text>`}
-      ${texte ? `<text x="${n.x}" y="${n.y + r + 18}" class="sch-nl ${trou ? "sch-nl-trou" : ""}">${esc(texte)}</text>` : ""}
-      ${n.sous && !trou ? `<text x="${n.x}" y="${n.y + r + 33}" class="sch-ns" data-sous="${esc(n.id)}">${esc(n.sous)}</text>` : ""}
+      ${texte ? `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - r - (n.sous && !trou ? 22 : 8) : n.y + r + 18}" class="sch-nl ${trou ? "sch-nl-trou" : ""}">${esc(texte)}</text>` : ""}
+      ${n.sous && !trou ? `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - r - 8 : n.y + r + 33}" class="sch-ns" data-sous="${esc(n.id)}">${esc(n.sous)}</text>` : ""}
     </g>`;
   }).join("");
   return `<svg class="sch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(def.titre || "Schéma")}"><defs><marker id="sch-fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="var(--muted)"/></marker></defs>${zones}${liens}${noeuds}<g class="sch-paquets"></g></svg>`;
@@ -102,7 +102,7 @@ function schemaAnime(def){
     for (let i = 0; i <= cible; i++) { (etapes[i].montre || []).forEach(x => visibles.add(x)); (etapes[i].cache || []).forEach(x => visibles.delete(x)); Object.assign(sous, etapes[i].sous || {}); }
     k = cible; dessiner();
     const e = etapes[k];
-    for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); } }
+    for (const [id, t] of Object.entries(sous)) { const s = cadre.querySelector(`[data-sous="${CSS.escape(id)}"]`); if (s) s.textContent = t; else { const n = N[id]; if (n) cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.insertAdjacentHTML("beforeend", `<text x="${n.x}" y="${n.etiquette === "haut" ? n.y - (def.rayon || 30) - 8 : n.y + (def.rayon || 30) + 33}" class="sch-ns">${esc(t)}</text>`); } }
     (e.actifs || [e.de, e.a].filter(Boolean)).forEach(id => cadre.querySelector(`[data-n="${CSS.escape(id)}"]`)?.classList.add("sch-actif"));
     el.querySelector(".sch-recit").innerHTML = `<span class="sch-num">${k + 1}/${etapes.length}</span><div class="rich">${rich(e.texte || "")}</div>`;
     el.querySelectorAll(".sch-pt").forEach((b, i) => { b.classList.toggle("on", i === k); b.classList.toggle("vu", i < k); });

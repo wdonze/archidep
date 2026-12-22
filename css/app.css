@@ -239,8 +239,16 @@ main{padding-block:20px 110px}
 @media (max-width:360px){.s-foot .btn{padding-inline:12px;letter-spacing:.01em}}
 .qtitle{font-size:22px;margin-bottom:16px}
 .qtitle code{font-size:.85em;background:var(--code-bg);border:1px solid var(--code-line);border-radius:6px;padding:0 5px;white-space:nowrap}
+/* un long code en ligne (URL, chemin, message d'erreur) passe à la ligne plutôt que de sortir de l'écran */
+.qtitle code,.rich code,.choice code,.consigne code,.expl code,.chip code,.note code{overflow-wrap:anywhere}
+.qtitle code{white-space:normal}
+.term-sugg .chip.c,.chip.c.sugg{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .qkind{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--teal-ink);margin-bottom:6px}
 .qsource{display:inline-block;margin-left:6px;color:#C2410C}
+.ref-num{float:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);user-select:all}
+p.ref-num{float:none;text-align:right;margin:12px 0 0}
+.s-top .signaler{color:var(--muted);flex:none}
+.modal.signal .sig-num{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:20px;font-weight:700;text-align:center;padding:8px;border-radius:12px;background:var(--prim-soft, rgba(0,0,0,.05));user-select:all}
 .consigne{margin:-6px 0 14px;color:var(--muted);font-weight:700;font-size:15px}
 
 /* carte de leçon */
@@ -745,11 +753,13 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .verrou .porte-int{cursor:default}
 /* la machine 8 bits */
 .machine{margin:12px 0;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px}
-.mach-regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.mach-regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .mach-reg{background:var(--bg);border-radius:10px;padding:4px 8px;display:flex;flex-direction:column}
 .mach-reg span{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .mach-reg b{font:700 15px var(--f-code)}.mach-reg small{font:600 11px var(--f-code);color:var(--prim-ink)}
-.mach-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mach-mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.mach-mem select{width:100%;min-width:0;max-width:100%}
+.machine{min-width:0}
 .mach-c{position:relative;border:2px solid var(--line);border-radius:10px;padding:14px 3px 4px;text-align:center;background:var(--bg);min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .mach-c code{font:600 12px var(--f-code);letter-spacing:-.02em}.mach-c small{font:700 11px var(--f-code);color:var(--muted)}
 .mach-ad{position:absolute;top:1px;left:5px;font:700 10px var(--f-code);color:var(--muted)}

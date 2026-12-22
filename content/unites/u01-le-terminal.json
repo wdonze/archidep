@@ -754,14 +754,14 @@
       "schema": {
         "titre": "Où le shell trouve-t-il ls ?",
         "largeur": 480,
-        "hauteur": 290,
+        "hauteur": 300,
         "zones": [
           {
-            "x": 118,
-            "y": 15,
-            "l": 352,
-            "h": 160,
-            "label": "PATH : les dossiers, dans l'ordre",
+            "x": 108,
+            "y": 118,
+            "l": 364,
+            "h": 168,
+            "label": "Le PATH",
             "couleur": "gold"
           }
         ],
@@ -769,39 +769,39 @@
           {
             "id": "shell",
             "x": 55,
-            "y": 85,
+            "y": 190,
             "icone": "engrenage",
             "label": "Shell",
             "sous": "cherche ls"
           },
           {
             "id": "d1",
-            "x": 175,
-            "y": 85,
+            "x": 180,
+            "y": 190,
             "icone": "dossier",
             "label": "1er",
             "sous": "/usr/local/bin"
           },
           {
             "id": "d2",
-            "x": 285,
-            "y": 85,
+            "x": 295,
+            "y": 190,
             "icone": "dossier",
             "label": "2e",
             "sous": "/bin"
           },
           {
             "id": "d3",
-            "x": 400,
-            "y": 85,
+            "x": 410,
+            "y": 190,
             "icone": "dossier",
             "label": "3e",
             "sous": "/custom/dir"
           },
           {
             "id": "ls",
-            "x": 285,
-            "y": 225,
+            "x": 190,
+            "y": 50,
             "icone": "fichier",
             "label": "ls",
             "couleur": "ok",
@@ -836,7 +836,7 @@
             ]
           },
           {
-            "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+            "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Les dossiers y sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`, et le shell les ouvre **de gauche à droite**.",
             "actifs": [
               "d1",
               "d2",
@@ -849,11 +849,11 @@
             "a": "d1",
             "paquet": "ls ?",
             "sous": {
-              "d1": "pas de ls ✗"
+              "d1": "/usr/local/bin ✗"
             }
           },
           {
-            "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
+            "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là (en haut).",
             "de": "d1",
             "a": "d2",
             "paquet": "ls ?",
@@ -861,7 +861,7 @@
               "ls"
             ],
             "sous": {
-              "d2": "trouvé ✓"
+              "d2": "/bin ✓"
             }
           },
           {
@@ -887,7 +887,7 @@
               "ls"
             ],
             "sous": {
-              "shell": "command not found ?"
+              "shell": "rien ? erreur"
             }
           }
         ]
@@ -2618,14 +2618,14 @@
           "schema": {
             "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
-            "hauteur": 290,
+            "hauteur": 300,
             "zones": [
               {
-                "x": 118,
-                "y": 15,
-                "l": 352,
-                "h": 160,
-                "label": "PATH : les dossiers, dans l'ordre",
+                "x": 108,
+                "y": 118,
+                "l": 364,
+                "h": 168,
+                "label": "Le PATH",
                 "couleur": "gold"
               }
             ],
@@ -2633,39 +2633,39 @@
               {
                 "id": "shell",
                 "x": 55,
-                "y": 85,
+                "y": 190,
                 "icone": "engrenage",
                 "label": "Shell",
                 "sous": "cherche ls"
               },
               {
                 "id": "d1",
-                "x": 175,
-                "y": 85,
+                "x": 180,
+                "y": 190,
                 "icone": "dossier",
                 "label": "1er",
                 "sous": "/usr/local/bin"
               },
               {
                 "id": "d2",
-                "x": 285,
-                "y": 85,
+                "x": 295,
+                "y": 190,
                 "icone": "dossier",
                 "label": "2e",
                 "sous": "/bin"
               },
               {
                 "id": "d3",
-                "x": 400,
-                "y": 85,
+                "x": 410,
+                "y": 190,
                 "icone": "dossier",
                 "label": "3e",
                 "sous": "/custom/dir"
               },
               {
                 "id": "ls",
-                "x": 285,
-                "y": 225,
+                "x": 190,
+                "y": 50,
                 "icone": "fichier",
                 "label": "ls",
                 "couleur": "ok",
@@ -2700,7 +2700,7 @@
                 ]
               },
               {
-                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Les dossiers y sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`, et le shell les ouvre **de gauche à droite**.",
                 "actifs": [
                   "d1",
                   "d2",
@@ -2713,11 +2713,11 @@
                 "a": "d1",
                 "paquet": "ls ?",
                 "sous": {
-                  "d1": "pas de ls ✗"
+                  "d1": "/usr/local/bin ✗"
                 }
               },
               {
-                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
+                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là (en haut).",
                 "de": "d1",
                 "a": "d2",
                 "paquet": "ls ?",
@@ -2725,7 +2725,7 @@
                   "ls"
                 ],
                 "sous": {
-                  "d2": "trouvé ✓"
+                  "d2": "/bin ✓"
                 }
               },
               {
@@ -2751,7 +2751,7 @@
                   "ls"
                 ],
                 "sous": {
-                  "shell": "command not found ?"
+                  "shell": "rien ? erreur"
                 }
               }
             ]
@@ -4026,72 +4026,95 @@
           "schema": {
             "titre": "La chasse au trésor",
             "largeur": 480,
-            "hauteur": 260,
+            "hauteur": 300,
             "noeuds": [
               {
                 "id": "plage",
                 "x": 50,
-                "y": 70,
+                "y": 90,
                 "icone": "🏖",
                 "label": "Plage",
-                "sous": "beach"
+                "sous": "beach",
+                "etiquette": "haut"
               },
               {
                 "id": "temple",
                 "x": 145,
-                "y": 70,
+                "y": 90,
                 "icone": "🏛",
                 "label": "Temple",
-                "sous": "old temple"
+                "sous": "old temple",
+                "etiquette": "haut"
               },
               {
                 "id": "jungle",
                 "x": 240,
-                "y": 70,
+                "y": 90,
                 "icone": "🌴",
                 "label": "Jungle",
-                "sous": "jungle"
+                "sous": "jungle/…",
+                "etiquette": "haut"
               },
               {
                 "id": "epave",
                 "x": 335,
-                "y": 70,
+                "y": 90,
                 "icone": "⚓",
                 "label": "Épave",
-                "sous": "shipwreck"
+                "sous": "shipwreck",
+                "etiquette": "haut"
               },
               {
                 "id": "grotte",
                 "x": 430,
-                "y": 70,
+                "y": 90,
                 "icone": "🐙",
                 "label": "Grotte",
-                "sous": "cave"
+                "sous": "cave",
+                "etiquette": "haut"
+              },
+              {
+                "id": "sac",
+                "x": 430,
+                "y": 205,
+                "icone": "🎒",
+                "label": "Sac",
+                "sous": "bag"
               },
               {
                 "id": "fort",
-                "x": 430,
-                "y": 195,
+                "x": 335,
+                "y": 205,
                 "icone": "🏰",
                 "label": "Fort",
                 "sous": "fort"
               },
               {
                 "id": "bateau",
-                "x": 290,
-                "y": 195,
+                "x": 240,
+                "y": 205,
                 "icone": "⛵",
                 "label": "Bateau",
                 "sous": "beach/boat"
               },
               {
                 "id": "crane",
-                "x": 150,
-                "y": 195,
+                "x": 145,
+                "y": 205,
                 "icone": "💀",
                 "label": "Crâne",
                 "couleur": "gold",
                 "sous": "skull-island"
+              },
+              {
+                "id": "maison",
+                "x": 50,
+                "y": 205,
+                "icone": "🏠",
+                "label": "Maison",
+                "sous": "le PATH",
+                "cache": true,
+                "couleur": "ok"
               }
             ],
             "liens": [
@@ -4113,6 +4136,10 @@
               },
               {
                 "de": "grotte",
+                "a": "sac"
+              },
+              {
+                "de": "sac",
                 "a": "fort"
               },
               {
@@ -4122,11 +4149,16 @@
               {
                 "de": "bateau",
                 "a": "crane"
+              },
+              {
+                "de": "crane",
+                "a": "maison",
+                "style": "pointille"
               }
             ],
             "etapes": [
               {
-                "texte": "`cd ~/treasure-hunt`, `cat start.txt`, puis la plage : `ls -a` révèle une bouteille cachée.",
+                "texte": "Chaque lieu est un **dossier** de `~/treasure-hunt` (son nom en petit). `cat start.txt`, puis la plage : `ls -a` révèle une bouteille cachée.",
                 "actifs": [
                   "plage"
                 ]
@@ -4135,44 +4167,60 @@
                 "texte": "Le vieux temple a une **espace** dans son nom : guillemets ou `\\`.",
                 "de": "plage",
                 "a": "temple",
-                "paquet": "cd \"../old temple\""
+                "paquet": "\"old temple\""
               },
               {
-                "texte": "La jungle, la rivière, la cascade, les ruines : des chemins relatifs avec `..`.",
+                "texte": "La jungle, la rivière, la cascade, les ruines (`jungle/river/waterfall`, `jungle/ruins`) : des chemins relatifs avec `..`.",
                 "de": "temple",
                 "a": "jungle",
                 "paquet": "cd ../jungle/…"
               },
               {
-                "texte": "L'épave : un long journal à fouiller avec `less`.",
+                "texte": "L'épave : un long journal à fouiller avec `less`, et une carte (`map.txt`).",
                 "de": "jungle",
                 "a": "epave",
                 "paquet": "less diary.txt"
               },
               {
-                "texte": "La grotte : un programme qui ne s'arrête pas seul (`Ctrl-C`) et une clé rouillée.",
+                "texte": "La grotte : un programme qui ne s'arrête pas seul (`Ctrl-C`) et une clé rouillée dans `den`.",
                 "de": "epave",
                 "a": "grotte",
                 "paquet": "./octopus"
               },
               {
-                "texte": "Le fort : copier, créer, éditer avec nano, supprimer les pièges.",
+                "texte": "La clé va dans le **sac**, un dossier voisin de la grotte : `../bag/`.",
                 "de": "grotte",
-                "a": "fort",
-                "paquet": "mv … key"
+                "a": "sac",
+                "paquet": "mv … ../bag/"
               },
               {
-                "texte": "Le bateau, puis l'île du Crâne : rendre le coffre exécutable.",
+                "texte": "Le fort : la clé ouvre la porte ; dans la cour, copier, créer, éditer avec nano ; dans la tour, supprimer les pièges.",
+                "de": "sac",
+                "a": "fort",
+                "paquet": "./door"
+              },
+              {
+                "texte": "Le bateau, rangé sur la plage (`beach/boat`), mène à l'île du Crâne.",
                 "de": "fort",
                 "a": "bateau",
                 "paquet": "cd …/boat"
               },
               {
-                "texte": "Le coffre s'ouvre : le trésor est dans ton sac (`bag`). Reste à le ramener à la maison grâce au `PATH`.",
+                "texte": "Sur l'île du Crâne : rendre le coffre exécutable. Le trésor tombe dans ton sac (`bag`).",
                 "de": "bateau",
                 "a": "crane",
                 "paquet": "chmod +x chest",
                 "couleur": "ok"
+              },
+              {
+                "texte": "Reste à le ramener à la maison : ajouter le sac au `PATH`, pour lancer `treasure` de partout.",
+                "de": "crane",
+                "a": "maison",
+                "paquet": "PATH",
+                "couleur": "ok",
+                "montre": [
+                  "maison"
+                ]
               }
             ]
           }
@@ -4539,7 +4587,7 @@
         {
           "id": "u01-b1-q6",
           "type": "terminal",
-          "question": "Dans la grotte : mets la **clé rouillée** (`den/rusty-key`) dans ton sac (`bag`), puis au fort, pose-la sous le nom `key` et lance `./door`.",
+          "question": "Tu es dans la grotte (`cave`). Mets la **clé rouillée** (`den/rusty-key`) dans ton sac (le dossier `bag`, voisin de la grotte), puis va au fort (`fort`, voisin lui aussi), pose-la sous le nom `key` et lance `./door`.",
           "notions": [
             "manipuler-fichiers",
             "chemins"
@@ -4692,7 +4740,7 @@
         {
           "id": "u01-b1-q7",
           "type": "terminal",
-          "question": "Dans la cour du fort (`courtyard`) : copie la carte de l'épave sous le nom `map-copy.txt`, puis crée un camp : dossier `camp`, fichier `camp/fire` contenant `lit`.",
+          "question": "Tu es dans la cour du fort (`fort/courtyard`). Copie la carte de l'épave (`shipwreck/map.txt`, à la racine de l'île) ici, sous le nom `map-copy.txt`, puis crée un camp : dossier `camp`, fichier `camp/fire` contenant `lit`.",
           "notions": [
             "manipuler-fichiers",
             "chemins"
@@ -4846,7 +4894,7 @@
         {
           "id": "u01-b1-q8",
           "type": "terminal",
-          "question": "Ouvre le pont-levis (`drawbridge.conf` : `state=open` au lieu de `state=closed`), tire le levier, puis dans la tour supprime le coffre maudit et les trois pièges, **sans toucher** à l'escalier.",
+          "question": "Toujours dans la cour : ouvre le pont-levis (dans `drawbridge.conf`, `state=open` au lieu de `state=closed`), tire le levier (le programme `./lever`), puis dans la tour (`tower`) supprime le coffre maudit et les trois pièges, **sans toucher** à l'escalier (`stairs`).",
           "notions": [
             "editeur-terminal",
             "manipuler-fichiers"
@@ -5033,18 +5081,18 @@
         },
         {
           "titre": "Pourquoi « command not found » ?",
-          "texte": "Le shell ne cherche que dans les dossiers du PATH. Appuie sur ▶.\n\n**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle qui se déplace, c'est le shell qui cherche `ls`. Appuie sur ▶.",
+          "texte": "**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle, c'est le shell qui cherche un programme (ici `ls`). `treasure` n'est dans **aucun** de ces dossiers : d'où `command not found`. Appuie sur ▶.",
           "schema": {
             "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
-            "hauteur": 290,
+            "hauteur": 300,
             "zones": [
               {
-                "x": 118,
-                "y": 15,
-                "l": 352,
-                "h": 160,
-                "label": "PATH : les dossiers, dans l'ordre",
+                "x": 108,
+                "y": 118,
+                "l": 364,
+                "h": 168,
+                "label": "Le PATH",
                 "couleur": "gold"
               }
             ],
@@ -5052,39 +5100,39 @@
               {
                 "id": "shell",
                 "x": 55,
-                "y": 85,
+                "y": 190,
                 "icone": "engrenage",
                 "label": "Shell",
                 "sous": "cherche ls"
               },
               {
                 "id": "d1",
-                "x": 175,
-                "y": 85,
+                "x": 180,
+                "y": 190,
                 "icone": "dossier",
                 "label": "1er",
                 "sous": "/usr/local/bin"
               },
               {
                 "id": "d2",
-                "x": 285,
-                "y": 85,
+                "x": 295,
+                "y": 190,
                 "icone": "dossier",
                 "label": "2e",
                 "sous": "/bin"
               },
               {
                 "id": "d3",
-                "x": 400,
-                "y": 85,
+                "x": 410,
+                "y": 190,
                 "icone": "dossier",
                 "label": "3e",
                 "sous": "/custom/dir"
               },
               {
                 "id": "ls",
-                "x": 285,
-                "y": 225,
+                "x": 190,
+                "y": 50,
                 "icone": "fichier",
                 "label": "ls",
                 "couleur": "ok",
@@ -5119,7 +5167,7 @@
                 ]
               },
               {
-                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Dans le PATH, les dossiers sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`.",
+                "texte": "Il ne fouille pas tout l'ordinateur. Il suit une **liste de dossiers** : la variable `PATH` (le cadre jaune). Les dossiers y sont séparés par `:` : `/usr/local/bin:/bin:/custom/dir`, et le shell les ouvre **de gauche à droite**.",
                 "actifs": [
                   "d1",
                   "d2",
@@ -5132,11 +5180,11 @@
                 "a": "d1",
                 "paquet": "ls ?",
                 "sous": {
-                  "d1": "pas de ls ✗"
+                  "d1": "/usr/local/bin ✗"
                 }
               },
               {
-                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là.",
+                "texte": "**2e** dossier, `/bin` : trouvé ! Le fichier `/bin/ls` est là (en haut).",
                 "de": "d1",
                 "a": "d2",
                 "paquet": "ls ?",
@@ -5144,7 +5192,7 @@
                   "ls"
                 ],
                 "sous": {
-                  "d2": "trouvé ✓"
+                  "d2": "/bin ✓"
                 }
               },
               {
@@ -5170,7 +5218,7 @@
                   "ls"
                 ],
                 "sous": {
-                  "shell": "command not found ?"
+                  "shell": "rien ? erreur"
                 }
               }
             ]
@@ -5181,7 +5229,7 @@
         {
           "id": "u01-b2-q1",
           "type": "terminal",
-          "question": "Sur l'île du Crâne : rends `chest` exécutable, lis les trois pièces de ton sac **en une commande**, puis ouvre le coffre.",
+          "question": "Sur l'île du Crâne (`skull-island`) : rends `chest` exécutable, lis les trois pièces de ton sac (`../bag`, fichiers `coin-…`) **en une commande**, puis ouvre le coffre.",
           "notions": [
             "manipuler-fichiers",
             "chemins"
