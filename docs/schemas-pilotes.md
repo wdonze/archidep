@@ -27,6 +27,9 @@ Les valeurs dans le schéma restent du texte, pas du HTML ; les vraies commandes
 
 Exemples de référence : les cinq cartes ci-dessus. Tous les états sont déterministes, reviendront correctement en arrière et sont rejouables. Le rendu est HTML/CSS sans coordonnées fixes. Le SVG historique bénéficie aussi de marqueurs uniques, d'une flèche de trajet actif et de délais de lecture adaptés au texte.
 
+## Généralisation (décembre 2026)
+Les cinq pilotes ont été relus à 320, 390 et 680 px, en clair et en sombre : navigation ◀ / ↺ Début / Suivant ▶ qui tient à 320 px, valeurs longues sous leur libellé, récits avec les commandes en code et les analogies du cours. Tous les schémas animés des unités u01 à u10 (cartes, fiches, cartes de boss) ont ensuite reçu une présentation, sauf les graphes de commits (u03 : photos, fusions) et la carte de l'île (u01), qui restent en SVG. Identifiants et nombre de cartes inchangés. Champs ajoutés au moteur : `statut`, `legende` (présentation), `icone` et `sous` (éléments d'un arbre). Le texte enrichi comprend désormais l'italique `*…*` (hors code). Format court : `docs/format-memo.md` § « Présentation adaptative ».
+
 ## Reprise par Claude
 1. Examiner le diff et ouvrir les cartes en aperçu, par ex. `?ex=u01-l3-c1` (ou passer par `?dieu`).
 2. Vérifier à 320, 390 et 680 px, en clair/sombre et au clavier ; ajuster le design si nécessaire.

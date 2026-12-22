@@ -111,6 +111,20 @@ Référence vivante : `tools/exemples/interactif/unite.json` (chaque mécanique,
 - `cache: [ids]` dans une étape cache de nouveau des nœuds montrés plus tôt (un processus qui se termine, un fichier supprimé).
 - 4 à 10 étapes. Un schéma animé par notion visuelle (trajet réseau, handshake, git push, couches Docker, pipeline Unix, boot, DNS récursif…).
 
+### Présentation adaptative (recommandée) : `schema.presentation`
+
+Dans une carte ou une fiche, ajouter à `schema` une `presentation` : rendu HTML qui s'adapte à l'écran (pas de coordonnées), boutons ◀ / ↺ Début / Suivant ▶. Les données SVG ci-dessus restent (repli, et seules utilisées par les exercices cliquables `schema-pointer` / `schema-completer`, à ne pas migrer). Choisir la famille selon la notion :
+
+| `type` | Pour | Éléments | Étape |
+|---|---|---|---|
+| `sequence` | qui parle à qui (SSH, HTTP, push, scp) | acteurs `label`, `sous` | `de`, `a` (indices ; égaux = action locale), `message` |
+| `etats` | ce que contient chaque case après chaque commande (zones Git, flux, droits) | zones `label`, `sous` | `commande`, `valeurs` (une par zone, `\n` possible), `actifs` (indices) |
+| `arbre` | dossiers, processus parents | `id`, `label`, `niveau` 0–5, `sous`, `icone` | `actif` (id), `commande`, `resultat` |
+| `reseau` | une chaîne avec réglages (pare-feu, écoute) | composants ; `interrupteurs` | `valeurs`, `liens`, `actifs`, `succes`, `resultat`, `reglages` (chaque combinaison une fois) |
+| `flux` | un pipeline | processus, `entree` ; `commande` globale | `valeurs` (null = en attente), `actifs`, `erreur` |
+
+Facultatif dans la présentation : `statut` (badge de la case active, « Modifié à cette étape » par défaut ; arbre : « Tu es ici »), `legende` (arbre : titre de la zone résultat). Une même présentation sert la carte et la fiche de même titre. Le texte de la carte dit quoi regarder (« **Suivant ▶** pour avancer »), sans décrire de positions (« à gauche », « en haut »). Les graphes de commits et les cartes de lieux restent en SVG.
+
 ### Exercices sur schéma
 ```json
 { "id": "…", "type": "schema-pointer", "question": "Touche le composant qui termine le TLS", "schema": { "largeur": 480, "hauteur": 200, "noeuds": […], "liens": […] }, "bonnes": ["ng"], "multi": false, "notions": […], "explication": "…" }
