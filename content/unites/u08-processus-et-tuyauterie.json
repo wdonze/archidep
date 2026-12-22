@@ -515,7 +515,77 @@
               "err"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "flux",
+          "commande": "$ ls -1 | wc -l",
+          "elements": [
+            {
+              "label": "ls -1",
+              "sous": "Processus 1 · stdout"
+            },
+            {
+              "label": "wc -l",
+              "sous": "Processus 2 · stdin",
+              "entree": "stdout → stdin : pipe |"
+            },
+            {
+              "label": "Écran",
+              "sous": "Résultat de wc",
+              "entree": "stdout → écran"
+            }
+          ],
+          "etapes": [
+            {
+              "texte": "Le shell lance `ls -1` et `wc -l` **en même temps**, et branche le tuyau `|` : la **sortie** (stdout) de `ls` devient l'**entrée** (stdin) de `wc`.",
+              "valeurs": [
+                null,
+                null,
+                null
+              ],
+              "actifs": [
+                0,
+                1
+              ]
+            },
+            {
+              "texte": "`ls -1` écrit un nom par ligne… pas à l'écran : dans le tuyau. `wc` les reçoit sur son entrée.",
+              "valeurs": [
+                "a.txt\nb.txt\nc.txt",
+                "a.txt\nb.txt\nc.txt",
+                null
+              ],
+              "actifs": [
+                0,
+                1
+              ]
+            },
+            {
+              "texte": "`wc -l` compte les lignes reçues et écrit `3` sur **sa** sortie, qui n'est branchée nulle part : donc l'écran.",
+              "valeurs": [
+                "a.txt\nb.txt\nc.txt",
+                "a.txt\nb.txt\nc.txt",
+                "3"
+              ],
+              "actifs": [
+                2
+              ]
+            },
+            {
+              "texte": "Autre essai, dans un dossier interdit : l'erreur de `ls` part sur **stderr**, qui ne passe **pas** dans le tuyau. Elle s'affiche à l'écran, et `wc` ne reçoit rien : il compte `0`.",
+              "valeurs": [
+                "(vide)",
+                "(vide)",
+                "0"
+              ],
+              "actifs": [
+                0,
+                2
+              ],
+              "erreur": "ls: impossible de lire le répertoire : Permission non accordée"
+            }
+          ]
+        }
       },
       "exemples": [
         {

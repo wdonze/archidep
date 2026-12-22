@@ -420,7 +420,58 @@
             "couleur": "ok",
             "courbe": 0.25
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Ton ordinateur",
+              "sous": "Clé privée : ~/.ssh/id_ed25519"
+            },
+            {
+              "label": "Serveur SSH",
+              "sous": "Clé publique : ~/.ssh/authorized_keys"
+            }
+          ],
+          "etapes": [
+            {
+              "texte": "Avant : ta **clé publique** (le cadenas ouvert) a été déposée dans `~/.ssh/authorized_keys` sur le serveur, par exemple avec `ssh-copy-id`.",
+              "de": 1,
+              "a": 1,
+              "message": "Clé publique autorisée"
+            },
+            {
+              "texte": "Tu tapes `ssh alice@web.exemple.ch`. Ton client se connecte et propose : « je peux prouver que j'ai la clé de ce cadenas ».",
+              "de": 0,
+              "a": 1,
+              "message": "Demande d'authentification"
+            },
+            {
+              "texte": "Ton client **signe** des données propres à **cette** connexion avec ta **clé privée**. Ça se passe chez toi, rien ne voyage encore.",
+              "de": 0,
+              "a": 0,
+              "message": "Création de la signature"
+            },
+            {
+              "texte": "Il n'envoie que la **signature**. La clé privée ne quitte **jamais** ton ordinateur.",
+              "de": 0,
+              "a": 1,
+              "message": "Signature numérique"
+            },
+            {
+              "texte": "Le serveur vérifie la signature avec ta clé publique de `authorized_keys`. Seule la clé privée qui va avec ce cadenas peut produire une signature valable.",
+              "de": 1,
+              "a": 1,
+              "message": "Vérification locale"
+            },
+            {
+              "texte": "Signature valable : tu es connecté·e, **sans mot de passe**. Une signature volée ne resservirait pas : elle ne vaut que pour cette connexion-là.",
+              "de": 1,
+              "a": 0,
+              "message": "Authentification réussie"
+            }
+          ]
+        }
       },
       "pieges": [
         "L'authentification par clé n'est **pas plus sûre que le fichier** de ta clé privée : publie-le, et n'importe qui devient toi.",

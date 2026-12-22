@@ -115,9 +115,9 @@ function schemaPresentationCorps(p, k){
   if (p.type === "arbre"){
     return '<ul class="schp-arbre" aria-label="Arborescence des fichiers">' + elements.map(n =>
       '<li data-actif="' + (n.id === e.actif) + '" style="--niveau:' + Math.min(5, Math.max(0, Number(n.niveau) || 0)) + '">' +
-      (icoSVG("dossier", 19) || '') + '<span>' + schTexte(n.label) + '</span>' +
-      (n.id === e.actif ? '<strong class="schp-statut">Tu es ici</strong>' : '') + '</li>').join('') +
-      '</ul><div class="schp-terminal"><code>$ ' + schTexte(e.commande) + '</code><small>Répertoire courant</small><code>' +
+      (icoSVG(n.icone || "dossier", 19) || '') + '<span>' + schTexte(n.label) + (n.sous ? ' <small>' + schTexte(n.sous) + '</small>' : '') + '</span>' +
+      (n.id === e.actif ? '<strong class="schp-statut">' + schTexte(e.statut || p.statut || "Tu es ici") + '</strong>' : '') + '</li>').join('') +
+      '</ul><div class="schp-terminal"><code>$ ' + schTexte(e.commande) + '</code><small>' + schTexte(p.legende || "Répertoire courant") + '</small><code>' +
       schTexte(e.resultat) + '</code></div>';
   }
   if (p.type === "sequence"){
@@ -130,7 +130,7 @@ function schemaPresentationCorps(p, k){
   if (p.type === "etats"){
     return '<div class="schp-terminal"><code>' + schTexte(e.commande) + '</code></div><div class="schp-etats">' +
       elements.map((n, i) => schBloc(n.label, n.sous, '<code class="schp-valeur">' + schTexte(e.valeurs[i]) + '</code>' +
-      (e.actifs.includes(i) ? '<span class="schp-statut">Modifié à cette étape</span>' : ''), e.actifs.includes(i))).join('') + '</div>';
+      (e.actifs.includes(i) ? '<span class="schp-statut">' + schTexte(p.statut || "Modifié à cette étape") + '</span>' : ''), e.actifs.includes(i))).join('') + '</div>';
   }
   if (p.type === "reseau"){
     return '<div class="schp-reseau">' + elements.map((n, i) =>

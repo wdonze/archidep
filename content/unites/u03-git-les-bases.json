@@ -228,7 +228,86 @@
             "couleur": "teal",
             "courbe": 0.3
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "elements": [
+            {
+              "label": "Copie de travail",
+              "sous": "crepes.txt"
+            },
+            {
+              "label": "Index",
+              "sous": "Prochaine version préparée"
+            },
+            {
+              "label": "Dernier commit",
+              "sous": "Version enregistrée"
+            }
+          ],
+          "etapes": [
+            {
+              "texte": "Tu modifies `crepes.txt` : seule ta **copie de travail** change (V2). L'index et le dernier commit (la dernière **photo** de l'album) gardent V1.",
+              "commande": "Modifier crepes.txt",
+              "valeurs": [
+                "V2",
+                "V1",
+                "V1"
+              ],
+              "actifs": [
+                0
+              ]
+            },
+            {
+              "texte": "`git add crepes.txt` met V2 dans l'**index** : la photo suivante est **préparée**, pas encore prise.",
+              "commande": "git add crepes.txt",
+              "valeurs": [
+                "V2",
+                "V2",
+                "V1"
+              ],
+              "actifs": [
+                1
+              ]
+            },
+            {
+              "texte": "`git commit -m \"Version 2\"` prend la photo : le dernier commit contient maintenant V2, exactement ce qui était dans l'index.",
+              "commande": "git commit -m \"Version 2\"",
+              "valeurs": [
+                "V2",
+                "V2",
+                "V2"
+              ],
+              "actifs": [
+                2
+              ]
+            },
+            {
+              "texte": "Tu modifies encore le fichier (V3). Cette fois, rien n'est préparé : sans nouveau `git add`, le prochain commit n'aurait pas V3.",
+              "commande": "Modifier encore crepes.txt",
+              "valeurs": [
+                "V3",
+                "V2",
+                "V2"
+              ],
+              "actifs": [
+                0
+              ]
+            },
+            {
+              "texte": "`git restore crepes.txt` remet dans ta copie de travail la version de l'index (V2). Attention : V3 est **perdue**, elle n'était dans aucune photo.",
+              "commande": "git restore crepes.txt",
+              "valeurs": [
+                "V2",
+                "V2",
+                "V2"
+              ],
+              "actifs": [
+                0
+              ]
+            }
+          ]
+        }
       },
       "pieges": [
         "Modifier un fichier **après** `git add` : la nouvelle modification n'est pas dans l'index. Le fichier apparaît deux fois dans `git status`."
@@ -3982,7 +4061,86 @@
                 "couleur": "teal",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "Copie de travail",
+                  "sous": "crepes.txt"
+                },
+                {
+                  "label": "Index",
+                  "sous": "Prochaine version préparée"
+                },
+                {
+                  "label": "Dernier commit",
+                  "sous": "Version enregistrée"
+                }
+              ],
+              "etapes": [
+                {
+                  "texte": "Tu modifies `crepes.txt` : seule ta **copie de travail** change (V2). L'index et le dernier commit (la dernière **photo** de l'album) gardent V1.",
+                  "commande": "Modifier crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V1",
+                    "V1"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                },
+                {
+                  "texte": "`git add crepes.txt` met V2 dans l'**index** : la photo suivante est **préparée**, pas encore prise.",
+                  "commande": "git add crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V1"
+                  ],
+                  "actifs": [
+                    1
+                  ]
+                },
+                {
+                  "texte": "`git commit -m \"Version 2\"` prend la photo : le dernier commit contient maintenant V2, exactement ce qui était dans l'index.",
+                  "commande": "git commit -m \"Version 2\"",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    2
+                  ]
+                },
+                {
+                  "texte": "Tu modifies encore le fichier (V3). Cette fois, rien n'est préparé : sans nouveau `git add`, le prochain commit n'aurait pas V3.",
+                  "commande": "Modifier encore crepes.txt",
+                  "valeurs": [
+                    "V3",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                },
+                {
+                  "texte": "`git restore crepes.txt` remet dans ta copie de travail la version de l'index (V2). Attention : V3 est **perdue**, elle n'était dans aucune photo.",
+                  "commande": "git restore crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                }
+              ]
+            }
           }
         }
       ],

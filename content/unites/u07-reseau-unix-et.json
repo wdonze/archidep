@@ -109,7 +109,114 @@
               "app"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "reseau",
+          "elements": [
+            {
+              "label": "Client",
+              "sous": "Vise 20.199.45.17:3000 (IP publique)"
+            },
+            {
+              "label": "Azure",
+              "sous": "Pare-feu, puis renvoi vers l'IP privée"
+            },
+            {
+              "label": "Serveur",
+              "sous": "IP privée 10.0.0.4, port 3000"
+            }
+          ],
+          "interrupteurs": [
+            "Autoriser le port 3000 dans le pare-feu Azure",
+            "Application en écoute sur 0.0.0.0:3000"
+          ],
+          "etapes": [
+            {
+              "texte": "Port 3000 **ouvert** au pare-feu et appli **en écoute** : le courrier arrive à la bonne boîte aux lettres. Connexion réussie.",
+              "reglages": [
+                true,
+                true
+              ],
+              "valeurs": [
+                "Connexion TCP",
+                "Port autorisé",
+                "Application en écoute"
+              ],
+              "liens": [
+                "Vers l'IP publique",
+                "Vers l'IP privée"
+              ],
+              "actifs": [
+                2
+              ],
+              "succes": true,
+              "resultat": "Connexion réussie"
+            },
+            {
+              "texte": "Le pare-feu laisse passer, mais **personne n'écoute** sur le port 3000 : le serveur répond tout de suite « pas de boîte ici » : `Connection refused`.",
+              "reglages": [
+                true,
+                false
+              ],
+              "valeurs": [
+                "Connexion TCP",
+                "Port autorisé",
+                "Aucun processus en écoute"
+              ],
+              "liens": [
+                "Vers l'IP publique",
+                "Vers l'IP privée"
+              ],
+              "actifs": [
+                2
+              ],
+              "succes": false,
+              "resultat": "Connection refused"
+            },
+            {
+              "texte": "Le pare-feu d'Azure **jette** le paquet sans répondre. Le client attend une réponse qui ne vient jamais, puis abandonne : `Connection timed out`.",
+              "reglages": [
+                false,
+                true
+              ],
+              "valeurs": [
+                "Connexion TCP",
+                "Port bloqué",
+                "Application en écoute (inaccessible)"
+              ],
+              "liens": [
+                "Vers l'IP publique",
+                "Trafic bloqué ici"
+              ],
+              "actifs": [
+                1
+              ],
+              "succes": false,
+              "resultat": "Connection timed out"
+            },
+            {
+              "texte": "Pare-feu fermé **et** appli arrêtée : le paquet est jeté avant même d'atteindre le serveur. Le client voit le même `timed out` : il ne peut pas savoir que l'appli est arrêtée.",
+              "reglages": [
+                false,
+                false
+              ],
+              "valeurs": [
+                "Connexion TCP",
+                "Port bloqué",
+                "Aucun processus en écoute"
+              ],
+              "liens": [
+                "Vers l'IP publique",
+                "Trafic bloqué ici"
+              ],
+              "actifs": [
+                1
+              ],
+              "succes": false,
+              "resultat": "Connection timed out"
+            }
+          ]
+        }
       },
       "exemples": [
         {

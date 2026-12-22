@@ -791,7 +791,9 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp-terminal{display:grid;gap:6px;background:var(--term-bg);color:var(--term-ink);border-radius:12px;padding:12px;overflow-wrap:anywhere}
 .schp-terminal code,.schp-donnees,.schp-valeur{font:600 14px/1.5 var(--f-code);white-space:pre-wrap;overflow-wrap:anywhere}
 .schp-terminal small{color:var(--term-dim)}
-.schp-acteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.schp-acteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:6px}
+.schp-acteurs .schp-bloc{padding:8px 10px;gap:2px}
+.schp-acteurs .schp-bloc small{font-size:12px}
 .schp-etats{display:grid;gap:8px}
 .schp-etats .schp-bloc{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
 .schp-etats .schp-bloc>strong,.schp-etats .schp-bloc>small,.schp-etats .schp-statut{grid-column:1}
@@ -817,3 +819,4 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .schp-nav button:focus-visible,.schp-interrupteurs input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .schp .sch-recit{margin-top:12px;min-height:0}
 .sch-trajet-actif{pointer-events:none}
+.schp-arbre li small{color:var(--muted);font-size:12px;font-family:var(--f-code);margin-inline-start:4px}

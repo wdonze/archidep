@@ -97,7 +97,66 @@
               "term"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Toi",
+              "sous": "tu tapes au clavier"
+            },
+            {
+              "label": "Terminal",
+              "sous": "la fenêtre"
+            },
+            {
+              "label": "Shell",
+              "sous": "l'interprète (bash, zsh)"
+            },
+            {
+              "label": "ls",
+              "sous": "le programme"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 1,
+              "message": "ls -a + Entrée",
+              "texte": "Le **prompt** `$>` veut dire « à toi ». Tu tapes `ls -a`, puis Entrée."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "la ligne « ls -a »",
+              "texte": "Le **terminal**, c'est juste la fenêtre : il ne comprend rien, il transmet ta ligne au **shell**."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "découpe : programme ls, option -a",
+              "texte": "Le **shell** lit la ligne. Premier mot, `ls` : le **programme** à lancer. `-a` est un réglage pour lui (« montre aussi les fichiers cachés »)."
+            },
+            {
+              "de": 2,
+              "a": 3,
+              "message": "lance ls avec -a",
+              "texte": "Le shell **lance** le programme `ls`. Pendant qu'il travaille, pas de prompt : on attend."
+            },
+            {
+              "de": 3,
+              "a": 1,
+              "message": ".  ..  .bashrc  notes.txt",
+              "texte": "`ls` écrit sa liste ; le terminal l'affiche."
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "$> (prompt de nouveau)",
+              "texte": "`ls` a fini : le shell réaffiche le prompt `$>`. À toi pour la commande suivante."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -236,7 +295,98 @@
             "couleur": "ok",
             "courbe": 0.3
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "elements": [
+            {
+              "label": "Programme",
+              "sous": "le 1er mot"
+            },
+            {
+              "label": "Option",
+              "sous": "commence par -"
+            },
+            {
+              "label": "Réglage de l'option",
+              "sous": "juste après elle"
+            },
+            {
+              "label": "Argument",
+              "sous": "sur quoi travailler"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "head -n 5 notes.txt",
+              "valeurs": [
+                "head",
+                "?",
+                "?",
+                "?"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer."
+            },
+            {
+              "commande": "head -n 5 notes.txt",
+              "valeurs": [
+                "head",
+                "-n",
+                "5",
+                "notes.txt"
+              ],
+              "actifs": [
+                1,
+                2,
+                3
+              ],
+              "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : les **arguments**."
+            },
+            {
+              "commande": "head -n 5 notes.txt",
+              "valeurs": [
+                "head",
+                "-n",
+                "5",
+                "notes.txt"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher."
+            },
+            {
+              "commande": "head -n 5 notes.txt",
+              "valeurs": [
+                "head",
+                "-n",
+                "5",
+                "notes.txt"
+              ],
+              "actifs": [
+                2
+              ],
+              "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes."
+            },
+            {
+              "commande": "head -n 5 notes.txt",
+              "valeurs": [
+                "head",
+                "-n",
+                "5",
+                "notes.txt"
+              ],
+              "actifs": [
+                3
+              ],
+              "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire. Résultat : les 5 premières lignes de `notes.txt`."
+            }
+          ],
+          "statut": "Le morceau expliqué"
+        }
       },
       "exemples": [
         {
@@ -411,7 +561,92 @@
             "couleur": "ok",
             "courbe": 0.3
           }
-        ]
+        ],
+        "presentation": {
+          "type": "arbre",
+          "elements": [
+            {
+              "label": "/",
+              "sous": "",
+              "id": "racine",
+              "niveau": 0
+            },
+            {
+              "label": "home",
+              "sous": "",
+              "id": "home",
+              "niveau": 1
+            },
+            {
+              "label": "eleve",
+              "sous": "",
+              "id": "eleve",
+              "niveau": 2
+            },
+            {
+              "label": "musique",
+              "sous": "",
+              "id": "musique",
+              "niveau": 3
+            },
+            {
+              "label": "rock",
+              "sous": "",
+              "id": "rock",
+              "niveau": 4
+            },
+            {
+              "label": "photos",
+              "sous": "",
+              "id": "photos",
+              "niveau": 3
+            },
+            {
+              "label": "etc",
+              "sous": "",
+              "id": "etc",
+              "niveau": 1
+            }
+          ],
+          "etapes": [
+            {
+              "texte": "Le shell démarre dans ton **appartement**, ton dossier personnel `/home/eleve`. `pwd` répond à la question « où suis-je ? » : c'est le **répertoire courant**.",
+              "actif": "eleve",
+              "commande": "pwd",
+              "resultat": "/home/eleve"
+            },
+            {
+              "texte": "`cd musique` : un chemin **relatif** (sans `/` au début) part de là où tu es. Tu descends d'un étage, dans `musique`.",
+              "actif": "musique",
+              "commande": "cd musique",
+              "resultat": "/home/eleve/musique"
+            },
+            {
+              "texte": "`cd rock` : encore un étage plus bas. Le répertoire courant devient `/home/eleve/musique/rock`.",
+              "actif": "rock",
+              "commande": "cd rock",
+              "resultat": "/home/eleve/musique/rock"
+            },
+            {
+              "texte": "`..` veut dire « l'étage du dessus ». `cd ../..` remonte **deux** fois : de `rock` à `musique`, puis à `eleve`.",
+              "actif": "eleve",
+              "commande": "cd ../..",
+              "resultat": "/home/eleve"
+            },
+            {
+              "texte": "`cd /etc` : un chemin **absolu** commence par `/`, le toit de l'immeuble. Il marche d'où que tu partes.",
+              "actif": "etc",
+              "commande": "cd /etc",
+              "resultat": "/etc"
+            },
+            {
+              "texte": "`cd` tout seul te ramène chez toi, dans `/home/eleve` (comme `cd ~`).",
+              "actif": "eleve",
+              "commande": "cd",
+              "resultat": "/home/eleve"
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -557,7 +792,75 @@
               "f": "seulement oups"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "etats",
+          "elements": [
+            {
+              "label": "Écran",
+              "sous": "ce qui s'affiche"
+            },
+            {
+              "label": "bar.txt",
+              "sous": "le contenu du fichier"
+            }
+          ],
+          "etapes": [
+            {
+              "commande": "$ ls",
+              "valeurs": [
+                "(pas de bar.txt)",
+                "n'existe pas"
+              ],
+              "actifs": [],
+              "texte": "Au départ, le dossier n'a pas de fichier `bar.txt`."
+            },
+            {
+              "commande": "$ echo foo > bar.txt",
+              "valeurs": [
+                "(rien)",
+                "foo"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "`>` **détourne** ce qu'`echo` aurait affiché : `foo` va **dans le fichier**, qui est créé. Rien ne s'affiche."
+            },
+            {
+              "commande": "$ echo bar >> bar.txt",
+              "valeurs": [
+                "(rien)",
+                "foo\nbar"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Avec **deux** chevrons `>>`, la ligne est **ajoutée à la fin**. Rien n'est effacé."
+            },
+            {
+              "commande": "$ cat bar.txt",
+              "valeurs": [
+                "foo\nbar",
+                "foo\nbar"
+              ],
+              "actifs": [
+                0
+              ],
+              "texte": "`cat bar.txt` affiche ce que contient le fichier : les deux lignes."
+            },
+            {
+              "commande": "$ echo oups > bar.txt",
+              "valeurs": [
+                "(rien)",
+                "oups"
+              ],
+              "actifs": [
+                1
+              ],
+              "texte": "Attention : avec **un seul** `>`, tout l'ancien contenu est **remplacé**. Pas de corbeille, pas d'annulation."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -711,7 +1014,74 @@
             "couleur": "ok",
             "courbe": 0.35
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Toi",
+              "sous": "au clavier"
+            },
+            {
+              "label": "nano",
+              "sous": "l'éditeur, dans le terminal"
+            },
+            {
+              "label": "Shell",
+              "sous": "le prompt $>"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 2,
+              "message": "nano recette.txt",
+              "texte": "`nano recette.txt` ouvre le fichier dans le terminal (il est créé s'il n'existe pas)."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "tu tapes ton texte, flèches pour bouger",
+              "texte": "Tu tapes normalement et tu te déplaces avec les **flèches**. En bas, nano affiche ses raccourcis : `^` veut dire la touche **Ctrl**."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "Ctrl-X",
+              "texte": "Fini ? `Ctrl-X` (`^X`, *Exit*) pour quitter."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "Save modified buffer? (Y/N)",
+              "texte": "nano demande s'il faut enregistrer les changements."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "y",
+              "texte": "`y` pour oui (`n` quitterait **sans** enregistrer)."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "File Name to Write: recette.txt",
+              "texte": "Il propose le **nom du fichier**. Entrée garde le même nom."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "Entrée",
+              "texte": "Tu valides avec Entrée."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "[ Wrote 1 line ] puis le prompt",
+              "texte": "Enregistré : nano se ferme et te revoilà au prompt. `cat recette.txt` pour vérifier."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -890,7 +1260,72 @@
               "shell": "rien ? erreur"
             }
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Shell",
+              "sous": "suit le PATH, de gauche à droite"
+            },
+            {
+              "label": "/usr/local/bin",
+              "sous": "1er dossier du PATH"
+            },
+            {
+              "label": "/bin",
+              "sous": "2e dossier"
+            },
+            {
+              "label": "/custom/dir",
+              "sous": "3e dossier"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "cherche le programme ls",
+              "texte": "Tu tapes `ls`. Pour le shell, c'est le nom d'un **programme** : un fichier rangé quelque part. Il ne fouille pas tout l'ordinateur : il suit la liste `PATH`, **de gauche à droite**."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "as-tu un fichier ls ?",
+              "texte": "Il ouvre le **1er** dossier de la liste…"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "non",
+              "texte": "… pas de `ls` ici : il passe au suivant."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "as-tu un fichier ls ?",
+              "texte": "**2e** dossier, `/bin`…"
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "oui : /bin/ls",
+              "texte": "Trouvé ! Le fichier `/bin/ls` est là."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "lance /bin/ls, arrête de chercher",
+              "texte": "Le shell lance `/bin/ls`. Le 3e dossier n'est **jamais ouvert**, même s'il contient aussi un `ls` : le **premier trouvé gagne**."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "aucun dossier ? command not found",
+              "texte": "Et si **aucun** dossier n'a le programme ? Le shell abandonne : `command not found`. D'où l'idée d'**ajouter au PATH** le dossier d'un programme installé soi-même."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -939,7 +1374,7 @@
       "cartes": [
         {
           "titre": "Une commande, pas à pas",
-          "texte": "**Comment lire le schéma** : chaque rond est un acteur (toi, la fenêtre du terminal, le shell, le programme). La bulle colorée qui se déplace, c'est ce qui passe de l'un à l'autre. Appuie sur ▶ pour avancer d'une étape, ◀ pour revenir.",
+          "texte": "Suis ta commande d'un acteur à l'autre : toi, la fenêtre du terminal, le shell, puis le programme. Chaque ligne dit qui parle à qui, et ce qui passe. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "De ta commande à l'écran",
             "largeur": 480,
@@ -1025,7 +1460,66 @@
                   "term"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Toi",
+                  "sous": "tu tapes au clavier"
+                },
+                {
+                  "label": "Terminal",
+                  "sous": "la fenêtre"
+                },
+                {
+                  "label": "Shell",
+                  "sous": "l'interprète (bash, zsh)"
+                },
+                {
+                  "label": "ls",
+                  "sous": "le programme"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "ls -a + Entrée",
+                  "texte": "Le **prompt** `$>` veut dire « à toi ». Tu tapes `ls -a`, puis Entrée."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "la ligne « ls -a »",
+                  "texte": "Le **terminal**, c'est juste la fenêtre : il ne comprend rien, il transmet ta ligne au **shell**."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "découpe : programme ls, option -a",
+                  "texte": "Le **shell** lit la ligne. Premier mot, `ls` : le **programme** à lancer. `-a` est un réglage pour lui (« montre aussi les fichiers cachés »)."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "lance ls avec -a",
+                  "texte": "Le shell **lance** le programme `ls`. Pendant qu'il travaille, pas de prompt : on attend."
+                },
+                {
+                  "de": 3,
+                  "a": 1,
+                  "message": ".  ..  .bashrc  notes.txt",
+                  "texte": "`ls` écrit sa liste ; le terminal l'affiche."
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "$> (prompt de nouveau)",
+                  "texte": "`ls` a fini : le shell réaffiche le prompt `$>`. À toi pour la commande suivante."
+                }
+              ]
+            }
           },
           "fiche": "cli"
         },
@@ -1306,7 +1800,7 @@
       "cartes": [
         {
           "titre": "Anatomie d'une commande",
-          "texte": "**Comment lire le schéma** : chaque rond est un morceau de la commande `head -n 5 notes.txt`, dans l'ordre où tu les tapes. Le petit texte sous chaque rond dit son rôle. Appuie sur ▶.",
+          "texte": "La même commande, `head -n 5 notes.txt`, découpée en morceaux. À chaque étape, la case surlignée dit le rôle d'un morceau. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Anatomie d'une commande",
             "largeur": 480,
@@ -1404,7 +1898,98 @@
                 "couleur": "ok",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "Programme",
+                  "sous": "le 1er mot"
+                },
+                {
+                  "label": "Option",
+                  "sous": "commence par -"
+                },
+                {
+                  "label": "Réglage de l'option",
+                  "sous": "juste après elle"
+                },
+                {
+                  "label": "Argument",
+                  "sous": "sur quoi travailler"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "head -n 5 notes.txt",
+                  "valeurs": [
+                    "head",
+                    "?",
+                    "?",
+                    "?"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "`head -n 5 notes.txt` affiche le début d'un fichier. Le **premier mot**, `head`, est le nom du programme à lancer."
+                },
+                {
+                  "commande": "head -n 5 notes.txt",
+                  "valeurs": [
+                    "head",
+                    "-n",
+                    "5",
+                    "notes.txt"
+                  ],
+                  "actifs": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "texte": "Les **espaces** découpent la ligne en morceaux. Après le programme, il reste trois morceaux : les **arguments**."
+                },
+                {
+                  "commande": "head -n 5 notes.txt",
+                  "valeurs": [
+                    "head",
+                    "-n",
+                    "5",
+                    "notes.txt"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "`-n` commence par un tiret : c'est une **option**. Elle règle **comment** le programme travaille, ici : combien de lignes afficher."
+                },
+                {
+                  "commande": "head -n 5 notes.txt",
+                  "valeurs": [
+                    "head",
+                    "-n",
+                    "5",
+                    "notes.txt"
+                  ],
+                  "actifs": [
+                    2
+                  ],
+                  "texte": "`5` vient juste après `-n` : c'est **le réglage de cette option**. Donc : 5 lignes."
+                },
+                {
+                  "commande": "head -n 5 notes.txt",
+                  "valeurs": [
+                    "head",
+                    "-n",
+                    "5",
+                    "notes.txt"
+                  ],
+                  "actifs": [
+                    3
+                  ],
+                  "texte": "`notes.txt` n'a pas de tiret : il dit **sur quoi** travailler, ici le fichier à lire. Résultat : les 5 premières lignes de `notes.txt`."
+                }
+              ],
+              "statut": "Le morceau expliqué"
+            }
           },
           "fiche": "syntaxe-commande"
         },
@@ -2213,7 +2798,7 @@
       "cartes": [
         {
           "titre": "> écrit, >> ajoute",
-          "texte": "**Comment lire le schéma** : à gauche, ce que tu écris avec `echo` ; à droite, le fichier. Le petit texte sous le fichier montre ce qu'il contient à chaque étape. Appuie sur ▶.",
+          "texte": "À chaque commande, regarde deux choses : ce qui s'affiche à l'écran, et ce que contient le fichier `bar.txt`. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Écrire avec > et >>",
             "largeur": 480,
@@ -2279,7 +2864,75 @@
                   "f": "seulement oups"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "Écran",
+                  "sous": "ce qui s'affiche"
+                },
+                {
+                  "label": "bar.txt",
+                  "sous": "le contenu du fichier"
+                }
+              ],
+              "etapes": [
+                {
+                  "commande": "$ ls",
+                  "valeurs": [
+                    "(pas de bar.txt)",
+                    "n'existe pas"
+                  ],
+                  "actifs": [],
+                  "texte": "Au départ, le dossier n'a pas de fichier `bar.txt`."
+                },
+                {
+                  "commande": "$ echo foo > bar.txt",
+                  "valeurs": [
+                    "(rien)",
+                    "foo"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "`>` **détourne** ce qu'`echo` aurait affiché : `foo` va **dans le fichier**, qui est créé. Rien ne s'affiche."
+                },
+                {
+                  "commande": "$ echo bar >> bar.txt",
+                  "valeurs": [
+                    "(rien)",
+                    "foo\nbar"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Avec **deux** chevrons `>>`, la ligne est **ajoutée à la fin**. Rien n'est effacé."
+                },
+                {
+                  "commande": "$ cat bar.txt",
+                  "valeurs": [
+                    "foo\nbar",
+                    "foo\nbar"
+                  ],
+                  "actifs": [
+                    0
+                  ],
+                  "texte": "`cat bar.txt` affiche ce que contient le fichier : les deux lignes."
+                },
+                {
+                  "commande": "$ echo oups > bar.txt",
+                  "valeurs": [
+                    "(rien)",
+                    "oups"
+                  ],
+                  "actifs": [
+                    1
+                  ],
+                  "texte": "Attention : avec **un seul** `>`, tout l'ancien contenu est **remplacé**. Pas de corbeille, pas d'annulation."
+                }
+              ]
+            }
           },
           "fiche": "manipuler-fichiers"
         },
@@ -2548,7 +3201,7 @@
       "cartes": [
         {
           "titre": "Éditer avec nano",
-          "texte": "**Comment lire le schéma** : chaque rond est une touche ou un écran, dans l'ordre où tu les rencontres. La bulle montre ce que tu tapes. Appuie sur ▶.",
+          "texte": "Une petite conversation entre toi et nano : ce que tu tapes, ce qu'il répond en bas de l'écran. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Enregistrer et quitter nano",
             "largeur": 480,
@@ -2659,7 +3312,74 @@
                 "couleur": "ok",
                 "courbe": 0.35
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Toi",
+                  "sous": "au clavier"
+                },
+                {
+                  "label": "nano",
+                  "sous": "l'éditeur, dans le terminal"
+                },
+                {
+                  "label": "Shell",
+                  "sous": "le prompt $>"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "nano recette.txt",
+                  "texte": "`nano recette.txt` ouvre le fichier dans le terminal (il est créé s'il n'existe pas)."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "tu tapes ton texte, flèches pour bouger",
+                  "texte": "Tu tapes normalement et tu te déplaces avec les **flèches**. En bas, nano affiche ses raccourcis : `^` veut dire la touche **Ctrl**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "Ctrl-X",
+                  "texte": "Fini ? `Ctrl-X` (`^X`, *Exit*) pour quitter."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "Save modified buffer? (Y/N)",
+                  "texte": "nano demande s'il faut enregistrer les changements."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "y",
+                  "texte": "`y` pour oui (`n` quitterait **sans** enregistrer)."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "File Name to Write: recette.txt",
+                  "texte": "Il propose le **nom du fichier**. Entrée garde le même nom."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "Entrée",
+                  "texte": "Tu valides avec Entrée."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "[ Wrote 1 line ] puis le prompt",
+                  "texte": "Enregistré : nano se ferme et te revoilà au prompt. `cat recette.txt` pour vérifier."
+                }
+              ]
+            }
           },
           "fiche": "editeur-terminal",
           "astuce": "Vim s'ouvre parfois tout seul (Git, par exemple). Pour en sortir sans rien changer : `Esc`, `:q!`, Entrée. C'est tout ce que le cours te demande sur Vim."
@@ -2699,7 +3419,7 @@
         },
         {
           "titre": "Où est `ls` ?",
-          "texte": "**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle qui se déplace, c'est le shell qui cherche `ls`. Appuie sur ▶.",
+          "texte": "Le shell interroge les dossiers du `PATH` un par un, dans l'ordre, jusqu'à trouver `ls`. **Suivant ▶** pour suivre la recherche.",
           "schema": {
             "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
@@ -2839,7 +3559,72 @@
                   "shell": "rien ? erreur"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Shell",
+                  "sous": "suit le PATH, de gauche à droite"
+                },
+                {
+                  "label": "/usr/local/bin",
+                  "sous": "1er dossier du PATH"
+                },
+                {
+                  "label": "/bin",
+                  "sous": "2e dossier"
+                },
+                {
+                  "label": "/custom/dir",
+                  "sous": "3e dossier"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "cherche le programme ls",
+                  "texte": "Tu tapes `ls`. Pour le shell, c'est le nom d'un **programme** : un fichier rangé quelque part. Il ne fouille pas tout l'ordinateur : il suit la liste `PATH`, **de gauche à droite**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "as-tu un fichier ls ?",
+                  "texte": "Il ouvre le **1er** dossier de la liste…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "non",
+                  "texte": "… pas de `ls` ici : il passe au suivant."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "as-tu un fichier ls ?",
+                  "texte": "**2e** dossier, `/bin`…"
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "oui : /bin/ls",
+                  "texte": "Trouvé ! Le fichier `/bin/ls` est là."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "lance /bin/ls, arrête de chercher",
+                  "texte": "Le shell lance `/bin/ls`. Le 3e dossier n'est **jamais ouvert**, même s'il contient aussi un `ls` : le **premier trouvé gagne**."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "aucun dossier ? command not found",
+                  "texte": "Et si **aucun** dossier n'a le programme ? Le shell abandonne : `command not found`. D'où l'idée d'**ajouter au PATH** le dossier d'un programme installé soi-même."
+                }
+              ]
+            }
           },
           "fiche": "variable-path"
         },
@@ -5166,7 +5951,7 @@
         },
         {
           "titre": "Pourquoi « command not found » ?",
-          "texte": "**Comment lire le schéma** : les ronds dans le cadre jaune sont les dossiers du PATH, dans l'ordre où le shell les ouvre. La bulle, c'est le shell qui cherche un programme (ici `ls`). `treasure` n'est dans **aucun** de ces dossiers : d'où `command not found`. Appuie sur ▶.",
+          "texte": "Le shell interroge les dossiers du `PATH` un par un, dans l'ordre. `treasure` n'est dans **aucun** d'eux : d'où `command not found`. **Suivant ▶** pour revoir comment il cherche.",
           "schema": {
             "titre": "Où le shell trouve-t-il ls ?",
             "largeur": 480,
@@ -5306,7 +6091,72 @@
                   "shell": "rien ? erreur"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Shell",
+                  "sous": "suit le PATH, de gauche à droite"
+                },
+                {
+                  "label": "/usr/local/bin",
+                  "sous": "1er dossier du PATH"
+                },
+                {
+                  "label": "/bin",
+                  "sous": "2e dossier"
+                },
+                {
+                  "label": "/custom/dir",
+                  "sous": "3e dossier"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "cherche le programme ls",
+                  "texte": "Tu tapes `ls`. Pour le shell, c'est le nom d'un **programme** : un fichier rangé quelque part. Il ne fouille pas tout l'ordinateur : il suit la liste `PATH`, **de gauche à droite**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "as-tu un fichier ls ?",
+                  "texte": "Il ouvre le **1er** dossier de la liste…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "non",
+                  "texte": "… pas de `ls` ici : il passe au suivant."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "as-tu un fichier ls ?",
+                  "texte": "**2e** dossier, `/bin`…"
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "oui : /bin/ls",
+                  "texte": "Trouvé ! Le fichier `/bin/ls` est là."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "lance /bin/ls, arrête de chercher",
+                  "texte": "Le shell lance `/bin/ls`. Le 3e dossier n'est **jamais ouvert**, même s'il contient aussi un `ls` : le **premier trouvé gagne**."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "aucun dossier ? command not found",
+                  "texte": "Et si **aucun** dossier n'a le programme ? Le shell abandonne : `command not found`. D'où l'idée d'**ajouter au PATH** le dossier d'un programme installé soi-même."
+                }
+              ]
+            }
           }
         }
       ],
