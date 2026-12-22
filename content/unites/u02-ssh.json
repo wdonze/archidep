@@ -15,21 +15,21 @@
       "schema": {
         "titre": "Une session SSH",
         "largeur": 480,
-        "hauteur": 230,
+        "hauteur": 240,
         "zones": [
           {
-            "x": 20,
-            "y": 20,
-            "l": 170,
-            "h": 190,
+            "x": 15,
+            "y": 15,
+            "l": 185,
+            "h": 210,
             "label": "Ta machine",
             "couleur": "prim"
           },
           {
-            "x": 290,
-            "y": 20,
-            "l": 170,
-            "h": 190,
+            "x": 280,
+            "y": 15,
+            "l": 185,
+            "h": 210,
             "label": "Le serveur",
             "couleur": "ok"
           }
@@ -37,23 +37,24 @@
         "noeuds": [
           {
             "id": "term",
-            "x": 70,
-            "y": 80,
+            "x": 62,
+            "y": 110,
             "icone": "terminal",
-            "label": "Terminal"
+            "label": "Terminal",
+            "sous": "tu tapes"
           },
           {
             "id": "cli",
-            "x": 140,
-            "y": 160,
+            "x": 150,
+            "y": 110,
             "icone": "cle",
             "label": "ssh",
             "sous": "client"
           },
           {
             "id": "sshd",
-            "x": 340,
-            "y": 160,
+            "x": 330,
+            "y": 110,
             "icone": "cadenas",
             "label": "sshd",
             "couleur": "ok",
@@ -61,13 +62,13 @@
           },
           {
             "id": "sh",
-            "x": 410,
-            "y": 80,
+            "x": 418,
+            "y": 110,
             "icone": "engrenage",
             "label": "Bash",
             "couleur": "gold",
             "cache": true,
-            "sous": "serveur"
+            "sous": "du serveur"
           }
         ],
         "liens": [
@@ -126,7 +127,7 @@
               "sh"
             ],
             "sous": {
-              "sh": "ls tourne ici"
+              "sh": "ls ici"
             }
           },
           {
@@ -303,21 +304,21 @@
       "schema": {
         "titre": "Connexion par clé",
         "largeur": 480,
-        "hauteur": 230,
+        "hauteur": 290,
         "zones": [
           {
-            "x": 20,
-            "y": 20,
-            "l": 180,
-            "h": 190,
+            "x": 15,
+            "y": 15,
+            "l": 215,
+            "h": 260,
             "label": "Ta machine",
             "couleur": "prim"
           },
           {
-            "x": 280,
-            "y": 20,
-            "l": 180,
-            "h": 190,
+            "x": 250,
+            "y": 15,
+            "l": 215,
+            "h": 260,
             "label": "Le serveur",
             "couleur": "ok"
           }
@@ -325,36 +326,40 @@
         "noeuds": [
           {
             "id": "priv",
-            "x": 70,
-            "y": 80,
+            "x": 75,
+            "y": 115,
             "icone": "cle",
             "label": "Privée",
             "couleur": "ko",
-            "sous": "id_ed25519"
+            "sous": "id_ed25519",
+            "etiquette": "haut"
           },
           {
             "id": "cli",
-            "x": 140,
-            "y": 160,
+            "x": 160,
+            "y": 205,
             "icone": "pc",
-            "label": "Client"
+            "label": "Client",
+            "sous": "ssh"
           },
           {
             "id": "srv",
-            "x": 340,
-            "y": 160,
+            "x": 330,
+            "y": 205,
             "icone": "serveur",
             "label": "sshd",
-            "couleur": "ok"
+            "couleur": "ok",
+            "sous": ":22"
           },
           {
             "id": "ak",
-            "x": 395,
-            "y": 80,
+            "x": 400,
+            "y": 115,
             "icone": "cadenas",
             "label": "Publique",
             "couleur": "teal",
-            "sous": "authorized_keys"
+            "sous": "authorized_keys",
+            "etiquette": "haut"
           }
         ],
         "liens": [
@@ -456,40 +461,52 @@
       "schema": {
         "titre": "Symétrique ou asymétrique ?",
         "largeur": 480,
-        "hauteur": 230,
+        "hauteur": 260,
         "noeuds": [
           {
             "id": "a",
             "x": 60,
-            "y": 115,
+            "y": 175,
             "icone": "utilisateur",
             "label": "Alice"
           },
           {
             "id": "c",
             "x": 240,
-            "y": 60,
+            "y": 175,
             "icone": "fichier",
-            "label": "Chiffré",
+            "label": "Message",
             "couleur": "muted",
-            "sous": "Salted__…"
+            "sous": "en clair"
           },
           {
             "id": "b",
             "x": 420,
-            "y": 115,
+            "y": 175,
             "icone": "utilisateur",
             "label": "Bob",
             "couleur": "teal"
           },
           {
             "id": "k",
-            "x": 240,
-            "y": 180,
+            "x": 150,
+            "y": 75,
             "icone": "cle",
-            "label": "Clé",
+            "label": "Clé commune",
             "couleur": "gold",
-            "sous": "secret partagé"
+            "sous": "AES",
+            "etiquette": "haut"
+          },
+          {
+            "id": "pub",
+            "x": 330,
+            "y": 75,
+            "icone": "cadenas",
+            "label": "Publique de Bob",
+            "couleur": "teal",
+            "sous": "à tout le monde",
+            "etiquette": "haut",
+            "cache": true
           }
         ],
         "liens": [
@@ -500,52 +517,94 @@
           {
             "de": "c",
             "a": "b"
+          },
+          {
+            "de": "k",
+            "a": "a",
+            "style": "pointille"
+          },
+          {
+            "de": "k",
+            "a": "b",
+            "style": "pointille"
+          },
+          {
+            "de": "pub",
+            "a": "b",
+            "style": "pointille"
           }
         ],
         "etapes": [
           {
-            "texte": "**Symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide.",
+            "texte": "**Symétrique** (AES) : **une seule clé**, la même pour chiffrer et pour déchiffrer. Alice l'a.",
             "de": "k",
             "a": "a",
             "paquet": "clé",
             "couleur": "gold"
           },
           {
-            "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible.",
+            "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible pour qui n'a pas la clé.",
             "de": "a",
             "a": "c",
-            "paquet": "rendez-vous…"
-          },
-          {
-            "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole ?",
-            "de": "c",
-            "a": "b",
             "paquet": "rendez-vous…",
-            "couleur": "teal"
-          },
-          {
-            "texte": "**Asymétrique** (RSA, Ed25519) : une **paire**. Ce que la clé publique chiffre, seule la privée le déchiffre.",
-            "actifs": [
-              "b"
-            ],
             "sous": {
-              "b": "paire de clés"
+              "c": "illisible"
             }
           },
           {
-            "texte": "**Signature** : on signe avec la **privée**, n'importe qui vérifie avec la **publique**.",
+            "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole en route ?",
+            "de": "c",
+            "a": "b",
+            "paquet": "rendez-vous…",
+            "couleur": "teal",
+            "actifs": [
+              "k",
+              "b"
+            ]
+          },
+          {
+            "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
+            "de": "b",
+            "a": "pub",
+            "paquet": "publie",
+            "montre": [
+              "pub"
+            ],
+            "sous": {
+              "b": "garde sa privée"
+            }
+          },
+          {
+            "texte": "Alice ferme le message avec le cadenas de Bob : seule la **privée de Bob** peut le rouvrir. Aucun secret n'a voyagé.",
+            "de": "pub",
+            "a": "a",
+            "paquet": "cadenas",
+            "couleur": "teal",
+            "montre": [
+              "pub"
+            ]
+          },
+          {
+            "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
             "de": "b",
             "a": "a",
             "paquet": "signé ✍",
             "couleur": "ok",
-            "courbe": 0.3
+            "courbe": 0.3,
+            "montre": [
+              "pub"
+            ]
           },
           {
-            "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé symétrique**, des **signatures** pour prouver qui est qui.",
+            "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé commune** sans l'envoyer, puis des **signatures** pour prouver qui est qui.",
             "actifs": [
               "a",
               "b",
-              "k"
+              "k",
+              "pub"
+            ],
+            "montre": [
+              "pub"
             ]
           }
         ]
@@ -659,21 +718,21 @@
           "schema": {
             "titre": "Une session SSH",
             "largeur": 480,
-            "hauteur": 230,
+            "hauteur": 240,
             "zones": [
               {
-                "x": 20,
-                "y": 20,
-                "l": 170,
-                "h": 190,
+                "x": 15,
+                "y": 15,
+                "l": 185,
+                "h": 210,
                 "label": "Ta machine",
                 "couleur": "prim"
               },
               {
-                "x": 290,
-                "y": 20,
-                "l": 170,
-                "h": 190,
+                "x": 280,
+                "y": 15,
+                "l": 185,
+                "h": 210,
                 "label": "Le serveur",
                 "couleur": "ok"
               }
@@ -681,23 +740,24 @@
             "noeuds": [
               {
                 "id": "term",
-                "x": 70,
-                "y": 80,
+                "x": 62,
+                "y": 110,
                 "icone": "terminal",
-                "label": "Terminal"
+                "label": "Terminal",
+                "sous": "tu tapes"
               },
               {
                 "id": "cli",
-                "x": 140,
-                "y": 160,
+                "x": 150,
+                "y": 110,
                 "icone": "cle",
                 "label": "ssh",
                 "sous": "client"
               },
               {
                 "id": "sshd",
-                "x": 340,
-                "y": 160,
+                "x": 330,
+                "y": 110,
                 "icone": "cadenas",
                 "label": "sshd",
                 "couleur": "ok",
@@ -705,13 +765,13 @@
               },
               {
                 "id": "sh",
-                "x": 410,
-                "y": 80,
+                "x": 418,
+                "y": 110,
                 "icone": "engrenage",
                 "label": "Bash",
                 "couleur": "gold",
                 "cache": true,
-                "sous": "serveur"
+                "sous": "du serveur"
               }
             ],
             "liens": [
@@ -770,7 +830,7 @@
                   "sh"
                 ],
                 "sous": {
-                  "sh": "ls tourne ici"
+                  "sh": "ls ici"
                 }
               },
               {
@@ -1007,7 +1067,7 @@
         {
           "id": "u02-l1-e4",
           "type": "terminal",
-          "question": "Sans te connecter durablement, affiche le contenu de `logs/acces.log` **du serveur** en une seule commande",
+          "question": "Sans te connecter durablement, affiche en **une seule commande** le contenu de `logs/acces.log`, qui est dans le dossier personnel d'`alice` **sur `web.exemple.ch`**",
           "etat": {
             "machines": {
               "web.exemple.ch": {
@@ -1306,7 +1366,7 @@
           "question": "Touche celui qui peut profiter d'une empreinte **pas vérifiée**",
           "schema": {
             "largeur": 480,
-            "hauteur": 200,
+            "hauteur": 225,
             "noeuds": [
               {
                 "id": "moi",
@@ -1392,7 +1452,7 @@
         {
           "id": "u02-l2-e4",
           "type": "terminal",
-          "question": "Le serveur `203.0.113.10` a été réinstallé hier. Essaie de t'y connecter, puis fais oublier **sa** vieille clé à SSH, sans toucher aux autres serveurs",
+          "question": "Le serveur `203.0.113.10` (ton compte : `alice`) a été réinstallé hier. Essaie de t'y connecter, puis fais oublier **sa** vieille clé à SSH, sans toucher aux autres serveurs",
           "etat": {
             "fichiers": {
               ".ssh/known_hosts": [
@@ -1559,21 +1619,21 @@
           "schema": {
             "titre": "Connexion par clé",
             "largeur": 480,
-            "hauteur": 230,
+            "hauteur": 290,
             "zones": [
               {
-                "x": 20,
-                "y": 20,
-                "l": 180,
-                "h": 190,
+                "x": 15,
+                "y": 15,
+                "l": 215,
+                "h": 260,
                 "label": "Ta machine",
                 "couleur": "prim"
               },
               {
-                "x": 280,
-                "y": 20,
-                "l": 180,
-                "h": 190,
+                "x": 250,
+                "y": 15,
+                "l": 215,
+                "h": 260,
                 "label": "Le serveur",
                 "couleur": "ok"
               }
@@ -1581,36 +1641,40 @@
             "noeuds": [
               {
                 "id": "priv",
-                "x": 70,
-                "y": 80,
+                "x": 75,
+                "y": 115,
                 "icone": "cle",
                 "label": "Privée",
                 "couleur": "ko",
-                "sous": "id_ed25519"
+                "sous": "id_ed25519",
+                "etiquette": "haut"
               },
               {
                 "id": "cli",
-                "x": 140,
-                "y": 160,
+                "x": 160,
+                "y": 205,
                 "icone": "pc",
-                "label": "Client"
+                "label": "Client",
+                "sous": "ssh"
               },
               {
                 "id": "srv",
-                "x": 340,
-                "y": 160,
+                "x": 330,
+                "y": 205,
                 "icone": "serveur",
                 "label": "sshd",
-                "couleur": "ok"
+                "couleur": "ok",
+                "sous": ":22"
               },
               {
                 "id": "ak",
-                "x": 395,
-                "y": 80,
+                "x": 400,
+                "y": 115,
                 "icone": "cadenas",
                 "label": "Publique",
                 "couleur": "teal",
-                "sous": "authorized_keys"
+                "sous": "authorized_keys",
+                "etiquette": "haut"
               }
             ],
             "liens": [
@@ -1732,7 +1796,7 @@
         {
           "id": "u02-l3-e1",
           "type": "terminal",
-          "question": "Passe à l'authentification par clé sur `web.exemple.ch` : crée ta paire, dépose ta clé publique, puis connecte-toi sans mot de passe",
+          "question": "Passe à l'authentification par clé sur `web.exemple.ch` (ton compte : `alice`) : crée ta paire, dépose ta clé publique, puis connecte-toi sans mot de passe",
           "etat": {
             "machines": {
               "web.exemple.ch": {
@@ -1825,15 +1889,15 @@
               {
                 "x": 15,
                 "y": 20,
-                "l": 260,
+                "l": 235,
                 "h": 160,
                 "label": "Ta machine",
                 "couleur": "prim"
               },
               {
-                "x": 300,
+                "x": 342,
                 "y": 20,
-                "l": 165,
+                "l": 123,
                 "h": 160,
                 "label": "Le serveur",
                 "couleur": "ok"
@@ -1842,7 +1906,7 @@
             "noeuds": [
               {
                 "id": "a",
-                "x": 80,
+                "x": 75,
                 "y": 100,
                 "icone": "cle",
                 "label": "id_ed25519",
@@ -1850,7 +1914,7 @@
               },
               {
                 "id": "b",
-                "x": 205,
+                "x": 190,
                 "y": 100,
                 "icone": "cadenas",
                 "label": "id_ed25519.pub",
@@ -1858,7 +1922,7 @@
               },
               {
                 "id": "c",
-                "x": 385,
+                "x": 400,
                 "y": 100,
                 "icone": "fichier",
                 "label": "authorized_keys",
@@ -1901,7 +1965,7 @@
         {
           "id": "u02-l3-e5",
           "type": "terminal",
-          "question": "Ta clé est déjà sur le serveur. Vérifie que ton mot de passe marche **encore**, en demandant à SSH de ne pas utiliser ta clé",
+          "question": "Ta clé est déjà sur `web.exemple.ch` (compte `alice`). Vérifie que ton mot de passe marche **encore**, en demandant à SSH de ne pas utiliser ta clé",
           "etat": {
             "fichiers": {
               ".ssh/id_ed25519": {
@@ -2267,7 +2331,7 @@
         {
           "id": "u02-l4-e4",
           "type": "terminal",
-          "question": "Envoie `rapport.txt` dans ton home **sur le serveur**, puis rapatrie `meteo.txt` du serveur dans ton dossier courant",
+          "question": "Envoie `rapport.txt` dans le dossier personnel d'`alice` **sur `web.exemple.ch`**, puis rapatrie `meteo.txt` (dans ce même dossier, sur le serveur) dans ton dossier courant",
           "etat": {
             "fichiers": {
               "rapport.txt": [
@@ -2466,40 +2530,52 @@
           "schema": {
             "titre": "Symétrique ou asymétrique ?",
             "largeur": 480,
-            "hauteur": 230,
+            "hauteur": 260,
             "noeuds": [
               {
                 "id": "a",
                 "x": 60,
-                "y": 115,
+                "y": 175,
                 "icone": "utilisateur",
                 "label": "Alice"
               },
               {
                 "id": "c",
                 "x": 240,
-                "y": 60,
+                "y": 175,
                 "icone": "fichier",
-                "label": "Chiffré",
+                "label": "Message",
                 "couleur": "muted",
-                "sous": "Salted__…"
+                "sous": "en clair"
               },
               {
                 "id": "b",
                 "x": 420,
-                "y": 115,
+                "y": 175,
                 "icone": "utilisateur",
                 "label": "Bob",
                 "couleur": "teal"
               },
               {
                 "id": "k",
-                "x": 240,
-                "y": 180,
+                "x": 150,
+                "y": 75,
                 "icone": "cle",
-                "label": "Clé",
+                "label": "Clé commune",
                 "couleur": "gold",
-                "sous": "secret partagé"
+                "sous": "AES",
+                "etiquette": "haut"
+              },
+              {
+                "id": "pub",
+                "x": 330,
+                "y": 75,
+                "icone": "cadenas",
+                "label": "Publique de Bob",
+                "couleur": "teal",
+                "sous": "à tout le monde",
+                "etiquette": "haut",
+                "cache": true
               }
             ],
             "liens": [
@@ -2510,52 +2586,94 @@
               {
                 "de": "c",
                 "a": "b"
+              },
+              {
+                "de": "k",
+                "a": "a",
+                "style": "pointille"
+              },
+              {
+                "de": "k",
+                "a": "b",
+                "style": "pointille"
+              },
+              {
+                "de": "pub",
+                "a": "b",
+                "style": "pointille"
               }
             ],
             "etapes": [
               {
-                "texte": "**Symétrique** (AES) : la **même clé** chiffre et déchiffre. Rapide.",
+                "texte": "**Symétrique** (AES) : **une seule clé**, la même pour chiffrer et pour déchiffrer. Alice l'a.",
                 "de": "k",
                 "a": "a",
                 "paquet": "clé",
                 "couleur": "gold"
               },
               {
-                "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible.",
+                "texte": "Alice chiffre « rendez-vous à 8h » : il devient illisible pour qui n'a pas la clé.",
                 "de": "a",
                 "a": "c",
-                "paquet": "rendez-vous…"
-              },
-              {
-                "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole ?",
-                "de": "c",
-                "a": "b",
                 "paquet": "rendez-vous…",
-                "couleur": "teal"
-              },
-              {
-                "texte": "**Asymétrique** (RSA, Ed25519) : une **paire**. Ce que la clé publique chiffre, seule la privée le déchiffre.",
-                "actifs": [
-                  "b"
-                ],
                 "sous": {
-                  "b": "paire de clés"
+                  "c": "illisible"
                 }
               },
               {
-                "texte": "**Signature** : on signe avec la **privée**, n'importe qui vérifie avec la **publique**.",
+                "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole en route ?",
+                "de": "c",
+                "a": "b",
+                "paquet": "rendez-vous…",
+                "couleur": "teal",
+                "actifs": [
+                  "k",
+                  "b"
+                ]
+              },
+              {
+                "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique** (le cadenas ouvert) et garde sa **privée** pour lui.",
+                "de": "b",
+                "a": "pub",
+                "paquet": "publie",
+                "montre": [
+                  "pub"
+                ],
+                "sous": {
+                  "b": "garde sa privée"
+                }
+              },
+              {
+                "texte": "Alice ferme le message avec le cadenas de Bob : seule la **privée de Bob** peut le rouvrir. Aucun secret n'a voyagé.",
+                "de": "pub",
+                "a": "a",
+                "paquet": "cadenas",
+                "couleur": "teal",
+                "montre": [
+                  "pub"
+                ]
+              },
+              {
+                "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui.",
                 "de": "b",
                 "a": "a",
                 "paquet": "signé ✍",
                 "couleur": "ok",
-                "courbe": 0.3
+                "courbe": 0.3,
+                "montre": [
+                  "pub"
+                ]
               },
               {
-                "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé symétrique**, des **signatures** pour prouver qui est qui.",
+                "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé commune** sans l'envoyer, puis des **signatures** pour prouver qui est qui.",
                 "actifs": [
                   "a",
                   "b",
-                  "k"
+                  "k",
+                  "pub"
+                ],
+                "montre": [
+                  "pub"
                 ]
               }
             ]
@@ -2615,7 +2733,7 @@
                 "texte": "1. Le serveur **signe** avec sa clé privée d'hôte (`/etc/ssh/ssh_host_ed25519_key`).",
                 "de": "srv",
                 "a": "moi",
-                "paquet": "je suis le serveur",
+                "paquet": "signé : serveur",
                 "couleur": "teal"
               },
               {
@@ -2624,7 +2742,7 @@
                   "moi"
                 ],
                 "sous": {
-                  "moi": "vérifié ✓"
+                  "moi": "known_hosts ✓"
                 }
               },
               {
@@ -2637,7 +2755,7 @@
                 "texte": "3. À toi : ton client **signe** avec ta clé privée (`~/.ssh/id_ed25519`).",
                 "de": "moi",
                 "a": "srv",
-                "paquet": "je suis alice",
+                "paquet": "signé : alice",
                 "couleur": "gold"
               },
               {
@@ -2646,7 +2764,7 @@
                   "srv"
                 ],
                 "sous": {
-                  "srv": "vérifié ✓"
+                  "srv": "authorized_keys ✓"
                 }
               }
             ]
@@ -2888,7 +3006,7 @@
           "question": "Touche **ce qui voyage** sur le réseau quand tu te connectes par clé",
           "schema": {
             "largeur": 480,
-            "hauteur": 200,
+            "hauteur": 225,
             "noeuds": [
               {
                 "id": "priv",
@@ -3257,7 +3375,7 @@
       {
         "id": "u02-quiz-q4",
         "type": "terminal",
-        "question": "Dépose ta clé (déjà créée) sur `web.exemple.ch`, connecte-toi, et vérifie qu'elle est bien dans `authorized_keys`",
+        "question": "Dépose ta clé (déjà créée) sur `web.exemple.ch` pour le compte `alice`, connecte-toi, et vérifie qu'elle est bien dans `authorized_keys`",
         "etat": {
           "fichiers": {
             ".ssh/id_ed25519": {
@@ -3599,75 +3717,135 @@
         },
         {
           "titre": "Deux machines, un terminal",
-          "texte": "Le plus dur avec SSH : savoir **sur quelle machine** tourne ta commande. Appuie sur ▶.",
+          "texte": "Le plus dur avec SSH : savoir **sur quelle machine** tourne ta commande. À gauche ta machine, à droite le serveur. Appuie sur ▶.",
           "schema": {
-            "titre": "Deux preuves, deux sens",
+            "titre": "Une session SSH",
             "largeur": 480,
-            "hauteur": 220,
-            "noeuds": [
+            "hauteur": 240,
+            "zones": [
               {
-                "id": "moi",
-                "x": 70,
-                "y": 110,
-                "icone": "pc",
-                "label": "Toi",
-                "sous": "known_hosts"
+                "x": 15,
+                "y": 15,
+                "l": 185,
+                "h": 210,
+                "label": "Ta machine",
+                "couleur": "prim"
               },
               {
-                "id": "srv",
-                "x": 400,
+                "x": 280,
+                "y": 15,
+                "l": 185,
+                "h": 210,
+                "label": "Le serveur",
+                "couleur": "ok"
+              }
+            ],
+            "noeuds": [
+              {
+                "id": "term",
+                "x": 62,
                 "y": 110,
-                "icone": "serveur",
-                "label": "Serveur",
+                "icone": "terminal",
+                "label": "Terminal",
+                "sous": "tu tapes"
+              },
+              {
+                "id": "cli",
+                "x": 150,
+                "y": 110,
+                "icone": "cle",
+                "label": "ssh",
+                "sous": "client"
+              },
+              {
+                "id": "sshd",
+                "x": 330,
+                "y": 110,
+                "icone": "cadenas",
+                "label": "sshd",
                 "couleur": "ok",
-                "sous": "authorized_keys"
+                "sous": ":22"
+              },
+              {
+                "id": "sh",
+                "x": 418,
+                "y": 110,
+                "icone": "engrenage",
+                "label": "Bash",
+                "couleur": "gold",
+                "cache": true,
+                "sous": "du serveur"
               }
             ],
             "liens": [
               {
-                "de": "moi",
-                "a": "srv",
-                "label": "SSH"
+                "de": "term",
+                "a": "cli"
+              },
+              {
+                "de": "cli",
+                "a": "sshd",
+                "label": "chiffré"
+              },
+              {
+                "de": "sshd",
+                "a": "sh",
+                "style": "pointille"
               }
             ],
             "etapes": [
               {
-                "texte": "1. Le serveur **signe** avec sa clé privée d'hôte (`/etc/ssh/ssh_host_ed25519_key`).",
-                "de": "srv",
-                "a": "moi",
-                "paquet": "je suis le serveur",
-                "couleur": "teal"
+                "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**.",
+                "de": "term",
+                "a": "cli",
+                "paquet": "ssh alice@…"
               },
               {
-                "texte": "Ton client vérifie avec la clé publique du serveur, notée dans `known_hosts`.",
+                "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH.",
+                "de": "cli",
+                "a": "sshd",
+                "paquet": "connexion :22"
+              },
+              {
+                "texte": "Le serveur ouvre une session et y lance un **shell**, sur le serveur.",
+                "de": "sshd",
+                "a": "sh",
+                "paquet": "démarre bash",
+                "montre": [
+                  "sh"
+                ]
+              },
+              {
+                "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant.",
+                "de": "cli",
+                "a": "sh",
+                "paquet": "l s ⏎",
+                "montre": [
+                  "sh"
+                ]
+              },
+              {
+                "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers.",
                 "actifs": [
-                  "moi"
+                  "sh"
+                ],
+                "montre": [
+                  "sh"
                 ],
                 "sous": {
-                  "moi": "vérifié ✓"
+                  "sh": "ls ici"
                 }
               },
               {
-                "texte": "2. Le canal chiffré est établi : personne ne peut plus lire ce qui passe.",
-                "de": "moi",
-                "a": "srv",
-                "paquet": "🔒 canal"
-              },
-              {
-                "texte": "3. À toi : ton client **signe** avec ta clé privée (`~/.ssh/id_ed25519`).",
-                "de": "moi",
-                "a": "srv",
-                "paquet": "je suis alice",
-                "couleur": "gold"
-              },
-              {
-                "texte": "Le serveur vérifie avec ta clé publique dans `authorized_keys`. Même mécanisme, sens inverse.",
-                "actifs": [
-                  "srv"
-                ],
-                "sous": {
-                  "srv": "vérifié ✓"
-                }
+                "texte": "La sortie revient, chiffrée, et ton terminal l'affiche.",
+                "de": "sh",
+                "a": "term",
+                "paquet": "index.html",
+                "couleur": "ok",
+                "courbe": 0.3,
+                "montre": [
+                  "sh"
+                ]
               }
             ]
           }
@@ -4007,7 +4185,7 @@
       "cartes": [
         {
           "titre": "Hello SSH : le pays d'Avalon",
-          "texte": "Ton utilisateur ici : `jde`. Les personnages (Merlin, la Dame du Lac) sont des programmes du serveur.",
+          "texte": "Le serveur : `ssh.archidep.ch`. Ton utilisateur ici : `jde` (le tien est sur le tableau de bord). Les personnages (Merlin, la Dame du Lac) sont des programmes du serveur.",
           "astuce": "Les répliques sont résumées : le vrai jeu écrit ses propres textes. Ton mot de la prophétie est tiré au hasard ; ici, c'est `TINTAGEL`."
         },
         {
@@ -4084,7 +4262,7 @@
         {
           "id": "u02-b2-q1",
           "type": "terminal",
-          "question": "Va à Avalon : connecte-toi avec ta clé, prends la barge, puis écoute Merlin dans `~/avalon`",
+          "question": "Va à Avalon : connecte-toi à `ssh.archidep.ch` (utilisateur `jde`) avec ta clé, prends la barge (le programme `dock`), puis écoute Merlin (`./merlin`) dans `~/avalon`",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
@@ -4166,7 +4344,7 @@
         {
           "id": "u02-b2-q2",
           "type": "terminal",
-          "question": "Merlin veut un présent de ta terre. **Sur ta machine**, écris ce que ton ordinateur dit de lui (`uname -a`) dans `land.txt`, puis envoie-le dans `~/avalon/` sur le serveur",
+          "question": "Merlin veut un présent de ta terre. **Sur ta machine**, écris ce que ton ordinateur dit de lui (`uname -a`) dans `land.txt`, puis envoie-le dans `~/avalon/` de `jde` sur `ssh.archidep.ch`",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
@@ -4269,7 +4447,7 @@
         {
           "id": "u02-b2-q3",
           "type": "terminal",
-          "question": "Merlin t'a laissé sa **prophétie** (`~/avalon/prophecy` sur le serveur). Ramène-la dans ton dossier courant **sur ta machine**, et lis-la en la lançant",
+          "question": "Merlin t'a laissé sa **prophétie** (`~/avalon/prophecy` de `jde` sur `ssh.archidep.ch`). Ramène-la dans ton dossier courant **sur ta machine**, et lis-la en la lançant",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
@@ -4353,7 +4531,7 @@
         {
           "id": "u02-b2-q4",
           "type": "terminal",
-          "question": "Toujours **sur ta machine** : appelle la Dame du Lac (`./avalon/lady` sur le serveur) avec le mot de la prophétie, **sans te connecter**",
+          "question": "Toujours **sur ta machine** : appelle la Dame du Lac (`./avalon/lady`, sur `ssh.archidep.ch`) avec le mot de la prophétie (`TINTAGEL`), **sans te connecter**",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
@@ -4446,7 +4624,7 @@
         {
           "id": "u02-b2-q5",
           "type": "terminal",
-          "question": "Un message t'attend sur le rivage. Lis-le **sur le serveur**, puis, **de ta machine**, tente la connexion qu'il propose. Compare l'empreinte avec le tableau de bord (`SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M`) et réponds comme un voyageur prudent",
+          "question": "Un message t'attend sur le rivage (`~/avalon/message.txt` sur `ssh.archidep.ch`). Lis-le **sur le serveur**, puis, **de ta machine**, tente la connexion qu'il propose. Compare l'empreinte avec le tableau de bord (`SHA256:k3XbQ9mVt2LpR7wYz1NcHa5dGfJ8sE4uKoPiT6vBn0M`) et réponds comme un voyageur prudent",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
@@ -4549,7 +4727,7 @@
         {
           "id": "u02-b2-q6",
           "type": "terminal",
-          "question": "Oups : un camarade a répondu `yes` au serveur du port 2222. Sur sa machine (avec **zsh**), fais oublier cette clé à SSH",
+          "question": "Oups : un camarade a répondu `yes` au serveur `ssh.archidep.ch` du port 2222. Sur sa machine (avec **zsh**), fais oublier cette clé-là à SSH, sans toucher à celle du port normal",
           "etat": {
             "utilisateur": "eleve",
             "hote": "MyComputer.local",
