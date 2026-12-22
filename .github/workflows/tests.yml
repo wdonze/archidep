@@ -31,6 +31,8 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Valider le contenu
         run: python3 tools/valider-contenu.py
+      - name: Tester les schémas pilotes (mobile et ordinateur)
+        run: python3 tools/tester-schemas.py
       - name: Tester chaque exercice (solutions et erreurs typiques)
         run: python3 tools/tester-exercices.py
       - name: Parcours complet

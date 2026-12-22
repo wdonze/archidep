@@ -772,3 +772,44 @@ textarea.save{width:100%;min-height:110px;border:2px solid var(--line);border-ra
 .mach-recit{min-height:44px;font-size:15px;background:var(--prim-soft);border-radius:12px;padding:6px 10px}
 .mach-recit p{margin:0}
 .mach-btns{display:grid;grid-template-columns:48px 1fr 1fr 1fr;gap:6px}.mach-btns .btn{min-height:44px;padding:6px 4px;font-size:13px;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.1}
+
+/* Présentations pédagogiques : HTML adaptatif, sans coordonnées ni défilement horizontal.
+   Couleurs héritées des jetons du cours et du thème sombre. */
+.schp{padding:14px;min-width:0}
+.schp .sch-titre{font-size:16px;margin:0 0 12px}
+.schp-corps{display:grid;gap:12px;min-width:0}
+.schp-bloc{min-width:0;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);display:grid;gap:6px;overflow-wrap:anywhere}
+.schp-bloc strong{font-size:15px}
+.schp-bloc small,.schp-attente{color:var(--muted);font-size:13px}
+.schp-actif{border-color:var(--prim);background:var(--prim-soft)}
+.schp-statut{font-size:12px;color:var(--prim-ink);font-weight:800}
+.schp-arbre{list-style:none;margin:0;padding:0}
+.schp-arbre li{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 8px;padding-inline-start:calc(8px + var(--niveau) * clamp(9px,3vw,20px));border-radius:8px;overflow-wrap:anywhere}
+.schp-arbre li svg{flex:none;color:var(--muted)}
+.schp-arbre li[data-actif=true]{background:var(--prim-soft);color:var(--prim-ink);font-weight:800}
+.schp-arbre .schp-statut{margin-inline-start:auto;text-align:end}
+.schp-terminal{display:grid;gap:6px;background:var(--term-bg);color:var(--term-ink);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.schp-terminal code,.schp-donnees,.schp-valeur{font:600 14px/1.5 var(--f-code);white-space:pre-wrap;overflow-wrap:anywhere}
+.schp-terminal small{color:var(--term-dim)}
+.schp-acteurs,.schp-etats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.schp-sequence{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.schp-sequence li{display:flex;align-items:flex-start;gap:8px;padding:9px;border-inline-start:3px solid var(--line)}
+.schp-sequence li[aria-current=step]{background:var(--prim-soft);border-color:var(--prim);border-radius:8px}
+.schp-sequence li div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.schp-num{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:var(--line);font-weight:800;font-size:12px}
+.schp-sequence li span:not(.schp-num){font-size:14px}
+.schp-reseau,.schp-flux{display:grid;gap:6px}
+.schp-fleche{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:13px;text-align:center;overflow-wrap:anywhere}
+.schp-fleche span{transform:rotate(90deg);font-size:24px;line-height:1}
+.schp-donnees,.schp-valeur{background:var(--code-bg);padding:8px;border-radius:8px;margin:0}
+.schp-resultat{display:grid;gap:6px;border-radius:10px;padding:10px;background:var(--ko-soft);color:var(--ko-ink);overflow-wrap:anywhere}
+.schp-resultat[data-succes=true]{background:var(--ok-soft);color:var(--ok-ink)}
+.schp-interrupteurs{border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 12px;min-width:0}
+.schp-interrupteurs legend{font-weight:800;font-size:14px}
+.schp-interrupteurs label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
+.schp-interrupteurs input{width:20px;height:20px;flex:none;accent-color:var(--prim)}
+.schp-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.schp-nav button{flex:1;min-height:44px;white-space:normal}
+.schp-nav button:focus-visible,.schp-interrupteurs input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.schp .sch-recit{margin-top:12px;min-height:0}
+.sch-trajet-actif{pointer-events:none}

@@ -1105,7 +1105,7 @@
       "cartes": [
         {
           "titre": "Copie, index, dépôt",
-          "texte": "Le trajet d'une modification. Appuie sur ▶.",
+          "texte": "Compare les trois versions du même fichier à chaque étape. Une commande Git ne modifie pas nécessairement les trois zones.",
           "schema": {
             "titre": "Les trois zones",
             "largeur": 480,
@@ -1188,7 +1188,86 @@
                 "couleur": "teal",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "etats",
+              "elements": [
+                {
+                  "label": "Copie de travail",
+                  "sous": "crepes.txt"
+                },
+                {
+                  "label": "Index",
+                  "sous": "Prochaine version préparée"
+                },
+                {
+                  "label": "Dernier commit",
+                  "sous": "Version enregistrée"
+                }
+              ],
+              "etapes": [
+                {
+                  "texte": "Le fichier est modifié, mais les autres versions n'ont pas changé.",
+                  "commande": "Modifier crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V1",
+                    "V1"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                },
+                {
+                  "texte": "git add prépare le contenu actuel du fichier.",
+                  "commande": "git add crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V1"
+                  ],
+                  "actifs": [
+                    1
+                  ]
+                },
+                {
+                  "texte": "git commit enregistre le contenu préparé dans l'index.",
+                  "commande": "git commit -m \"Version 2\"",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    2
+                  ]
+                },
+                {
+                  "texte": "Une nouvelle modification n'est pas automatiquement préparée.",
+                  "commande": "Modifier encore crepes.txt",
+                  "valeurs": [
+                    "V3",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                },
+                {
+                  "texte": "git restore (sans autre option) restaure la copie de travail depuis l'index : attention, la modification non préparée est perdue.",
+                  "commande": "git restore crepes.txt",
+                  "valeurs": [
+                    "V2",
+                    "V2",
+                    "V2"
+                  ],
+                  "actifs": [
+                    0
+                  ]
+                }
+              ]
+            }
           },
           "analogie": "L'index est l'**estrade** : la photo ne prend que ceux qui y sont montés.",
           "fiche": "git-zones"

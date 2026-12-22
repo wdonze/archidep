@@ -2576,7 +2576,7 @@
       "cartes": [
         {
           "titre": "Brancher la sortie sur l'entrée",
-          "texte": "**Comment lire le schéma** : à gauche, `ls` ; au milieu, `wc` ; entre eux, le tuyau `|`. Appuie sur ▶.",
+          "texte": "Avance étape par étape : les données affichées dans chaque bloc sont celles que le processus transmet ou reçoit, pas seulement des étiquettes. Les erreurs restent sur un flux distinct.",
           "schema": {
             "titre": "Brancher deux processus",
             "largeur": 480,
@@ -2685,7 +2685,77 @@
                   "err"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "flux",
+              "commande": "$ ls -1 | wc -l",
+              "elements": [
+                {
+                  "label": "ls -1",
+                  "sous": "Processus 1 · stdout"
+                },
+                {
+                  "label": "wc -l",
+                  "sous": "Processus 2 · stdin",
+                  "entree": "stdout → stdin : pipe |"
+                },
+                {
+                  "label": "Écran",
+                  "sous": "Résultat de wc",
+                  "entree": "stdout → écran"
+                }
+              ],
+              "etapes": [
+                {
+                  "texte": "Le shell branche stdout de ls sur stdin de wc. Les deux processus peuvent travailler en même temps.",
+                  "valeurs": [
+                    null,
+                    null,
+                    null
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "texte": "ls produit un nom de fichier par ligne et les envoie dans le tube.",
+                  "valeurs": [
+                    "a.txt\nb.txt\nc.txt",
+                    "a.txt\nb.txt\nc.txt",
+                    null
+                  ],
+                  "actifs": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "texte": "wc lit les trois lignes et écrit leur nombre sur sa sortie standard.",
+                  "valeurs": [
+                    "a.txt\nb.txt\nc.txt",
+                    "a.txt\nb.txt\nc.txt",
+                    "3"
+                  ],
+                  "actifs": [
+                    2
+                  ]
+                },
+                {
+                  "texte": "Dans un autre essai, si ls rencontre une erreur, stderr passe directement à l'écran. Seul stdout emprunte le tube ; ici il est vide.",
+                  "valeurs": [
+                    "(vide)",
+                    "(vide)",
+                    "0"
+                  ],
+                  "actifs": [
+                    0,
+                    2
+                  ],
+                  "erreur": "ls: impossible de lire le répertoire : Permission non accordée"
+                }
+              ]
+            }
           },
           "analogie": "Une **chaîne de montage** : chaque poste fait une seule chose, puis passe la pièce au suivant.",
           "fiche": "pipelines"

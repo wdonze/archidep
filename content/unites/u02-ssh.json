@@ -1615,7 +1615,7 @@
         },
         {
           "titre": "Comment le serveur te reconnaît",
-          "texte": "Pas de mot de passe qui voyage : une **signature**. Appuie sur ▶.",
+          "texte": "Suis les échanges dans l'ordre. Les actions locales restent sur leur machine ; les flèches entre machines représentent les messages du protocole, dans une version simplifiée.",
           "schema": {
             "titre": "Connexion par clé",
             "largeur": 480,
@@ -1735,7 +1735,58 @@
                 "couleur": "ok",
                 "courbe": 0.25
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton ordinateur",
+                  "sous": "Clé privée : ~/.ssh/id_ed25519"
+                },
+                {
+                  "label": "Serveur SSH",
+                  "sous": "Clé publique : ~/.ssh/authorized_keys"
+                }
+              ],
+              "etapes": [
+                {
+                  "texte": "La clé publique a déjà été déposée sur le serveur.",
+                  "de": 1,
+                  "a": 1,
+                  "message": "Clé publique autorisée"
+                },
+                {
+                  "texte": "Le client ouvre une connexion SSH et propose une authentification par clé.",
+                  "de": 0,
+                  "a": 1,
+                  "message": "Demande d'authentification"
+                },
+                {
+                  "texte": "Le client signe des données liées à cette session avec la clé privée.",
+                  "de": 0,
+                  "a": 0,
+                  "message": "Création de la signature"
+                },
+                {
+                  "texte": "Seule la preuve (signature) est envoyée ; la clé privée reste chez toi.",
+                  "de": 0,
+                  "a": 1,
+                  "message": "Signature numérique"
+                },
+                {
+                  "texte": "Le serveur vérifie la signature avec la clé publique autorisée.",
+                  "de": 1,
+                  "a": 1,
+                  "message": "Vérification locale"
+                },
+                {
+                  "texte": "Si la preuve est valide, et que les autres règles d'accès sont satisfaites, la connexion est acceptée.",
+                  "de": 1,
+                  "a": 0,
+                  "message": "Authentification réussie"
+                }
+              ]
+            }
           },
           "fiche": "cle-publique"
         },

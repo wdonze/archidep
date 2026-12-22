@@ -1642,7 +1642,7 @@
       "cartes": [
         {
           "titre": "L'immeuble des fichiers",
-          "texte": "**Comment lire le schéma** : chaque rond est un dossier, une pièce de l'immeuble ; un trait relie un dossier à ceux qu'il contient. La bulle qui se déplace, c'est toi qui changes de pièce avec `cd`. Appuie sur ▶.",
+          "texte": "Avance commande par commande. Le dossier surligné est toujours le répertoire courant ; sa position dans l'arbre te montre d'où part chaque chemin relatif.",
           "schema": {
             "titre": "L'immeuble des fichiers",
             "largeur": 480,
@@ -1775,7 +1775,92 @@
                 "couleur": "ok",
                 "courbe": 0.3
               }
-            ]
+            ],
+            "presentation": {
+              "type": "arbre",
+              "elements": [
+                {
+                  "label": "/",
+                  "sous": "",
+                  "id": "racine",
+                  "niveau": 0
+                },
+                {
+                  "label": "home",
+                  "sous": "",
+                  "id": "home",
+                  "niveau": 1
+                },
+                {
+                  "label": "eleve",
+                  "sous": "",
+                  "id": "eleve",
+                  "niveau": 2
+                },
+                {
+                  "label": "musique",
+                  "sous": "",
+                  "id": "musique",
+                  "niveau": 3
+                },
+                {
+                  "label": "rock",
+                  "sous": "",
+                  "id": "rock",
+                  "niveau": 4
+                },
+                {
+                  "label": "photos",
+                  "sous": "",
+                  "id": "photos",
+                  "niveau": 3
+                },
+                {
+                  "label": "etc",
+                  "sous": "",
+                  "id": "etc",
+                  "niveau": 1
+                }
+              ],
+              "etapes": [
+                {
+                  "texte": "Le shell démarre dans ton dossier personnel, ici /home/eleve. pwd affiche le répertoire courant.",
+                  "actif": "eleve",
+                  "commande": "pwd",
+                  "resultat": "/home/eleve"
+                },
+                {
+                  "texte": "Un chemin relatif part du répertoire courant.",
+                  "actif": "musique",
+                  "commande": "cd musique",
+                  "resultat": "/home/eleve/musique"
+                },
+                {
+                  "texte": "Tu descends encore d'un niveau.",
+                  "actif": "rock",
+                  "commande": "cd rock",
+                  "resultat": "/home/eleve/musique/rock"
+                },
+                {
+                  "texte": "Chaque .. remonte d'un niveau ; tu remontes deux fois.",
+                  "actif": "eleve",
+                  "commande": "cd ../..",
+                  "resultat": "/home/eleve"
+                },
+                {
+                  "texte": "Un chemin absolu commence par /, quel que soit le répertoire courant.",
+                  "actif": "etc",
+                  "commande": "cd /etc",
+                  "resultat": "/etc"
+                },
+                {
+                  "texte": "cd sans argument retourne dans ton dossier personnel.",
+                  "actif": "eleve",
+                  "commande": "cd",
+                  "resultat": "/home/eleve"
+                }
+              ]
+            }
           },
           "fiche": "chemins"
         },
