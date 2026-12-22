@@ -141,7 +141,66 @@
               "sh"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Ton terminal",
+              "sous": "sur ta machine"
+            },
+            {
+              "label": "Client ssh",
+              "sous": "sur ta machine"
+            },
+            {
+              "label": "sshd",
+              "sous": "serveur SSH, port 22"
+            },
+            {
+              "label": "Bash",
+              "sous": "sur le serveur"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 1,
+              "message": "ssh alice@web.exemple.ch",
+              "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**, sur **ta** machine."
+            },
+            {
+              "de": 1,
+              "a": 2,
+              "message": "connexion au port 22",
+              "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH (`sshd`). Le tunnel est **chiffré** : c'est le cadenas."
+            },
+            {
+              "de": 2,
+              "a": 3,
+              "message": "démarre un shell pour alice",
+              "texte": "Le serveur ouvre une session et y lance un **shell**… sur le **serveur**."
+            },
+            {
+              "de": 1,
+              "a": 3,
+              "message": "l s ⏎ (chiffré)",
+              "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant."
+            },
+            {
+              "de": 3,
+              "a": 3,
+              "message": "ls liste les fichiers du serveur",
+              "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers, pas les tiens."
+            },
+            {
+              "de": 3,
+              "a": 0,
+              "message": "index.html (chiffré)",
+              "texte": "La sortie revient, chiffrée, et ton terminal l'affiche. Tu as l'impression d'être là-bas."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -261,7 +320,62 @@
               "pirate"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Toi",
+              "sous": "client ssh"
+            },
+            {
+              "label": "Pirate",
+              "sous": "glissé sur le chemin"
+            },
+            {
+              "label": "Serveur",
+              "sous": "le vrai"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 2,
+              "message": "ta clé publique ?",
+              "texte": "Première connexion : ton client demande au serveur sa **clé publique** (son cadenas)."
+            },
+            {
+              "de": 1,
+              "a": 1,
+              "message": "intercepte la demande",
+              "texte": "Mais quelqu'un peut se glisser **au milieu** du chemin…"
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "clé publique du pirate",
+              "texte": "… et t'envoyer **son** cadenas à la place de celui du serveur. Le chiffrement marcherait… avec le pirate !"
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "empreinte SHA256:… ? (yes/no)",
+              "texte": "Ton client ne peut pas savoir à qui est cette clé : il te montre son **empreinte** (*fingerprint*) et te demande."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "no",
+              "texte": "Tu compares avec l'empreinte publiée par une source sûre. Différente ? Tu réponds **no** : la connexion s'arrête."
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "clé du serveur, empreinte identique",
+              "texte": "Identique ? C'est le bon serveur : sa clé est notée dans `~/.ssh/known_hosts`. Aux connexions suivantes, ssh comparera tout seul."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -658,7 +772,68 @@
               "pub"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Alice",
+              "sous": "envoie"
+            },
+            {
+              "label": "Le réseau",
+              "sous": "tout le monde peut lire"
+            },
+            {
+              "label": "Bob",
+              "sous": "reçoit"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "chiffre avec la clé commune (AES)",
+              "texte": "**Symétrique** (AES) : **une seule clé**, la même pour chiffrer et déchiffrer. Alice chiffre « rendez-vous à 8h »."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "x7#q… (illisible)",
+              "texte": "Le message traverse le réseau, illisible pour qui n'a pas la clé."
+            },
+            {
+              "de": 2,
+              "a": 2,
+              "message": "déchiffre avec la même clé",
+              "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole en route ?"
+            },
+            {
+              "de": 2,
+              "a": 1,
+              "message": "publie sa clé publique (cadenas ouvert)",
+              "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "message fermé avec le cadenas de Bob",
+              "texte": "Alice ferme le message avec le cadenas de Bob : seule la **privée de Bob** peut le rouvrir. Aucun secret n'a voyagé."
+            },
+            {
+              "de": 2,
+              "a": 0,
+              "message": "message signé avec la privée de Bob",
+              "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
+            },
+            {
+              "de": 0,
+              "a": 2,
+              "message": "échange de clés, puis signatures",
+              "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé commune** sans l'envoyer, puis des **signatures** pour prouver qui est qui."
+            }
+          ]
+        }
       },
       "exemples": [
         {
@@ -744,7 +919,52 @@
               "pc"
             ]
           }
-        ]
+        ],
+        "presentation": {
+          "type": "sequence",
+          "elements": [
+            {
+              "label": "Ta machine",
+              "sous": "tu lances scp ici"
+            },
+            {
+              "label": "Serveur",
+              "sous": "web.exemple.ch, compte alice"
+            }
+          ],
+          "etapes": [
+            {
+              "de": 0,
+              "a": 0,
+              "message": "scp rapport.txt alice@web.exemple.ch:",
+              "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**."
+            },
+            {
+              "de": 0,
+              "a": 1,
+              "message": "rapport.txt → ~/rapport.txt",
+              "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "scp alice@web.exemple.ch:meteo.txt .",
+              "texte": "Dans l'autre sens : la source est sur le serveur, la destination `.` est ton dossier courant."
+            },
+            {
+              "de": 1,
+              "a": 0,
+              "message": "meteo.txt → ./meteo.txt",
+              "texte": "Le fichier descend du serveur vers ta machine."
+            },
+            {
+              "de": 0,
+              "a": 0,
+              "message": "c'est toujours toi qui te connectes",
+              "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte au serveur."
+            }
+          ]
+        }
       },
       "pieges": [
         "Oublier le `:` : `scp hello.txt alice@web.exemple.ch` crée sur **ta** machine un fichier nommé `alice@web.exemple.ch`.",
@@ -765,7 +985,7 @@
       "cartes": [
         {
           "titre": "Ton terminal, sur une autre machine",
-          "texte": "Un serveur n'a ni écran ni fenêtre : on lui parle **à travers le réseau**, avec SSH. Appuie sur ▶.",
+          "texte": "Un serveur n'a ni écran ni fenêtre : on lui parle **à travers le réseau**, avec SSH. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une session SSH",
             "largeur": 480,
@@ -895,7 +1115,66 @@
                   "sh"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton terminal",
+                  "sous": "sur ta machine"
+                },
+                {
+                  "label": "Client ssh",
+                  "sous": "sur ta machine"
+                },
+                {
+                  "label": "sshd",
+                  "sous": "serveur SSH, port 22"
+                },
+                {
+                  "label": "Bash",
+                  "sous": "sur le serveur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "ssh alice@web.exemple.ch",
+                  "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**, sur **ta** machine."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "connexion au port 22",
+                  "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH (`sshd`). Le tunnel est **chiffré** : c'est le cadenas."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "démarre un shell pour alice",
+                  "texte": "Le serveur ouvre une session et y lance un **shell**… sur le **serveur**."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "l s ⏎ (chiffré)",
+                  "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant."
+                },
+                {
+                  "de": 3,
+                  "a": 3,
+                  "message": "ls liste les fichiers du serveur",
+                  "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers, pas les tiens."
+                },
+                {
+                  "de": 3,
+                  "a": 0,
+                  "message": "index.html (chiffré)",
+                  "texte": "La sortie revient, chiffrée, et ton terminal l'affiche. Tu as l'impression d'être là-bas."
+                }
+              ]
+            }
           },
           "analogie": "Tes commandes voyagent dans une valise **cadenassée** jusqu'au serveur.",
           "fiche": "ssh"
@@ -1260,7 +1539,7 @@
         },
         {
           "titre": "Le piège de l'homme du milieu",
-          "texte": "SSH chiffre tout, mais ne sait pas **à qui** il parle. Appuie sur ▶.",
+          "texte": "SSH chiffre tout, mais ne sait pas **à qui** il parle. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "L'homme du milieu",
             "largeur": 480,
@@ -1356,7 +1635,62 @@
                   "pirate"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Toi",
+                  "sous": "client ssh"
+                },
+                {
+                  "label": "Pirate",
+                  "sous": "glissé sur le chemin"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "le vrai"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "ta clé publique ?",
+                  "texte": "Première connexion : ton client demande au serveur sa **clé publique** (son cadenas)."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "intercepte la demande",
+                  "texte": "Mais quelqu'un peut se glisser **au milieu** du chemin…"
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "clé publique du pirate",
+                  "texte": "… et t'envoyer **son** cadenas à la place de celui du serveur. Le chiffrement marcherait… avec le pirate !"
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "empreinte SHA256:… ? (yes/no)",
+                  "texte": "Ton client ne peut pas savoir à qui est cette clé : il te montre son **empreinte** (*fingerprint*) et te demande."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "no",
+                  "texte": "Tu compares avec l'empreinte publiée par une source sûre. Différente ? Tu réponds **no** : la connexion s'arrête."
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "clé du serveur, empreinte identique",
+                  "texte": "Identique ? C'est le bon serveur : sa clé est notée dans `~/.ssh/known_hosts`. Aux connexions suivantes, ssh comparera tout seul."
+                }
+              ]
+            }
           },
           "fiche": "known-hosts"
         },
@@ -2200,7 +2534,7 @@
         },
         {
           "titre": "SSH transporte aussi des fichiers",
-          "texte": "`scp` copie comme `cp`, à travers SSH. Appuie sur ▶.",
+          "texte": "`scp` copie comme `cp`, à travers SSH. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "scp : copier à travers SSH",
             "largeur": 480,
@@ -2264,7 +2598,52 @@
                   "pc"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ta machine",
+                  "sous": "tu lances scp ici"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "web.exemple.ch, compte alice"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "scp rapport.txt alice@web.exemple.ch:",
+                  "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "rapport.txt → ~/rapport.txt",
+                  "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "scp alice@web.exemple.ch:meteo.txt .",
+                  "texte": "Dans l'autre sens : la source est sur le serveur, la destination `.` est ton dossier courant."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "meteo.txt → ./meteo.txt",
+                  "texte": "Le fichier descend du serveur vers ta machine."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "c'est toujours toi qui te connectes",
+                  "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte au serveur."
+                }
+              ]
+            }
           },
           "fiche": "ssh-autres-services"
         },
@@ -2628,7 +3007,7 @@
       "cartes": [
         {
           "titre": "Trois outils",
-          "texte": "Chiffrer avec **une** clé, chiffrer avec **une paire**, signer. Appuie sur ▶.",
+          "texte": "Chiffrer avec **une** clé, chiffrer avec **une paire**, signer. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Symétrique ou asymétrique ?",
             "largeur": 480,
@@ -2778,7 +3157,68 @@
                   "pub"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Alice",
+                  "sous": "envoie"
+                },
+                {
+                  "label": "Le réseau",
+                  "sous": "tout le monde peut lire"
+                },
+                {
+                  "label": "Bob",
+                  "sous": "reçoit"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "chiffre avec la clé commune (AES)",
+                  "texte": "**Symétrique** (AES) : **une seule clé**, la même pour chiffrer et déchiffrer. Alice chiffre « rendez-vous à 8h »."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "x7#q… (illisible)",
+                  "texte": "Le message traverse le réseau, illisible pour qui n'a pas la clé."
+                },
+                {
+                  "de": 2,
+                  "a": 2,
+                  "message": "déchiffre avec la même clé",
+                  "texte": "Bob déchiffre avec **la même** clé. Mais comment la lui donner sans qu'on la vole en route ?"
+                },
+                {
+                  "de": 2,
+                  "a": 1,
+                  "message": "publie sa clé publique (cadenas ouvert)",
+                  "texte": "**Asymétrique** (RSA, Ed25519) : Bob a une **paire**. Il publie sa clé **publique**, le cadenas ouvert, et garde sa **privée** pour lui."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "message fermé avec le cadenas de Bob",
+                  "texte": "Alice ferme le message avec le cadenas de Bob : seule la **privée de Bob** peut le rouvrir. Aucun secret n'a voyagé."
+                },
+                {
+                  "de": 2,
+                  "a": 0,
+                  "message": "message signé avec la privée de Bob",
+                  "texte": "**Signature** : Bob signe avec sa **privée** ; Alice vérifie avec la **publique** de Bob que c'est bien lui."
+                },
+                {
+                  "de": 0,
+                  "a": 2,
+                  "message": "échange de clés, puis signatures",
+                  "texte": "SSH combine tout : un échange de clés (Diffie-Hellman) pour s'accorder sur une **clé commune** sans l'envoyer, puis des **signatures** pour prouver qui est qui."
+                }
+              ]
+            }
           },
           "fiche": "cryptographie"
         },
@@ -2799,7 +3239,7 @@
         },
         {
           "titre": "Deux preuves à chaque connexion",
-          "texte": "SSH s'accorde sur une clé symétrique, puis chaque côté **signe**. Appuie sur ▶.",
+          "texte": "SSH s'accorde sur une clé symétrique, puis chaque côté **signe**. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Deux preuves, deux sens",
             "largeur": 480,
@@ -2869,7 +3309,52 @@
                   "srv": "authorized_keys ✓"
                 }
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Toi",
+                  "sous": "~/.ssh/known_hosts"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "~/.ssh/authorized_keys"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "signé : le serveur",
+                  "texte": "1. Le serveur **signe** avec sa clé privée d'hôte (`/etc/ssh/ssh_host_ed25519_key`)."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "vérifie avec known_hosts ✓",
+                  "texte": "Ton client vérifie avec la clé publique du serveur, notée dans `known_hosts`."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "canal chiffré établi",
+                  "texte": "2. Le canal chiffré est établi : personne ne peut plus lire ce qui passe."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "signé : alice",
+                  "texte": "3. À toi : ton client **signe** avec ta clé privée (`~/.ssh/id_ed25519`)."
+                },
+                {
+                  "de": 1,
+                  "a": 1,
+                  "message": "vérifie avec authorized_keys ✓",
+                  "texte": "Le serveur vérifie avec ta clé publique dans `authorized_keys`. Même mécanisme, sens inverse."
+                }
+              ]
+            }
           },
           "fiche": "cle-publique"
         },
@@ -3819,7 +4304,7 @@
         },
         {
           "titre": "Deux machines, un terminal",
-          "texte": "Le plus dur avec SSH : savoir **sur quelle machine** tourne ta commande. À gauche ta machine, à droite le serveur. Appuie sur ▶.",
+          "texte": "Le plus dur avec SSH : savoir **sur quelle machine** tourne ta commande. Regarde où chaque message arrive. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "Une session SSH",
             "largeur": 480,
@@ -3949,7 +4434,66 @@
                   "sh"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ton terminal",
+                  "sous": "sur ta machine"
+                },
+                {
+                  "label": "Client ssh",
+                  "sous": "sur ta machine"
+                },
+                {
+                  "label": "sshd",
+                  "sous": "serveur SSH, port 22"
+                },
+                {
+                  "label": "Bash",
+                  "sous": "sur le serveur"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "ssh alice@web.exemple.ch",
+                  "texte": "Tu tapes `ssh alice@web.exemple.ch` : ton shell lance le **client SSH**, sur **ta** machine."
+                },
+                {
+                  "de": 1,
+                  "a": 2,
+                  "message": "connexion au port 22",
+                  "texte": "Le client se connecte au **port 22** du serveur, où attend le serveur SSH (`sshd`). Le tunnel est **chiffré** : c'est le cadenas."
+                },
+                {
+                  "de": 2,
+                  "a": 3,
+                  "message": "démarre un shell pour alice",
+                  "texte": "Le serveur ouvre une session et y lance un **shell**… sur le **serveur**."
+                },
+                {
+                  "de": 1,
+                  "a": 3,
+                  "message": "l s ⏎ (chiffré)",
+                  "texte": "Tu tapes `ls` + Entrée : les touches voyagent **chiffrées** jusqu'au shell distant."
+                },
+                {
+                  "de": 3,
+                  "a": 3,
+                  "message": "ls liste les fichiers du serveur",
+                  "texte": "`ls` s'exécute **sur le serveur** et liste **ses** fichiers, pas les tiens."
+                },
+                {
+                  "de": 3,
+                  "a": 0,
+                  "message": "index.html (chiffré)",
+                  "texte": "La sortie revient, chiffrée, et ton terminal l'affiche. Tu as l'impression d'être là-bas."
+                }
+              ]
+            }
           }
         }
       ],
@@ -4292,7 +4836,7 @@
         },
         {
           "titre": "Les allers-retours",
-          "texte": "`scp` part toujours de **ta** machine. Appuie sur ▶.",
+          "texte": "`scp` part toujours de **ta** machine. **Suivant ▶** pour avancer.",
           "schema": {
             "titre": "scp : copier à travers SSH",
             "largeur": 480,
@@ -4356,7 +4900,52 @@
                   "pc"
                 ]
               }
-            ]
+            ],
+            "presentation": {
+              "type": "sequence",
+              "elements": [
+                {
+                  "label": "Ta machine",
+                  "sous": "tu lances scp ici"
+                },
+                {
+                  "label": "Serveur",
+                  "sous": "web.exemple.ch, compte alice"
+                }
+              ],
+              "etapes": [
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "scp rapport.txt alice@web.exemple.ch:",
+                  "texte": "`scp rapport.txt alice@web.exemple.ch:` : la **source** d'abord, puis la **destination**."
+                },
+                {
+                  "de": 0,
+                  "a": 1,
+                  "message": "rapport.txt → ~/rapport.txt",
+                  "texte": "Le `:` dit « sur le serveur ». Sans chemin après, c'est le dossier personnel d'alice."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "scp alice@web.exemple.ch:meteo.txt .",
+                  "texte": "Dans l'autre sens : la source est sur le serveur, la destination `.` est ton dossier courant."
+                },
+                {
+                  "de": 1,
+                  "a": 0,
+                  "message": "meteo.txt → ./meteo.txt",
+                  "texte": "Le fichier descend du serveur vers ta machine."
+                },
+                {
+                  "de": 0,
+                  "a": 0,
+                  "message": "c'est toujours toi qui te connectes",
+                  "texte": "Dans les deux cas, tu lances `scp` **sur ta machine** : c'est elle qui se connecte au serveur."
+                }
+              ]
+            }
           }
         }
       ],
